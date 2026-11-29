@@ -1308,7 +1308,7 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
       <p class="hero-tag">Your one-stop shop for everything Path of Titans.</p>
       <p class="lede">Every playable dinosaur with full stats and ability kits, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more. No more wiki-hopping.</p>
       <div class="patch-strip" id="patch-strip">
-        <a class="pill accent patch-link" id="patch-pill" href="https://discord.gg/P6t8FGn" target="_blank" rel="noopener" title="Alderon Games posts hotfix notes in the official Path of Titans Discord"><span class="pl-k">Latest update:</span> <strong id="patch-name">Patch 53835 Hotfix 16</strong> <span class="pl-end"><span id="patch-when">(<span id="patch-date">Nov 21, 2026</span>)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span><span class="sr-only" id="patch-sr"> (opens the official Path of Titans Discord, where Alderon Games posts hotfix notes, in a new tab)</span></a>
+        <a class="pill accent patch-link" id="patch-pill" href="https://discord.gg/P6t8FGn" target="_blank" rel="noopener" title="Alderon Games posts hotfix notes in the official Path of Titans Discord"><span class="pl-k">Latest update:</span> <strong id="patch-name">Patch 53835 Hotfix 22</strong> <span class="pl-end"><span id="patch-when">(<span id="patch-date">Nov 29, 2026</span>)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span><span class="sr-only" id="patch-sr"> (opens the official Path of Titans Discord, where Alderon Games posts hotfix notes, in a new tab)</span></a>
         <span class="pill" id="count-pill">Loading roster</span>
       </div>
     </div>
@@ -2633,13 +2633,8 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
   // (and any compare or matchup it is in) says so. A note shows only while that dinosaur's data is older than the hotfix:
   // a data refresh that brings a newer "stats last changed" or live-hotfix date switches it off by itself.
   const PENDING_HOTFIX = {
-    name: 'Hotfix 16', date: '2026-11-21',
-    dinos: {
-      thalassodromeus: { what: 'flight speeds and ability stats',
-        detail: "Alderon's notes say Thalassodromeus should hold its glides longer before it starts to fall, climb better vertically and turn better in the air with precise movement. Its base speeds were adjusted so it takes longer to cross the map, and its ability stats changed." },
-      hatzegopteryx: { what: 'flight speeds and ability stats',
-        detail: "Alderon's notes say Hatzegopteryx should hold its glides longer before it starts to fall. Its base speeds were adjusted so it takes longer to cross the map, and its ability stats changed." },
-    },
+    name: 'Hotfix 16', date: '2026-11-21',   // last used for Hotfix 16; its numbers reached Potservers on Nov 24
+    dinos: {},   // e.g. thalassodromeus: { what: 'flight speeds', detail: "Alderon's notes say ..." }
   };
   function isPendingHotfix(c) {
     if (!c || c.mod || !PENDING_HOTFIX.dinos[c.h]) return false;
@@ -4880,7 +4875,7 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
       slug: 'servers', g: 'world', icon: 'server', title: 'Official & community servers', kw: 'official community matchmaking region creator mode hosting mods characters per map transfers platforms cross-play switch',
       sum: 'How official servers and matchmaking work, what changes on community servers, and which platforms can play.',
       facts: ["Each official map keeps its own characters", "Community servers can run mods and their own rules", "Change your matchmaking region in Settings, Gameplay"],
-      src: [['Official wiki: Game Servers', 'game-mechanics/game-servers'], ['Official wiki: Matchmaking', 'game-mechanics/matchmaking'], ['Official wiki: Creator Mode', 'game-mechanics/creator-mode'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Nintendo Switch announcement', 'https://pathoftitans.com/blog/nintendo-switch-announcement']],
+      src: [['Official wiki: Game Servers', 'game-mechanics/game-servers'], ['Official wiki: Matchmaking', 'game-mechanics/matchmaking'], ['Official wiki: Creator Mode', 'game-mechanics/creator-mode'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Nintendo Switch announcement', 'https://pathoftitans.com/blog/nintendo-switch-announcement'], ['Hotfix 22 notes (official Discord)', 'https://discord.gg/P6t8FGn']],
       body: `
 <div class="cards2">
   <div><b>Official servers</b>Run by Alderon Games and reached through Multiplayer, with servers in several regions. No mods and no custom settings. Your characters are shared between official servers, but each map (Panjura, Gondwa, Riparia) has its own characters.</div>
@@ -4891,7 +4886,8 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
 <h3>What's being worked on</h3>
 <ul>
   <li><strong>Character Transfers</strong>, so one dinosaur can play on every official map. In mid-2026 Alderon paused this until its Chat Update ships.</li>
-  <li><strong>A matchmaking update</strong> with a dedicated solo mode and an option to limit megapacking.</li>
+  <li><strong>A matchmaking update</strong> with a dedicated solo mode and an option to limit megapacking. Alderon is also using Hotfix 22 (Nov 29, 2026, for Windows, Mac and Linux) for limited tests of early versions of a matchmaking lobby system.</li>
+  <li><strong>Performance and a Panjura stress test:</strong> Hotfix 22 brought over 100 optimizations for client and server performance, and Alderon is using it for the stress test on Panjura that it mentioned earlier. Alderon said it may roll the patch back to the previous version if problems come up.</li>
   <li><strong>Easier self-hosting:</strong> start a single-player game and invite friends straight from your friends list, being tested on several platforms in August 2026.</li>
 </ul>
 <h3>Creator Mode</h3>
