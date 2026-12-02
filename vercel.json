@@ -2,6 +2,17 @@
   "rewrites": [
     {
       "source": "/((?!api/|data/).*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Discordbot|Twitterbot|facebookexternalhit|Facebot|Slackbot|Slack-ImgProxy|TelegramBot|WhatsApp|LinkedInBot|redditbot|Embedly|SkypeUriPreview|Googlebot|Google-InspectionTool|bingbot|BingPreview|Applebot|DuckDuckBot|YandexBot|Baiduspider|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|PerplexityBot|Mastodon|Pinterestbot|Bluesky|Cardyb|Iframely|iframely|vkShare|Snapchat|Amazonbot).*"
+        }
+      ],
+      "destination": "/api/page?path=/$1"
+    },
+    {
+      "source": "/((?!api/|data/).*)",
       "destination": "/index.html"
     }
   ]
