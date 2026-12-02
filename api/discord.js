@@ -12,8 +12,8 @@ const { Fight, NAME, ORIGIN, fmtNum } = L;
 const ED25519_SPKI = Buffer.from('302a300506032b6570032100', 'hex');
 // settings from Vercel, without the spaces or line breaks a copy and paste can bring along
 const ENV = k => String(process.env[k] || '').trim();
-function verify(headers, raw) {
-  const sig = String(headers['x-signature-ed25519'] || '').trim(), ts = String(headers['x-signature-timestamp'] || ''), key = ENV('DISCORD_PUBLIC_KEY');
+function verify(headers, raw, keyIn) {
+  const sig = String(headers['x-signature-ed25519'] || '').trim(), ts = String(headers['x-signature-timestamp'] || ''), key = String(keyIn || ENV('DISCORD_PUBLIC_KEY')).trim();
   if (!raw || !ts || !/^[0-9a-f]{64}$/i.test(key) || !/^[0-9a-f]{128}$/i.test(sig)) return false;
   try {
     const pub = crypto.createPublicKey({ key: Buffer.concat([ED25519_SPKI, Buffer.from(key, 'hex')]), format: 'der', type: 'spki' });
@@ -61,6 +61,94 @@ function bodyCandidates(req) {
     req.on('end', () => finish(Buffer.concat(chunks)));
     req.on('error', () => finish(null));
   });
+}
+const VERSION = 'v19';
+// The app as Discord describes it, looked up with the bot token: its public key settles which key signs the
+// requests, even if DISCORD_PUBLIC_KEY in Vercel was copied from somewhere else.
+const APP = { at: 0, info: null, err: '' };
+async function discordApp(maxAge, ms) {
+  const token = ENV('DISCORD_BOT_TOKEN');
+  if (!token) { APP.err = 'no bot token'; return null; }
+  if (APP.info && Date.now() - APP.at < maxAge) return APP.info;
+  try {
+    const r = await fetch('https://discord.com/api/v10/applications/@me', { headers: { Authorization: `Bot ${token}`, 'User-Agent': 'DiscordBot (https://potdinos.com, 1)' }, signal: AbortSignal.timeout(ms) });
+    if (!r.ok) { APP.err = r.status === 401 ? 'Discord rejected the bot token (401)' : `Discord answered ${r.status}`; return null; }
+    const j = await r.json();
+    APP.info = { id: String(j.id || ''), name: String(j.name || ''), key: String(j.verify_key || '').trim(), url: String(j.interactions_endpoint_url || '') };
+    APP.at = Date.now(); APP.err = '';
+    return APP.info;
+  } catch (e) { APP.err = 'could not reach Discord'; return null; }
+}
+// what happened to the last requests that reached this copy of the bot (newest first); also in Vercel's logs
+const RECENT = [];
+let served = 0;
+const clock = () => { try { return new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York' }) + ' ET'; } catch (e) { return new Date().toISOString().slice(11, 19) + ' UTC'; } };
+function note(entry, selfTest) {
+  console.log('discord ' + JSON.stringify(Object.assign({ selfTest: !!selfTest }, entry)));
+  if (selfTest) return;
+  RECENT.unshift(Object.assign({ at: clock() }, entry));
+  if (RECENT.length > 8) RECENT.length = 8;
+}
+// The status page's self-test: the bot sends its own address the two requests Discord sends when the endpoint is
+// saved (a signed check and a fake), through the same public address, redirects and firewall Discord goes through.
+// The test key is made from the bot token, so only this bot can sign with it, and it only ever answers the check.
+function testKey() {
+  const token = ENV('DISCORD_BOT_TOKEN');
+  if (!token) return null;
+  const seed = crypto.createHmac('sha256', token).update('potdinos self-test').digest();
+  const priv = crypto.createPrivateKey({ key: Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), seed]), format: 'der', type: 'pkcs8' });
+  return { priv, pub: crypto.createPublicKey(priv).export({ format: 'der', type: 'spki' }).subarray(-32).toString('hex') };
+}
+async function selfTest(url) {
+  const k = testKey();
+  const body = JSON.stringify({ type: 1, id: 'self-test', application_id: ENV('DISCORD_APP_ID'), version: 1 });
+  const ts = String(Math.floor(Date.now() / 1000));
+  const run = async sig => {
+    const t0 = Date.now();
+    try {
+      const r = await fetch(url, { method: 'POST', redirect: 'manual', body, signal: AbortSignal.timeout(4000), headers: {
+        'Content-Type': 'application/json', 'User-Agent': 'Discord-Interactions/1.0 (+https://discord.com)',
+        'X-Signature-Ed25519': sig, 'X-Signature-Timestamp': ts, 'X-Dinodex-Self-Test': '1' } });
+      const text = (await r.text()).replace(/\s+/g, ' ').trim();
+      return { status: r.status, type: r.headers.get('content-type') || '', location: r.headers.get('location') || '', text, ms: Date.now() - t0 };
+    } catch (e) { return { error: e && e.name === 'TimeoutError' ? 'no answer within 4 seconds' : `couldn't connect (${String((e && e.cause && e.cause.code) || (e && e.message) || e).slice(0, 60)})`, ms: Date.now() - t0 }; }
+  };
+  const [signed, fake] = await Promise.all([
+    k ? run(crypto.sign(null, Buffer.from(ts + body), k.priv).toString('hex')) : Promise.resolve(null),
+    run('0'.repeat(128))]);
+  return { url, signed, fake };
+}
+function statusHtml(head, tone, verdict, sections) {
+  const e = L.esc;
+  const mark = l => /PROBLEM|DOESN'T|missing|should be|Couldn't|didn't match|rejected/.test(l) ? 'bad' : /: OK|: matches|: set$|200: Discord's check/.test(l) ? 'good' : '';
+  const list = lines => `<ul>${lines.map(l => `<li class="${mark(l)}">${e(l)}</li>`).join('')}</ul>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Dinodex Discord bot status</title><style>
+:root{--bg:#eef1ec;--surface:#fbfcfa;--ink:#17201b;--ink-2:#4b5952;--line:#ccd6ce;--accent:#9a5b0c;--good:#2c7a4b;--bad:#b3381f;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1411;--surface:#141d19;--ink:#e5ece7;--ink-2:#9db0a6;--line:#2a3832;--accent:#f0b04a;--good:#6ccf93;--bad:#ff7f63}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px 16px 40px}
+main{max-width:640px;margin:0 auto}h1{font-size:1.35rem;margin:0}.sub{color:var(--ink-2);margin:2px 0 18px;font-size:.9rem}
+h2{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:22px 0 6px}
+.todo{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:12px 16px}
+.todo.good{border-left-color:var(--good)}.todo.bad{border-left-color:var(--bad)}.todo h2{margin:0 0 4px}
+p{margin:0;overflow-wrap:anywhere}ul{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+li{padding:9px 14px;border-top:1px solid var(--line);overflow-wrap:anywhere}li:first-child{border-top:0}
+li.good::before{content:"\\2713\\00a0";color:var(--good);font-weight:700}li.bad{color:var(--bad)}li.bad::before{content:"\\2717\\00a0";font-weight:700}
+.note{color:var(--ink-2);font-size:.85rem;margin:-2px 0 8px}.foot{color:var(--ink-2);font-size:.85rem;margin-top:18px}
+</style></head><body><main>
+<h1>Dinodex Discord bot</h1><p class="sub">potdinos.com/api/discord · ${e(head)}</p>
+<section class="todo ${tone}"><h2>What to do</h2><p>${e(verdict)}</p></section>
+${sections.map(([t, note, lines]) => `<h2>${e(t)}</h2>${note ? `<p class="note">${e(note[0].toUpperCase() + note.slice(1))}.</p>` : ''}${list(lines)}`).join('\n')}
+<p class="foot">Reload this page after pressing Save Changes in Discord. Nothing secret is shown here.</p>
+</main></body></html>`;
+}
+const isPong = r => r && r.status === 200 && /application\/json/i.test(r.type) && r.text.replace(/\s/g, '') === '{"type":1}';
+function describe(r, want) {
+  if (!r) return 'skipped (no bot token)';
+  if (r.error) return `PROBLEM: ${r.error}`;
+  const ok = want === 200 ? isPong(r) : r.status === 401;
+  const what = r.location ? `${r.status}, sent on to ${r.location}` : `${r.status}${r.text ? ` "${r.text.slice(0, 60)}${r.text.length > 60 ? '…' : ''}"` : ''}`;
+  return `${ok ? 'OK' : 'PROBLEM'} (${what}, ${r.ms} ms)`;
 }
 const send = (res, code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(obj)); };
 
@@ -145,7 +233,7 @@ async function fightEmbed(base, data) {
 }
 
 const handler = async (req, res) => {
-  const base = L.selfBase(req);
+  const base = L.selfBase(req), cold = served++ === 0;
   if (req.method === 'GET') {
     const u = new URL(req.url, 'http://x');
     if (u.searchParams.get('setup') === '1') {
@@ -163,20 +251,80 @@ const handler = async (req, res) => {
           : `Discord said ${r.status}: ${txt.slice(0, 400)}`);
       } catch (e) { res.statusCode = 502; return res.end('Could not reach Discord. Try again in a minute.'); }
     }
-    // a quick check of the three settings, without showing them
+    // the status page: the three settings (without showing them), Discord's own view of the app, a self-test and
+    // the last requests Discord sent
     const key = ENV('DISCORD_PUBLIC_KEY'), app = ENV('DISCORD_APP_ID'), tok = ENV('DISCORD_BOT_TOKEN');
-    const keyTxt = !key ? 'DISCORD_PUBLIC_KEY: missing' : /^[0-9a-f]{64}$/i.test(key) ? 'DISCORD_PUBLIC_KEY: OK'
+    const keyOk = /^[0-9a-f]{64}$/i.test(key), appOk = /^\d{15,22}$/.test(app);
+    const keyTxt = !key ? 'DISCORD_PUBLIC_KEY: missing' : keyOk ? 'DISCORD_PUBLIC_KEY: OK'
       : `DISCORD_PUBLIC_KEY: set, but it should be the 64-character Public Key from General Information (this one has ${key.length} characters)`;
-    const appTxt = !app ? 'DISCORD_APP_ID: missing' : /^\d{15,22}$/.test(app) ? 'DISCORD_APP_ID: OK' : 'DISCORD_APP_ID: set, but it should be the Application ID (digits only)';
+    const appTxt = !app ? 'DISCORD_APP_ID: missing' : appOk ? 'DISCORD_APP_ID: OK' : 'DISCORD_APP_ID: set, but it should be the Application ID (digits only)';
     const tokTxt = tok ? 'DISCORD_BOT_TOKEN: set' : 'DISCORD_BOT_TOKEN: missing';
-    res.statusCode = 200; res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.setHeader('Cache-Control', 'no-store');
-    return res.end(`Path of Titans Dinodex Discord bot. Discord sends its commands here.\n\nSettings check:\n${keyTxt}\n${appTxt}\n${tokTxt}\n\nIf anything says missing, add it in Vercel (Settings > Environment Variables), then redeploy.`);
+    // the self-test uses the address Discord should be given, whichever address this page was opened at
+    const target = `${process.env.PREVIEW_BASE ? base : ORIGIN}/api/discord`;
+    const [info, st] = await Promise.all([discordApp(30 * 1000, 2500), selfTest(target)]);
+    const keyMatch = !!(info && info.key && info.key.toLowerCase() === key.toLowerCase());
+    const dc = !info ? [`Couldn't ask Discord: ${APP.err || 'no answer'}`] : [
+      `App: "${info.name}" (${info.id})`,
+      !info.key ? 'Public Key: Discord did not say' : keyMatch ? 'Public Key: matches DISCORD_PUBLIC_KEY'
+        : "Public Key: DOESN'T match DISCORD_PUBLIC_KEY (the bot now uses the app's own key from Discord)",
+      info.id === app ? 'Application ID: matches DISCORD_APP_ID' : "Application ID: DOESN'T match DISCORD_APP_ID",
+      `Interactions Endpoint URL saved in Discord: ${info.url || '(none yet)'}`];
+    const recent = RECENT.length ? RECENT.map(r => `${r.at} · ${r.result}${r.via !== 'web handler' ? ` [${r.via}]` : ''}${r.cold ? ' [bot was starting up]' : ''}`)
+      : ['(none yet on this copy of the bot)'];
+    const pongAt = (RECENT.find(r => /^200: Discord's check/.test(r.result)) || {}).at;
+    const sent = st.signed && st.signed.location;
+    const [tone, verdict] =
+      !keyOk || !appOk || !tok ? ['bad', 'Fix the settings marked below in Vercel (Settings > Environment Variables), then redeploy.']
+      : !info && /401/.test(APP.err) ? ['bad', "Discord doesn't accept DISCORD_BOT_TOKEN. On the Bot page press Reset Token, paste the new token into DISCORD_BOT_TOKEN in Vercel, then redeploy."]
+      : info && info.id !== app ? ['bad', `DISCORD_APP_ID isn't this app's ID. Copy Application ID from General Information of "${info.name}" into Vercel, then redeploy.`]
+      : sent ? ['bad', `PROBLEM: ${target} sends requests on to ${sent}, and Discord doesn't follow that. In Discord, use the address it ends up at.`]
+      : st.signed && !isPong(st.signed) ? ['bad', `PROBLEM: the bot's own test didn't get the right answer (${describe(st.signed, 200)}). Something in front of the bot is answering, such as a Vercel Firewall rule or bot protection: check Vercel > your project > Firewall.`]
+      : st.fake && st.fake.status !== 401 ? ['bad', `PROBLEM: a fake request wasn't refused (${describe(st.fake, 401)}).`]
+      : info && info.key && !keyMatch ? ['warn', "DISCORD_PUBLIC_KEY in Vercel isn't this app's Public Key, which is why Discord couldn't verify the address. The bot now reads the right key from Discord itself, so press Save Changes in Discord again. (Later, to tidy up, copy Public Key from General Information into DISCORD_PUBLIC_KEY in Vercel.)"]
+      : pongAt ? ['good', `Discord's check reached the bot at ${pongAt} and got the right answer. If Discord still showed an error then, press Save Changes once more (the first try can be slow while Vercel starts the bot).`]
+      : RECENT.length ? ['bad', `Discord's requests arrive, but none was signed with this app's key. Make sure you're saving the address in the app "${info ? info.name : '?'}", the one the bot token belongs to.`]
+      : ['good', `This end is ready: the bot passes both checks Discord makes. In Discord, set Interactions Endpoint URL to exactly ${ORIGIN}/api/discord and press Save Changes, then reload this page: Discord's attempt shows up under "Recent requests from Discord". (If it doesn't, Vercel may have used another copy of the bot: Vercel > your project > Logs lists every request.)`];
+    const head = `code ${VERSION}, ${'rawBody' in req ? 'web handler' : 'classic handler'}`;
+    const sections = [
+      ['Settings in Vercel', '', [keyTxt, appTxt, tokTxt]],
+      ["Discord's view", 'asked with the bot token', dc],
+      ['Self-test', `the bot just sent ${target} the two requests Discord sends when you press Save Changes`, [`Signed check: ${describe(st.signed, 200)}`, `Fake check: ${describe(st.fake, 401)}`]],
+      ['Recent requests from Discord', 'newest first', recent],
+    ];
+    res.statusCode = 200; res.setHeader('Cache-Control', 'no-store');
+    if (u.searchParams.get('format') !== 'text' && /text\/html/i.test(String(req.headers.accept || ''))) {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.end(statusHtml(head, tone, verdict, sections));
+    }
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    return res.end([`Path of Titans Dinodex Discord bot (${head}). Discord sends its commands here.`, `WHAT TO DO\n${verdict}`]
+      .concat(sections.map(([t, note, lines]) => `${t.toUpperCase()}${note ? ` (${note})` : ''}\n${lines.join('\n')}`)).join('\n\n'));
   }
   if (req.method !== 'POST') { res.statusCode = 405; return res.end(); }
-  const raw = (await bodyCandidates(req)).find(b => verify(req.headers, b));
-  if (!raw) { res.statusCode = 401; return res.end('invalid request signature'); }
+  const via = Buffer.isBuffer(req.rawBody) ? 'web handler' : req.readableEnded ? 'parsed body' : 'stream';
+  const self = req.headers['x-dinodex-self-test'] === '1';
+  const cands = await bodyCandidates(req);
+  let raw = cands.find(b => verify(req.headers, b)), keyFrom = 'DISCORD_PUBLIC_KEY';
+  if (!raw && self) {
+    const k = testKey();
+    if (k) { raw = cands.find(b => verify(req.headers, b, k.pub)); if (raw) keyFrom = 'the self-test key'; }
+  } else if (!raw && req.headers['x-signature-ed25519']) {
+    // not signed with the key in Vercel: try the app's own key from Discord (a forged request fails both)
+    const info = await discordApp(10 * 60 * 1000, 1500);
+    if (info && info.key && info.key.toLowerCase() !== ENV('DISCORD_PUBLIC_KEY').toLowerCase()) {
+      raw = cands.find(b => verify(req.headers, b, info.key));
+      if (raw) keyFrom = "the app's key from Discord";
+    }
+  }
+  if (!raw) {
+    const signed = req.headers['x-signature-ed25519'] && req.headers['x-signature-timestamp'];
+    note({ via, cold, bytes: cands[0] ? cands[0].length : 0, result: signed ? "401: signature didn't match (normal for the fake one Discord sends on purpose)" : '401: no signature' }, self);
+    res.statusCode = 401; return res.end('invalid request signature');
+  }
   let it;
-  try { it = JSON.parse(raw.toString('utf8')); } catch (e) { return send(res, 400, { error: 'bad json' }); }
+  try { it = JSON.parse(raw.toString('utf8')); } catch (e) { note({ via, cold, result: '400: not JSON' }, self); return send(res, 400, { error: 'bad json' }); }
+  if (keyFrom === 'the self-test key' && it.type !== 1) { res.statusCode = 401; return res.end('invalid request signature'); }
+  note({ via, cold, result: it.type === 1 ? `200: Discord's check, answered (signed with ${keyFrom})` : `200: type ${it.type} (signed with ${keyFrom})` }, self);
   if (it.type === 1) return send(res, 200, { type: 1 });   // Discord's PING when the endpoint is saved
   try {
     await L.site(base, false);
@@ -229,4 +377,5 @@ module.exports = handler;
 module.exports.GET = webHandler;
 module.exports.POST = webHandler;
 module.exports.COMMANDS = COMMANDS;
+module.exports._reset = () => { APP.info = null; APP.at = 0; APP.err = ''; RECENT.length = 0; };   // for tests
 module.exports.verify = verify;
