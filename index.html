@@ -1280,6 +1280,11 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
   .seg-thumb { transition: none; }
   :is(.btn, .tog, .chipbtn, .lpill, .tab, a.pill, button.pill, .fight-btn, .f-x, .side-collapse, .cat-x, .map-switch button, .seg button, .nav-links a, .gb-chip button, .pt-chip button, .card, .tile-big, .guide-card, .a-nav a):active { transform: none; }
 }
+/* notes where an ability's text or a value disagrees with Alderon's notes or its own numbers (v14) */
+.ab-note { margin: 8px 0 0; padding: 6px 10px; font-size: 13px; line-height: 1.45; color: var(--ink-2);
+  border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 6px 6px 0; }
+.notice.data-note ul { margin: 4px 0 0; padding-left: 18px; }
+.notice.data-note li + li { margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -1308,7 +1313,7 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
       <p class="hero-tag">Your one-stop shop for everything Path of Titans.</p>
       <p class="lede">Every playable dinosaur with full stats and ability kits, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more. No more wiki-hopping.</p>
       <div class="patch-strip" id="patch-strip">
-        <a class="pill accent patch-link" id="patch-pill" href="https://discord.gg/P6t8FGn" target="_blank" rel="noopener" title="Alderon Games posts hotfix notes in the official Path of Titans Discord"><span class="pl-k">Latest update:</span> <strong id="patch-name">Patch 53835 Hotfix 22</strong> <span class="pl-end"><span id="patch-when">(<span id="patch-date">Nov 29, 2026</span>)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span><span class="sr-only" id="patch-sr"> (opens the official Path of Titans Discord, where Alderon Games posts hotfix notes, in a new tab)</span></a>
+        <a class="pill accent patch-link" id="patch-pill" href="https://discord.gg/P6t8FGn" target="_blank" rel="noopener" title="Alderon Games posts hotfix notes in the official Path of Titans Discord"><span class="pl-k">Latest update:</span> <strong id="patch-name">Patch 53835 Hotfix 27</strong> <span class="pl-end"><span id="patch-when">(<span id="patch-date">Dec 1, 2026</span>)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span><span class="sr-only" id="patch-sr"> (opens the official Path of Titans Discord, where Alderon Games posts hotfix notes, in a new tab)</span></a>
         <span class="pill" id="count-pill">Loading roster</span>
       </div>
     </div>
@@ -1905,7 +1910,7 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
     return `<article class="ab" id="ab-${esc(id)}" data-abid="${esc(id)}" data-abname="${esc(name)}">
       <div class="ab-top"><div class="ab-title">${abIcon(id, name)}<div class="ab-name">${esc(name)}</div></div>
       <div class="ab-meta">${nested ? '' : `<span class="badge slot">${esc(SLOT_LABEL[slot] || slot)}</span>`}${starter}${nested ? '' : costBadge}</div></div>
-      ${desc ? `<div class="ab-desc">${descHTML(desc)}</div>` : ''}
+      ${desc ? `<div class="ab-desc">${descHTML(desc)}</div>` : ''}${abNoteHTML(id, desc, metrics)}
       ${chips ? `<div class="chips">${chips}</div>` : ''}
       ${more}
       ${subHTML}
@@ -1928,6 +1933,7 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
   function renderDetail(c) {
     state.abTab = 'all'; state.abMode = 'all';
     CUR_AB = AB_ICON_MAPS[c.id] || null;
+    CUR_NOTES = DATA_NOTES[c.h] || null;
     const tk = topSpeedKey(c);
     const tile = (label, key, unitOverride) => {
       const r = rankOf(c, key);
@@ -1936,7 +1942,7 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
       return `<div class="tile"><div class="tile-label">${esc(label)}</div><div class="tile-value">${v == null ? '–' : fmtNum(v)}${u ? `<small>${esc(u)}</small>` : ''}</div><div class="tile-rank">${r ? `Rank ${r.rank} of ${r.of}` : '&nbsp;'}</div></div>`;
     };
     const abCount = allAbilities(c).length;
-    const hot = pendingHotfixNotice(c) || (c.hot && c.hot.rows.length ? `<div class="notice"><strong>Live hotfix on official servers</strong>Alderon is running different values than the game files for: ${esc(c.hot.rows.map(hotLabel).join(', '))} (seen ${fmtDate(c.hot.at)}). The matching numbers below may differ in game until the next patch.</div>` : '');
+    const hot = (pendingHotfixNotice(c) || (c.hot && c.hot.rows.length ? `<div class="notice"><strong>Live hotfix on official servers</strong>Alderon is running different values than the game files for: ${esc(c.hot.rows.map(hotLabel).join(', '))} (seen ${fmtDate(c.hot.at)}). The matching numbers below may differ in game until the next patch.</div>` : '')) + dataNotesNotice(c);
     const modInfo = c.mod ? `<div class="panel"><h3>Mod</h3><dl class="kv">
         <dt>Mod</dt><dd>${esc(c.mod.name || '–')}</dd>
         ${c.mod.pack ? `<dt>Pack</dt><dd>${esc(c.mod.pack)}</dd>` : ''}
@@ -2663,6 +2669,49 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
   // Live-hotfix rows are Potservers curve names split at capital letters; keep an acronym apart from the next word
   // ("AOEBarrel Roll Stamina Cost" reads "AOE Barrel Roll Stamina Cost").
   const hotLabel = r => String(r).replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2');
+
+  // ---------- notes where the published data disagrees with itself or with Alderon's patch notes ----------
+  // Potservers mirrors the game files, and a few in-game texts lag behind their own numbers or Alderon's notes. Each note
+  // shows only while its check still matches the data (the ability text still contains `has`, the value is still `metric`,
+  // or the live-hotfix list still names `hot`), so a data refresh that fixes the gap hides it by itself.
+  let CUR_NOTES = null;
+  const DATA_NOTES = {
+    anodontosaurus: [{ ab: 'adrenaline_rush', has: '75%', metric: ['Cooldown Duration Attack Multiplier From', 0.75],
+      text: "Alderon's late-November 2026 balance notes lowered this cooldown reduction to 25%, which matches the 0.75 cooldown multiplier in its values. The text above still says 75%." }],
+    suchomimus: [{ ab: 'water_spout', has: '15%', metric: ['Thirst Percent Cost', 5],
+      text: "Alderon's late-November 2026 balance notes lowered the water cost to 5%, which matches its Thirst Percent Cost value. The text above still says 15%." }],
+    deinocheirus: [{ ab: 'wring_out', metric: ['Wetness Immunity Duration', 120],
+      text: "Alderon's late-November 2026 balance notes raised Suchomimus' Wetness Immunity from 120 to 180 seconds and say the change also affects Deinocheirus, but the published value for Wring Out is still 120 seconds, and its text says 60." }],
+    hatzegopteryx: [{ ab: 'hide_preened_feathers', has: '35%', metric: ['Stamina Cost Multiplier', 75],
+      text: "The text says 35% less stamina, but the Stamina Cost Multiplier is 75%, which means 25% less. Thalassodromeus' Preened Feathers has the same 75% multiplier, and its text says 25%." }],
+    ichtyovenator: [{ ab: 'water_spout', has: '15%', metric: ['Thirst Percent Cost', 5],
+      text: "The text says 15%, but its Thirst Percent Cost value is 5%." }],
+    microraptor: [{ hot: 'Stamina Latch Cost Per Second',
+      text: "Alderon's late-November 2026 balance notes cut Microraptor's stamina cost while latched by 50% (bucking still drains stamina the same). That value isn't among the published numbers on this page." }],
+  };
+  function findAbility(c, id) {
+    const walk = rows => { for (const a of rows || []) { if (a[0] === id) return a; const s = walk(a[7]); if (s) return s; } return null; };
+    return walk(c.ab);
+  }
+  function noteApplies(n, c, a) {
+    if (n.hot) return !!(c && c.hot && c.hot.rows && c.hot.rows.some(r => r === n.hot || hotLabel(r) === n.hot));
+    if (!a) return false;
+    if (n.has && !String(a[5] || '').includes(n.has)) return false;
+    if (n.metric && !(a[6] || []).some(m => m[0] === n.metric[0] && m[1] === n.metric[1])) return false;
+    return true;
+  }
+  function dataNotesNotice(c) {
+    const hits = (DATA_NOTES[c.h] || []).map(n => ({ n, a: n.ab ? findAbility(c, n.ab) : null })).filter(x => noteApplies(x.n, c, x.a));
+    if (!hits.length) return '';
+    const items = hits.map(({ n, a }) => `${a ? `<b>${esc(a[1])}:</b> ` : ''}${esc(n.text)}`);
+    return `<div class="notice data-note"><strong>Notes on these numbers</strong>${items.length > 1 ? `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>` : items[0]}</div>`;
+  }
+  // under the ability itself (only on dinosaur pages, where renderDetail sets CUR_NOTES)
+  function abNoteHTML(id, desc, metrics) {
+    if (!CUR_NOTES) return '';
+    return CUR_NOTES.filter(n => n.ab === id && noteApplies(n, null, [id, '', '', null, 0, desc, metrics, []]))
+      .map(n => `<p class="ab-note">${esc(n.text)}</p>`).join('');
+  }
 
   // ---------- fluid UI: folding panels, sliding switches, instant dinosaur pages ----------
   const GLIDE = 'cubic-bezier(.22, 1, .36, 1)';
@@ -4605,7 +4654,7 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
       slug: 'groups', g: 'life', icon: 'group', title: 'Groups & group slots', kw: 'party herd pack slots leader invite kick promote megapacking solo',
       sum: 'How groups, herds and packs work, and who fits in your group.',
       facts: ["Groups have 10 slots by default", "Dinosaurs cost 1 to 5 slots; younger ones cost less", "Only the leader can invite"],
-      src: [['Official wiki: Player Groups', 'game-mechanics/player-groups'], ['Official wiki: Dinosaur Stats', 'game-mechanics/stats'], ['Official wiki: Quests', 'game-mechanics/quests'], ['Dev blog: First major patch of 2026', 'https://pathoftitans.com/blog/plans-for-first-major-patch-of-2026']],
+      src: [['Official wiki: Player Groups', 'game-mechanics/player-groups'], ['Official wiki: Dinosaur Stats', 'game-mechanics/stats'], ['Official wiki: Quests', 'game-mechanics/quests'], ['Dev blog: First major patch of 2026', 'https://pathoftitans.com/blog/plans-for-first-major-patch-of-2026'], ['Matchmaking Update test notes (official Discord)', 'https://discord.gg/P6t8FGn']],
       body: `
 <h3>Slots</h3>
 <p>A group has 10 slots by default, and community servers can change that. Each dinosaur costs a set number of slots, from 1 for small dinosaurs like [[Deinonychus]] up to 5 for giants like [[Spinosaurus]] or [[Barsboldia]]. Younger dinosaurs cost fewer slots than adults. Every dinosaur page shows its cost.</p>
@@ -4622,7 +4671,7 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
   <li>Calls such as Healing Call, Hustle and Rallying Call only help group members.</li>
   <li>Group chat lets you plan without the whole server reading along.</li>
 </ul>
-<p class="note">Alderon plans matchmaking changes for official servers, including a dedicated solo mode and an option to cut down on megapacking beyond group-slot limits.</p>`,
+<p class="note">Alderon is testing a Matchmaking Update in North America, where you can only group with the players you grouped with in the lobby before starting. It is aiming for a dedicated solo mode and an option to cut down on megapacking beyond group-slot limits. See <a href="/guides/servers">Official &amp; community servers</a>.</p>`,
     },
     {
       slug: 'home-caves', g: 'life', icon: 'cave', title: 'Home caves', kw: 'base cave rooms decorations stone well rested safety hazard trophies invite',
@@ -4875,7 +4924,7 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
       slug: 'servers', g: 'world', icon: 'server', title: 'Official & community servers', kw: 'official community matchmaking region creator mode hosting mods characters per map transfers platforms cross-play switch',
       sum: 'How official servers and matchmaking work, what changes on community servers, and which platforms can play.',
       facts: ["Each official map keeps its own characters", "Community servers can run mods and their own rules", "Change your matchmaking region in Settings, Gameplay"],
-      src: [['Official wiki: Game Servers', 'game-mechanics/game-servers'], ['Official wiki: Matchmaking', 'game-mechanics/matchmaking'], ['Official wiki: Creator Mode', 'game-mechanics/creator-mode'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Nintendo Switch announcement', 'https://pathoftitans.com/blog/nintendo-switch-announcement'], ['Hotfix 22 notes (official Discord)', 'https://discord.gg/P6t8FGn']],
+      src: [['Official wiki: Game Servers', 'game-mechanics/game-servers'], ['Official wiki: Matchmaking', 'game-mechanics/matchmaking'], ['Official wiki: Creator Mode', 'game-mechanics/creator-mode'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Nintendo Switch announcement', 'https://pathoftitans.com/blog/nintendo-switch-announcement'], ['Hotfix 22, 23, 25 and 27 and Matchmaking Update test notes (official Discord)', 'https://discord.gg/P6t8FGn']],
       body: `
 <div class="cards2">
   <div><b>Official servers</b>Run by Alderon Games and reached through Multiplayer, with servers in several regions. No mods and no custom settings. Your characters are shared between official servers, but each map (Panjura, Gondwa, Riparia) has its own characters.</div>
@@ -4886,8 +4935,8 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
 <h3>What's being worked on</h3>
 <ul>
   <li><strong>Character Transfers</strong>, so one dinosaur can play on every official map. In mid-2026 Alderon paused this until its Chat Update ships.</li>
-  <li><strong>A matchmaking update</strong> with a dedicated solo mode and an option to limit megapacking. Alderon is also using Hotfix 22 (Nov 29, 2026, for Windows, Mac and Linux) for limited tests of early versions of a matchmaking lobby system.</li>
-  <li><strong>Performance and a Panjura stress test:</strong> Hotfix 22 brought over 100 optimizations for client and server performance, and Alderon is using it for the stress test on Panjura that it mentioned earlier. Alderon said it may roll the patch back to the previous version if problems come up.</li>
+  <li><strong>The Matchmaking Update</strong>, which Alderon is aiming to give a dedicated solo mode and an option to limit megapacking, is in early testing in North America only. In the test you can only group with the players you grouped with in the lobby before starting; other players don't appear on the player list, chat is turned off, and group markers show from any distance. Alderon calls it an early, unfinished version, suggests it for solo players and groups looking for a fairer fight, and notes that "helping / debuffing anyone on Rhampy or Micro isn't against the rules" there. It isn't on Nintendo Switch yet. Hotfix 22 (Nov 29, 2026) was used for limited tests of early versions of its lobby system; Hotfixes 23, 25 and 27 (the last on Dec 1, 2026) fixed group name tags going missing after death, added name tags in the lobby and a button to copy an invite code, and fixed more name tag bugs.</li>
+  <li><strong>Performance and a Panjura stress test:</strong> Hotfix 22 (Nov 29, 2026) brought over 100 optimizations for client and server performance, and Alderon said it would use it for the stress test on Panjura that it had mentioned earlier. Hotfix 25 added more server performance optimizations, and Hotfix 27 (Dec 1, 2026, for Windows, Mac, Linux, Xbox One and Xbox Series) brought crash fixes and further server performance optimizations.</li>
   <li><strong>Easier self-hosting:</strong> start a single-player game and invite friends straight from your friends list, being tested on several platforms in August 2026.</li>
 </ul>
 <h3>Creator Mode</h3>
