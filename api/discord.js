@@ -46,6 +46,7 @@ function bodyCandidates(req) {
     }
     return out.map(t => Buffer.from(t, 'utf8'));
   };
+  if (Buffer.isBuffer(req.rawBody)) return Promise.resolve([req.rawBody]);   // from the web handler below: the exact bytes
   if (req.readableEnded) return Promise.resolve(parsed());
   return new Promise(resolve => {
     const chunks = [];
@@ -143,7 +144,7 @@ async function fightEmbed(base, data) {
     footer: { text: 'On paper: body hits, all attacks; bleed damage, buffs and skill not counted' } }] };
 }
 
-module.exports = async (req, res) => {
+const handler = async (req, res) => {
   const base = L.selfBase(req);
   if (req.method === 'GET') {
     const u = new URL(req.url, 'http://x');
@@ -204,5 +205,28 @@ module.exports = async (req, res) => {
     return send(res, 200, { type: 4, data: { content: 'Something went wrong reading the data. Try again in a moment.', flags: 64 } });
   }
 };
+// On Vercel a module that exports GET or POST runs as a web handler: it gets a standard Request whose body nothing
+// has read yet, so the signature is checked against the exact bytes Discord sent. (With the classic (req, res)
+// export, Vercel's helpers read and parse the body first, and the bytes are gone.) The (req, res) handler is
+// still the default export for local tests and other hosts.
+async function webHandler(request) {
+  const u = new URL(request.url);
+  const headers = {};
+  request.headers.forEach((v, k) => { headers[k.toLowerCase()] = v; });
+  if (!headers.host) headers.host = u.host;
+  const rawBody = request.method === 'POST' ? Buffer.from(await request.arrayBuffer()) : null;
+  const req = { method: request.method, url: u.pathname + u.search, headers, rawBody };
+  return new Promise(resolve => {
+    const res = {
+      statusCode: 200, h: {},
+      setHeader(k, v) { this.h[k] = String(v); },
+      end(b) { resolve(new Response(b == null || b === '' ? null : b, { status: this.statusCode, headers: this.h })); },
+    };
+    handler(req, res).catch(e => { console.error(e); resolve(new Response('Something went wrong.', { status: 500 })); });
+  });
+}
+module.exports = handler;
+module.exports.GET = webHandler;
+module.exports.POST = webHandler;
 module.exports.COMMANDS = COMMANDS;
 module.exports.verify = verify;
