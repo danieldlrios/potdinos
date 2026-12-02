@@ -1540,7 +1540,7 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
 .map-tools button[aria-pressed="true"] { background: #f2c14e; color: #1b1407; border-color: #f2c14e; }
 #map-canvas.measuring { cursor: crosshair; }
 .map-measure { position: absolute; left: 12px; bottom: 12px; z-index: 4; width: min(320px, calc(100% - 76px)); max-height: calc(100% - 90px); overflow: auto;
-  padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--surface) 96%, transparent); color: var(--ink); border: 1px solid var(--line);
+  padding: 12px 14px; border-radius: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line);
   box-shadow: 0 12px 34px rgba(0, 0, 0, .28); font-size: 13.5px; }
 .map-measure > b { display: block; font-size: 17px; padding-right: 28px; }
 .map-measure > b small { font-size: 12px; font-weight: 500; color: var(--ink-2); }
@@ -3204,12 +3204,43 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
     clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2400);
   }
   function legacyCopy(text) {
+    const prev = document.activeElement;
     const ta = document.createElement('textarea');
     ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.focus(); ta.select();
     try { ta.setSelectionRange(0, text.length); } catch (e) { /* older browsers */ }
     let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    ta.remove(); return ok;
+    ta.remove();
+    if (prev && prev !== document.body && prev.isConnected && prev.focus) prev.focus({ preventScroll: true });
+    return ok;
+  }
+  // Keyboard or touch? Pages that redraw a menu or text field put focus back on it only for keyboard users:
+  // focusing one from a script opens its picker or the on-screen keyboard again on phones and tablets.
+  let lastKeyAt = -1e9;
+  document.addEventListener('keydown', e => { if (!e.metaKey && !e.ctrlKey) lastKeyAt = performance.now(); }, true);
+  const INPUT_KB = () => performance.now() - lastKeyAt < 2000;
+  const isField = el => el && (el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || el.isContentEditable
+    || (el.tagName === 'INPUT' && !/^(button|submit|reset|checkbox|radio|range|color|file|image|hidden)$/i.test(el.type)));
+  function focusSafely(el) {
+    if (!el || (isField(el) && !INPUT_KB())) return;
+    el.focus({ preventScroll: true });
+  }
+  // Text fields that a panel opens with: focused for mouse and keyboard users, left alone on touch screens,
+  // where focusing one pops the on-screen keyboard up over the panel that was just opened.
+  const TOUCH_FIRST = window.matchMedia ? window.matchMedia('(pointer: coarse)') : { matches: false };
+  function focusField(el, fallback) {
+    if (TOUCH_FIRST.matches && !INPUT_KB()) { if (fallback) fallback.focus({ preventScroll: true }); return; }
+    if (el) el.focus({ preventScroll: true });
+  }
+  // A control that redraws its whole page (a menu that changes the address, Shuffle, Random) asks for focus to come
+  // back to its new copy once the page is drawn again, so keyboard users keep their place.
+  const REFOCUS = { view: '', sel: '', until: 0 };
+  function refocusAfter(view, sel) { REFOCUS.view = view; REFOCUS.sel = sel; REFOCUS.until = performance.now() + 5000; }
+  function takeRefocus(view) {
+    if (!REFOCUS.sel || REFOCUS.view !== view) return;
+    const sel = REFOCUS.sel; REFOCUS.sel = '';
+    if (performance.now() > REFOCUS.until) return;
+    focusSafely($(view + ' ' + sel));
   }
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true, () => legacyCopy(text));
@@ -4038,7 +4069,10 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
       } else el.innerHTML = `<div><div class="spin"></div><span>${esc(msg)}</span></div>`;
     }
     function renderSwitch() {
-      $('#map-switch').innerHTML = MAP_IDS.map(id => `<button type="button" data-map="${id}" aria-pressed="${id === curId}" title="${MAP_INFO[id].name}: ${MAP_INFO[id].sub}"><span class="th" style="background-image:url('${PS.img(id, 400, 'jpeg')}')"></span><span class="nm">${MAP_INFO[id].name}</span></button>`).join('');
+      // after the first drawing only the pressed state changes, so the tapped button keeps focus and the thumb glides
+      const sw = $('#map-switch'), btns = sw.querySelectorAll('button[data-map]');
+      if (btns.length === MAP_IDS.length) { btns.forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-map') === curId))); return; }
+      sw.innerHTML = MAP_IDS.map(id => `<button type="button" data-map="${id}" aria-pressed="${id === curId}" title="${MAP_INFO[id].name}: ${MAP_INFO[id].sub}"><span class="th" style="background-image:url('${PS.img(id, 400, 'jpeg')}')"></span><span class="nm">${MAP_INFO[id].name}</span></button>`).join('');
     }
     function load(id, retry) {
       const tok = ++loadTok;
@@ -4216,8 +4250,9 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
         const next = tabs[(tabs.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
         next.focus(); setTab(next.getAttribute('data-tab'));
       });
-      $('#side-open').addEventListener('click', () => { setSide(true); setTimeout(() => $('#map-q').focus({ preventScroll: true }), 420); });
-      $('#map-fab').addEventListener('click', () => { shell.classList.add('sheet-open'); setTimeout(() => $('#map-q').focus({ preventScroll: true }), 350); });
+      $('#side-open').addEventListener('click', () => { setSide(true); setTimeout(() => focusField($('#map-q'), $('#side-collapse')), 420); });
+      // on phones the sheet opens without popping up the keyboard; tap the search box to type
+      $('#map-fab').addEventListener('click', () => { shell.classList.add('sheet-open'); setTimeout(() => focusField($('#map-q'), $('#sheet-close')), 350); });
       $('#sheet-close').addEventListener('click', () => shell.classList.remove('sheet-open'));
       const q = $('#map-q');
       let t, cursor = -1;
@@ -4835,7 +4870,7 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
       if (!isFinite(plan.T) || d <= plan.fast * plan.T) return d / plan.fast;
       return plan.T + (d - plan.fast * plan.T) / plan.sus;
     }
-    function renderMeasure() {
+    function renderMeasure(keepMenu) {
       const box = $('#map-measure');
       if (!box) return;
       const close = '<button type="button" class="mm-x" data-mm="close" aria-label="Stop measuring">&times;</button>';
@@ -4862,12 +4897,16 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
         if (pw) t('Sprint swimming', tripTime(m, pw), isFinite(pw.T) && m > pw.fast * pw.T ? `stamina runs out after ${secTxt(pw.T)}` : '');
       }
       if (u.fly > 0) t('Flying', m / u.fly);
+      const out = rows.length && m != null ? `<dl>${rows.join('')}</dl>` : '<p>No speed numbers for this dinosaur.</p>';
+      // choosing another dinosaur only redraws the times, so its menu isn't replaced while in use
+      const slot = box.querySelector('.mm-out');
+      if (keepMenu && slot && box.querySelector('[data-mm="dino"]')) { slot.innerHTML = out; return; }
       box.innerHTML = `${close}<b>${m == null ? 'Distance unknown' : `${fmtNum(Math.round(m))} m`} <small>in a straight line</small></b>
         <label class="mm-d"><span>Travel time for</span><select class="sel" data-mm="dino">${sortedScope().map(o => `<option value="${esc(o.h)}"${o.h === c.h ? ' selected' : ''}>${esc(o.n)}</option>`).join('')}</select></label>
-        ${rows.length && m != null ? `<dl>${rows.join('')}</dl>` : '<p>No speed numbers for this dinosaur.</p>'}
+        <div class="mm-out">${out}</div>
         <p class="mm-n">Adult speeds on flat ground; hills, water and detours add time. Tap again to start a new line.</p>`;
       box.querySelector('[data-mm="close"]').addEventListener('click', () => setMeasure(false));
-      box.querySelector('[data-mm="dino"]').addEventListener('change', e => { store.set('measDino', e.target.value); renderMeasure(); });
+      box.querySelector('[data-mm="dino"]').addEventListener('change', e => { store.set('measDino', e.target.value); renderMeasure(true); });
     }
     function drawMeasure() {
       if (!meas.on || !meas.a) return;
@@ -5937,7 +5976,7 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
   const MU_MAX = 4;
   const FIGHT_IC = '<svg class="fight-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M11.5 16.5l5-5M15 15l4.5 4.5M20 4L10 14M7.5 11.5l5 5M9 15l-4.5 4.5"/></svg>';
   // chosen attacks, growth stages, group sizes and growth curves per dinosaur (kept for this visit), and the matchup on screen
-  const MU = { atk: {}, stage: {}, count: {}, curves: {}, memo: {}, res: [], F: [], wired: false, gap: 25 };
+  const MU = { atk: {}, build: {}, stage: {}, count: {}, curves: {}, memo: {}, res: [], F: [], wired: false, gap: 25 };
   state.pick = { on: false, list: [] };
 
   // Short names for narrow phone columns only; full names are used everywhere else.
@@ -6152,9 +6191,10 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
   // ---------- the matchup page ----------
   // URL: /matchup/<you>/<b>[/<c>/<d>][?g=<stage per dinosaur>&n=<how many of each>]  (stages 1-5 = Hatchling..Adult)
   const STAGE_SHORT = ['Hatchling', 'Juvenile', 'Adolescent', 'Sub-Adult', 'Adult'];
+  // 'all', one attack id, or the build from the build planner (kept in MU.build so the menu can switch back to it)
   const modeOf = c => {
     const m = MU.atk[c.h];
-    if (Array.isArray(m)) return m;
+    if (m === 'build') return Array.isArray(MU.build[c.h]) && MU.build[c.h].length ? MU.build[c.h] : 'all';
     if (!m || m === 'all') return 'all';
     return attackOptions(c).some(o => o.id === m) ? m : 'all';
   };
@@ -6169,8 +6209,8 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
     const g = list.map(stageOf), n = list.map(countOf), q = [];
     if (g.some(x => x !== 5)) q.push('g=' + g.join(','));
     if (n.some(x => x !== 1)) q.push('n=' + n.join(','));
-    const bf = list.find(c => Array.isArray(MU.atk[c.h]));
-    if (bf) q.push('b=' + bf.h + ':' + MU.atk[bf.h].map(encodeURIComponent).join(','));
+    const bf = list.find(c => Array.isArray(modeOf(c)));
+    if (bf) q.push('b=' + bf.h + ':' + MU.build[bf.h].map(encodeURIComponent).join(','));
     return q.length ? '?' + q.join('&') : '';
   }
   function muPath(list) { return '/matchup/' + list.map(c => c.h).join('/') + muQuery(list); }
@@ -6178,11 +6218,11 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
     const p = new URLSearchParams(location.search);
     const g = (p.get('g') || '').split(','), n = (p.get('n') || '').split(',');
     // a build from the build planner: b=<dinosaur>:<ability ids>
-    for (const c of list) if (Array.isArray(MU.atk[c.h])) delete MU.atk[c.h];
+    for (const c of list) if (MU.atk[c.h] === 'build') delete MU.atk[c.h];
     const bp = p.get('b');
     if (bp) {
       const i = bp.indexOf(':'), bh = i > 0 ? bp.slice(0, i) : list[0].h, ids = (i > 0 ? bp.slice(i + 1) : bp).split(',').filter(Boolean);
-      if (list.some(c => c.h === bh) && ids.length) MU.atk[bh] = ids;
+      if (list.some(c => c.h === bh) && ids.length) { MU.build[bh] = ids; MU.atk[bh] = 'build'; }
     }
     list.forEach((c, i) => {
       const gi = parseInt(g[i], 10), ni = parseInt(n[i], 10);
@@ -6222,6 +6262,12 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
     if (c.st.trot_speed != null) st.trot_speed = u.trot * 3.6;
     if (c.st.sprint_stamina_cost != null) st.sprint_stamina_cost = u.sprintCost;
     return Object.assign({}, c, { st });
+  }
+  // the note under a fighter's growth menu while its growth numbers load, or when they can't be used
+  function stageNote(c) {
+    if (stageOf(c) >= 5) return '';
+    const why = unitOf(c).why;
+    return why === 'loading' ? 'Loading growth numbers…' : why === 'error' || why === 'none' ? 'Growth numbers unavailable; adult numbers shown' : '';
   }
   const stageWord = c => (stageOf(c) < 5 ? STAGE_SHORT[stageOf(c) - 1] + ' ' : '');
   const whoTxt = (c, n) => (n > 1 ? `${n} × ` : '') + stageWord(c) + c.n;
@@ -6315,6 +6361,7 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
     applyIcons(view);
     wireMatchup(view, F);
     paintAbilityIcons(view, F);
+    takeRefocus('#matchup-view');
   }
 
   function fightersHTML(F) {
@@ -6322,13 +6369,13 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
     const pop = MU.pop; MU.pop = null;
     const cards = F.map((c, i) => {
       const opts = attackOptions(c), cur = modeOf(c), g = stageOf(c), n = countOf(c);
+      const hasBuild = Array.isArray(MU.build[c.h]) && MU.build[c.h].length;
       const sel = opts.length
-        ? `<select class="sel" data-atk="${esc(c.h)}" aria-label="${esc(c.n)} attacks">${Array.isArray(cur) ? '<option value="build" selected>Your build</option>' : ''}<option value="all"${cur === 'all' ? ' selected' : ''}>All attacks</option>${opts.map(o => `<option value="${esc(o.id)}"${o.id === cur ? ' selected' : ''}>Only ${esc(attackLabel(o))}</option>`).join('')}</select>`
+        ? `<select class="sel" data-atk="${esc(c.h)}" aria-label="${esc(c.n)} attacks">${hasBuild ? `<option value="build"${Array.isArray(cur) ? ' selected' : ''}>Your build</option>` : ''}<option value="all"${cur === 'all' ? ' selected' : ''}>All attacks</option>${opts.map(o => `<option value="${esc(o.id)}"${o.id === cur ? ' selected' : ''}>Only ${esc(attackLabel(o))}</option>`).join('')}</select>`
         : '<span class="note" style="margin:0">No damaging attacks listed</span>';
-      const u = unitOf(c);
-      const stNote = g < 5 && u.why === 'loading' ? '<span class="f-note">Loading growth numbers…</span>'
-        : g < 5 && (u.why === 'error' || u.why === 'none') ? '<span class="f-note">Growth numbers unavailable; adult numbers shown</span>' : '';
-      return `<div class="fighter${i === 0 ? ' you' : ''}${pop === c.h && !REDUCED ? ' pop' : ''}" style="--tone:${toneFor(c)}">
+      const note = stageNote(c);
+      const stNote = note ? `<span class="f-note">${note}</span>` : '';
+      return `<div class="fighter${i === 0 ? ' you' : ''}${pop === c.h && !REDUCED ? ' pop' : ''}" data-fh="${esc(c.h)}" style="--tone:${toneFor(c)}">
         <button type="button" class="f-main" data-you="${esc(c.h)}" aria-pressed="${i === 0}" ${i === 0 ? 'aria-label="You are playing ' + esc(c.n) + '"' : 'aria-label="Play as ' + esc(c.n) + '"'}>
           ${monoSpan(c)}
           <span class="f-tx"><span class="f-name${c.n.length > 16 ? ' xlong' : c.n.length > 12 ? ' long' : ''}">${esc(c.n)}</span>
@@ -6542,9 +6589,9 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
     }).join('') + (Y ? `<p class="note">Attack rows show base numbers before weight and armor; Head-to-head shows what actually lands. Speeds follow the unit switch above.${young ? ' At younger growth stages, health, combat weight, armor, speeds and stamina are scaled; other rows show adult values.' : ''}</p>` : '');
   }
 
+  // focus a control after a redraw; menus get it back only when the keyboard is in use (see focusSafely)
   function refocus(sel) {
-    const el = $('#matchup-view ' + sel);
-    if (el) el.focus({ preventScroll: true });
+    focusSafely($('#matchup-view ' + sel));
   }
   // a random fight between two official dinosaurs that can meet
   function randomFight() {
@@ -6573,6 +6620,7 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
       const [a, b] = randomFight();
       if (!a || !b) return;
       MU.stage[a.h] = MU.stage[b.h] = 5; MU.count[a.h] = MU.count[b.h] = 1;
+      refocusAfter('#matchup-view', '[data-mu="random"]');
       navigate(muPath([a, b]));
     });
     if (!MU.wired) {
@@ -6586,68 +6634,91 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
           if (!state.byHash[h]) return;
           MU.count[h] = Math.max(1, Math.min(10, +n || 1));
           history.replaceState(history.state, '', muPath(MU.F));
-          refreshMatchup(MU.F, true);
+          const idx = Array.from(view.querySelectorAll('.h2h')).indexOf(p.closest('.h2h'));
+          refreshMatchup(MU.F);
+          // the button is redrawn with its card: give focus to the same card's verdict, or the group stepper
+          const card = view.querySelectorAll('.h2h')[idx];
+          const back = (card && card.querySelector('[data-play]')) || view.querySelector(`[data-cnt="${CSS.escape(h)}"]:not([disabled])`);
+          if (back) back.focus({ preventScroll: true });
         }
       });
     }
   }
   // Re-draw the parts that depend on attacks, stages, group sizes or units, keeping the page where it is.
-  function refreshMatchup(F, cards) {
+  // The fighter cards are updated in place, never redrawn: replacing the menu someone just used closes it, and on
+  // iPhones focusing the new copy opened its picker a second time.
+  function refreshMatchup(F) {
     MU.memo = {}; MU.res = [];
     const grid = $('#mu-h2h-grid'), st = $('#mu-stats'), view = $('#matchup-view');
-    if (cards) {
-      const fx = view.querySelector('.mu-fighters'), ae = document.activeElement;
-      const keep = ae && ae.matches && ae.matches('.mu-fighters [data-stage], .mu-fighters [data-atk]') ? (ae.getAttribute('data-stage') ? `[data-stage="${ae.getAttribute('data-stage')}"]` : `[data-atk="${ae.getAttribute('data-atk')}"]`) : null;
-      if (fx) { fx.innerHTML = fightersHTML(F); wireMatchupCards(view, F); }
-      if (keep) refocus(keep);
-    }
+    syncFighterCards(F);
     if (grid) grid.innerHTML = F.slice(1).map((O, i) => h2hHTML(F[0], O, i)).join('');
     if (st) st.innerHTML = statsHTML(F);
     applyIcons(view);
     paintAbilityIcons(view, F);
   }
-  // the fighter cards' own controls, after the cards are redrawn
+  function syncFighterCards(F) {
+    const box = $('#matchup-view .mu-fighters');
+    if (!box) return;
+    for (const c of F) {
+      const card = box.querySelector(`.fighter[data-fh="${CSS.escape(c.h)}"]`);
+      if (!card) continue;
+      const g = String(stageOf(c)), n = countOf(c), cur = modeOf(c), want = Array.isArray(cur) ? 'build' : cur;
+      const sg = card.querySelector('[data-stage]');
+      if (sg && sg.value !== g) sg.value = g;
+      const at = card.querySelector('[data-atk]');
+      if (at && at.value !== want && Array.from(at.options).some(o => o.value === want)) at.value = want;
+      const out = card.querySelector('.stepper output');
+      if (out && out.textContent !== String(n)) out.textContent = String(n);
+      card.querySelectorAll('[data-cnt]').forEach(b => { const off = +b.getAttribute('data-d') < 0 ? n <= 1 : n >= 10; if (b.disabled !== off) b.disabled = off; });
+      const note = stageNote(c);
+      let el = card.querySelector('.f-note');
+      if (note) {
+        if (!el) { el = document.createElement('span'); el.className = 'f-note'; card.querySelector('.f-row').after(el); }
+        if (el.textContent !== note) el.textContent = note;
+      } else if (el) el.remove();
+    }
+  }
+  // the fighter cards' own controls (wired once per drawing of the page)
   function wireMatchupCards(view, F) {
     const list = F.map(c => c.h);
     view.querySelectorAll('.mu-fighters [data-you]').forEach(b => b.addEventListener('click', () => {
       const h = b.getAttribute('data-you');
       if (h === list[0]) return;
       MU.pop = h;
+      refocusAfter('#matchup-view', `[data-you="${h}"]`);
       navigate(muPath([state.byHash[h], ...F.filter(c => c.h !== h)]), true);
-      refocus(`[data-you="${h}"]`);
     }));
     view.querySelectorAll('.mu-fighters [data-rm]').forEach(b => b.addEventListener('click', () => {
       const h = b.getAttribute('data-rm');
       const rest = F.filter(c => c.h !== h);
+      refocusAfter('#matchup-view', rest.length < MU_MAX && INPUT_KB() ? '[data-add]' : '[data-you]');
       navigate(muPath(rest), true);
-      refocus(rest.length < MU_MAX ? '[data-add]' : '[data-you]');
     }));
     const add = view.querySelector('.mu-fighters [data-add]');
     if (add) add.addEventListener('change', () => {
       const c = add.value && state.byHash[add.value];
       if (!c) return;
       MU.pop = c.h; MU.stage[c.h] = 5; MU.count[c.h] = 1;
+      refocusAfter('#matchup-view', F.length + 1 < MU_MAX && INPUT_KB() ? '[data-add]' : `[data-you="${c.h}"]`);
       navigate(muPath([...F, c]), true);
-      refocus(F.length + 1 < MU_MAX ? '[data-add]' : `[data-you="${c.h}"]`);
     });
     view.querySelectorAll('.mu-fighters [data-atk]').forEach(s => s.addEventListener('change', () => {
-      if (s.value === 'build') return;
       MU.atk[s.getAttribute('data-atk')] = s.value;
       history.replaceState(history.state, '', muPath(F));
-      refreshMatchup(F, true);
+      refreshMatchup(F);
     }));
     view.querySelectorAll('.mu-fighters [data-stage]').forEach(s => s.addEventListener('change', () => {
       MU.stage[s.getAttribute('data-stage')] = +s.value || 5;
       history.replaceState(history.state, '', muPath(F));
-      refreshMatchup(F, true);
+      refreshMatchup(F);
     }));
     view.querySelectorAll('.mu-fighters [data-cnt]').forEach(b => b.addEventListener('click', () => {
       const h = b.getAttribute('data-cnt'), d = b.getAttribute('data-d');
       MU.count[h] = Math.max(1, Math.min(10, countOf(state.byHash[h]) + (+d)));
       history.replaceState(history.state, '', muPath(F));
-      refreshMatchup(F, true);
-      const again = $(`#matchup-view [data-cnt="${h}"][data-d="${d}"]`);
-      if (again && !again.disabled) again.focus({ preventScroll: true }); else refocus(`[data-cnt="${h}"]:not([disabled])`);
+      refreshMatchup(F);
+      // at 1 or 10 this button turns off, so focus moves to the other one
+      if (b.disabled) refocus(`[data-cnt="${h}"]:not([disabled])`);
     }));
   }
   // In-game ability icons next to the attack names (from Potservers, like on dinosaur pages).
@@ -6828,18 +6899,20 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
       const h = s.value;
       if (!h) { if (i < L.length) L.splice(i, 1); }
       else { const j = L.indexOf(h); if (j >= 0) L.splice(j, 1); if (i < L.length) L[i] = h; else L.push(h); }
+      refocusAfter('#tourney-view', `[data-slot="${i}"]`);
       navigate(tourPath(tourList(L)), true);
     }));
     const on = (k, f, ev) => { const b = view.querySelector(`[data-t="${k}"]`); if (b) b.addEventListener(ev || 'click', f); };
     on('size', e => {
       TOUR.size = +e.target.value || 8;
+      refocusAfter('#tourney-view', '[data-t="size"]');
       if (F.length > TOUR.size) navigate(tourPath(F.slice(0, TOUR.size)), true);
       else renderTournament(F);
     }, 'change');
-    on('random', () => navigate(tourPath(randomField(TOUR.size))));
-    on('shuffle', () => { const L = F.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } navigate(tourPath(L), true); });
+    on('random', () => { refocusAfter('#tourney-view', '[data-t="random"]'); navigate(tourPath(randomField(TOUR.size))); });
+    on('shuffle', () => { const L = F.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } refocusAfter('#tourney-view', '[data-t="shuffle"]'); navigate(tourPath(L), true); });
     on('copy', () => copyText(ORIGIN + tourPath(F)).then(ok => toast(ok ? 'Link copied. Share this tournament anywhere.' : 'Could not copy. Copy the address bar instead.')));
-    on('all', () => { TOUR.reveal = total + 1; renderTournament(F); });
+    on('all', () => { TOUR.reveal = total + 1; refocusAfter('#tourney-view', '[data-t="replay"]'); renderTournament(F); });
     on('replay', () => { TOUR.reveal = 0; renderTournament(F); const b = view.querySelector('[data-t="play"]'); if (b) b.click(); });
     on('play', () => {
       TOUR.reveal = Math.min(total + 1, TOUR.reveal + 1);
@@ -6848,6 +6921,7 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
       const nb = view.querySelector('[data-t="play"]') || view.querySelector('[data-t="replay"]');
       if (nb) nb.focus({ preventScroll: true });
     });
+    takeRefocus('#tourney-view');
   }
 
   // ---------- matchups on dinosaur pages: who it beats one on one ----------
@@ -6985,19 +7059,21 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
         <p class="note">Highlighted values are the best in their row. Best values counts the rows where a dinosaur has the top number, so it ignores how much each stat matters in a real fight.</p>
         <p class="note"><a class="mat-link" href="/matchup/${fightLink}">See who wins and how many hits it takes in a fight matchup${n > MU_MAX ? ` (the first ${MU_MAX})` : ''} →</a></p>
       </div>`;
-    const go = L => navigate('/compare/' + L.join('/'), true);
+    const go = (L, sel) => { refocusAfter('#compare-view', sel); navigate('/compare/' + L.join('/'), true); };
     view.querySelectorAll('[data-cmp]').forEach(s => s.addEventListener('change', () => {
       const L = F.map(c => c.h), i = +s.getAttribute('data-cmp');
       const j = L.indexOf(s.value);
       if (j >= 0 && j !== i) L[j] = L[i];   // picking one already on the page swaps the two
       L[i] = s.value;
-      go(L);
+      go(L, `[data-cmp="${i}"]`);
     }));
     view.querySelectorAll('[data-cmp-rm]').forEach(b => b.addEventListener('click', () => {
-      const L = F.map(c => c.h); L.splice(+b.getAttribute('data-cmp-rm'), 1); go(L);
+      const L = F.map(c => c.h), i = +b.getAttribute('data-cmp-rm'); L.splice(i, 1);
+      go(L, L.length > 2 ? `[data-cmp-rm="${Math.min(i, L.length - 1)}"]` : `[data-cmp="${Math.min(i, L.length - 1)}"]`);
     }));
     const ad = view.querySelector('[data-cmp-add]');
-    if (ad) ad.addEventListener('change', () => { if (ad.value) go(F.map(c => c.h).concat(ad.value)); });
+    if (ad) ad.addEventListener('change', () => { if (ad.value) go(F.map(c => c.h).concat(ad.value), F.length + 1 < CMP_MAX ? '[data-cmp-add]' : `[data-cmp="${F.length}"]`); });
+    takeRefocus('#compare-view');
   }
   // ================= Tools: hub, patch history, build planner, records, ability finder, "which dinosaur" quiz =================
   const TOOL_PAGES = { tools: 1, 'patch-history': 1, build: 1, records: 1, abilities: 1, quiz: 1 };
@@ -7305,8 +7381,9 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
       let html = cats.map(([t, g, u, k]) => list(t, g, u, k)).join('');
       $('.rec-grid', view).innerHTML = html + '<p class="note rec-wait">Working out hardest hits and damage per second…</p>';
       applyIcons(view);
+      const seq = REC.seq = (REC.seq || 0) + 1;
       abilityRows(REC.mods).then(rows => {
-        if (token !== state.navToken) return;
+        if (token !== state.navToken || seq !== REC.seq) return;
         const recs = pool.map(c => recordFrom(c, rows));
         const hit = new Map(), dps = new Map();
         for (const r of recs) {
@@ -7326,7 +7403,9 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
     };
     draw();
     $('#rec-mods', view).addEventListener('change', e => { REC.mods = e.target.checked; draw(); });
-    view.addEventListener('click', e => {
+    // on the grid, which is new with each visit: a listener on the page itself piled up with every visit,
+    // and two or more of them toggled "Show all" back and forth on one tap
+    $('.rec-grid', view).addEventListener('click', e => {
       const b = e.target.closest('.rec-more'); if (!b) return;
       const sec = b.closest('.rec'), all = sec.classList.toggle('all');
       b.setAttribute('aria-expanded', String(all));
