@@ -4,7 +4,7 @@ const Fight = require('./_fight.js');
 
 const NAME = 'Path of Titans Dinodex';
 const ORIGIN = 'https://potdinos.com';
-const mem = { at: 0, html: null, index: null, version: null, c: new Map(), icons: null, iconsAt: 0, curves: new Map() };
+const mem = { at: 0, html: null, index: null, version: null, c: new Map(), icons: null, iconsAt: 0, curves: new Map(), mods: null, modsAt: 0 };
 
 // Where the functions read the site's own files: always the real site (PREVIEW_BASE overrides it for local tests).
 // Never taken from the request's Host or X-Forwarded-Host header: a visitor could fake those to make a function load
@@ -29,6 +29,18 @@ async function site(base, withHtml) {
   return mem;
 }
 const byH = h => mem.index && mem.index.find(e => e.h === h);
+// mod packs: the same addresses as the site (/mods/<slug>, see dx/mods.js) and mods.json ({ h: [author, mod ID] })
+const modSlug = t => String(t || '').toLowerCase().replace(/&/g, ' and ').replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+// the ability finder's files: abilities.json (official) and abilities-mods.json, kept like index.json
+async function abilities(base, modded) {
+  const k = modded ? 'abMod' : 'abOff';
+  if (!mem[k] || Date.now() - mem[k + 'At'] > 5 * 60e3) { mem[k] = await getJSON(base + '/data/' + (modded ? 'abilities-mods' : 'abilities') + '.json', 6000); mem[k + 'At'] = Date.now(); }
+  return mem[k];
+}
+async function mods(base) {
+  if (!mem.mods || Date.now() - mem.modsAt > 5 * 60e3) { mem.mods = await getJSON(base + '/data/mods.json'); mem.modsAt = Date.now(); }
+  return mem.mods;
+}
 // a dinosaur's full data file, merged with its index entry (like the site does)
 function full(base, h) {
   if (!mem.c.has(h)) mem.c.set(h, getJSON(`${base}/data/c/${h}.json`).then(d => Object.assign({}, byH(h), d, { n: byH(h).n })).catch(e => { mem.c.delete(h); throw e; }));
@@ -135,4 +147,4 @@ function bracket(F) {
   return cur[0];
 }
 
-module.exports = { Fight, NAME, ORIGIN, mem, selfBase, getText, getJSON, site, byH, full, icons, curves, esc, fmtNum, pct, secs, HAB, dietName, STAGES, and, topSpeed, gameSpeed, abilityCount, dinoDesc, fighter, who, verdict, bracket };
+module.exports = { Fight, NAME, ORIGIN, mem, selfBase, getText, getJSON, site, byH, modSlug, mods, abilities, full, icons, curves, esc, fmtNum, pct, secs, HAB, dietName, STAGES, and, topSpeed, gameSpeed, abilityCount, dinoDesc, fighter, who, verdict, bracket };

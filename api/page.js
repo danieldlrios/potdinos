@@ -109,8 +109,27 @@ async function metaFor(base, path, q) {
     if (!m) return null;
     return { title: `${m.name} interactive map · ${NAME}`, desc: m.desc, path: '/maps/' + id };
   }
+  if (top === 'mods' && seg[1]) {
+    const members = (S.index || []).filter(e => e.mod && L.modSlug(e.mod.pack || e.mod.name) === seg[1]).sort((a, b) => a.n.localeCompare(b.n));
+    if (!members.length) return null;
+    const m0 = members[0].mod, one = !m0.pack, name = m0.pack || m0.name;
+    let au = [];
+    try {
+      const M = await L.mods(base), n = new Map();
+      for (const e of members) { const a = M && M[e.h] && M[e.h][0]; if (a) n.set(a, (n.get(a) || 0) + 1); }
+      au = [...n.keys()].sort((a, b) => n.get(b) - n.get(a) || a.localeCompare(b));
+    } catch (e) { /* the authors are an extra */ }
+    const names = members.map(e => e.n);
+    const list = names.length > 8 ? `${names.slice(0, 8).join(', ')} and ${names.length - 8} more` : L.and(names);
+    const desc = one ? `${name}: a Path of Titans mod${au.length ? ' by ' + L.and(au) : ''} that adds ${names[0]}. Stats, abilities and the mod version its numbers come from.`
+      : `${name}: a Path of Titans mod pack${au.length ? ' by ' + L.and(au) : ''} with ${names.length} dinosaurs: ${list}. Stats, abilities and the mod version for each.`;
+    return {
+      title: `${name} ${one ? 'mod' : 'mod pack'} · ${NAME}`, desc, path: '/mods/' + seg[1], image: await iconOf(members[0]), imageAlt: `${members[0].n} in-game icon`,
+      summary: `<p>${esc(desc)}</p><p>${members.map(e => `<a href="/dinosaurs/${esc(e.h)}">${esc(e.n)}</a> (${esc(e.mod.name || '')}, mod version ${esc(e.mod.v)})`).join(' · ')}</p>`,
+    };
+  }
   if (SITE.pages[top] && !seg[1]) {
-    const t = { tools: 'Tools', 'patch-history': 'Patch history', records: 'Records', abilities: 'Ability finder', quiz: 'Which dinosaur should I play?', credits: 'Credits & legal', contact: 'Contact' }[top] || top;
+    const t = { tools: 'Tools', 'patch-history': 'Patch history', records: 'Records', abilities: 'Ability finder', mods: 'Mod packs', quiz: 'Which dinosaur should I play?', credits: 'Credits & legal', contact: 'Contact' }[top] || top;
     return { title: `${t} · ${NAME}`, desc: SITE.pages[top], path: '/' + top };
   }
   return null;
