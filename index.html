@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-B3mk/1jDS9TIZcZCLfmgRMGlJDcrHP/5FcaqnwgfGkA=' 'sha256-eqbxEcBCMVRNbf+2xfGva4XlnNzkJ/3w+Zx7g7F6TTw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaurs, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -2757,10 +2758,20 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
       IMG_OK.add(img.getAttribute('src')); IMG_OK.add(img.src);
     } catch (e) { /* element gone */ }
   };
+  // The page's security policy lets no inline event handler run, so images written as HTML carry data-dxok and get
+  // their load and error handling from these two listeners (load and error don't bubble, so they listen on the way down).
+  document.addEventListener('load', e => {
+    const im = e.target;
+    if (im && im.tagName === 'IMG' && im.hasAttribute('data-dxok')) window.dxImgOk(im, im.getAttribute('data-dxok'), im.getAttribute('data-dxp') === '1');
+  }, true);
+  document.addEventListener('error', e => {
+    const im = e.target;
+    if (im && im.tagName === 'IMG' && im.hasAttribute('data-dxok')) im.remove();
+  }, true);
   function imgTag(url, cls, okCls, onParent, extra) {
     const ok = IMG_OK.has(url);
     const target = onParent ? '' : (ok ? ' ' + okCls : '');
-    return `<img class="${cls}${target}" src="${esc(url)}" alt="" loading="lazy" decoding="async" onload="dxImgOk(this,'${okCls}',${onParent ? 1 : 0})" onerror="this.remove()"${extra || ''}>`;
+    return `<img class="${cls}${target}" src="${esc(url)}" alt="" loading="lazy" decoding="async" data-dxok="${esc(okCls)}" data-dxp="${onParent ? 1 : 0}"${extra || ''}>`;
   }
 
   // ---------- Potservers API (direct, with a same-site proxy fallback) ----------
