@@ -10,20 +10,55 @@ const L = require('./_lib.js');
 const { Fight, NAME, ORIGIN, fmtNum } = L;
 
 const ED25519_SPKI = Buffer.from('302a300506032b6570032100', 'hex');
+// settings from Vercel, without the spaces or line breaks a copy and paste can bring along
+const ENV = k => String(process.env[k] || '').trim();
 function verify(headers, raw) {
-  const sig = headers['x-signature-ed25519'], ts = headers['x-signature-timestamp'], key = process.env.DISCORD_PUBLIC_KEY;
-  if (!sig || !ts || !key || !/^[0-9a-f]{64}$/i.test(key) || !/^[0-9a-f]{128}$/i.test(sig)) return false;
+  const sig = String(headers['x-signature-ed25519'] || '').trim(), ts = String(headers['x-signature-timestamp'] || ''), key = ENV('DISCORD_PUBLIC_KEY');
+  if (!raw || !ts || !/^[0-9a-f]{64}$/i.test(key) || !/^[0-9a-f]{128}$/i.test(sig)) return false;
   try {
     const pub = crypto.createPublicKey({ key: Buffer.concat([ED25519_SPKI, Buffer.from(key, 'hex')]), format: 'der', type: 'spki' });
     return crypto.verify(null, Buffer.concat([Buffer.from(ts, 'utf8'), raw]), pub, Buffer.from(sig, 'hex'));
   } catch (e) { return false; }
 }
-function readBody(req) {
-  return new Promise((resolve, reject) => {
+// JSON written the ways servers commonly write it: compact or with a space after , and :, and with characters
+// beyond ASCII either as they are or as \u escapes
+function jsonText(v, spaced, ascii) {
+  const str = x => { const o = JSON.stringify(x); return ascii ? o.replace(/[\u0080-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')) : o; };
+  if (v === null || typeof v !== 'object') return typeof v === 'string' ? str(v) : JSON.stringify(v);
+  if (Array.isArray(v)) return '[' + v.map(x => jsonText(x, spaced, ascii)).join(spaced ? ', ' : ',') + ']';
+  return '{' + Object.keys(v).filter(k => v[k] !== undefined).map(k => str(k) + (spaced ? ': ' : ':') + jsonText(v[k], spaced, ascii)).join(spaced ? ', ' : ',') + '}';
+}
+// The request body exactly as Discord sent it, which the signature covers. Vercel's Node.js helpers can read the
+// stream before this code runs and keep only the parsed JSON in req.body (reading the stream then never ends);
+// in that case the original text is rebuilt in the usual ways and the check accepts whichever one matches the
+// signature. A forged request matches none of them.
+function bodyCandidates(req) {
+  const parsed = () => {
+    let b;
+    try { b = req.body; } catch (e) { b = undefined; }
+    if (b == null) return [];
+    if (Buffer.isBuffer(b)) return [b];
+    if (typeof b === 'string') return [Buffer.from(b, 'utf8')];
+    const out = [];
+    for (const spaced of [false, true]) for (const ascii of [false, true]) {
+      const t = jsonText(b, spaced, ascii);
+      if (!out.includes(t)) out.push(t);
+    }
+    return out.map(t => Buffer.from(t, 'utf8'));
+  };
+  if (req.readableEnded) return Promise.resolve(parsed());
+  return new Promise(resolve => {
     const chunks = [];
+    let done = false;
+    const finish = raw => {
+      if (done) return;
+      done = true; clearTimeout(timer);
+      resolve(raw && raw.length ? [raw] : parsed());
+    };
+    const timer = setTimeout(() => finish(null), 1200);   // Discord waits 3 seconds for an answer
     req.on('data', c => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
-    req.on('end', () => resolve(Buffer.concat(chunks)));
-    req.on('error', reject);
+    req.on('end', () => finish(Buffer.concat(chunks)));
+    req.on('error', () => finish(null));
   });
 }
 const send = (res, code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(obj)); };
@@ -113,7 +148,7 @@ module.exports = async (req, res) => {
   if (req.method === 'GET') {
     const u = new URL(req.url, 'http://x');
     if (u.searchParams.get('setup') === '1') {
-      const app = process.env.DISCORD_APP_ID, token = process.env.DISCORD_BOT_TOKEN;
+      const app = ENV('DISCORD_APP_ID'), token = ENV('DISCORD_BOT_TOKEN');
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
       if (!app || !token) { res.statusCode = 400; return res.end('Add DISCORD_APP_ID, DISCORD_PUBLIC_KEY and DISCORD_BOT_TOKEN in Vercel (Settings > Environment Variables), redeploy, then open this page again.'); }
       try {
@@ -127,12 +162,18 @@ module.exports = async (req, res) => {
           : `Discord said ${r.status}: ${txt.slice(0, 400)}`);
       } catch (e) { res.statusCode = 502; return res.end('Could not reach Discord. Try again in a minute.'); }
     }
-    res.statusCode = 200; res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    return res.end('Path of Titans Dinodex Discord bot. Discord sends its commands here.');
+    // a quick check of the three settings, without showing them
+    const key = ENV('DISCORD_PUBLIC_KEY'), app = ENV('DISCORD_APP_ID'), tok = ENV('DISCORD_BOT_TOKEN');
+    const keyTxt = !key ? 'DISCORD_PUBLIC_KEY: missing' : /^[0-9a-f]{64}$/i.test(key) ? 'DISCORD_PUBLIC_KEY: OK'
+      : `DISCORD_PUBLIC_KEY: set, but it should be the 64-character Public Key from General Information (this one has ${key.length} characters)`;
+    const appTxt = !app ? 'DISCORD_APP_ID: missing' : /^\d{15,22}$/.test(app) ? 'DISCORD_APP_ID: OK' : 'DISCORD_APP_ID: set, but it should be the Application ID (digits only)';
+    const tokTxt = tok ? 'DISCORD_BOT_TOKEN: set' : 'DISCORD_BOT_TOKEN: missing';
+    res.statusCode = 200; res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.setHeader('Cache-Control', 'no-store');
+    return res.end(`Path of Titans Dinodex Discord bot. Discord sends its commands here.\n\nSettings check:\n${keyTxt}\n${appTxt}\n${tokTxt}\n\nIf anything says missing, add it in Vercel (Settings > Environment Variables), then redeploy.`);
   }
   if (req.method !== 'POST') { res.statusCode = 405; return res.end(); }
-  const raw = await readBody(req);
-  if (!verify(req.headers, raw)) { res.statusCode = 401; return res.end('invalid request signature'); }
+  const raw = (await bodyCandidates(req)).find(b => verify(req.headers, b));
+  if (!raw) { res.statusCode = 401; return res.end('invalid request signature'); }
   let it;
   try { it = JSON.parse(raw.toString('utf8')); } catch (e) { return send(res, 400, { error: 'bad json' }); }
   if (it.type === 1) return send(res, 200, { type: 1 });   // Discord's PING when the endpoint is saved
