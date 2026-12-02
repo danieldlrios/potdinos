@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-B3mk/1jDS9TIZcZCLfmgRMGlJDcrHP/5FcaqnwgfGkA=' 'sha256-eqbxEcBCMVRNbf+2xfGva4XlnNzkJ/3w+Zx7g7F6TTw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-B3mk/1jDS9TIZcZCLfmgRMGlJDcrHP/5FcaqnwgfGkA=' 'sha256-KtYhSEClgeZ1MqjcJxwLXrmG87npSLVLoplWIhkZ03U='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaurs, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -1648,6 +1648,12 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
 .h2h-more > summary::-webkit-details-marker { display: none; }
 .h2h-more > summary::before { content: ""; width: 6px; height: 6px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(-45deg); transition: transform .25s var(--ease); }
 .h2h-more[open] > summary::before { transform: rotate(45deg); }
+
+/* a modded dinosaur's page: the rest of its mod pack */
+.pack-mates { margin: 12px 0 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.pack-mates > span:first-child { color: var(--ink-2); margin-right: 4px; }
+.pack-mates a { color: var(--mod); font-weight: 600; text-decoration: none; }
+@media (hover: hover) { .pack-mates a:hover { text-decoration: underline; } }
 </style>
 </head>
 <body>
@@ -2325,7 +2331,8 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
         <dt>Author</dt><dd>${esc(c.mod.author || '–')}</dd>
         <dt>Data from</dt><dd>Mod version ${esc(c.mod.v)}</dd>
         <dt>Mod ID</dt><dd><code>${esc(c.mod.sku || '–')}</code></dd>
-      </dl><p class="note">Only servers running this mod have this dinosaur. Server owners can also tune its stats.</p></div>` : '';
+      </dl>${(() => { const mates = c.mod.pack ? state.all.filter(o => o.h !== c.h && o.mod && o.mod.pack === c.mod.pack).sort((a, b) => a.n.localeCompare(b.n)) : [];
+        return mates.length ? `<p class="pack-mates"><span>Also in ${esc(c.mod.pack)}:</span> ${mates.map(o => `<a href="/dinosaurs/${esc(o.h)}">${esc(o.n)}</a>`).join('<span aria-hidden="true"> · </span>')}</p>` : ''; })()}<p class="note">Only servers running this mod have this dinosaur. Server owners can also tune its stats.</p></div>` : '';
     const subs = c.sub.length ? `<div class="panel"><h3>${c.mod ? 'Variants' : 'Subspecies'}</h3><div class="subsp">${c.sub.map(s => `<div><span>${esc(s[0])}</span><span>${esc(s[1] || 'Cosmetic')}</span></div>`).join('')}</div><p class="note">${c.mod ? 'Each variant' : 'Each subspecies'} costs ${Number(c.sub[0][2] || 0).toLocaleString('en-US')} Marks.</p></div>` : '';
     const otherFacts = `<div class="panel"><h3>Profile</h3><dl class="kv">
         <dt>Diet</dt><dd class="diet-${c.d}">${dietName(c.d)}</dd>
@@ -4265,6 +4272,58 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
       // on phones the sheet opens without popping up the keyboard; tap the search box to type
       $('#map-fab').addEventListener('click', () => { shell.classList.add('sheet-open'); setTimeout(() => focusField($('#map-q'), $('#sheet-close')), 350); });
       $('#sheet-close').addEventListener('click', () => shell.classList.remove('sheet-open'));
+      // Swipe the phone sheet down to close it. The grab bar, search box and tabs always drag it; a list drags it only
+      // when it is already scrolled to its top (otherwise the swipe scrolls the list). The sheet follows the finger,
+      // then closes if pulled past a quarter of its height or flicked down, and springs back otherwise. The touch
+      // listeners sit on the sheet alone: document-wide ones would slow scrolling everywhere.
+      const sheetPhone = window.matchMedia ? window.matchMedia('(max-width: 860px)') : { matches: false };
+      const scrollerOf = el => {
+        for (let n = el; n && n !== side; n = n.parentElement) {
+          if (/(auto|scroll)/.test(getComputedStyle(n).overflowY) && n.scrollHeight > n.clientHeight + 1) return n;
+        }
+        return null;
+      };
+      let sw = null;
+      side.addEventListener('touchstart', e => {
+        sw = null;
+        if (!sheetPhone.matches || !shell.classList.contains('sheet-open') || e.touches.length !== 1) return;
+        const p = e.touches[0];
+        sw = { x: p.clientX, y: p.clientY, y0: 0, dy: 0, on: false, off: false, list: scrollerOf(e.target), pts: [[p.clientY, performance.now()]] };
+      }, { passive: true });
+      side.addEventListener('touchmove', e => {
+        if (!sw || sw.off) return;
+        if (e.touches.length !== 1) { sw.off = !sw.on; return; }
+        const p = e.touches[0], dy = p.clientY - sw.y, dx = p.clientX - sw.x;
+        if (!sw.on) {
+          if (Math.abs(dy) < 3 && Math.abs(dx) < 3) return;
+          // only a downward, mostly vertical pull, and only from the top of whatever list is under the finger
+          if (dy <= 0 || Math.abs(dx) > Math.abs(dy) || (sw.list && sw.list.scrollTop > 0) || !e.cancelable) { sw.off = true; return; }
+          sw.on = true; sw.y0 = p.clientY;
+          side.style.transition = 'none';
+        }
+        if (e.cancelable) e.preventDefault();
+        sw.dy = Math.max(0, p.clientY - sw.y0);
+        side.style.transform = `translateY(${sw.dy}px)`;
+        sw.pts.push([p.clientY, performance.now()]);
+        if (sw.pts.length > 5) sw.pts.shift();
+      }, { passive: false });
+      const swipeEnd = () => {
+        const g = sw;
+        sw = null;
+        if (!g || !g.on) return;
+        const a = g.pts[0], b = g.pts[g.pts.length - 1];
+        const speed = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0;   // px per ms, downward
+        const close = g.dy > side.offsetHeight * 0.25 || (speed > 0.45 && g.dy > 24);
+        // hand the move back to the sheet's own transition, from wherever the finger left it
+        side.style.transition = ''; side.style.transform = '';
+        if (close) {
+          shell.classList.remove('sheet-open');
+          const f = document.activeElement;
+          if (f && side.contains(f) && f.blur) f.blur();   // no keyboard left open over the map
+        }
+      };
+      side.addEventListener('touchend', swipeEnd);
+      side.addEventListener('touchcancel', swipeEnd);
       const q = $('#map-q');
       let t, cursor = -1;
       q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { cursor = -1; search(q.value); }, 100); });
