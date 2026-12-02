@@ -62,7 +62,7 @@ function bodyCandidates(req) {
     req.on('error', () => finish(null));
   });
 }
-const VERSION = 'v19';
+const VERSION = 'v20';
 // The app as Discord describes it, looked up with the bot token: its public key settles which key signs the
 // requests, even if DISCORD_PUBLIC_KEY in Vercel was copied from somewhere else.
 const APP = { at: 0, info: null, err: '' };
@@ -81,6 +81,7 @@ async function discordApp(maxAge, ms) {
 }
 // what happened to the last requests that reached this copy of the bot (newest first); also in Vercel's logs
 const RECENT = [];
+const ST = { at: 0, target: '', val: null }, SETUP = { at: 0 };   // last self-test and last setup, to keep both cheap
 let served = 0;
 const clock = () => { try { return new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York' }) + ' ET'; } catch (e) { return new Date().toISOString().slice(11, 19) + ' UTC'; } };
 function note(entry, selfTest) {
@@ -151,6 +152,30 @@ function describe(r, want) {
   return `${ok ? 'OK' : 'PROBLEM'} (${what}, ${r.ms} ms)`;
 }
 const send = (res, code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(obj)); };
+// Guards against trolling: no answer ever pings anyone (users, roles, @everyone or @here); what someone types is
+// only ever shown back to them, as code so nothing in it formats, links or pings; and one person or one channel
+// can't flood the chat with answers.
+const NO_PINGS = { parse: [] };
+const reply = (res, data) => send(res, 200, { type: 4, data: Object.assign({ allowed_mentions: NO_PINGS }, data) });
+const privately = (res, content) => reply(res, { content, flags: 64 });   // only the person who typed the command sees it
+const shown = s => {
+  const t = String(s == null ? '' : s).replace(/[`\\]/g, '').replace(/\s+/g, ' ').trim();
+  return t ? '`' + (t.length > 40 ? t.slice(0, 40) + '…' : t) + '`' : 'that';
+};
+const HITS = new Map();
+const LIMITS = { user: [5, 30 * 1000], channel: [30, 60 * 1000] };   // answers per person per 30 s, per channel per minute
+function slowDown(it) {
+  const now = Date.now();
+  const user = 'u' + ((it.member && it.member.user && it.member.user.id) || (it.user && it.user.id) || '?');
+  const chan = 'c' + (it.channel_id || (it.channel && it.channel.id) || '?');
+  const recent = (k, ms) => (HITS.get(k) || []).filter(t => now - t < ms);
+  const u = recent(user, LIMITS.user[1]), c = recent(chan, LIMITS.channel[1]);
+  if (u.length >= LIMITS.user[0]) return { who: 'you', wait: Math.ceil((LIMITS.user[1] - (now - u[0])) / 1000) };
+  if (c.length >= LIMITS.channel[0]) return { who: 'channel', wait: Math.ceil((LIMITS.channel[1] - (now - c[0])) / 1000) };
+  u.push(now); c.push(now); HITS.set(user, u); HITS.set(chan, c);
+  if (HITS.size > 2000) for (const [k, v] of HITS) if (!v.length || now - v[v.length - 1] > 60 * 1000) HITS.delete(k);
+  return null;
+}
 
 const DINO_OPT = (name, description) => ({ type: 3, name, description, required: true, autocomplete: true });
 const STAGE_OPT = name => ({ type: 4, name, description: 'Growth stage (default Adult)', required: false, choices: L.STAGES.map((s, i) => ({ name: s, value: i + 1 })) });
@@ -208,7 +233,7 @@ async function dinoEmbed(base, e) {
 }
 async function fightEmbed(base, data) {
   const ea = find(opt(data, 'you')), eb = find(opt(data, 'them'));
-  if (!ea || !eb) return { content: `I couldn't find ${!ea ? opt(data, 'you') : opt(data, 'them')}. Try the name as it appears on potdinos.com.` };
+  if (!ea || !eb) return { missing: !ea ? opt(data, 'you') : opt(data, 'them') };
   const [A, B] = await Promise.all([L.full(base, ea.h), L.full(base, eb.h)]);
   const [uA, uB] = await Promise.all([
     L.fighter(A, { stage: opt(data, 'your_stage'), count: opt(data, 'how_many_of_you') }),
@@ -240,16 +265,21 @@ const handler = async (req, res) => {
       const app = ENV('DISCORD_APP_ID'), token = ENV('DISCORD_BOT_TOKEN');
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
       if (!app || !token) { res.statusCode = 400; return res.end('Add DISCORD_APP_ID, DISCORD_PUBLIC_KEY and DISCORD_BOT_TOKEN in Vercel (Settings > Environment Variables), redeploy, then open this page again.'); }
+      const invite = `Add the bot to a server with this link:\nhttps://discord.com/oauth2/authorize?client_id=${app}&scope=applications.commands`;
+      // anyone can open this address, so it talks to Discord at most once a minute
+      if (Date.now() - SETUP.at < 60 * 1000) { res.statusCode = 200; return res.end(`Done a moment ago: /dino, /fight and /update are registered.\n\n${invite}`); }
+      SETUP.at = Date.now();
       try {
         const r = await fetch(`https://discord.com/api/v10/applications/${encodeURIComponent(app)}/commands`, {
           method: 'PUT', headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json', 'User-Agent': 'DiscordBot (https://potdinos.com, 1)' },
           body: JSON.stringify(COMMANDS), signal: AbortSignal.timeout(8000) });
         const txt = await r.text();
         res.statusCode = r.ok ? 200 : 502;
+        if (!r.ok) SETUP.at = 0;
         return res.end(r.ok
-          ? `Done: /dino, /fight and /update are registered (new commands can take a minute to appear).\n\nAdd the bot to a server with this link:\nhttps://discord.com/oauth2/authorize?client_id=${app}&scope=applications.commands`
+          ? `Done: /dino, /fight and /update are registered (new commands can take a minute to appear).\n\n${invite}`
           : `Discord said ${r.status}: ${txt.slice(0, 400)}`);
-      } catch (e) { res.statusCode = 502; return res.end('Could not reach Discord. Try again in a minute.'); }
+      } catch (e) { SETUP.at = 0; res.statusCode = 502; return res.end('Could not reach Discord. Try again in a minute.'); }
     }
     // the status page: the three settings (without showing them), Discord's own view of the app, a self-test and
     // the last requests Discord sent
@@ -261,7 +291,9 @@ const handler = async (req, res) => {
     const tokTxt = tok ? 'DISCORD_BOT_TOKEN: set' : 'DISCORD_BOT_TOKEN: missing';
     // the self-test uses the address Discord should be given, whichever address this page was opened at
     const target = `${process.env.PREVIEW_BASE ? base : ORIGIN}/api/discord`;
-    const [info, st] = await Promise.all([discordApp(30 * 1000, 2500), selfTest(target)]);
+    const fresh = !(ST.val && ST.target === target && Date.now() - ST.at < 30 * 1000);
+    const [info, st] = await Promise.all([discordApp(30 * 1000, 2500), fresh ? selfTest(target) : ST.val]);
+    if (fresh) Object.assign(ST, { at: Date.now(), target, val: st });
     const keyMatch = !!(info && info.key && info.key.toLowerCase() === key.toLowerCase());
     const dc = !info ? [`Couldn't ask Discord: ${APP.err || 'no answer'}`] : [
       `App: "${info.name}" (${info.id})`,
@@ -334,23 +366,30 @@ const handler = async (req, res) => {
     }
     if (it.type === 2) {
       const name = it.data && it.data.name;
+      const slow = slowDown(it);
+      if (slow) return privately(res, slow.who === 'you' ? `You're going a bit fast. Try again in ${slow.wait} seconds.`
+        : `Dinodex has answered a lot in this channel in the last minute. Try again in ${slow.wait} seconds.`);
+      const notFound = q => privately(res, `I couldn't find ${shown(q)}. Start typing a dinosaur's name and pick one from the list.`);
       if (name === 'dino') {
         const e = find(opt(it.data, 'name'));
-        if (!e) return send(res, 200, { type: 4, data: { content: `I couldn't find "${String(opt(it.data, 'name')).slice(0, 60)}". Try the name as it appears on potdinos.com.`, flags: 64 } });
-        return send(res, 200, { type: 4, data: { embeds: [await dinoEmbed(base, e)] } });
+        if (!e) return notFound(opt(it.data, 'name'));
+        return reply(res, { embeds: [await dinoEmbed(base, e)] });
       }
-      if (name === 'fight') return send(res, 200, { type: 4, data: await fightEmbed(base, it.data) });
+      if (name === 'fight') {
+        const f = await fightEmbed(base, it.data);
+        return 'missing' in f ? notFound(f.missing) : reply(res, f);
+      }
       if (name === 'update') {
         const v = L.mem.version || {};
         const hot = v.hotfix && (!v.patch_date || (v.hotfix_date || '') >= v.patch_date);
         const title = hot ? v.hotfix : v.patch, date = hot ? v.hotfix_date : v.patch_date, url = hot ? v.hotfix_url : v.patch_url;
-        return send(res, 200, { type: 4, data: { embeds: [{ title: `Latest update: ${title || 'unknown'}`, url: url || ORIGIN, color: 0x9a5b0c,
-          description: `${date ? `Released ${fmtDate(date)}. ` : ''}Every changed number is on [potdinos.com/patch-history](${ORIGIN}/patch-history).`, footer: { text: NAME } }] } });
+        return reply(res, { embeds: [{ title: `Latest update: ${title || 'unknown'}`, url: url || ORIGIN, color: 0x9a5b0c,
+          description: `${date ? `Released ${fmtDate(date)}. ` : ''}Every changed number is on [potdinos.com/patch-history](${ORIGIN}/patch-history).`, footer: { text: NAME } }] });
       }
     }
-    return send(res, 200, { type: 4, data: { content: 'Unknown command.', flags: 64 } });
+    return privately(res, 'Unknown command.');
   } catch (e) {
-    return send(res, 200, { type: 4, data: { content: 'Something went wrong reading the data. Try again in a moment.', flags: 64 } });
+    return privately(res, 'Something went wrong reading the data. Try again in a moment.');
   }
 };
 // On Vercel a module that exports GET or POST runs as a web handler: it gets a standard Request whose body nothing
@@ -377,5 +416,5 @@ module.exports = handler;
 module.exports.GET = webHandler;
 module.exports.POST = webHandler;
 module.exports.COMMANDS = COMMANDS;
-module.exports._reset = () => { APP.info = null; APP.at = 0; APP.err = ''; RECENT.length = 0; };   // for tests
+module.exports._reset = () => { APP.info = null; APP.at = 0; APP.err = ''; RECENT.length = 0; HITS.clear(); ST.at = 0; ST.val = null; SETUP.at = 0; };   // for tests
 module.exports.verify = verify;
