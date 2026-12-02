@@ -21,9 +21,13 @@ module.exports = async (req, res) => {
     });
     const body = await upstream.text();
     res.statusCode = upstream.status;
-    res.setHeader('Content-Type', upstream.headers.get('content-type') || 'application/json; charset=utf-8');
+    // always JSON, never run or shown as a page, whatever Potservers sends
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
     if (upstream.ok) res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
-    else res.setHeader('Cache-Control', 'no-store');
+    // a missing dinosaur or map is remembered for a minute, so made-up addresses can't hammer Potservers through here
+    else res.setHeader('Cache-Control', upstream.status === 404 ? 'public, s-maxage=60' : 'no-store');
     const retry = upstream.headers.get('retry-after');
     if (retry) res.setHeader('Retry-After', retry);
     return res.end(body);

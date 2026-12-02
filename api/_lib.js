@@ -6,11 +6,11 @@ const NAME = 'Path of Titans Dinodex';
 const ORIGIN = 'https://potdinos.com';
 const mem = { at: 0, html: null, index: null, version: null, c: new Map(), icons: null, iconsAt: 0, curves: new Map() };
 
-// this deployment's own address (PREVIEW_BASE overrides it for local tests)
-function selfBase(req) {
-  if (process.env.PREVIEW_BASE) return process.env.PREVIEW_BASE.replace(/\/$/, '');
-  const host = String((req && (req.headers['x-forwarded-host'] || req.headers.host)) || 'potdinos.com').split(',')[0].trim();
-  return /^[a-z0-9.-]+(:\d+)?$/i.test(host) ? 'https://' + host : ORIGIN;
+// Where the functions read the site's own files: always the real site (PREVIEW_BASE overrides it for local tests).
+// Never taken from the request's Host or X-Forwarded-Host header: a visitor could fake those to make a function load
+// its page and data from somewhere else, and the link-preview answers are cached for everyone.
+function selfBase() {
+  return process.env.PREVIEW_BASE ? process.env.PREVIEW_BASE.replace(/\/$/, '') : ORIGIN;
 }
 async function getText(url, ms) {
   const r = await fetch(url, { signal: AbortSignal.timeout(ms || 4000), headers: { 'User-Agent': 'potdinos.com (+https://potdinos.com)' } });

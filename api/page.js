@@ -6,7 +6,7 @@ const L = require('./_lib.js');
 const SITE = require('./_site.json');
 const { Fight, NAME, ORIGIN, esc, fmtNum } = L;
 
-function setTag(html, re, tag) { return re.test(html) ? html.replace(re, tag) : html; }
+function setTag(html, re, tag) { return re.test(html) ? html.replace(re, () => tag) : html; }
 function inject(html, m) {
   const url = ORIGIN + m.path;
   let s = html;
@@ -24,8 +24,8 @@ function inject(html, m) {
   const extra = [`<link rel="canonical" href="${esc(ORIGIN + (m.canonical || m.path))}">`,
     `<meta name="twitter:title" content="${esc(m.ogTitle || m.title)}">`, `<meta name="twitter:description" content="${esc(m.desc)}">`];
   if (m.noindex) extra.push('<meta name="robots" content="noindex, follow">');
-  s = s.replace('</head>', extra.join('\n') + '\n</head>');
-  if (m.summary) s = s.replace('<noscript><div class="wrap noscript">', `<noscript><div class="wrap noscript"><h1>${esc(m.title)}</h1>${m.summary}`);
+  s = s.replace('</head>', () => extra.join('\n') + '\n</head>');
+  if (m.summary) s = s.replace('<noscript><div class="wrap noscript">', () => `<noscript><div class="wrap noscript"><h1>${esc(m.title)}</h1>${m.summary}`);
   return s;
 }
 
