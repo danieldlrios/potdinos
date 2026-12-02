@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-B3mk/1jDS9TIZcZCLfmgRMGlJDcrHP/5FcaqnwgfGkA=' 'sha256-KtYhSEClgeZ1MqjcJxwLXrmG87npSLVLoplWIhkZ03U='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-1CFooARWchXCueshyEwF4GGNhR0rW3te496oVZURV8g=' 'sha256-nlQ6rmjbSxD4K8C4pnKP5UcHaTx9fZRm9DUy4linKDA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaurs, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -29,7 +29,92 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-<script>(function(d){var done=function(){d.classList.remove("fonts-wait")};d.classList.add("fonts-wait");setTimeout(done,800);try{Promise.all([document.fonts.load('800 1em "Big Shoulders Display"'),document.fonts.load('1em "IBM Plex Sans"')]).then(done,done)}catch(e){done()}})(document.documentElement);</script>
+<script>(function () {
+  // The site moved from www.potdinos.com to potdinos.com. Favorites, map marks and settings saved in a browser stay
+  // with the address they were saved on, so this runs first, before the page reads anything saved. On www: hand what
+  // is worth keeping to potdinos.com once, after the # in the address (that part is never sent to a server), and go
+  // there. On potdinos.com: keep only valid values and add them to what this browser already has; nothing saved here
+  // is ever replaced, and a settings value only comes over when this browser has none.
+  var L = location, P = 'potdinos.';
+  if (L.hostname === 'www.potdinos.com') {
+    var tail = L.hash;
+    try {
+      var S = window.localStorage, out = {}, n = 0;
+      if (!S.getItem(P + 'moved')) {
+        var keep = /^(favs|map\.(gondwa|panjura|riparia|last|hideFound|sideClosed)|speed|view|modded|abview|measDino|maphint)$/;
+        for (var i = 0; i < S.length; i++) {
+          var k = S.key(i);
+          if (k && k.indexOf(P) === 0 && keep.test(k.slice(P.length))) { out[k.slice(P.length)] = S.getItem(k); n++; }
+        }
+        S.setItem(P + 'moved', String(Date.now()));
+      }
+      if (n) {
+        out.h = L.hash;
+        tail = '#dx-import=' + btoa(unescape(encodeURIComponent(JSON.stringify(out)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+    } catch (e) { /* storage blocked: just go */ }
+    L.replace('https://potdinos.com' + L.pathname + L.search + tail);
+    return;
+  }
+  if (L.hash.indexOf('#dx-import=') !== 0) return;
+  var raw = L.hash.slice(11), ref = document.referrer, back = L.pathname + L.search;
+  try { history.replaceState(history.state, '', back); } catch (e) { /* keep going */ }
+  // only from the old address (a browser that hides where a visit came from sends no referrer at all)
+  if (ref && ref.indexOf('https://www.potdinos.com/') !== 0) return;
+  try {
+    if (raw.length > 600000) return;
+    var got = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g, '+').replace(/_/g, '/')))));
+    if (!got || typeof got !== 'object' || Array.isArray(got)) return;
+    var S2 = window.localStorage, res = { favs: 0, marks: 0, set: 0 };
+    var has = Object.prototype.hasOwnProperty;
+    var rd = function (k) { try { var v = S2.getItem(P + k); return v === null ? undefined : JSON.parse(v); } catch (e) { return undefined; } };
+    var wr = function (k, v) { S2.setItem(P + k, JSON.stringify(v)); };
+    var val = function (k) { if (!has.call(got, k) || typeof got[k] !== 'string') return undefined; try { return JSON.parse(got[k]); } catch (e) { return undefined; } };
+    var obj = function (v) { return !!v && typeof v === 'object' && !Array.isArray(v); };
+    var slug = /^[a-z0-9][a-z0-9-]{0,79}$/;
+    // favorites: added after the ones this browser already has, 60 at most
+    var fw = val('favs');
+    if (Array.isArray(fw)) {
+      var fh = rd('favs');
+      fh = Array.isArray(fh) ? fh.filter(function (x) { return typeof x === 'string'; }) : [];
+      fw.forEach(function (h) { if (typeof h === 'string' && slug.test(h) && fh.indexOf(h) < 0 && fh.length < 60) { fh.push(h); res.favs++; } });
+      if (res.favs) wr('favs', fh);
+    }
+    // each map: found marks join the ones here; which items and layers show comes over only for a map not set up here
+    var mark = /^[^\s"'<>]{1,80}:\d{1,6}$/, item = /^[^\s"'<>]{1,80}$/;
+    ['gondwa', 'panjura', 'riparia'].forEach(function (m) {
+      var w = val('map.' + m);
+      if (!obj(w)) return;
+      var found = Array.isArray(w.found) ? w.found.filter(function (x) { return typeof x === 'string' && mark.test(x); }).slice(0, 20000) : [];
+      var h = rd('map.' + m);
+      if (!obj(h)) {
+        var lay = {};
+        if (obj(w.layers)) ['regions', 'landmarks', 'flights'].forEach(function (k) { if (typeof w.layers[k] === 'boolean') lay[k] = w.layers[k]; });
+        wr('map.' + m, { v: typeof w.v === 'number' ? w.v : 0, en: Array.isArray(w.en) ? w.en.filter(function (x) { return typeof x === 'string' && item.test(x); }).slice(0, 500) : [], found: found, layers: lay });
+        res.marks += found.length;
+        return;
+      }
+      var have = Array.isArray(h.found) ? h.found.filter(function (x) { return typeof x === 'string'; }) : [], seen = {};
+      have.forEach(function (x) { seen[x] = 1; });
+      var add = found.filter(function (x) { if (seen[x]) return false; seen[x] = 1; return true; });
+      if (add.length) { h.found = have.concat(add).slice(0, 20000); wr('map.' + m, h); res.marks += add.length; }
+    });
+    // settings: only where this browser has none yet
+    var isBool = function (v) { return typeof v === 'boolean'; };
+    var one = function (k, ok) { var v = val(k); if (v === undefined || !ok(v) || rd(k) !== undefined) return; wr(k, v); res.set++; };
+    one('map.last', function (v) { return v === 'gondwa' || v === 'panjura' || v === 'riparia'; });
+    one('map.hideFound', isBool); one('map.sideClosed', isBool); one('modded', isBool);
+    one('speed', function (v) { return v === 'game' || v === 'kmh' || v === 'mph'; });
+    one('view', function (v) { return v === 'grid' || v === 'table'; });
+    one('abview', function (v) { return v === 'compact' || v === 'full'; });
+    one('measDino', function (v) { return typeof v === 'string' && slug.test(v); });
+    one('maphint', function (v) { return v === 1 || v === true; });
+    try { sessionStorage.setItem('dx.moved', JSON.stringify(res)); } catch (e) { /* no welcome note then */ }
+    // an old link such as www.potdinos.com/#tyrannosaurus still opens its page
+    if (typeof got.h === 'string' && /^#[A-Za-z0-9_\/,.-]{1,200}$/.test(got.h)) history.replaceState(history.state, '', back + got.h);
+  } catch (e) { /* nothing moves */ }
+})();
+(function(d){var done=function(){d.classList.remove("fonts-wait")};d.classList.add("fonts-wait");setTimeout(done,800);try{Promise.all([document.fonts.load('800 1em "Big Shoulders Display"'),document.fonts.load('1em "IBM Plex Sans"')]).then(done,done)}catch(e){done()}})(document.documentElement);</script>
 <style>
 /* Layout: a field-guide index. Filter bar over a dense specimen grid; each creature opens as a specimen sheet
    with a headline band, a stat ledger and an ability explorer side by side (stacked on phones). */
@@ -1654,6 +1739,126 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
 .pack-mates > span:first-child { color: var(--ink-2); margin-right: 4px; }
 .pack-mates a { color: var(--mod); font-weight: 600; text-decoration: none; }
 @media (hover: hover) { .pack-mates a:hover { text-decoration: underline; } }
+
+/* ---------- v23: mod pack pages ---------- */
+.mods-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 4px; }
+.mods-q { max-width: 460px; }
+.mods-count { margin: 8px 0 0; }
+.mc-sub { text-transform: none; letter-spacing: 0; font-weight: 500; margin-left: 6px; }
+.mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.mods-list { padding-bottom: 30px; }
+.mod-card { display: grid; gap: 8px; align-content: start; padding: 14px; border-radius: 16px; min-width: 0; background: var(--surface); color: var(--ink); text-decoration: none;
+  border: 1px solid color-mix(in srgb, var(--tone) 22%, var(--line)); box-shadow: var(--shadow);
+  transition: transform .2s var(--ease), border-color .2s var(--ease); }
+@media (hover: hover) { .mod-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--tone) 55%, var(--line)); } }
+.mod-card:active { transform: scale(.98); }
+.mc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.mc-n { font-family: var(--font-display); font-weight: 800; font-size: 22px; line-height: 1.02; text-transform: uppercase; letter-spacing: .01em; overflow-wrap: anywhere; min-width: 0; }
+.mc-k { flex: none; font-size: 12px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.mc-by { font-size: 13px; color: var(--ink-2); min-height: 1.3em; overflow-wrap: anywhere; }
+.mc-icons { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.mc-icons .mono { width: 32px; height: 32px; border-radius: 9px; font-size: 12px; }
+.mc-icons .mono .hab { display: none; }
+.mc-more { font-size: 12.5px; font-weight: 700; color: var(--ink-2); padding: 0 4px; }
+.mc-foot { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--ink-2); }
+.mp-head .mp-by { color: var(--ink); font-weight: 600; }
+.mp-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.mp-act .btn { display: inline-flex; align-items: center; gap: 7px; }
+.mp-act .btn svg { width: 16px; height: 16px; }
+.mp-grid { padding-bottom: 6px; }
+.mp-mods h3 { margin: 18px 0 10px; font-family: var(--font-display); font-weight: 800; font-size: 26px; text-transform: uppercase; line-height: 1.05; }
+.mp-list { list-style: none; margin: 0 0 30px; padding: 0; display: grid; gap: 10px; }
+.mp-list li { display: grid; grid-template-columns: minmax(160px, 240px) minmax(0, 1fr); gap: 10px 16px; align-items: center; padding: 12px; border-radius: 14px;
+  background: var(--surface); border: 1px solid color-mix(in srgb, var(--tone) 20%, var(--line)); }
+.mp-who { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; min-width: 0; }
+.mp-who b { overflow-wrap: anywhere; }
+.mp-who .mono { width: 40px; height: 40px; border-radius: 10px; font-size: 15px; flex: none; }
+.mp-who .mono .hab { display: none; }
+.mp-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px 14px; margin: 0; font-size: 13.5px; }
+.mp-meta dt { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.mp-meta dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.mp-meta code { font-size: 12px; }
+@media (max-width: 640px) { .mp-list li { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- v23: search from anywhere ---------- */
+.nav-search { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink-2); font: inherit; font-size: 14px; font-weight: 500;
+  transition: color .2s var(--ease), border-color .2s var(--ease), background-color .2s var(--ease); }
+.nav-search svg { width: 17px; height: 17px; flex: none; }
+.nav-search kbd, .qs-foot kbd { font: 600 11px/1 var(--font-body); min-width: 20px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); text-align: center; }
+@media (hover: hover) { .nav-search:hover { color: var(--ink); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); } }
+.nav-search:active { transform: scale(.97); }
+@media (min-width: 761px) { .nav-links { margin-left: auto; } }
+@media (hover: none) { .nav-search kbd { display: none; } .nav-search { padding-right: 14px; } }
+@media (max-width: 900px) and (min-width: 761px) { .nav-search .ns-t, .nav-search kbd { display: none; } .nav-search { width: 38px; padding: 0; justify-content: center; } }
+@media (max-width: 760px) {
+  .nav-search { width: 40px; height: 40px; padding: 0; justify-content: center; border-color: transparent; background: transparent; color: var(--ink); }
+  .nav-search .ns-t, .nav-search kbd { display: none; }
+  .nav-search svg { width: 22px; height: 22px; }
+}
+html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
+.qs { position: fixed; inset: 0; z-index: 85; display: flex; justify-content: center; align-items: flex-start; padding: 9vh 16px 16px; }
+.qs[hidden] { display: none; }
+.qs-shade { position: absolute; inset: 0; background: rgba(10, 16, 13, .42); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: qs-fade .2s var(--ease-out); }
+.qs-panel { position: relative; width: min(640px, 100%); max-height: min(78vh, 680px); display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, .3);
+  animation: qs-in .24s var(--ease-out); }
+@keyframes qs-in { from { opacity: 0; transform: translateY(-10px) scale(.985); } }
+@keyframes qs-fade { from { opacity: 0; } }
+.qs-top { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); }
+.qs-field { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.qs-field svg { flex: none; width: 19px; height: 19px; color: var(--ink-2); }
+.qs-field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 17px; padding: 10px 0; }
+.qs-field input::-webkit-search-cancel-button { display: none; }
+.qs-x { flex: none; width: 40px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: var(--ink-2); font-size: 26px; line-height: 1; cursor: pointer; }
+@media (hover: hover) { .qs-x:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); } }
+.qs-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 10px; -webkit-overflow-scrolling: touch; }
+.qs-h { padding: 12px 8px 5px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.qs-r { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 12px; padding: 7px 8px; border-radius: 11px; color: var(--ink); text-decoration: none; scroll-margin: 8px; }
+.qs-r.on { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.qs-r .mono { width: 34px; height: 34px; border-radius: 9px; font-size: 13px; }
+.qs-r .mono .hab { display: none; }
+.qs-ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--tone, var(--accent)) 15%, transparent); color: var(--tone, var(--accent)); }
+.qs-ic svg { width: 19px; height: 19px; }
+.qs-b { display: grid; min-width: 0; }
+.qs-t { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qs-t mark { background: color-mix(in srgb, var(--accent) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.qs-s { font-size: 12.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qs-none, .qs-wait { margin: 0; padding: 14px 10px; font-size: 14px; color: var(--ink-2); }
+.qs-wait { padding-top: 6px; font-size: 13px; }
+.qs-foot { display: flex; gap: 16px; padding: 9px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-2); }
+.qs-foot kbd { margin-right: 3px; }
+@media (hover: none) { .qs-foot { display: none; } }
+@media (max-width: 760px) {
+  .qs { padding: 0; align-items: stretch; }
+  .qs-panel { width: 100%; max-height: none; height: 100%; border: 0; border-radius: 0; box-shadow: none; animation-name: qs-up; }
+  .qs-top { padding-top: calc(6px + env(safe-area-inset-top)); }
+  .qs-list { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .qs-foot { display: none; }
+  .qs-r { padding: 9px 8px; }
+}
+@keyframes qs-up { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .qs-panel, .qs-shade { animation: none; } }
+
+/* ---------- v23: Save image ---------- */
+.shr { position: fixed; inset: 0; z-index: 86; display: grid; place-items: center; padding: 16px; }
+.shr[hidden] { display: none; }
+.shr-panel { position: relative; width: min(760px, 100%); max-height: calc(100% - 8px); overflow: auto; overscroll-behavior: contain; display: grid; gap: 12px; padding: 14px 16px 18px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, .3); animation: qs-in .24s var(--ease-out); }
+.shr-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.shr-top h3 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 26px; text-transform: uppercase; line-height: 1; }
+.shr-pic { position: relative; aspect-ratio: 1200 / 630; border-radius: 12px; overflow: hidden; background: #0d1411; display: grid; place-items: center; }
+.shr-pic img { width: 100%; height: 100%; display: block; }
+.shr-pic img[hidden] { display: none; }
+.shr-wait { margin: 0; padding: 16px; color: #9db0a6; font-size: 14px; text-align: center; }
+.shr-wait[hidden] { display: none; }
+.shr-note { margin: 0; font-size: 13px; color: var(--ink-2); }
+.shr-act { display: flex; flex-wrap: wrap; gap: 8px; }
+.shr-act .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none; }
+.shr-act .btn[hidden] { display: none; }
+.shr-act .btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+@media (max-width: 760px) { .shr-act .btn { flex: 1 1 140px; min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .shr-panel { animation: none; } }
 </style>
 </head>
 <body>
@@ -1671,6 +1876,7 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
       <a href="/tools" data-nav="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>Tools</span></a>
       <a href="/contact" data-nav="contact" data-contact><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Contact</span></a>
     </div>
+    <button class="nav-search" id="nav-search" type="button" aria-label="Search the site" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="/ Control+K Meta+K" title="Search the site (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg><span class="ns-t">Search</span><kbd class="ns-k" aria-hidden="true">/</kbd></button>
   </div>
 </nav>
 
@@ -1779,7 +1985,7 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
   </div>
 </section>
 
-<noscript><div class="wrap noscript"><p>Path of Titans Dinodex needs JavaScript for its dinosaur explorer and interactive maps. You can still browse: <a href="/guides">Guides</a> · <a href="/maps/gondwa">Gondwa map</a> · <a href="/maps/panjura">Panjura map</a> · <a href="/maps/riparia">Riparia map</a> · <a href="/tools">Tools</a> · <a href="/patch-history">Patch history</a> · <a href="/records">Records</a> · <a href="/abilities">Ability finder</a> · <a href="/credits">Credits &amp; legal</a></p><p><a href="/guides/growth">Growth &amp; life stages</a> · <a href="/guides/stats">Dinosaur stats explained</a> · <a href="/guides/combat">Combat &amp; damage</a> · <a href="/guides/status-effects">Status effects</a> · <a href="/guides/buffs">Buffs &amp; debuffs</a> · <a href="/guides/abilities">Abilities &amp; loadouts</a> · <a href="/guides/food">Food &amp; water</a> · <a href="/guides/nesting">Nesting &amp; raising young</a> · <a href="/guides/groups">Groups &amp; group slots</a> · <a href="/guides/home-caves">Home caves</a> · <a href="/guides/communication">Chat, calls &amp; emotes</a> · <a href="/guides/quests">Quests</a> · <a href="/guides/marks">Marks</a> · <a href="/guides/waystones">Waystones</a> · <a href="/guides/trophies">Trophies</a> · <a href="/guides/skins">Skins &amp; cosmetics</a> · <a href="/guides/maps-guide">Maps &amp; biomes</a> · <a href="/guides/wildlife">AI wildlife &amp; fish</a> · <a href="/guides/servers">Official &amp; community servers</a> · <a href="/guides/commands">Server commands</a> · <a href="/guides/mods">Mods &amp; modded dinosaurs</a> · <a href="/guides/game-modes">Game modes</a></p><p><a href="/dinosaurs/achillobator">Achillobator</a> · <a href="/dinosaurs/albertaceratops">Albertaceratops</a> · <a href="/dinosaurs/alioramus">Alioramus</a> · <a href="/dinosaurs/allosaurus">Allosaurus</a> · <a href="/dinosaurs/amargasaurus">Amargasaurus</a> · <a href="/dinosaurs/anodontosaurus">Anodontosaurus</a> · <a href="/dinosaurs/barsboldia">Barsboldia</a> · <a href="/dinosaurs/camptosaurus">Camptosaurus</a> · <a href="/dinosaurs/ceratosaurus">Ceratosaurus</a> · <a href="/dinosaurs/concavenator">Concavenator</a> · <a href="/dinosaurs/daspletosaurus">Daspletosaurus</a> · <a href="/dinosaurs/deinocheirus">Deinocheirus</a> · <a href="/dinosaurs/deinonychus">Deinonychus</a> · <a href="/dinosaurs/eotriceratops">Eotriceratops</a> · <a href="/dinosaurs/eurhinosaurus">Eurhinosaurus</a> · <a href="/dinosaurs/hatzegopteryx">Hatzegopteryx</a> · <a href="/dinosaurs/iguanodon">Iguanodon</a> · <a href="/dinosaurs/kaiwhekea">Kaiwhekea</a> · <a href="/dinosaurs/kentrosaurus">Kentrosaurus</a> · <a href="/dinosaurs/lambeosaurus">Lambeosaurus</a> · <a href="/dinosaurs/latenivenatrix">Latenivenatrix</a> · <a href="/dinosaurs/leedsichthys">Leedsichthys</a> · <a href="/dinosaurs/megalania">Megalania</a> · <a href="/dinosaurs/metriacanthosaurus">Metriacanthosaurus</a> · <a href="/dinosaurs/microraptor">Microraptor</a> · <a href="/dinosaurs/miragaia">Miragaia</a> · <a href="/dinosaurs/pachycephalosaurus">Pachycephalosaurus</a> · <a href="/dinosaurs/pycnonemosaurus">Pycnonemosaurus</a> · <a href="/dinosaurs/rhamphorhynchus">Rhamphorhynchus</a> · <a href="/dinosaurs/sarcosuchus">Sarcosuchus</a> · <a href="/dinosaurs/spinosaurus">Spinosaurus</a> · <a href="/dinosaurs/stegosaurus">Stegosaurus</a> · <a href="/dinosaurs/struthiomimus">Struthiomimus</a> · <a href="/dinosaurs/styracosaurus">Styracosaurus</a> · <a href="/dinosaurs/suchomimus">Suchomimus</a> · <a href="/dinosaurs/thalassodromeus">Thalassodromeus</a> · <a href="/dinosaurs/tylosaurus">Tylosaurus</a> · <a href="/dinosaurs/tyrannosaurus">Tyrannosaurus</a> · <a href="/dinosaurs/tyrannotitan">Tyrannotitan</a></p></div></noscript>
+<noscript><div class="wrap noscript"><p>Path of Titans Dinodex needs JavaScript for its dinosaur explorer and interactive maps. You can still browse: <a href="/guides">Guides</a> · <a href="/maps/gondwa">Gondwa map</a> · <a href="/maps/panjura">Panjura map</a> · <a href="/maps/riparia">Riparia map</a> · <a href="/tools">Tools</a> · <a href="/patch-history">Patch history</a> · <a href="/records">Records</a> · <a href="/abilities">Ability finder</a> · <a href="/mods">Mod packs</a> · <a href="/credits">Credits &amp; legal</a></p><p><a href="/guides/growth">Growth &amp; life stages</a> · <a href="/guides/stats">Dinosaur stats explained</a> · <a href="/guides/combat">Combat &amp; damage</a> · <a href="/guides/status-effects">Status effects</a> · <a href="/guides/buffs">Buffs &amp; debuffs</a> · <a href="/guides/abilities">Abilities &amp; loadouts</a> · <a href="/guides/food">Food &amp; water</a> · <a href="/guides/nesting">Nesting &amp; raising young</a> · <a href="/guides/groups">Groups &amp; group slots</a> · <a href="/guides/home-caves">Home caves</a> · <a href="/guides/communication">Chat, calls &amp; emotes</a> · <a href="/guides/quests">Quests</a> · <a href="/guides/marks">Marks</a> · <a href="/guides/waystones">Waystones</a> · <a href="/guides/trophies">Trophies</a> · <a href="/guides/skins">Skins &amp; cosmetics</a> · <a href="/guides/maps-guide">Maps &amp; biomes</a> · <a href="/guides/wildlife">AI wildlife &amp; fish</a> · <a href="/guides/servers">Official &amp; community servers</a> · <a href="/guides/commands">Server commands</a> · <a href="/guides/mods">Mods &amp; modded dinosaurs</a> · <a href="/guides/game-modes">Game modes</a></p><p><a href="/dinosaurs/achillobator">Achillobator</a> · <a href="/dinosaurs/albertaceratops">Albertaceratops</a> · <a href="/dinosaurs/alioramus">Alioramus</a> · <a href="/dinosaurs/allosaurus">Allosaurus</a> · <a href="/dinosaurs/amargasaurus">Amargasaurus</a> · <a href="/dinosaurs/anodontosaurus">Anodontosaurus</a> · <a href="/dinosaurs/barsboldia">Barsboldia</a> · <a href="/dinosaurs/camptosaurus">Camptosaurus</a> · <a href="/dinosaurs/ceratosaurus">Ceratosaurus</a> · <a href="/dinosaurs/concavenator">Concavenator</a> · <a href="/dinosaurs/daspletosaurus">Daspletosaurus</a> · <a href="/dinosaurs/deinocheirus">Deinocheirus</a> · <a href="/dinosaurs/deinonychus">Deinonychus</a> · <a href="/dinosaurs/eotriceratops">Eotriceratops</a> · <a href="/dinosaurs/eurhinosaurus">Eurhinosaurus</a> · <a href="/dinosaurs/hatzegopteryx">Hatzegopteryx</a> · <a href="/dinosaurs/iguanodon">Iguanodon</a> · <a href="/dinosaurs/kaiwhekea">Kaiwhekea</a> · <a href="/dinosaurs/kentrosaurus">Kentrosaurus</a> · <a href="/dinosaurs/lambeosaurus">Lambeosaurus</a> · <a href="/dinosaurs/latenivenatrix">Latenivenatrix</a> · <a href="/dinosaurs/leedsichthys">Leedsichthys</a> · <a href="/dinosaurs/megalania">Megalania</a> · <a href="/dinosaurs/metriacanthosaurus">Metriacanthosaurus</a> · <a href="/dinosaurs/microraptor">Microraptor</a> · <a href="/dinosaurs/miragaia">Miragaia</a> · <a href="/dinosaurs/pachycephalosaurus">Pachycephalosaurus</a> · <a href="/dinosaurs/pycnonemosaurus">Pycnonemosaurus</a> · <a href="/dinosaurs/rhamphorhynchus">Rhamphorhynchus</a> · <a href="/dinosaurs/sarcosuchus">Sarcosuchus</a> · <a href="/dinosaurs/spinosaurus">Spinosaurus</a> · <a href="/dinosaurs/stegosaurus">Stegosaurus</a> · <a href="/dinosaurs/struthiomimus">Struthiomimus</a> · <a href="/dinosaurs/styracosaurus">Styracosaurus</a> · <a href="/dinosaurs/suchomimus">Suchomimus</a> · <a href="/dinosaurs/thalassodromeus">Thalassodromeus</a> · <a href="/dinosaurs/tylosaurus">Tylosaurus</a> · <a href="/dinosaurs/tyrannosaurus">Tyrannosaurus</a> · <a href="/dinosaurs/tyrannotitan">Tyrannotitan</a></p></div></noscript>
 <main id="app" class="wrap">
   <section id="roster-view">
     <div class="result-line"><span id="result-count">Loading dinosaur data…</span><span id="result-note"></span></div>
@@ -2326,8 +2532,8 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
     const abCount = allAbilities(c).length;
     const hot = (pendingHotfixNotice(c) || (c.hot && c.hot.rows.length ? `<div class="notice"><strong>Live hotfix on official servers</strong>Alderon is running different values than the game files for: ${esc(c.hot.rows.map(hotLabel).join(', '))} (seen ${fmtDate(c.hot.at)}). The matching numbers below may differ in game until the next patch.</div>` : '')) + dataNotesNotice(c);
     const modInfo = c.mod ? `<div class="panel"><h3>Mod</h3><dl class="kv">
-        <dt>Mod</dt><dd>${esc(c.mod.name || '–')}</dd>
-        ${c.mod.pack ? `<dt>Pack</dt><dd>${esc(c.mod.pack)}</dd>` : ''}
+        <dt>Mod</dt><dd>${c.mod.pack ? esc(c.mod.name || '–') : `<a href="${esc(modPath(c))}">${esc(c.mod.name || '–')}</a>`}</dd>
+        ${c.mod.pack ? `<dt>Pack</dt><dd><a href="${esc(modPath(c))}">${esc(c.mod.pack)}</a></dd>` : ''}
         <dt>Author</dt><dd>${esc(c.mod.author || '–')}</dd>
         <dt>Data from</dt><dd>Mod version ${esc(c.mod.v)}</dd>
         <dt>Mod ID</dt><dd><code>${esc(c.mod.sku || '–')}</code></dd>
@@ -3215,11 +3421,23 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
   }
 
   // ---------- small UI helpers ----------
-  function toast(msg) {
+  function toast(msg, ms) {
     const el = $('#toast'); if (!el) return;
     const hint = $('#map-hint'); if (hint) hint.hidden = true;
     el.textContent = msg; el.classList.add('show');
-    clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2400);
+    clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), ms || 2400);
+  }
+  // after the move from www.potdinos.com (see the first script in the page head): say what came over, once
+  function movedNotice() {
+    let r = null;
+    try { r = JSON.parse(sessionStorage.getItem('dx.moved') || 'null'); sessionStorage.removeItem('dx.moved'); } catch (e) { return; }
+    if (!r || typeof r !== 'object') return;
+    const n = (k, w) => (r[k] > 0 ? `${r[k].toLocaleString('en-US')} ${w}${r[k] === 1 ? '' : 's'}` : '');
+    const parts = [n('favs', 'favorite'), n('marks', 'map mark'), r.set > 0 ? 'your settings' : ''].filter(Boolean);
+    const list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
+    const app = window.matchMedia && matchMedia('(display-mode: standalone)').matches;
+    toast((list ? `Welcome to potdinos.com! Your ${list} came over from www.potdinos.com.` : 'Welcome to potdinos.com, the new home of Dinodex.')
+      + (app ? ' Installed the app before? Install it again from Tools.' : ''), 9000);
   }
   function legacyCopy(text) {
     const prev = document.activeElement;
@@ -6408,6 +6626,7 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
         <p>Tap the dinosaur you play: everything below then compares the others with you. Set a growth stage or a group size for any of them.</p>
         <div class="mu-tools">
           <button class="btn" type="button" data-mu="copy"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy link</button>
+          ${solo ? '' : `<button class="btn" type="button" data-mu="image">${IMG_IC}Save image</button>`}
           <button class="btn" type="button" data-mu="random">${DICE_IC}Random fight</button>
           <a class="btn" href="/tournament/${F.map(c => esc(c.h)).join('/')}">${CUP_IC}Tournament</a>
           <div class="seg mu-unit" role="group" aria-label="Speed units">${[['game', 'Game'], ['kmh', 'km/h'], ['mph', 'mph']].map(([u, l]) => `<button type="button" data-unit="${u}" aria-pressed="${state.unit === u}">${l}</button>`).join('')}</div>
@@ -6686,6 +6905,8 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
     view.querySelector('[data-mu="copy"]').addEventListener('click', () => {
       copyText(ORIGIN + muPath(F)).then(ok => toast(ok ? 'Link copied. Paste it anywhere to share this matchup.' : 'Could not copy. Copy the address bar instead.'));
     });
+    const shb = view.querySelector('[data-mu="image"]');
+    if (shb) shb.addEventListener('click', () => shareMatchup(MU.F));
     view.querySelector('[data-mu="random"]').addEventListener('click', () => {
       const [a, b] = randomFight();
       if (!a || !b) return;
@@ -6958,6 +7179,7 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
           <button class="btn" type="button" data-t="random">${DICE_IC}Random ${TOUR.size}</button>
           <button class="btn" type="button" data-t="shuffle"${ready ? '' : ' disabled'}>Shuffle</button>
           <button class="btn" type="button" data-t="copy"${n ? '' : ' disabled'}>Copy link</button>
+          <button class="btn" type="button" data-t="image"${ready ? '' : ' disabled'}>${IMG_IC}Save image</button>
         </div></div>
       <div class="t-slots">${slots}</div>
       ${ready ? `<div class="t-play">${reveal > total ? '<button class="btn" type="button" data-t="replay">Play it again</button>' : `<button class="btn primary" type="button" data-t="play">${reveal ? 'Next round' : 'Play the tournament'}</button><button class="btn" type="button" data-t="all">Show all results</button>`}</div>${bracket}` : `<div class="empty">Pick ${TOUR_MIN - n} more dinosaur${TOUR_MIN - n === 1 ? '' : 's'} to start, or tap Random.</div>`}
@@ -6983,6 +7205,13 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
     on('shuffle', () => { const L = F.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } refocusAfter('#tourney-view', '[data-t="shuffle"]'); navigate(tourPath(L), true); });
     on('copy', () => copyText(ORIGIN + tourPath(F)).then(ok => toast(ok ? 'Link copied. Share this tournament anywhere.' : 'Could not copy. Copy the address bar instead.')));
     on('all', () => { TOUR.reveal = total + 1; refocusAfter('#tourney-view', '[data-t="replay"]'); renderTournament(F); });
+    // the picture shows the champion, so every result shows on the page too
+    on('image', () => {
+      if (!B) return;
+      if (TOUR.reveal <= total) { TOUR.reveal = total + 1; renderTournament(F); }
+      SH.back = view.querySelector('[data-t="image"]');
+      shareTournament(F, B);
+    });
     on('replay', () => { TOUR.reveal = 0; renderTournament(F); const b = view.querySelector('[data-t="play"]'); if (b) b.click(); });
     on('play', () => {
       TOUR.reveal = Math.min(total + 1, TOUR.reveal + 1);
@@ -7145,8 +7374,8 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
     if (ad) ad.addEventListener('change', () => { if (ad.value) go(F.map(c => c.h).concat(ad.value), F.length + 1 < CMP_MAX ? '[data-cmp-add]' : `[data-cmp="${F.length}"]`); });
     takeRefocus('#compare-view');
   }
-  // ================= Tools: hub, patch history, build planner, records, ability finder, "which dinosaur" quiz =================
-  const TOOL_PAGES = { tools: 1, 'patch-history': 1, build: 1, records: 1, abilities: 1, quiz: 1 };
+  // ================= Tools: hub, patch history, build planner, records, ability finder, "which dinosaur" quiz, mod packs =================
+  const TOOL_PAGES = { tools: 1, 'patch-history': 1, build: 1, records: 1, abilities: 1, quiz: 1, mods: 1 };
   const TOOLS_DATA = {};
   // derived data files, fetched once per visit: history.json, abilities.json (official), abilities-mods.json
   function getJSON(name) {
@@ -7169,7 +7398,7 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
       lastView = 'page';
       setMeta(`${title} · ${SITE}`, desc, path, noindex);
     };
-    ({ tools: renderToolsHub, 'patch-history': renderPatchHistory, build: renderBuild, records: renderRecords, abilities: renderFinder, quiz: renderQuiz })[top](view, rest, token, done);
+    ({ tools: renderToolsHub, 'patch-history': renderPatchHistory, build: renderBuild, records: renderRecords, abilities: renderFinder, quiz: renderQuiz, mods: renderMods })[top](view, rest, token, done);
   }
   const TI = {
     fight: FIGHT_IC,
@@ -7181,6 +7410,7 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
     hist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4h4M12 7.5V12l3 2"/></svg>',
     quiz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.6 2.3-2.6 4"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>',
     ruler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5L16.5 4 20 7.5 7.5 20z"/><path d="M8 12.5l1.8 1.8M10.8 9.7l1.8 1.8M13.6 6.9l1.8 1.8"/></svg>',
+    mods: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4.5a2 2 0 1 1 4 0V6h4v4h-1.5a2 2 0 1 0 0 4H18v4h-4v-1.5a2 2 0 1 0-4 0V18H6v-4h1.5a2 2 0 1 0 0-4H6V6h4z"/></svg>',
     app: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5M10.5 18.5h3"/></svg>',
   };
 
@@ -7201,6 +7431,7 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
         ${card('/records', TI.records, 'Records', 'Fastest, toughest, hardest-hitting and more: the top 10 in every category.')}
         ${card('/abilities', TI.find, 'Ability finder', 'Every ability in the game, searchable by name or effect: bone break, bleed, pounce, clamp…')}
         ${card('/patch-history', TI.hist, 'Patch history', 'Every number that changed in each update, before and after.')}
+        ${card('/mods', TI.mods, 'Mod packs', 'Every modded dinosaur by mod pack: who made it, what it adds and the mod version.')}
         ${card('/maps', TI.ruler, 'Travel times', 'On any map, tap the ruler, then two spots, to see how long the trip takes for your dinosaur.')}
       </div>
       <h3 class="tool-h">Just for fun</h3>
@@ -7213,7 +7444,7 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
       if (a && b) { MU.stage[a.h] = MU.stage[b.h] = 5; MU.count[a.h] = MU.count[b.h] = 1; navigate(muPath([a, b])); }
     });
     view.querySelector('[data-tool="install"]').addEventListener('click', () => openInstall());
-    done('Tools', 'Path of Titans tools: fight matchups, tournaments, a build planner, records, an ability finder, patch history, travel times and a quiz.', '/tools');
+    done('Tools', 'Path of Titans tools: fight matchups, tournaments, a build planner, records, an ability finder, patch history, mod packs, travel times and a quiz.', '/tools');
   }
 
   // ---------- patch history ----------
@@ -7391,8 +7622,10 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
         <p class="note">Base damage against an equal-weight target with no armor, using the build's attacks the way the fight matchup does.</p>
         <ul class="bp-list">${used.map(a => `<li><span>${esc(a[1])}</span><small>${esc(SLOT_LABEL[a[2]] || a[2])}</small></li>`).join('')}${s ? `<li><span>${esc(s[0])}</span><small>Subspecies</small></li>` : ''}</ul>
         <div class="bp-act"><a class="btn primary" href="${esc(muLinkForBuild(c, ids))}">${FIGHT_IC}Fight with this build</a>
-          <button class="btn" type="button" data-bp="copy">Copy link</button></div></div>`;
+          <button class="btn" type="button" data-bp="copy">Copy link</button>
+          <button class="btn" type="button" data-bp="image">${IMG_IC}Save image</button></div></div>`;
       $('[data-bp="copy"]', sum).addEventListener('click', () => copyText(ORIGIN + buildQuery(c, B)).then(ok => toast(ok ? 'Link copied. Share this build anywhere.' : 'Could not copy. Copy the address bar instead.')));
+      $('[data-bp="image"]', sum).addEventListener('click', () => shareBuild({ c, used, s, marks, dps: u.atk.length ? dps : 0, link: buildQuery(c, B) }));
     };
     view.querySelector('.bp-slots').addEventListener('change', e => {
       const t = e.target;
@@ -7662,10 +7895,837 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
     toast(msg);
   }
 
+  // ================= Mod packs: /mods lists every pack (and every mod outside a pack), /mods/<pack> shows one =================
+  // Packs and their dinosaurs come from index.json; authors and mod IDs from data/mods.json ({ h: [author, mod ID] },
+  // made by build.py from data/c). A pack's address is its name in lowercase with dashes; build.py makes sure no two
+  // packs share one, using the same rule as modSlug here.
+  const modSlug = t => String(t || '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const modKey = c => (c.mod && (c.mod.pack || c.mod.name)) || '';
+  const modPath = c => '/mods/' + modSlug(modKey(c));
+  const SEARCH_SVG = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  function modPacks() {
+    const by = new Map();
+    for (const c of state.all) {
+      const s = c.mod ? modSlug(modKey(c)) : '';
+      if (!s) continue;
+      if (!by.has(s)) by.set(s, { s, n: modKey(c), one: !c.mod.pack, d: [] });
+      by.get(s).d.push(c);
+    }
+    for (const p of by.values()) {
+      p.d.sort((a, b) => a.n.localeCompare(b.n));
+      p.chg = p.d.reduce((m, c) => (c.chg || '') > m ? c.chg : m, '');
+      p.carn = p.d.filter(c => c.d === 'carnivore').length;
+      p.herb = p.d.filter(c => c.d === 'herbivore').length;
+    }
+    return [...by.values()];
+  }
+  // the pack's authors, most dinosaurs first; null until mods.json is in
+  function packAuthors(p, M) {
+    if (!M) return null;
+    const n = new Map();
+    for (const c of p.d) { const a = M[c.h] && M[c.h][0]; if (a) n.set(a, (n.get(a) || 0) + 1); }
+    return [...n.keys()].sort((a, b) => n.get(b) - n.get(a) || a.localeCompare(b));
+  }
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  function dietLine(p) {
+    return [p.carn ? `<span class="diet-carnivore"><span class="dot"></span>${plural(p.carn, 'carnivore')}</span>` : '',
+      p.herb ? `<span class="diet-herbivore"><span class="dot"></span>${plural(p.herb, 'herbivore')}</span>` : ''].join('');
+  }
+  const MODS_UI = { q: '', sort: 'az' };
+  function renderMods(view, rest, token, done) {
+    if (rest[0]) { renderModPack(view, rest[0], token, done); return; }
+    const P = modPacks();
+    const packs = P.filter(p => !p.one), singles = P.filter(p => p.one);
+    const nDinos = P.reduce((s, p) => s + p.d.length, 0);
+    view.innerHTML = `<a class="back" href="/tools">← Tools</a>
+      <div class="page-head"><span class="eyebrow">Mods</span><h2>Mod packs</h2>
+        <p>Every modded dinosaur on Potservers, grouped by mod pack: who made it, which dinosaurs it adds and the mod version its numbers come from. Only servers running a mod have its dinosaurs, and server owners can tune their stats.</p></div>
+      <div class="mods-ctl">
+        <label class="search mods-q">${SEARCH_SVG}<input id="mods-q" type="search" placeholder="Search packs, authors or dinosaurs" value="${esc(MODS_UI.q)}" autocomplete="off" aria-label="Search mod packs, authors or dinosaurs"></label>
+        <select class="sel" id="mods-sort" aria-label="Sort mod packs">
+          <option value="az"${MODS_UI.sort === 'az' ? ' selected' : ''}>A to Z</option>
+          <option value="size"${MODS_UI.sort === 'size' ? ' selected' : ''}>Most dinosaurs</option>
+          <option value="recent"${MODS_UI.sort === 'recent' ? ' selected' : ''}>Stats changed most recently</option>
+        </select>
+      </div>
+      <p class="note mods-count" aria-live="polite"></p>
+      <div class="mods-list"></div>`;
+    done('Mod packs', 'Every Path of Titans mod pack on Potservers: who made it, which modded dinosaurs it adds and the mod version, with stats and abilities for each dinosaur.', '/mods');
+    let M = null;
+    const list = $('.mods-list', view), count = $('.mods-count', view);
+    const card = p => {
+      const a = packAuthors(p, M), shown = p.d.slice(0, 6);
+      return `<a class="mod-card" href="/mods/${esc(p.s)}" style="--tone:${p.carn >= p.herb ? 'var(--carn)' : 'var(--herb)'}">
+        <span class="mc-head"><span class="mc-n">${esc(p.n)}</span><span class="mc-k">${plural(p.d.length, 'dinosaur')}</span></span>
+        <span class="mc-by">${a == null ? '&nbsp;' : a.length ? 'by ' + esc(a.join(', ')) : 'Author not listed'}</span>
+        <span class="mc-icons">${shown.map(monoSpan).join('')}${p.d.length > shown.length ? `<span class="mc-more">+${p.d.length - shown.length}</span>` : ''}</span>
+        <span class="mc-foot">${dietLine(p)}${p.chg ? `<span class="mc-chg">Stats changed ${esc(fmtDate(p.chg))}</span>` : ''}</span></a>`;
+    };
+    const draw = () => {
+      if (!P.length) {
+        count.textContent = '';
+        list.innerHTML = `<div class="empty">${state.dataError ? 'Could not load dinosaur data. Reload the page to try again.' : 'No modded dinosaurs are listed right now.'}</div>`;
+        return;
+      }
+      const words = MODS_UI.q.toLowerCase().split(/\s+/).filter(Boolean);
+      const hay = p => [p.n, ...(packAuthors(p, M) || []), ...p.d.map(c => c.n + ' ' + (c.mod.name || ''))].join(' ').toLowerCase();
+      const sorter = {
+        az: (a, b) => a.n.localeCompare(b.n),
+        size: (a, b) => b.d.length - a.d.length || a.n.localeCompare(b.n),
+        recent: (a, b) => (b.chg || '').localeCompare(a.chg || '') || a.n.localeCompare(b.n),
+      }[MODS_UI.sort] || ((a, b) => a.n.localeCompare(b.n));
+      const keep = P.filter(p => words.every(w => hay(p).includes(w)));
+      const kp = keep.filter(p => !p.one).sort(sorter), ks = keep.filter(p => p.one).sort(sorter);
+      count.textContent = words.length
+        ? `${kp.length} of ${plural(packs.length, 'mod pack')} and ${ks.length} of ${plural(singles.length, 'single mod')} match`
+        : `${plural(packs.length, 'mod pack')} and ${plural(singles.length, 'single mod')} · ${nDinos} modded dinosaurs`;
+      list.innerHTML = (kp.length ? `<h3 class="tool-h">Mod packs</h3><div class="mod-grid">${kp.map(card).join('')}</div>` : '')
+        + (ks.length ? `<h3 class="tool-h">Single mods <span class="mc-sub">not part of a pack</span></h3><div class="mod-grid">${ks.map(card).join('')}</div>` : '')
+        || `<div class="empty">No mod pack, author or modded dinosaur matches “${esc(MODS_UI.q)}”.</div>`;
+      applyIcons(list);
+    };
+    draw();
+    getJSON('mods').then(m => { if (token !== state.navToken) return; M = m && typeof m === 'object' ? m : {}; draw(); }).catch(() => { /* authors are an extra */ });
+    let tq = 0;
+    $('#mods-q', view).addEventListener('input', e => { clearTimeout(tq); tq = setTimeout(() => { MODS_UI.q = e.target.value.trim(); draw(); }, 120); });
+    $('#mods-sort', view).addEventListener('change', e => { MODS_UI.sort = e.target.value; draw(); });
+  }
+  function renderModPack(view, slug, token, done) {
+    const p = modPacks().find(x => x.s === slug);
+    if (!p) {
+      view.innerHTML = `<a class="back" href="/mods">← Mod packs</a><div class="empty" style="margin-top:12px">${state.dataError ? 'Could not load dinosaur data. Reload the page to try again.' : 'No mod pack has this address. It may have been renamed or taken off Potservers.'} <a href="/mods">See every mod pack</a></div>`;
+      done('Mod pack not found', 'This mod pack is not on Path of Titans Dinodex.', '/mods', true);
+      return;
+    }
+    const word = p.one ? 'mod' : 'mod pack';
+    const ground = p.d.filter(c => Fight.zonesOf(c).includes('ground'));
+    const acts = [];
+    if (p.d.length >= 2 && p.d.length <= 4) acts.push(`<a class="btn primary" href="/matchup/${p.d.map(c => esc(c.h)).join('/')}">${FIGHT_IC}Fight matchup</a>`);
+    if (ground.length >= 4) acts.push(`<a class="btn${acts.length ? '' : ' primary'}" href="/tournament/${ground.slice(0, 16).map(c => esc(c.h)).join('/')}">${TI.cup}Pack tournament</a>`);
+    acts.push('<button class="btn" type="button" data-mp="ids">Copy mod IDs</button>', '<button class="btn" type="button" data-mp="link">Copy link</button>');
+    // "5 dinosaurs: 4 carnivores and 1 herbivore", "4 dinosaurs, all carnivores", "1 dinosaur, a herbivore"
+    const diet = p.carn && p.herb ? `${plural(p.d.length, 'dinosaur')}: ${plural(p.carn, 'carnivore')} and ${plural(p.herb, 'herbivore')}`
+      : `${plural(p.d.length, 'dinosaur')}, ${p.d.length === 1 ? 'a ' + (p.carn ? 'carnivore' : 'herbivore') : 'all ' + (p.carn ? 'carnivores' : 'herbivores')}`;
+    view.innerHTML = `<a class="back" href="/mods">← Mod packs</a>
+      <div class="page-head mp-head"><span class="eyebrow">${p.one ? 'Mod' : 'Mod pack'}</span><h2>${esc(p.n)}</h2>
+        <p class="mp-by" hidden></p>
+        <p>${p.one ? `Adds ${esc(p.d[0].n)}, a ${esc(p.d[0].d)}.` : `${diet}.`} Only servers running ${p.one ? 'this mod have this dinosaur' : 'these mods have these dinosaurs'}, and server owners can tune their stats. The numbers on ${p.one ? 'its page come from the mod version' : 'each page come from the mod versions'} listed below.</p>
+        <div class="mp-act">${acts.join('')}</div></div>
+      <div class="grid mp-grid">${p.d.map((c, i) => cardHTML({ c }, i)).join('')}</div>
+      <section class="mp-mods" aria-labelledby="mp-h"><h3 id="mp-h">${p.one ? 'The mod' : 'Mods in this pack'}</h3>
+        <ul class="mp-list">${p.d.map(c => `<li style="--tone:${toneFor(c)}"><a class="mp-who" href="/dinosaurs/${esc(c.h)}">${monoSpan(c)}<b>${esc(c.n)}</b></a>
+          <dl class="mp-meta"><div><dt>Mod</dt><dd>${esc(c.mod.name || '–')}</dd></div><div><dt>Version</dt><dd>${esc(c.mod.v != null ? c.mod.v : '–')}</dd></div><div><dt>Author</dt><dd data-au="${esc(c.h)}">…</dd></div><div><dt>Mod ID</dt><dd><code data-id="${esc(c.h)}">…</code></dd></div><div><dt>Stats changed</dt><dd>${c.chg ? esc(fmtDate(c.chg)) : '–'}</dd></div></dl></li>`).join('')}</ul></section>`;
+    const authorsTxt = a => a && a.length ? a.join(', ') : '';
+    done(`${p.n} ${word}`, `${p.n}: a Path of Titans ${word} with ${plural(p.d.length, 'dinosaur')} (${p.d.map(c => c.n).join(', ')}). Stats, abilities and the mod version for each.`, '/mods/' + p.s);
+    applyIcons(view);
+    let M = null;
+    getJSON('mods').then(m => {
+      if (token !== state.navToken) return;
+      M = m && typeof m === 'object' ? m : {};
+      const a = packAuthors(p, M), by = $('.mp-by', view);
+      by.textContent = a.length ? `By ${authorsTxt(a)}` : 'Author not listed';
+      by.hidden = false;
+      view.querySelectorAll('[data-au]').forEach(el => { const r = M[el.getAttribute('data-au')]; el.textContent = (r && r[0]) || 'Not listed'; });
+      view.querySelectorAll('[data-id]').forEach(el => { const r = M[el.getAttribute('data-id')]; el.textContent = (r && r[1]) || '–'; });
+    }).catch(() => {
+      if (token !== state.navToken) return;
+      view.querySelectorAll('[data-au], [data-id]').forEach(el => { el.textContent = '–'; });
+    });
+    view.querySelector('.mp-act').addEventListener('click', e => {
+      const b = e.target.closest('[data-mp]'); if (!b) return;
+      if (b.getAttribute('data-mp') === 'link') { copyText(ORIGIN + '/mods/' + p.s).then(ok => toast(ok ? 'Link copied.' : 'Could not copy. Copy the address bar instead.')); return; }
+      const ids = M ? p.d.map(c => M[c.h] && M[c.h][1]).filter(Boolean) : [];
+      if (!ids.length) { toast(M ? 'No mod IDs are listed for this pack.' : 'Still loading the mod IDs. Try again in a moment.'); return; }
+      copyText(ids.join('\n')).then(ok => toast(ok ? `Copied ${plural(ids.length, 'mod ID')}, one per line.` : 'Could not copy the mod IDs.'));
+    });
+  }
+
+  // ---------- nicknames players use for dinosaurs: the site search and the Discord bot (build.py gives the bot a copy as api/_nick.js) ----------
+  const NICK = { rex: 'tyrannosaurus', trex: 'tyrannosaurus', 't-rex': 'tyrannosaurus', titan: 'tyrannotitan', ano: 'anodontosaurus', dasp: 'daspletosaurus', iggy: 'iguanodon',
+    spino: 'spinosaurus', sucho: 'suchomimus', sarco: 'sarcosuchus', stego: 'stegosaurus', pachy: 'pachycephalosaurus', deino: 'deinonychus', allo: 'allosaurus',
+    cerato: 'ceratosaurus', kai: 'kaiwhekea', thal: 'thalassodromeus', thalasso: 'thalassodromeus', hatz: 'hatzegopteryx', laten: 'latenivenatrix', micro: 'microraptor',
+    rhamph: 'rhamphorhynchus', rhampho: 'rhamphorhynchus', eotri: 'eotriceratops', lambe: 'lambeosaurus', kentro: 'kentrosaurus', mira: 'miragaia', amarga: 'amargasaurus',
+    bars: 'barsboldia', concav: 'concavenator', metri: 'metriacanthosaurus', pycno: 'pycnonemosaurus', struthi: 'struthiomimus', styraco: 'styracosaurus', tylo: 'tylosaurus',
+    leeds: 'leedsichthys', eurhino: 'eurhinosaurus', alberta: 'albertaceratops', alio: 'alioramus', achillo: 'achillobator', campto: 'camptosaurus', deinoch: 'deinocheirus', mega: 'megalania' };
+
+  // ================= Search from anywhere: the magnifier in the top bar, the / key, or Ctrl+K (Cmd+K on a Mac) =================
+  // Finds dinosaurs (by name or a nickname such as "rex"), abilities (opening the ability finder), mod packs, guides,
+  // tools and pages, and places on the three maps (regions, landmarks and resources). The map data loads the first
+  // time a search of 3 or more letters needs it, then stays for the visit.
+  const QS = { built: false, open: false, q: '', act: -1, items: [], back: null, ab: null, abN: 0, maps: null, mapsWait: null, mapsFailAt: 0, mods: null };
+  const QS_SVG = {
+    find: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>',
+    dino: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="17" rx="3.3" ry="3.5"/><path d="M10.4 15.5L10.6 6.4Q12 1.4 13.4 6.4L13.6 15.5Z"/><path transform="rotate(-38 12 16.5)" d="M10.45 15.5L10.65 7.6Q12 3.2 13.35 7.6L13.55 15.5Z"/><path transform="rotate(38 12 16.5)" d="M10.45 15.5L10.65 7.6Q12 3.2 13.35 7.6L13.55 15.5Z"/></svg>',
+    ability: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M18.5 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
+    map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
+    region: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l6-4 8 3 2 8-6 5-9-3z"/></svg>',
+    landmark: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l7 9-7 9-7-9z"/></svg>',
+    kind: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/></svg>',
+    wrench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+  };
+  // Tools and pages: [title, address, icon, what it is, extra words it answers to]
+  const QS_PAGES = [
+    ['Dinosaurs', '/dinosaurs', QS_SVG.dino, 'Every dinosaur, with filters', 'list roster all official modded stats'],
+    ['Fight matchup', '/matchup', TI.fight, 'Who wins: 2 to 4 dinosaurs head to head', 'fight versus vs pvp battle who wins 1v1 hits to kill'],
+    ['Tournament', '/tournament', TI.cup, '4 to 16 dinosaurs in a bracket', 'bracket elimination'],
+    ['Build planner', '/build', TI.build, 'Abilities for each slot, subspecies and Marks', 'build loadout marks slots subspecies'],
+    ['Records', '/records', TI.records, 'The top 10 in every category', 'fastest biggest strongest heaviest top 10 best'],
+    ['Ability finder', '/abilities', TI.find, 'Search every ability by name or effect', 'abilities bleed venom bone break pounce clamp'],
+    ['Patch history', '/patch-history', TI.hist, 'Every number that changed in each update', 'hotfix patch notes changes nerf buff update changelog'],
+    ['Mod packs', '/mods', TI.mods, 'Every modded dinosaur by mod pack', 'mods modded workshop ugc pack'],
+    ['Which dinosaur should I play?', '/quiz', TI.quiz, 'Five quick questions, three dinosaurs that fit', 'quiz recommend choose suggest'],
+    ['Gondwa map', '/maps/gondwa', QS_SVG.map, 'Interactive map', 'maps'],
+    ['Panjura map', '/maps/panjura', QS_SVG.map, 'Interactive map', 'maps'],
+    ['Riparia map', '/maps/riparia', QS_SVG.map, 'Interactive map', 'maps'],
+    ['Travel times', '/maps', TI.ruler, 'The map ruler: distance and how long a trip takes', 'distance ruler measure travel time how long'],
+    ['Guides', '/guides', QS_SVG.book, 'Every guide', 'help how to tips'],
+    ['Tools', '/tools', QS_SVG.wrench, 'Every tool', ''],
+    ['Install the app', '', TI.app, 'Put Dinodex on your home screen', 'install app pwa home screen offline download'],
+    ['Contact', '/contact', QS_SVG.chat, 'Suggestions and corrections', 'contact suggestion correction feedback bug report message'],
+    ['Credits & legal', '/credits', QS_SVG.info, 'Sources and the legal notice', 'credits sources legal license privacy'],
+  ];
+  const QS_NICKS = (() => { const m = new Map(); for (const k in NICK) { if (!m.has(NICK[k])) m.set(NICK[k], []); m.get(NICK[k]).push(k); } return m; })();
+  const qsNorm = t => String(t == null ? '' : t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’]/g, '').replace(/\s+/g, ' ').trim();
+  // 0 the whole name, 1 the start, 2 the start of a word, 3 anywhere in it, 4 every word somewhere in it; -1 no match
+  function qsScore(name, q, words) {
+    const n = qsNorm(name);
+    if (!n || !q) return -1;
+    if (n === q) return 0;
+    if (n.startsWith(q)) return 1;
+    const i = n.indexOf(q);
+    if (i > 0) return /[a-z0-9]/.test(n[i - 1]) ? 3 : 2;
+    if (words.length > 1 && words.every(w => n.includes(w))) return 4;
+    return -1;
+  }
+  // typing mistakes: the number of letters to change, add, remove or swap to turn a into b
+  function qsDist(a, b) {
+    if (Math.abs(a.length - b.length) > 2) return 9;
+    const d = [];
+    for (let i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+      const c = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
+  }
+  function qsAbilities() {
+    if (QS.ab && QS.abN === state.all.length) return QS.ab;
+    const m = new Map();
+    for (const c of state.all) for (const a of c.an || []) {
+      const k = qsNorm(a);
+      if (!k) continue;
+      let e = m.get(k);
+      if (!e) m.set(k, e = { n: a, off: 0, mod: 0 });
+      if (c.mod) e.mod++; else { if (!e.off) e.n = a; e.off++; }
+    }
+    QS.ab = m; QS.abN = state.all.length;
+    return m;
+  }
+  // the three maps' places, from the same Potservers data the maps use
+  function qsLoadMaps() {
+    if (QS.maps || QS.mapsWait || Date.now() - QS.mapsFailAt < 30e3) return;
+    QS.mapsWait = Promise.all(MAP_IDS.map(id => PS.map(id).then(d => ({ id, d }), () => null))).then(list => {
+      const got = list.filter(x => x && x.d && typeof x.d === 'object');
+      QS.mapsWait = null;
+      if (!got.length) { QS.mapsFailAt = Date.now(); if (QS.open) qsRender(); return; }
+      QS.maps = got.map(({ id, d }) => ({
+        id, name: MAP_INFO[id].name,
+        regions: (Array.isArray(d.regions) ? d.regions : []).filter(r => r && r.id != null && r.name).map(r => ({ id: String(r.id), n: String(r.name) })),
+        landmarks: (Array.isArray(d.landmarks) ? d.landmarks : []).filter(l => l && l.id != null && l.name).map(l => ({ id: String(l.id), n: String(l.name) })),
+        kinds: (Array.isArray(d.markers) ? d.markers : []).filter(m => m && m.id != null && m.name).map(m => ({ id: String(m.id), n: String(m.name), cat: String(m.category_name || m.category || '') })),
+      }));
+      if (QS.open) qsRender();
+    });
+  }
+  function qsResults(raw) {
+    const q = qsNorm(raw), words = q.split(' ').filter(Boolean), qz = q.replace(/[\s-]/g, '');
+    const G = [];
+    const group = (name, list, max) => { if (list.length) G.push({ name, best: list[0].sc, items: list.slice(0, max) }); };
+    const by = (a, b) => a.sc - b.sc || a.t.length - b.t.length || a.t.localeCompare(b.t);
+    // dinosaurs
+    const dinos = [];
+    for (const c of state.all) {
+      let sc = qsScore(c.n, q, words);
+      for (const k of QS_NICKS.get(c.h) || []) {
+        const kz = k.replace(/-/g, ''), ns = kz === qz ? 0.5 : qz.length >= 2 && kz.startsWith(qz) ? 1.5 : -1;
+        if (ns >= 0 && (sc < 0 || ns < sc)) sc = ns;
+      }
+      if (sc < 0 && c.mod && q.length >= 3 && qsScore(c.mod.pack || c.mod.name, q, words) >= 0) sc = 5;
+      if (sc >= 0 && (q.length >= 2 || sc <= 1.5)) dinos.push({ c, sc: sc + (c.mod ? 0.25 : 0) });
+    }
+    if (!dinos.length && q.length >= 4) {
+      for (const c of state.all) {
+        const n = qsNorm(c.n), d = Math.min(qsDist(q, n), qsDist(q, n.slice(0, q.length)));
+        if (d <= (q.length >= 8 ? 2 : 1)) dinos.push({ c, sc: 6 + d + (c.mod ? 0.25 : 0) });
+      }
+    }
+    group('Dinosaurs', dinos.map(x => ({
+      sc: x.sc, t: x.c.n, href: '/dinosaurs/' + x.c.h, tone: toneFor(x.c), ic: monoSpan(x.c),
+      s: `${dietName(x.c.d)} · ${HAB_LABEL[x.c.hab] || ''}${x.c.mod ? ` · Mod: ${x.c.mod.pack || x.c.mod.name}` : ''}`,
+    })).sort(by), q.length < 2 ? 8 : 6);
+    if (q.length >= 2) {
+      // abilities, by name, opening the ability finder
+      const ab = [];
+      for (const e of qsAbilities().values()) {
+        const sc = qsScore(e.n, q, words);
+        if (sc >= 0) ab.push({ sc: sc + (e.off ? 0 : 0.5), t: e.n, ic: `<span class="qs-ic">${QS_SVG.ability}</span>`,
+          href: '/abilities?q=' + encodeURIComponent(e.n) + (e.off ? '' : '&mods=1'),
+          s: e.off ? `Ability · ${e.off} official dinosaur${e.off === 1 ? '' : 's'}${e.mod ? ` and ${e.mod} modded` : ''}` : `Ability · ${e.mod} modded dinosaur${e.mod === 1 ? '' : 's'}` });
+      }
+      group('Abilities', ab.sort(by), 4);
+      // mod packs, by name or author
+      const packs = [];
+      for (const p of modPacks()) {
+        let sc = qsScore(p.n, q, words);
+        const au = packAuthors(p, QS.mods) || [];
+        if (sc < 0 && au.some(a => qsScore(a, q, words) >= 0)) sc = 3.5;
+        if (sc >= 0) packs.push({ sc, t: p.n, href: '/mods/' + p.s, ic: `<span class="qs-ic" style="--tone:var(--mod)">${TI.mods}</span>`,
+          s: `${p.one ? 'Mod' : 'Mod pack'} · ${p.d.length} dinosaur${p.d.length === 1 ? '' : 's'}${au.length ? ' · by ' + au.join(', ') : ''}` });
+      }
+      group('Mod packs', packs.sort(by), 3);
+      // guides, by title, then by the words they cover
+      const gd = [];
+      for (const g of GUIDES) {
+        let sc = qsScore(g.title, q, words);
+        if (sc < 0 && q.length >= 3) { const hay = qsNorm(g.title + ' ' + g.kw + ' ' + g.sum); if (words.every(w => hay.includes(w))) sc = 4.5; }
+        const grp = GUIDE_GROUPS.find(x => x.id === g.g);
+        if (sc >= 0) gd.push({ sc, t: g.title, href: '/guides/' + g.slug, s: g.sum, ic: `<span class="qs-ic"${grp ? ` style="--tone:${grp.tone}"` : ''}>${gIcon(g.icon)}</span>` });
+      }
+      group('Guides', gd.sort(by), 4);
+    }
+    // tools and pages
+    const pg = [];
+    for (const [t, href, ic, s, kw] of QS_PAGES) {
+      let sc = qsScore(t, q, words);
+      if (sc < 0 && q.length >= 3 && words.every(w => qsNorm(t + ' ' + kw).includes(w))) sc = 4.5;
+      if (sc >= 0 && (q.length >= 2 || sc <= 1)) pg.push({ sc, t, href: href || '/tools', act: href ? '' : 'install', s, ic: `<span class="qs-ic">${ic}</span>` });
+    }
+    group('Tools and pages', pg.sort(by), 4);
+    // map places
+    if (q.length >= 3 && QS.maps) {
+      const pl = [], kinds = new Map();
+      const pref = mapPref();
+      for (const m of QS.maps) {
+        for (const r of m.regions) { const sc = qsScore(r.n, q, words); if (sc >= 0) pl.push({ sc, t: r.n, href: `/maps/${m.id}/region/${encodeURIComponent(r.id)}`, s: `Region on ${m.name}`, ic: `<span class="qs-ic" style="--tone:var(--herb)">${QS_SVG.region}</span>` }); }
+        for (const l of m.landmarks) { const sc = qsScore(l.n, q, words); if (sc >= 0) pl.push({ sc: sc + 0.1, t: l.n, href: `/maps/${m.id}/landmark/${encodeURIComponent(l.id)}`, s: `Landmark on ${m.name}`, ic: `<span class="qs-ic" style="--tone:var(--herb)">${QS_SVG.landmark}</span>` }); }
+        for (const k of m.kinds) {
+          let sc = qsScore(k.n, q, words);
+          if (sc < 0 && k.cat && qsScore(k.cat, q, words) >= 0) sc = 4.6;
+          if (sc < 0) continue;
+          const key = qsNorm(k.n);
+          if (!kinds.has(key)) kinds.set(key, { sc: sc + 0.05, t: k.n, cat: k.cat, on: [] });
+          kinds.get(key).on.push({ map: m, id: k.id });
+        }
+      }
+      for (const k of kinds.values()) {
+        const at = k.on.find(o => o.map.id === pref) || k.on[0];
+        pl.push({ sc: k.sc, t: k.t, href: `/maps/${at.map.id}/kinds/${encodeURIComponent(at.id)}`, ic: `<span class="qs-ic" style="--tone:var(--herb)">${QS_SVG.kind}</span>`,
+          s: `${k.cat ? k.cat + ' · ' : ''}${k.on.length === MAP_IDS.length ? 'on every map' : 'on ' + k.on.map(o => o.map.name).join(' and ')}` });
+      }
+      group('Map places', pl.sort(by), 6);
+    }
+    const order = ['Dinosaurs', 'Abilities', 'Mod packs', 'Guides', 'Tools and pages', 'Map places'];
+    return G.sort((a, b) => a.best - b.best || order.indexOf(a.name) - order.indexOf(b.name));
+  }
+  // nothing typed yet: favorites, then a few places to jump to
+  function qsStart() {
+    const G = [];
+    const fav = FAV.list.map(h => state.byHash[h]).filter(Boolean).slice(0, 6);
+    if (fav.length) G.push({ name: 'Favorites', items: fav.map(c => ({ t: c.n, href: '/dinosaurs/' + c.h, tone: toneFor(c), ic: monoSpan(c), s: `${dietName(c.d)} · ${HAB_LABEL[c.hab] || ''}` })) });
+    const want = ['Dinosaurs', `${MAP_INFO[MAP_IDS.includes(mapPref()) ? mapPref() : 'gondwa'].name} map`, 'Guides', 'Fight matchup', 'Build planner', 'Ability finder', 'Mod packs', 'Patch history'];
+    G.push({ name: 'Jump to', items: want.map(t => QS_PAGES.find(p => p[0] === t)).filter(Boolean).map(([t, href, ic, s]) => ({ t, href, s, ic: `<span class="qs-ic">${ic}</span>` })) });
+    return G;
+  }
+  function qsHL(t, raw) {
+    const s = String(t), k = String(raw || '').trim().toLowerCase();
+    const low = s.toLowerCase(), i = k && low.length === s.length ? low.indexOf(k) : -1;
+    if (i < 0) return esc(s);
+    return esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + k.length)) + '</mark>' + esc(s.slice(i + k.length));
+  }
+  function qsRender() {
+    const list = $('#qs-list');
+    if (!list) return;
+    const raw = QS.q.trim();
+    const groups = raw ? qsResults(raw) : qsStart();
+    QS.items = [];
+    let html = '';
+    groups.forEach((g, gi) => {
+      html += `<div class="qs-g" role="group" aria-labelledby="qs-h${gi}"><div class="qs-h" id="qs-h${gi}">${esc(g.name)}</div>`;
+      for (const it of g.items) {
+        const i = QS.items.push(it) - 1;
+        html += `<a class="qs-r" role="option" id="qs-o${i}" data-i="${i}" href="${esc(it.href)}" tabindex="-1" aria-selected="false"${it.tone ? ` style="--tone:${it.tone}"` : ''}>${it.ic}<span class="qs-b"><span class="qs-t">${qsHL(it.t, raw)}</span>${it.s ? `<span class="qs-s">${esc(it.s)}</span>` : ''}</span></a>`;
+      }
+      html += '</div>';
+    });
+    if (raw && !QS.items.length) html = `<p class="qs-none">Nothing matches “${esc(raw)}”. Try a dinosaur (Rex, Spinosaurus), an ability (Pounce), a guide (nesting) or a map place.</p>`;
+    if (raw && qsNorm(raw).length >= 3) {
+      if (QS.mapsWait) html += '<p class="qs-wait">Looking for map places…</p>';
+      else if (!QS.maps && QS.mapsFailAt) html += '<p class="qs-wait">Map places could not load. Check your connection.</p>';
+    }
+    list.innerHTML = html;
+    applyIcons(list);
+    QS.act = QS.items.length ? 0 : -1;
+    qsMark(false);
+  }
+  function qsMark(scroll) {
+    const list = $('#qs-list'), inp = $('#qs-q');
+    list.querySelectorAll('.qs-r.on').forEach(el => { el.classList.remove('on'); el.setAttribute('aria-selected', 'false'); });
+    const el = QS.act >= 0 ? $('#qs-o' + QS.act) : null;
+    if (el) {
+      el.classList.add('on'); el.setAttribute('aria-selected', 'true');
+      inp.setAttribute('aria-activedescendant', el.id);
+      if (scroll) el.scrollIntoView({ block: 'nearest' });
+    } else inp.removeAttribute('aria-activedescendant');
+  }
+  function qsBuild() {
+    if (QS.built) return;
+    QS.built = true;
+    const el = document.createElement('div');
+    el.id = 'qs'; el.className = 'qs'; el.hidden = true;
+    el.innerHTML = `<div class="qs-shade" data-qs="close"></div>
+      <div class="qs-panel" role="dialog" aria-modal="true" aria-label="Search Path of Titans Dinodex">
+        <div class="qs-top">
+          <label class="qs-field">${QS_SVG.find}<span class="sr-only">Search</span><input id="qs-q" type="search" placeholder="Dinosaurs, abilities, guides, places…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="true" aria-controls="qs-list" aria-autocomplete="list"></label>
+          <button class="qs-x" type="button" data-qs="close" aria-label="Close search"><span aria-hidden="true">&times;</span></button>
+        </div>
+        <div class="qs-list" id="qs-list" role="listbox" aria-label="Search results"></div>
+        <div class="qs-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></div>
+      </div>`;
+    document.body.appendChild(el);
+    const inp = $('#qs-q', el), list = $('#qs-list', el);
+    let t = 0;
+    inp.addEventListener('input', () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        QS.q = inp.value;
+        if (qsNorm(QS.q).length >= 3) qsLoadMaps();
+        if (qsNorm(QS.q).length >= 2 && !QS.mods) getJSON('mods').then(m => { QS.mods = m && typeof m === 'object' ? m : {}; if (QS.open && QS.q.trim()) qsRender(); }, () => { /* authors are an extra */ });
+        qsRender();
+      }, 60);
+    });
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); qsClose(); return; }
+      if (e.target === inp && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        e.preventDefault();
+        if (!QS.items.length) return;
+        QS.act = (QS.act + (e.key === 'ArrowDown' ? 1 : -1) + QS.items.length) % QS.items.length;
+        qsMark(true);
+        return;
+      }
+      if (e.target === inp && e.key === 'Enter') {
+        // a quick Enter right after typing uses the newest results
+        if (inp.value !== QS.q) { clearTimeout(t); QS.q = inp.value; qsRender(); }
+        const it = QS.items[QS.act];
+        e.preventDefault();
+        if (it) qsGo(it);
+        return;
+      }
+      if (e.key === 'Tab') {   // keep the keyboard inside the search window: the field and the close button
+        const f = [inp, $('.qs-x', el)];
+        const i = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    });
+    el.addEventListener('click', e => {
+      if (e.target.closest('[data-qs="close"]')) { qsClose(); return; }
+      const a = e.target.closest('.qs-r');
+      if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const it = QS.items[+a.getAttribute('data-i')];
+      if (it) qsGo(it);
+    });
+    list.addEventListener('mousemove', e => {
+      const a = e.target.closest('.qs-r');
+      if (!a) return;
+      const i = +a.getAttribute('data-i');
+      if (i !== QS.act) { QS.act = i; qsMark(false); }
+    });
+  }
+  function qsOpen() {
+    qsBuild();
+    const inp = $('#qs-q');
+    if (!QS.open) {
+      QS.open = true;
+      QS.back = document.activeElement;
+      $('#qs').hidden = false;
+      document.documentElement.classList.add('qs-on');
+      $('#nav-search').setAttribute('aria-expanded', 'true');
+      inp.value = QS.q;
+      qsRender();
+    }
+    inp.focus();
+    inp.select();
+  }
+  function qsClose(stay) {
+    if (!QS.open) return;
+    QS.open = false;
+    $('#qs').hidden = true;
+    document.documentElement.classList.remove('qs-on');
+    $('#nav-search').setAttribute('aria-expanded', 'false');
+    const back = QS.back;
+    QS.back = null;
+    if (!stay && back && back.isConnected && back.focus) back.focus({ preventScroll: true });
+  }
+  function qsGo(it) {
+    qsClose(true);
+    if (it.act === 'install') { openInstall(); return; }
+    navigate(it.href);
+  }
+  function wireSearch() {
+    const b = $('#nav-search');
+    if (!b) return;
+    b.addEventListener('click', () => qsOpen());
+    document.addEventListener('keydown', e => {
+      if (e.defaultPrevented || e.altKey || e.isComposing) return;
+      const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey) && !e.shiftKey) { e.preventDefault(); if (QS.open) qsClose(); else qsOpen(); return; }
+      if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !QS.open) { e.preventDefault(); qsOpen(); }
+    });
+  }
+
+  // ================= Save image: a picture of a fight matchup, a tournament or a build, to share on Discord =================
+  // Drawn on a canvas at 1200 × 630, the size Discord, X and other apps show in full. Dinosaur pictures are the
+  // in-game icons from Potservers when the browser is allowed to draw them into an image; otherwise the same
+  // diet-colored lettered badge the site shows (carnivores red, herbivores green). Nothing is uploaded anywhere:
+  // the picture is made on the device and shared, copied or downloaded from there.
+  const SH = { W: 1200, H: 630, built: false, open: false, blob: null, url: '', name: '', title: '', link: '', alt: '', back: null, seq: 0 };
+  const SHC = { ink: '#e5ece7', ink2: '#9db0a6', line: 'rgba(229, 236, 231, .14)', accent: '#f0b04a', carn: '#ff7f63', herb: '#6ccf93', even: '#f0b04a' };
+  const SHF = { d: '"Big Shoulders Display", "Arial Narrow", sans-serif', b: '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif' };
+  const IMG_IC = '<svg class="fight-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.8"/><path d="M21 16l-5-5-8.5 8.5"/></svg>';
+  const SHARE_IC = '<svg class="fight-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg>';
+
+  // ---------- drawing helpers ----------
+  function shFonts() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    const all = Promise.all([`800 40px ${SHF.d}`, `600 20px ${SHF.b}`, `400 20px ${SHF.b}`].map(f => document.fonts.load(f))).catch(() => { /* system fonts then */ });
+    return Promise.race([all, new Promise(r => setTimeout(r, 1500))]);
+  }
+  // the in-game icon, loaded so the canvas may use it; null if Potservers or the browser won't allow it
+  function shIcon(c) {
+    const url = iconFor(c);
+    if (!url || !ICON_OK_URL.test(url)) return Promise.resolve(null);
+    const one = u => new Promise(res => {
+      const im = new Image();
+      const t = setTimeout(() => res(null), 4000);
+      im.crossOrigin = 'anonymous';
+      im.onload = () => { clearTimeout(t); res(im.naturalWidth ? im : null); };
+      im.onerror = () => { clearTimeout(t); res(null); };
+      im.src = u;
+    });
+    // a copy the page already showed may sit in the browser cache without permission to draw it: ask once more, fresh
+    return one(url).then(im => im || one(url + (url.includes('?') ? '&' : '?') + 'share=1'));
+  }
+  function shRound(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+    r = Math.min(r, w / 2, h / 2);
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  // one line of text, shrunk to fit max (down to min) and then cut with …; returns its width
+  function shText(ctx, t, x, y, o) {
+    const txt = o.upper ? String(t).toUpperCase() : String(t);
+    let size = o.size;
+    const sp = 'letterSpacing' in ctx;
+    if (sp) ctx.letterSpacing = (o.spacing || 0) + 'px';
+    const setFont = () => { ctx.font = `${o.weight || 400} ${size}px ${SHF[o.font || 'b']}`; };
+    setFont();
+    while (o.max && size > (o.min || size) && ctx.measureText(txt).width > o.max) { size -= 1; setFont(); }
+    let out = txt;
+    if (o.max && ctx.measureText(out).width > o.max) {
+      while (out.length > 1 && ctx.measureText(out + '…').width > o.max) out = out.slice(0, -1).trimEnd();
+      out += '…';
+    }
+    ctx.fillStyle = o.color || SHC.ink;
+    ctx.textAlign = o.align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(out, x, y);
+    const w = ctx.measureText(out).width;
+    if (sp) ctx.letterSpacing = '0px';
+    return w;
+  }
+  // the dinosaur's square: its in-game icon on the diet color, or its letters
+  function shTile(ctx, c, im, x, y, s) {
+    const carn = c.d === 'carnivore';
+    const g = ctx.createLinearGradient(x, y, x + s, y + s);
+    g.addColorStop(0, carn ? '#b3381f' : '#2c7a4b');
+    g.addColorStop(1, carn ? '#5c1d10' : '#163f27');
+    ctx.save();
+    shRound(ctx, x, y, s, s, s * 0.16);
+    ctx.fillStyle = g; ctx.fill(); ctx.clip();
+    ctx.globalAlpha = 0.08; ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1, s / 60);
+    for (let i = -s; i < s * 2; i += s / 8) { ctx.beginPath(); ctx.moveTo(x + i, y + s); ctx.lineTo(x + i + s * 0.47, y); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    if (im) {
+      const r = Math.max(s / im.naturalWidth, s / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r;
+      ctx.drawImage(im, x + (s - w) / 2, y + (s - h) / 2, w, h);
+    } else shText(ctx, initials(c.n), x + s / 2, y + s * 0.66, { font: 'd', weight: 800, size: Math.round(s * 0.44), color: '#fff', align: 'center' });
+    ctx.restore();
+    ctx.save();
+    shRound(ctx, x + 0.5, y + 0.5, s - 1, s - 1, s * 0.16);
+    ctx.strokeStyle = carn ? 'rgba(255, 127, 99, .55)' : 'rgba(108, 207, 147, .55)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+  }
+  function shBar(ctx, x, y, w, h, frac, color) {
+    ctx.save();
+    shRound(ctx, x, y, w, h, h / 2); ctx.fillStyle = 'rgba(229, 236, 231, .1)'; ctx.fill();
+    if (frac > 0) { shRound(ctx, x, y, Math.max(h, w * Math.min(1, frac)), h, h / 2); ctx.fillStyle = color; ctx.fill(); }
+    ctx.restore();
+  }
+  // the site's mark: a three-toed footprint on an amber tile
+  function shMark(ctx, x, y, s) {
+    const g = ctx.createLinearGradient(x, y, x + s, y + s);
+    g.addColorStop(0, '#b8741a'); g.addColorStop(1, '#5a3405');
+    ctx.save();
+    shRound(ctx, x, y, s, s, s * 0.28); ctx.fillStyle = g; ctx.fill();
+    const k = s * 20 / 32 / 24;
+    ctx.translate(x + s / 2 - 12 * k, y + s / 2 - 12 * k); ctx.scale(k, k);
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.ellipse(12, 17, 3.3, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fill(new Path2D('M10.4 15.5L10.6 6.4Q12 1.4 13.4 6.4L13.6 15.5Z'));
+    const toe = new Path2D('M10.45 15.5L10.65 7.6Q12 3.2 13.35 7.6L13.55 15.5Z');
+    for (const a of [-38, 38]) { ctx.save(); ctx.translate(12, 16.5); ctx.rotate(a * Math.PI / 180); ctx.translate(-12, -16.5); ctx.fill(toe); ctx.restore(); }
+    ctx.restore();
+  }
+  // background, the site's name, what the picture shows, and the page address
+  function shFrame(ctx, kind, path) {
+    const { W, H } = SH;
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#0a110e'); g.addColorStop(1, '#182a20');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const glow = ctx.createRadialGradient(W * 0.85, -60, 10, W * 0.85, -60, 520);
+    glow.addColorStop(0, 'rgba(240, 176, 74, .16)'); glow.addColorStop(1, 'rgba(240, 176, 74, 0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    shMark(ctx, 48, 36, 44);
+    const w = shText(ctx, 'Path of Titans ', 106, 70, { font: 'd', weight: 800, size: 30, upper: true, spacing: 0.6 });
+    shText(ctx, 'Dinodex', 106 + w, 70, { font: 'd', weight: 800, size: 30, upper: true, spacing: 0.6, color: SHC.accent });
+    shText(ctx, kind, W - 48, 66, { weight: 700, size: 16, color: SHC.accent, align: 'right', upper: true, spacing: 2.6 });
+    ctx.fillStyle = SHC.line; ctx.fillRect(48, H - 72, W - 96, 1);
+    shText(ctx, 'potdinos.com' + path, 48, H - 34, { weight: 600, size: 19, max: 720, min: 14 });
+    shText(ctx, 'Unofficial · worked out from current game data', W - 48, H - 34, { size: 16, color: SHC.ink2, align: 'right' });
+  }
+
+  // ---------- the pictures ----------
+  const shPct = (left, n, hp) => pctTxt(Math.max(0, left / (n * hp)));
+  const anA = n => (n === 8 || n === 11 || n === 18 ? 'an ' : 'a ') + n;   // an 8-dinosaur tournament
+  function shVerdict(R, A, B, nA, nB) {
+    const pA = R.a.left / (R.a.n * R.a.hp), pB = R.b.left / (R.b.n * R.b.hp);
+    if (R.winner === 'a') return [`${whoTxt(A, nA)} win${nA > 1 ? '' : 's'} in ${secTxt(R.end)} with ${pctTxt(pA)} ${nA > 1 ? "of the group's " : ''}health left`, SHC.herb];
+    if (R.winner === 'b') return [`${whoTxt(B, nB)} win${nB > 1 ? '' : 's'} in ${secTxt(R.end)} with ${pctTxt(pB)} ${nB > 1 ? "of the group's " : ''}health left`, SHC.carn];
+    if (R.winner === 'even') return [`Dead even: both go down at ${secTxt(R.end)}`, SHC.even];
+    const none = !R.log.length && R.a.left === R.a.n * R.a.hp && R.b.left === R.b.n * R.b.hp;
+    return [none ? 'Neither side has a damaging attack listed' : 'Nobody wins within 10 minutes', SHC.even];
+  }
+  const shMode = c => { const m = modeOf(c); return m === 'all' ? 'all attacks' : Array.isArray(m) ? 'their build' : 'only ' + ((attackOptions(c).find(o => o.id === m) || {}).name || 'one attack'); };
+  const shSub = (c, n) => `${n > 1 ? n + ' × ' : ''}${STAGE_SHORT[stageOf(c) - 1]} · ${shMode(c)}`;
+  function shDrawMatchup(ctx, F, ims) {
+    const { W } = SH;
+    const Y = F[0];
+    if (F.length === 2 && MU.res[0]) {
+      const { R, uY, uO, nY, nO } = MU.res[0], O = F[1];
+      const side = (c, im, n, left, hp, cx, col) => {
+        shTile(ctx, c, im, cx - 78, 104, 156);
+        shText(ctx, c.n, cx, 310, { font: 'd', weight: 800, size: 50, upper: true, max: 470, min: 30, align: 'center' });
+        shText(ctx, shSub(c, n), cx, 342, { size: 18, color: SHC.ink2, align: 'center', max: 460 });
+        shBar(ctx, cx - 180, 362, 360, 12, left / (n * hp), col);
+        shText(ctx, `${shPct(left, n, hp)} health left`, cx, 400, { size: 18, weight: 600, align: 'center' });
+      };
+      side(Y, ims[0], nY, R.a.left, R.a.hp, 300, SHC.accent);
+      side(O, ims[1], nO, R.b.left, R.b.hp, 900, O.d === 'carnivore' ? SHC.carn : SHC.herb);
+      shText(ctx, 'vs', W / 2, 210, { font: 'd', weight: 800, size: 72, upper: true, color: SHC.accent, align: 'center' });
+      const [txt, col] = shVerdict(R, Y, O, nY, nO);
+      ctx.save(); shRound(ctx, 48, 424, W - 96, 70, 16); ctx.fillStyle = 'rgba(229, 236, 231, .06)'; ctx.fill();
+      ctx.fillStyle = col; shRound(ctx, 48, 424, 8, 70, 4); ctx.fill(); ctx.restore();
+      shText(ctx, txt, W / 2, 471, { font: 'd', weight: 800, size: 36, upper: true, align: 'center', max: W - 150, min: 22 });
+      const sp = c => { const s = topSpeedOf(shownC(c)); return s.v == null ? '–' : fmtNum(speedVal(s.v)); };
+      shText(ctx, `Health ${fmtNum(Math.round(uY.hp))} vs ${fmtNum(Math.round(uO.hp))}  ·  Combat weight ${fmtNum(Math.round(uY.cw))} vs ${fmtNum(Math.round(uO.cw))}  ·  Top speed ${sp(Y)} vs ${sp(O)} ${speedUnit()}`,
+        W / 2, 530, { size: 17, color: SHC.ink2, align: 'center', max: W - 96, min: 13 });
+      return;
+    }
+    // one dinosaur against two or three others
+    shTile(ctx, Y, ims[0], 104, 112, 176);
+    shText(ctx, Y.n, 192, 336, { font: 'd', weight: 800, size: 46, upper: true, max: 300, min: 26, align: 'center' });
+    shText(ctx, shSub(Y, countOf(Y)), 192, 368, { size: 17, color: SHC.ink2, align: 'center', max: 300 });
+    shText(ctx, `against ${F.length - 1} dinosaurs`, 192, 396, { size: 17, color: SHC.ink2, align: 'center', max: 300 });
+    const rows = F.slice(1), top = 104, gap = 10, rh = Math.min(132, (440 - gap * (rows.length - 1)) / rows.length);
+    rows.forEach((O, i) => {
+      const res = MU.res[i];
+      if (!res) return;
+      const y = top + i * (rh + gap);
+      const [txt, col] = shVerdict(res.R, Y, O, res.nY, res.nO);
+      ctx.save(); shRound(ctx, 400, y, W - 448, rh, 16); ctx.fillStyle = 'rgba(229, 236, 231, .05)'; ctx.fill();
+      ctx.fillStyle = col; shRound(ctx, 400, y, 7, rh, 4); ctx.fill(); ctx.restore();
+      const ts = Math.min(84, rh - 28);
+      shTile(ctx, O, ims[i + 1], 426, y + (rh - ts) / 2, ts);
+      const tx = 426 + ts + 22, mw = W - 48 - tx - 22;
+      shText(ctx, O.n, tx, y + rh / 2 - 14, { font: 'd', weight: 800, size: 34, upper: true, max: mw, min: 22 });
+      shText(ctx, (res.nO > 1 ? res.nO + ' × ' : '') + STAGE_SHORT[stageOf(O) - 1] + ' · ' + shMode(O), tx, y + rh / 2 + 10, { size: 15, color: SHC.ink2, max: mw });
+      shText(ctx, txt, tx, y + rh / 2 + 38, { size: 19, weight: 600, color: col, max: mw, min: 14 });
+    });
+  }
+  function shDrawTournament(ctx, F, B, ims) {
+    const { W } = SH;
+    const champ = B.champ, ci = F.indexOf(champ);
+    const fin = B.rounds[B.rounds.length - 1].ms[0];
+    const ru = fin.w === fin.a ? fin.b : fin.a;
+    shTile(ctx, champ, ims[ci], 48, 104, 196);
+    shText(ctx, 'Champion', 276, 142, { weight: 700, size: 17, color: SHC.accent, upper: true, spacing: 2.6 });
+    shText(ctx, champ.n, 274, 214, { font: 'd', weight: 800, size: 70, upper: true, max: W - 322, min: 34 });
+    shText(ctx, `Wins ${B.wins} fight${B.wins === 1 ? '' : 's'} in ${anA(F.length)}-dinosaur tournament`, 276, 254, { size: 21, color: SHC.ink2, max: W - 324 });
+    shText(ctx, `Final: beat ${ru.n} with ${pctTxt(fin.left)} health left in ${secTxt(fin.r.end)}${fin.tie ? ' (a draw, decided on health left)' : ''}`, 276, 290, { size: 19, weight: 600, max: W - 324, min: 14 });
+    shText(ctx, 'The field', 48, 352, { weight: 700, size: 15, color: SHC.ink2, upper: true, spacing: 2.4 });
+    const per = 8, rows = Math.ceil(F.length / per), ts = rows > 1 ? 52 : 70, cw = (W - 96) / per;
+    F.forEach((c, i) => {
+      const r = Math.floor(i / per), k = i % per;
+      const cx = 48 + cw * k + cw / 2, y = 370 + r * (ts + 38);
+      ctx.save();
+      if (c !== champ) ctx.globalAlpha = 0.78;
+      shTile(ctx, c, ims[i], cx - ts / 2, y, ts);
+      ctx.restore();
+      if (c === champ) { ctx.save(); shRound(ctx, cx - ts / 2 - 4, y - 4, ts + 8, ts + 8, ts * 0.2); ctx.strokeStyle = SHC.accent; ctx.lineWidth = 3; ctx.stroke(); ctx.restore(); }
+      shText(ctx, shortName(c), cx, y + ts + 22, { size: 14, weight: c === champ ? 700 : 400, color: c === champ ? SHC.accent : SHC.ink, align: 'center', max: cw - 8, min: 11 });
+    });
+  }
+  function shDrawBuild(ctx, P, im) {
+    const { W } = SH;
+    const { c, used, s, marks, dps } = P;
+    shTile(ctx, c, im, 48, 104, 170);
+    shText(ctx, c.n, 248, 170, { font: 'd', weight: 800, size: 62, upper: true, max: W - 296, min: 32 });
+    shText(ctx, s ? `Subspecies: ${s[0]}` : 'Base species', 250, 206, { size: 20, color: SHC.ink2, max: W - 298 });
+    const mw = shText(ctx, marks.toLocaleString('en-US'), 250, 256, { font: 'd', weight: 800, size: 40, color: SHC.accent });
+    shText(ctx, ' Marks to unlock', 250 + mw, 256, { size: 20, weight: 600 });
+    shText(ctx, dps ? `${fmtNum(Math.round(dps * 10) / 10)} damage per second against an equal-weight target with no armor` : 'No damaging attacks in this build', 250, 290, { size: 17, color: SHC.ink2, max: W - 298, min: 13 });
+    const list = used.map(a => [SLOT_LABEL[a[2]] || a[2], a[1]]);
+    const cols = 2, per = Math.ceil(Math.min(list.length, 14) / cols) || 1, colW = (W - 96 - 24) / cols, rh = Math.min(34, 196 / per);
+    list.slice(0, 14).forEach(([slot, name], i) => {
+      const col = Math.floor(i / per), row = i % per;
+      const x = 48 + col * (colW + 24), y = 344 + row * rh;
+      shText(ctx, slot, x, y + 20, { weight: 700, size: 13, color: SHC.ink2, upper: true, spacing: 1.6, max: 128, min: 10 });
+      shText(ctx, name, x + 140, y + 21, { weight: 600, size: 20, max: colW - 148, min: 13 });
+    });
+    if (list.length > 14) shText(ctx, `+${list.length - 14} more`, W - 48, 548, { size: 15, color: SHC.ink2, align: 'right' });
+  }
+
+  // ---------- the window that shows the picture: Share, Copy image, Download ----------
+  function shBuild() {
+    if (SH.built) return;
+    SH.built = true;
+    const el = document.createElement('div');
+    el.id = 'shr'; el.className = 'shr'; el.hidden = true;
+    el.innerHTML = `<div class="qs-shade" data-shr="close"></div>
+      <div class="shr-panel" role="dialog" aria-modal="true" aria-labelledby="shr-h">
+        <div class="shr-top"><h3 id="shr-h">Save image</h3><button class="qs-x" type="button" data-shr="close" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>
+        <div class="shr-pic"><p class="shr-wait" role="status">Making the picture…</p><img alt="" hidden></div>
+        <p class="shr-note">1200 × 630 pixels, sized for Discord and other chats. Share it, copy it into a chat, or download it.</p>
+        <div class="shr-act">
+          <button class="btn primary" type="button" data-shr="share" hidden>${SHARE_IC}Share</button>
+          <button class="btn" type="button" data-shr="copy" hidden>Copy image</button>
+          <a class="btn" data-shr="dl" href="#" download="dinodex.png">Download</a>
+        </div>
+      </div>`;
+    document.body.appendChild(el);
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-shr]');
+      if (!b) return;
+      const k = b.getAttribute('data-shr');
+      if (k === 'close') { shClose(); return; }
+      if (k === 'dl') { if (!SH.url) e.preventDefault(); else setTimeout(() => toast('Saved to your downloads.'), 300); return; }
+      if (!SH.blob) return;
+      if (k === 'share') {
+        const file = new File([SH.blob], SH.name, { type: 'image/png' });
+        navigator.share({ files: [file], title: SH.title, text: ORIGIN + SH.link }).catch(err => { if (!err || err.name !== 'AbortError') toast('Could not share. Use Download instead.'); });
+      } else if (k === 'copy') {
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': SH.blob })])
+          .then(() => toast('Image copied. Paste it into Discord or any chat.'), () => toast('Could not copy the image. Use Download instead.'));
+      }
+    });
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shClose(); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...el.querySelectorAll('.shr-panel button, .shr-panel a[href]')].filter(x => !x.hidden && x.offsetParent !== null);
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      e.preventDefault();
+      f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    });
+  }
+  function shClose() {
+    if (!SH.open) return;
+    SH.open = false; SH.seq++;
+    $('#shr').hidden = true;
+    document.documentElement.classList.remove('shr-on');
+    if (SH.url) URL.revokeObjectURL(SH.url);
+    SH.url = ''; SH.blob = null;
+    const back = SH.back; SH.back = null;
+    if (back && back.isConnected && back.focus) back.focus({ preventScroll: true });
+  }
+  // open the window at once, then draw: draw(ctx) may wait for icons; title and file name describe the picture
+  function shOpen(title, name, link, draw) {
+    shBuild();
+    if (SH.url) URL.revokeObjectURL(SH.url);
+    const seq = ++SH.seq;
+    Object.assign(SH, { open: true, blob: null, url: '', name, title, link, back: SH.back || document.activeElement });
+    const el = $('#shr'), img = $('.shr-pic img', el), wait = $('.shr-wait', el), dl = $('[data-shr="dl"]', el);
+    $('#shr-h', el).textContent = title;
+    img.hidden = true; img.removeAttribute('src'); img.alt = '';
+    wait.hidden = false; wait.textContent = 'Making the picture…';
+    dl.setAttribute('href', '#'); dl.setAttribute('download', name); dl.setAttribute('aria-disabled', 'true');
+    $('[data-shr="share"]', el).hidden = true; $('[data-shr="copy"]', el).hidden = true;
+    el.hidden = false;
+    document.documentElement.classList.add('shr-on');
+    $('.qs-x', el).focus({ preventScroll: true });
+    const cv = document.createElement('canvas');
+    cv.width = SH.W; cv.height = SH.H;
+    const ctx = cv.getContext('2d');
+    Promise.resolve().then(shFonts).then(() => draw(ctx)).then(() => new Promise((res, rej) => {
+      try { cv.toBlob(b => (b ? res(b) : rej(new Error('no image'))), 'image/png'); } catch (e) { rej(e); }
+    })).then(blob => {
+      if (seq !== SH.seq) return;
+      SH.blob = blob; SH.url = URL.createObjectURL(blob);
+      img.src = SH.url; img.alt = title + ': ' + SH.alt; img.hidden = false; wait.hidden = true;
+      dl.setAttribute('href', SH.url); dl.removeAttribute('aria-disabled');
+      const file = new File([blob], name, { type: 'image/png' });
+      const share = $('[data-shr="share"]', el), copy = $('[data-shr="copy"]', el);
+      share.hidden = !(navigator.canShare && navigator.share && navigator.canShare({ files: [file] }));
+      copy.hidden = !(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
+      (share.hidden ? (copy.hidden ? dl : copy) : share).focus({ preventScroll: true });
+    }).catch(err => {
+      if (seq !== SH.seq) return;
+      console.error(err);
+      wait.textContent = 'The picture could not be made in this browser. Copy the link instead.';
+    });
+  }
+
+  // ---------- the three buttons ----------
+  function shareMatchup(F) {
+    if (F.length < 2) return;
+    const R0 = MU.res[0];
+    SH.alt = F.length === 2 && R0 ? shVerdict(R0.R, F[0], F[1], R0.nY, R0.nO)[0] : `${F[0].n} against ${F.slice(1).map(c => c.n).join(', ')}`;
+    shOpen('Fight matchup', `dinodex-${F.map(c => c.h).join('-vs-')}.png`.slice(0, 120), muPath(F), ctx =>
+      Promise.all(F.map(shIcon)).then(ims => { shFrame(ctx, 'Fight matchup', muPath(F)); shDrawMatchup(ctx, F, ims); }));
+  }
+  function shareTournament(F, B) {
+    SH.alt = `${B.champ.n} wins ${anA(F.length)}-dinosaur tournament`;
+    shOpen('Tournament', `dinodex-tournament-${B.champ.h}.png`, tourPath(F), ctx =>
+      Promise.all(F.map(shIcon)).then(ims => { shFrame(ctx, 'Tournament', tourPath(F)); shDrawTournament(ctx, F, B, ims); }));
+  }
+  function shareBuild(P) {
+    SH.alt = `${P.c.n} build: ${P.used.map(a => a[1]).join(', ')}`;
+    shOpen('Build', `dinodex-${P.c.h}-build.png`, P.link, ctx =>
+      shIcon(P.c).then(im => { shFrame(ctx, 'Build', P.link); shDrawBuild(ctx, P, im); }));
+  }
+
   // ---------- boot ----------
   async function boot() {
     buildForest();
     initShell();
+    wireSearch();
     wireControls();
     wirePick();
     wireFluid();
@@ -7693,6 +8753,7 @@ table.cmpn-t { width: 100%; border-collapse: separate; border-spacing: 0; font-s
     const lp = legacyPath();
     if (lp) history.replaceState(null, '', lp);
     route();
+    movedNotice();
   }
   boot();
 })();

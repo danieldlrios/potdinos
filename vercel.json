@@ -37,6 +37,39 @@
           "value": "frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
         }
       ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.potdinos.com"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.potdinos.com"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Discordbot|Twitterbot|facebookexternalhit|Facebot|Slackbot|Slack-ImgProxy|TelegramBot|WhatsApp|LinkedInBot|redditbot|Embedly|SkypeUriPreview|Googlebot|Google-InspectionTool|bingbot|BingPreview|Applebot|DuckDuckBot|YandexBot|Baiduspider|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|PerplexityBot|Mastodon|Pinterestbot|Bluesky|Cardyb|Iframely|iframely|vkShare|Snapchat|Amazonbot).*"
+        }
+      ],
+      "destination": "https://potdinos.com/:path*",
+      "permanent": true
     }
   ],
   "rewrites": [
