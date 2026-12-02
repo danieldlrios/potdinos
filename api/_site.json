@@ -1,0 +1,120 @@
+{
+ "homeDesc": "Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.",
+ "guides": {
+  "growth": {
+   "t": "Growth & life stages",
+   "s": "How a hatchling becomes an adult, what changes at each stage, and how to grow faster."
+  },
+  "stats": {
+   "t": "Dinosaur stats explained",
+   "s": "What every number on a dinosaur page means, plus a calculator for how hard a hit lands."
+  },
+  "combat": {
+   "t": "Combat & damage",
+   "s": "Where to bite, when you are most vulnerable, and the rules that decide fights."
+  },
+  "status-effects": {
+   "t": "Status effects",
+   "s": "Bleed, venom, fractures, stuns and more: what they do, how they build up and how to shake them off."
+  },
+  "buffs": {
+   "t": "Buffs & debuffs",
+   "s": "The common bonuses and penalties, from Well Rested to Parched, plus every call in the game."
+  },
+  "abilities": {
+   "t": "Abilities & loadouts",
+   "s": "How ability slots work, how to unlock and equip abilities, and how to read the ability explorer."
+  },
+  "food": {
+   "t": "Food & water",
+   "s": "What each diet eats, where to find it, and the plants and drinks that help or hurt."
+  },
+  "nesting": {
+   "t": "Nesting & raising young",
+   "s": "Build a nest, lay eggs, invite hatchlings and keep your babies alive."
+  },
+  "groups": {
+   "t": "Groups & group slots",
+   "s": "How groups, herds and packs work, and who fits in your group."
+  },
+  "home-caves": {
+   "t": "Home caves",
+   "s": "Your private base: how to find one, what you can do inside and the rules at the door."
+  },
+  "communication": {
+   "t": "Chat, calls & emotes",
+   "s": "Chat channels, the vocal wheel, emotes and the commands every player can use."
+  },
+  "quests": {
+   "t": "Quests",
+   "s": "Every quest type, what it pays and how to find quests on the map."
+  },
+  "marks": {
+   "t": "Marks",
+   "s": "The in-game currency: how to earn it and what it buys."
+  },
+  "waystones": {
+   "t": "Waystones",
+   "s": "Fast travel to friends: how invites, cooldowns and the Glow Mushroom quest work."
+  },
+  "trophies": {
+   "t": "Trophies",
+   "s": "Loot from fallen rivals that you carry home for growth, Marks and a decoration, now with a trophy for most species."
+  },
+  "skins": {
+   "t": "Skins & cosmetics",
+   "s": "Unlocking and upgrading skins, store packs, Triumph skins and Refer a Friend rewards."
+  },
+  "maps-guide": {
+   "t": "Maps & biomes",
+   "s": "Gondwa, Panjura and Riparia at a glance, with biomes, landmarks and where to start exploring."
+  },
+  "wildlife": {
+   "t": "AI wildlife & fish",
+   "s": "The fish, krill and critters that share the world with you, and what eating them does."
+  },
+  "servers": {
+   "t": "Official & community servers",
+   "s": "How official servers and matchmaking work, what changes on community servers, and which platforms can play."
+  },
+  "commands": {
+   "t": "Server commands",
+   "s": "Every chat command for players, and the admin commands community servers use."
+  },
+  "mods": {
+   "t": "Mods & modded dinosaurs",
+   "s": "What mods can change, how players get them, and how this Dinodex tracks modded dinosaurs."
+  },
+  "game-modes": {
+   "t": "Game modes",
+   "s": "The standard survival mode and the alternative modes Alderon has tested and promised."
+  }
+ },
+ "maps": {
+  "gondwa": {
+   "name": "Gondwa",
+   "desc": "Interactive map of Gondwa in Path of Titans: regions, landmarks, flight paths, every resource and quest spot, with search, found tracking and teleport coordinates."
+  },
+  "panjura": {
+   "name": "Panjura",
+   "desc": "Interactive map of Panjura in Path of Titans: regions, landmarks, flight paths, every resource and quest spot, with search, found tracking and teleport coordinates."
+  },
+  "riparia": {
+   "name": "Riparia",
+   "desc": "Interactive map of Riparia in Path of Titans: regions, landmarks, every resource and quest spot, with search, found tracking and teleport coordinates."
+  }
+ },
+ "pages": {
+  "matchup": "Path of Titans fight matchup: pick 2 to 4 dinosaurs and see who wins, with every attack, growth stages, group fights and who gets away if one runs.",
+  "tournament": "Pick 4 to 16 Path of Titans dinosaurs and see who wins a single-elimination tournament, worked out from current game stats.",
+  "build": "Plan a Path of Titans build: pick an ability for each slot and a subspecies, see the Marks it costs and how hard it hits, and share it.",
+  "guides": "Plain-English Path of Titans guides: growth, stats, combat, status effects, nesting, groups, quests, marks, maps, servers, mods and more.",
+  "tools": "Path of Titans tools: fight matchups, tournaments, a build planner, records, an ability finder, patch history, travel times and a quiz.",
+  "patch-history": "Every Path of Titans stat and ability number that changed in each patch and hotfix, before and after, for official and modded dinosaurs.",
+  "records": "Path of Titans records: the fastest, toughest, heaviest and hardest-hitting dinosaurs, top 10 in every category.",
+  "abilities": "Search every Path of Titans ability by name or effect (bone break, bleed, venom, pounce, clamp, armor-piercing and more) with exact numbers.",
+  "quiz": "Answer five quick questions and get three Path of Titans dinosaurs that fit how you like to play, with the stats that make them fit.",
+  "credits": "Credits, sources and the legal notice for Path of Titans Dinodex, an unofficial fan site.",
+  "contact": "Contact Path of Titans Dinodex with suggestions or corrections."
+ }
+}
