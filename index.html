@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-1CFooARWchXCueshyEwF4GGNhR0rW3te496oVZURV8g=' 'sha256-KdtM7zw4SizsLIyub7CXp+141F5125q7Rdlm5Y1nmVk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-1CFooARWchXCueshyEwF4GGNhR0rW3te496oVZURV8g=' 'sha256-FEmMJHrrMAoB1438kNw4t7Sv2pPYe6FQR+Cio8xBI0Q='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaurs, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -7409,8 +7409,12 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     leaving();
     const token = ++state.navToken;
     const view = $('#page-view');
-    const first = lastView !== 'page' || view.dataset.page !== top;
+    // the mod pack list and each pack are pages of their own: opening one starts at its top (or, on Back, where you
+    // left it), not at the list's scroll position (fixed in v26); other tools keep their place while they re-draw
+    const sub = top === 'mods' ? String(rest[0] || '') : '';
+    const first = lastView !== 'page' || view.dataset.page !== top || (view.dataset.sub || '') !== sub;
     view.dataset.page = top;
+    view.dataset.sub = sub;
     const done = (title, desc, path, noindex) => {
       show('page');
       if (first) { enter(view); scrollTop(); }
@@ -8037,7 +8041,6 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       </div>
       <p class="note mods-count" aria-live="polite"></p>
       <div class="mods-list"></div>`;
-    done('Mod packs', 'Every Path of Titans mod pack on Potservers: who made it, which modded dinosaurs it adds and the mod version, with stats and abilities for each dinosaur.', '/mods');
     let M = null;
     const list = $('.mods-list', view), count = $('.mods-count', view);
     const card = p => {
@@ -8072,6 +8075,8 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       applyIcons(list);
     };
     draw();
+    // after the first draw, so Back can return to a spot further down the list (the page is full height by then)
+    done('Mod packs', 'Every Path of Titans mod pack on Potservers: who made it, which modded dinosaurs it adds and the mod version, with stats and abilities for each dinosaur.', '/mods');
     getJSON('mods').then(m => { if (token !== state.navToken) return; M = m && typeof m === 'object' ? m : {}; draw(); }).catch(() => { /* authors are an extra */ });
     let tq = 0;
     $('#mods-q', view).addEventListener('input', e => { clearTimeout(tq); tq = setTimeout(() => { MODS_UI.q = e.target.value.trim(); draw(); }, 120); });
@@ -8101,7 +8106,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       <div class="grid mp-grid">${p.d.map((c, i) => cardHTML({ c }, i)).join('')}</div>
       <section class="mp-mods" aria-labelledby="mp-h"><h3 id="mp-h">${p.one ? 'The mod' : 'Mods in this pack'}</h3>
         <ul class="mp-list">${p.d.map(c => `<li style="--tone:${toneFor(c)}"><a class="mp-who" href="/dinosaurs/${esc(c.h)}">${monoSpan(c)}<b>${esc(c.n)}</b></a>
-          <dl class="mp-meta"><div><dt>Mod</dt><dd>${esc(c.mod.name || '–')}</dd></div><div><dt>Version</dt><dd>${esc(c.mod.v != null ? c.mod.v : '–')}</dd></div><div><dt>Author</dt><dd data-au="${esc(c.h)}">…</dd></div><div><dt>Mod ID</dt><dd><code data-id="${esc(c.h)}">…</code></dd></div><div><dt>Stats changed</dt><dd>${c.chg ? esc(fmtDate(c.chg)) : '–'}</dd></div></dl></li>`).join('')}</ul></section>`;
+          <dl class="mp-meta"><div><dt>Mod</dt><dd>${esc(c.mod.name || '–')}</dd></div><div><dt>Version</dt><dd>${esc(c.mod.v != null ? c.mod.v : '–')}</dd></div><div><dt>Author</dt><dd data-au="${esc(c.h)}">…</dd></div><div><dt>Mod ID</dt><dd><code data-modid="${esc(c.h)}">…</code></dd></div><div><dt>Stats changed</dt><dd>${c.chg ? esc(fmtDate(c.chg)) : '–'}</dd></div></dl></li>`).join('')}</ul></section>`;
     const authorsTxt = a => a && a.length ? a.join(', ') : '';
     done(`${p.n} ${word}`, `${p.n}: a Path of Titans ${word} with ${plural(p.d.length, 'dinosaur')} (${p.d.map(c => c.n).join(', ')}). Stats, abilities and the mod version for each.`, '/mods/' + p.s);
     applyIcons(view);
@@ -8113,10 +8118,12 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       by.textContent = a.length ? `By ${authorsTxt(a)}` : 'Author not listed';
       by.hidden = false;
       view.querySelectorAll('[data-au]').forEach(el => { const r = M[el.getAttribute('data-au')]; el.textContent = (r && r[0]) || 'Not listed'; });
-      view.querySelectorAll('[data-id]').forEach(el => { const r = M[el.getAttribute('data-id')]; el.textContent = (r && r[1]) || '–'; });
+      // the Mod ID cells have their own attribute: the dinosaur squares carry data-id (their icon key), and writing into
+      // those wiped the pictures off every card and row on pack pages (fixed in v26)
+      view.querySelectorAll('code[data-modid]').forEach(el => { const r = M[el.getAttribute('data-modid')]; el.textContent = (r && r[1]) || '–'; });
     }).catch(() => {
       if (token !== state.navToken) return;
-      view.querySelectorAll('[data-au], [data-id]').forEach(el => { el.textContent = '–'; });
+      view.querySelectorAll('[data-au], code[data-modid]').forEach(el => { el.textContent = '–'; });
     });
     view.querySelector('.mp-act').addEventListener('click', e => {
       const b = e.target.closest('[data-mp]'); if (!b) return;
