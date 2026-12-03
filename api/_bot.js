@@ -73,7 +73,7 @@ const COMMANDS = [
   { name: 'whichdino', description: 'Five quick picks, then three dinosaurs that fit how you like to play (potdinos.com quiz)', options: [
     ...QUIZ_Q.map(([k, q, opts]) => ({ type: 3, name: k, description: q, required: true, choices: opts.map(([v, t, h]) => ({ name: h ? `${t} (${hintCase(h)})` : t, value: v })) })),
     { type: 5, name: 'mods', description: 'Include modded dinosaurs (default: official only)', required: false }] },
-  { name: 'modpack', description: 'A mod pack\'s dinosaurs, author, version and Mod IDs to copy (potdinos.com)', options: [{ type: 3, name: 'name', description: 'Mod pack or mod name', required: true, autocomplete: true, max_length: 60 }] },
+  { name: 'modpack', description: 'A mod pack\'s dinosaurs, author, version, Mod IDs and server config (potdinos.com)', options: [{ type: 3, name: 'name', description: 'Mod pack or mod name', required: true, autocomplete: true, max_length: 60 }] },
   { name: 'where', description: 'Find a region, landmark or resource on Gondwa, Panjura or Riparia (potdinos.com maps)', options: [
     { type: 3, name: 'place', description: 'A region, landmark or resource (berries, fish…)', required: true, autocomplete: true, max_length: 60 },
     MAP_OPT(false, 'Only this map (optional)')] },
@@ -638,9 +638,36 @@ async function modpackAnswer(base, p) {
   const fields = [{ name: `Dinosaurs (${p.d.length})`, value: fitList(p.d.map(c => `${link(c.n, '/dinosaurs/' + c.h)} (${plain(c.mod.name || '')}, v${c.mod.v != null ? c.mod.v : '–'})`), 1000, '\n') }];
   if (ids.length) fields.push({ name: `Mod ID${ids.length === 1 ? '' : 's'}, one per line`, value: '```\n' + fitList(ids.map(x => String(x).replace(/`/g, '')), 980, '\n') + '\n```' });
   const icon = (await L.icons(800))[p.d[0].id];
-  return { data: { embeds: [{ title: `${p.n} ${p.one ? 'mod' : 'mod pack'}`, url: `${ORIGIN}/mods/${p.s}`, color: COLORS.amber,
+  // (v27) the lines a community server needs, and the site's server mod list with this pack already ticked
+  const btns = [];
+  if (ids.length && ('dx:mc:' + p.s).length <= 90) btns.push({ type: 2, style: 2, label: 'Server config', custom_id: 'dx:mc:' + p.s });
+  btns.push({ type: 2, style: 5, label: 'Server mod list', url: `${ORIGIN}/server-mods?add=${encodeURIComponent(p.s)}` });
+  return { data: { components: [{ type: 1, components: btns }], embeds: [{ title: `${p.n} ${p.one ? 'mod' : 'mod pack'}`, url: `${ORIGIN}/mods/${p.s}`, color: COLORS.amber,
     description: `${au.length ? `By ${plain(au.join(', '))}. ` : 'Author not listed. '}${plural(p.d.length, 'dinosaur')}${diet ? `: ${diet}` : ''}. Only servers running this mod have its dinosaurs.${p.d.length >= 2 && p.d.length <= 4 ? `\n\n${link('Fight matchup', '/matchup/' + p.d.map(c => c.h).join('/'))}` : ''}`,
     fields, thumbnail: icon ? { url: icon } : undefined, footer: FOOT }] } };
+}
+
+// the GameUserSettings.ini lines for a pack (the Server config button under /modpack), as on the site's pack pages:
+// one EnabledMods="<ID>" line per mod under [PathOfTitans.Mods], each with the mod's name as a ; comment
+const MOD_ID_OK = /^UGC_M_[A-Z0-9]{6,16}_SK$/;
+async function modConfigAnswer(base, p) {
+  let M = null;
+  try { M = await L.mods(base); } catch (e) { return { private: 'The mod IDs could not load. Try again in a moment.' }; }
+  const rows = p.d.map(c => ({ c, id: M && M[c.h] && M[c.h][1] })).filter(x => MOD_ID_OK.test(x.id || ''));
+  if (!rows.length) return { private: `No mod IDs are listed for ${shown(p.n)}.` };
+  const name = t => String(t == null ? '' : t).replace(/[`\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+  let text = '[PathOfTitans.Mods]', n = 0;
+  for (const x of rows) {
+    const add = `\n;${name(x.c.mod.name || x.c.n)}\nEnabledMods="${x.id}"`;
+    if (text.length + add.length > 3300) break;
+    text += add; n++;
+  }
+  const more = rows.length - n;
+  return { data: { embeds: [{ title: `Server config: ${p.n}`, url: `${ORIGIN}/mods/${p.s}`, color: COLORS.amber,
+    description: '```ini\n' + text + '\n```' + (more ? `\n…and ${more} more: copy them all on the ${link('pack page', '/mods/' + p.s)}.` : '')
+      + `\nStop the server, paste these lines under \`[PathOfTitans.Mods]\` in \`PathOfTitans/Saved/Config/WindowsServer/GameUserSettings.ini\` (\`LinuxServer\` on Linux), save, and start it again. The server downloads the mods as it starts.`
+      + `\n\n${link('How to add mods', '/server-mods')} · ${link('Build a list across packs', '/server-mods?add=' + p.s)}`,
+    footer: FOOT }] } };
 }
 
 // ---------- /guide and /help ----------
@@ -653,9 +680,9 @@ function helpAnswer(appId) {
     ['Dinosaurs', '/dino stats · /compare 2 to 5 side by side · /growth every stage · /build abilities and Marks · /changes what the latest update changed · /records top 10s · /ability who has it'],
     ['Fights', '/fight who wins (stages and groups too) · /counters who it beats and loses to · /random a surprise matchup · /tournament a 4 to 16 bracket'],
     ['Maps', '/where a region, landmark or resource · /travel trip times for your dinosaur'],
-    ['More', '/whichdino the "Which dinosaur should I play?" quiz · /modpack Mod IDs to copy · /guide any guide · /update the latest patch'],
+    ['More', '/whichdino the "Which dinosaur should I play?" quiz · /modpack Mod IDs and server config · /guide any guide · /update the latest patch'],
     ['Right-click a message', `Apps → ${LOOKUP}: finds the dinosaurs named in it and answers with stats, the fight or a comparison.`],
-    ['Tips', 'Start typing a name and pick it from the list; nicknames like rex, titan, ano and dasp work. Buttons under answers show the result just to you. Nothing the bot says ever pings anyone.'],
+    ['Tips', 'Start typing a name and pick it from the list; nicknames like rex, titan, ano and dasp work. Buttons under answers show the result just to you, with a Post in channel button to share it. Nothing the bot says ever pings anyone.'],
   ];
   const add = appId ? `[Add to a server](${ADD_SERVER(appId)}) · [Add to my account](${ADD_ACCOUNT(appId)}) · ` : '';
   return { data: { embeds: [{ title: 'Dinodex: Path of Titans in Discord', url: `${ORIGIN}/discord`, color: COLORS.amber,
@@ -874,28 +901,46 @@ async function run(it, base, appId) {
   }
   return { private: 'Unknown command.' };
 }
-// a button or menu under an answer: the result is shown just to the person who used it
+// a button or menu under an answer. The answer shows just to the person who used it, with a Post in channel button
+// (dx:p:<key>) that shows that same answer to everyone. <key> re-creates the exact answer: g/c/b:<h> (growth,
+// counters, build), f:<a>:<b>:<stage a>:<stage b>:<how many a>:<how many b> (a fight), mc:<pack> (server config).
+const num = (v, lo, hi, d) => { const n = parseInt(v, 10); return n >= lo && n <= hi ? n : d; };
+async function componentWork(base, p, values) {
+  const gone = { r: { private: 'That dinosaur is no longer listed. Run the command again.' } };
+  if (p[0] === 'mc') {
+    const pk = L.modPacks().find(x => x.s === p[1]);
+    return pk ? { r: await modConfigAnswer(base, pk), key: 'mc:' + pk.s } : { r: { private: 'That mod pack is no longer listed. Run /modpack again.' } };
+  }
+  const e = L.byH(p[1]);
+  if (!e) return gone;
+  if (p[0] === 'g') return { r: await growthAnswer(base, e), key: 'g:' + e.h };
+  if (p[0] === 'c') return { r: { data: { embeds: [await countersEmbed(base, e)] } }, key: 'c:' + e.h };
+  if (p[0] === 'b') return { r: await buildAnswer(base, e), key: 'b:' + e.h };
+  if (p[0] === 'sw' || p[0] === 'st' || p[0] === 'f') {
+    const eb = L.byH(p[2]);
+    if (!eb) return gone;
+    let A = e, B = eb, o;
+    // dx:sw:<a>:<b>:<stage a>:<stage b>:<n a>:<n b> swaps sides; dx:st:<a>:<b>:<n a>:<n b> takes the stage from the menu
+    if (p[0] === 'sw') { A = eb; B = e; o = { ga: num(p[4], 1, 5, 5), gb: num(p[3], 1, 5, 5), na: num(p[6], 1, 10, 1), nb: num(p[5], 1, 10, 1) }; }
+    else if (p[0] === 'st') { const g = num((values || [])[0], 1, 5, 5); o = { ga: g, gb: g, na: num(p[3], 1, 10, 1), nb: num(p[4], 1, 10, 1) }; }
+    else o = { ga: num(p[3], 1, 5, 5), gb: num(p[4], 1, 5, 5), na: num(p[5], 1, 10, 1), nb: num(p[6], 1, 10, 1) };
+    return { r: await fightAnswer(base, A, B, o), key: `f:${A.h}:${B.h}:${o.ga}:${o.gb}:${o.na}:${o.nb}` };
+  }
+  return { r: { private: 'This button is from an older version of Dinodex. Run the command again.' } };
+}
+const isPost = it => /^dx:p:/.test(String(((it && it.data) || {}).custom_id || ''));
 async function component(it, base) {
   const data = it.data || {};
-  const p = String(data.custom_id || '').split(':');
-  if (p[0] !== 'dx') return { private: 'This button is from an older version of Dinodex. Run the command again.' };
-  const e = L.byH(p[2]);
-  if (!e) return { private: 'That dinosaur is no longer listed. Run the command again.' };
-  let r;
-  if (p[1] === 'g') r = await growthAnswer(base, e);
-  else if (p[1] === 'c') r = { data: { embeds: [await countersEmbed(base, e)] } };
-  else if (p[1] === 'b') r = await buildAnswer(base, e);
-  else if (p[1] === 'sw' || p[1] === 'st') {
-    const eb = L.byH(p[3]);
-    if (!eb) return { private: 'That dinosaur is no longer listed. Run the command again.' };
-    const num = (v, lo, hi, d) => { const n = parseInt(v, 10); return n >= lo && n <= hi ? n : d; };
-    if (p[1] === 'sw') r = await fightAnswer(base, eb, e, { ga: num(p[5], 1, 5, 5), gb: num(p[4], 1, 5, 5), na: num(p[7], 1, 10, 1), nb: num(p[6], 1, 10, 1) });
-    else {
-      const g = num(((data.values || [])[0]), 1, 5, 5);
-      r = await fightAnswer(base, e, eb, { ga: g, gb: g, na: num(p[4], 1, 10, 1), nb: num(p[5], 1, 10, 1) });
-    }
-  } else return { private: 'This button is from an older version of Dinodex. Run the command again.' };
-  return r.data ? { privateData: r.data } : r;
+  const parts = String(data.custom_id || '').split(':');
+  if (parts[0] !== 'dx') return { private: 'This button is from an older version of Dinodex. Run the command again.' };
+  const post = parts[1] === 'p';
+  const { r, key } = await componentWork(base, parts.slice(post ? 2 : 1), data.values);
+  if (!r.data) return r;
+  if (post) return { data: r.data };
+  const rows = (r.data.components || []).slice(0, 4);
+  const id = key ? 'dx:p:' + key : '';
+  const postRow = id && id.length <= 100 ? [{ type: 1, components: [{ type: 2, style: 1, label: 'Post in channel', custom_id: id }] }] : [];
+  return { privateData: Object.assign({}, r.data, { components: rows.concat(postRow) }) };
 }
 
-module.exports = { COMMANDS, MESSAGE_COMMANDS, COMMAND_LIST, LOOKUP, ADD_SERVER, ADD_ACCOUNT, autocomplete, run, component, shown, namesIn, quizPick, REC_CATS };
+module.exports = { COMMANDS, MESSAGE_COMMANDS, COMMAND_LIST, LOOKUP, ADD_SERVER, ADD_ACCOUNT, autocomplete, run, component, isPost, shown, namesIn, quizPick, REC_CATS };

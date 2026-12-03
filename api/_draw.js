@@ -261,4 +261,48 @@ const whoTxt = (c, n) => (n > 1 ? `${n} × ` : '') + stageWord(c) + c.n;
     return { k, label: topSpeedLabel(c), v: c.st[k], cost: cost ? c.st[cost] : null };
   }
 
-module.exports = { SH, MU, DS, shFrame, shDrawMatchup, shDrawTournament, shDrawBuild, shVerdict, anA };
+// ---------- (v27) link pictures for a dinosaur page and a mod pack page (server only; dx/api/_draw_cards.js) ----------
+// Drawn with the same frame, tiles and type as the Save image pictures above.
+function shStat(ctx, label, value, x, y, w) {
+  ctx.save(); shRound(ctx, x, y, w, 104, 16); ctx.fillStyle = 'rgba(229, 236, 231, .06)'; ctx.fill(); ctx.restore();
+  shText(ctx, label, x + 18, y + 34, { weight: 700, size: 14, color: SHC.ink2, upper: true, spacing: 1.8, max: w - 36 });
+  shText(ctx, value, x + 18, y + 84, { font: 'd', weight: 800, size: 44, max: w - 36, min: 24 });
+}
+// c: the dinosaur's full record
+function shDrawDino(ctx, c, im) {
+  const { W } = SH, st = c.st || {};
+  shTile(ctx, c, im, 48, 104, 232);
+  const diet = c.d === 'carnivore' ? 'Carnivore' : c.d === 'herbivore' ? 'Herbivore' : 'Dinosaur';
+  const hab = L.HAB[c.hab] || '';
+  shText(ctx, c.n, 310, 196, { font: 'd', weight: 800, size: 80, upper: true, max: W - 358, min: 36 });
+  const bits = [diet + (hab ? ', ' + hab : '')];
+  if (c.mod) bits.push('from ' + (c.mod.pack || c.mod.name || 'a mod'));
+  if (c.gs != null) bits.push(`${c.gs} group slot${c.gs === 1 ? '' : 's'}`);
+  shText(ctx, bits.join(' · '), 312, 246, { size: 24, color: SHC.ink2, max: W - 360, min: 15 });
+  const n = L.abilityCount(c);
+  if (n) shText(ctx, `${n} abilities with exact numbers`, 312, 290, { size: 21, weight: 600, max: W - 360, min: 14 });
+  const sp = L.topSpeed(c);
+  const cells = [['Health', st.health], ['Combat weight', st.combat_weight], ['Armor', st.armor], [sp.label[0].toUpperCase() + sp.label.slice(1) + ' (cm/s)', sp.v != null ? L.gameSpeed(sp.v) : null]]
+    .filter(x => x[1] != null);
+  const gap = 14, w = (W - 96 - gap * (cells.length - 1)) / Math.max(1, cells.length);
+  cells.forEach(([label, v], i) => shStat(ctx, label, fmtNum(v), 48 + i * (w + gap), 380, w));
+}
+// p: { n, one, d: [dinosaurs], carn, herb }, au: authors, ims: icons for the first dinosaurs shown
+function shDrawPack(ctx, p, au, ims) {
+  const { W } = SH;
+  shText(ctx, p.n, 48, 180, { font: 'd', weight: 800, size: 76, upper: true, max: W - 96, min: 34 });
+  const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+  const diet = [p.carn ? plural(p.carn, 'carnivore') : '', p.herb ? plural(p.herb, 'herbivore') : ''].filter(Boolean).join(' and ');
+  const line = [au && au.length ? 'By ' + au.join(', ') : '', plural(p.d.length, 'dinosaur') + (diet && p.d.length > 1 ? ': ' + diet : '')].filter(Boolean).join(' · ');
+  shText(ctx, line, 50, 226, { size: 24, color: SHC.ink2, max: W - 260, min: 15 });
+  const shown = p.d.slice(0, ims.length), per = Math.min(6, Math.max(shown.length, 1)), rows = Math.ceil(shown.length / per);
+  const ts = rows > 1 ? 100 : shown.length <= 3 ? 190 : 140, cw = (W - 96) / per, top = rows > 1 ? 262 : 268;
+  shown.forEach((c, i) => {
+    const r = Math.floor(i / per), k = i % per, cx = 48 + cw * k + cw / 2, y = top + r * (ts + 40);
+    shTile(ctx, c, ims[i], cx - ts / 2, y, ts);
+    shText(ctx, c.n.replace(/\s*\(.*?\)\s*$/, ''), cx, y + ts + 26, { weight: 600, size: 17, align: 'center', max: cw - 12, min: 12 });
+  });
+  if (p.d.length > shown.length) shText(ctx, `+ ${p.d.length - shown.length} more`, W - 50, 226, { weight: 700, size: 22, color: SHC.accent, align: 'right' });
+}
+
+module.exports = { SH, MU, DS, shFrame, shDrawMatchup, shDrawTournament, shDrawBuild, shDrawDino, shDrawPack, shVerdict, anA };

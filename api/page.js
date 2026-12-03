@@ -63,7 +63,8 @@ async function metaFor(base, path, q) {
     const abil = (c.ab || []).map(a => `${a[1]}${a[4] ? ' (starter)' : a[3] != null ? ` (${Number(a[3]).toLocaleString('en-US')} Marks)` : ''}`);
     return {
       title: `${c.n} stats and abilities · ${NAME}`, ogTitle: `${c.n} · Path of Titans`, desc: L.dinoDesc(c), path: '/dinosaurs/' + c.h,
-      image: await iconOf(c), imageAlt: `${c.n} in-game icon`,
+      // (v27) the large picture: the dinosaur with its key stats (api/og.js)
+      image: picture('/dinosaurs/' + c.h), wide: true, imageAlt: `${c.n} in Path of Titans: in-game icon and key stats`,
       summary: `<p>${esc(L.dinoDesc(c))}</p><p>${rows.map(r => `${esc(r[0])}: ${esc(fmtNum(r[1]))}`).join(' · ')}</p><p>Abilities: ${esc(abil.join(', '))}.</p>${(c.sub || []).length ? `<p>Subspecies: ${esc(c.sub.map(s => `${s[0]} (${s[1] || 'cosmetic'})`).join(', '))}.</p>` : ''}`,
     };
   }
@@ -134,12 +135,12 @@ async function metaFor(base, path, q) {
     const desc = one ? `${name}: a Path of Titans mod${au.length ? ' by ' + L.and(au) : ''} that adds ${names[0]}. Stats, abilities and the mod version its numbers come from.`
       : `${name}: a Path of Titans mod pack${au.length ? ' by ' + L.and(au) : ''} with ${names.length} dinosaurs: ${list}. Stats, abilities and the mod version for each.`;
     return {
-      title: `${name} ${one ? 'mod' : 'mod pack'} · ${NAME}`, desc, path: '/mods/' + seg[1], image: await iconOf(members[0]), imageAlt: `${members[0].n} in-game icon`,
+      title: `${name} ${one ? 'mod' : 'mod pack'} · ${NAME}`, desc, path: '/mods/' + seg[1], image: picture('/mods/' + seg[1]), wide: true, imageAlt: `${name}: ${one ? 'a Path of Titans mod' : 'a Path of Titans mod pack'} and its dinosaurs`,
       summary: `<p>${esc(desc)}</p><p>${members.map(e => `<a href="/dinosaurs/${esc(e.h)}">${esc(e.n)}</a> (${esc(e.mod.name || '')}, mod version ${esc(e.mod.v)})`).join(' · ')}</p>`,
     };
   }
   if (SITE.pages[top] && !seg[1]) {
-    const t = { tools: 'Tools', 'patch-history': 'Patch history', records: 'Records', abilities: 'Ability finder', mods: 'Mod packs', quiz: 'Which dinosaur should I play?', discord: 'Discord bot', credits: 'Credits & legal', contact: 'Contact' }[top] || top;
+    const t = { tools: 'Tools', 'patch-history': 'Patch history', records: 'Records', abilities: 'Ability finder', mods: 'Mod packs', quiz: 'Which dinosaur should I play?', discord: 'Discord bot', credits: 'Credits & legal', contact: 'Contact', 'server-mods': 'Server mod list', updates: 'Game updates', upcoming: "What's coming" }[top] || top;
     return { title: `${t} · ${NAME}`, desc: SITE.pages[top], path: '/' + top };
   }
   return null;

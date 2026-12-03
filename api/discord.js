@@ -66,7 +66,7 @@ function bodyCandidates(req) {
     req.on('error', () => finish(null));
   });
 }
-const VERSION = 'v24';
+const VERSION = 'v27';
 // The app as Discord describes it, looked up with the bot token: its public key settles which key signs the
 // requests, even if DISCORD_PUBLIC_KEY in Vercel was copied from somewhere else.
 const APP = { at: 0, info: null, err: '' };
@@ -79,7 +79,10 @@ async function discordApp(maxAge, ms) {
     if (!r.ok) { APP.err = r.status === 401 ? 'Discord rejected the bot token (401)' : `Discord answered ${r.status}`; return null; }
     const j = await r.json();
     APP.info = { id: String(j.id || ''), name: String(j.name || ''), key: String(j.verify_key || '').trim(), url: String(j.interactions_endpoint_url || ''),
-      types: Object.keys((j && j.integration_types_config) || {}).map(Number).filter(n => n === 0 || n === 1) };
+      types: Object.keys((j && j.integration_types_config) || {}).map(Number).filter(n => n === 0 || n === 1),
+      // Discord's own approximate install counts (v27)
+      guilds: Number.isFinite(j.approximate_guild_count) ? j.approximate_guild_count : null,
+      users: Number.isFinite(j.approximate_user_install_count) ? j.approximate_user_install_count : null };
     APP.at = Date.now(); APP.err = '';
     return APP.info;
   } catch (e) { APP.err = 'could not reach Discord'; return null; }
@@ -280,7 +283,11 @@ const handler = async (req, res) => {
         : "Public Key: DOESN'T match DISCORD_PUBLIC_KEY (the bot now uses the app's own key from Discord)",
       info.id === app ? 'Application ID: matches DISCORD_APP_ID' : "Application ID: DOESN'T match DISCORD_APP_ID",
       `Interactions Endpoint URL saved in Discord: ${info.url || '(none yet)'}`,
-      `Add to my account (User Install): ${Array.isArray(info.types) && info.types.includes(1) ? 'on' : 'off (Developer Portal > Installation > tick User Install)'}`];
+      `Add to my account (User Install): ${Array.isArray(info.types) && info.types.includes(1) ? 'on' : 'off (Developer Portal > Installation > tick User Install)'}`]
+      .concat(info.guilds == null && info.users == null ? [] : [
+        `Installs (Discord's estimate): ${info.guilds == null ? '?' : info.guilds.toLocaleString('en-US')} server${info.guilds === 1 ? '' : 's'}${info.users == null ? '' : ` · ${info.users.toLocaleString('en-US')} personal account${info.users === 1 ? '' : 's'}`}`,
+        info.guilds != null && info.guilds >= 76 ? 'Verification: the bot is in 76 or more servers, so you can apply (Developer Portal > App Verification). It needs verification to join more than 100 servers.'
+          : 'Verification: you can apply once the bot is in 76 servers; it needs verification to join more than 100.']);
     const recent = RECENT.length ? RECENT.map(r => `${r.at} · ${r.result}${r.via !== 'web handler' ? ` [${r.via}]` : ''}${r.cold ? ' [bot was starting up]' : ''}`)
       : ['(none yet on this copy of the bot)'];
     const pongAt = (RECENT.find(r => /^200: Discord's check/.test(r.result)) || {}).at;
@@ -348,7 +355,8 @@ const handler = async (req, res) => {
       : `Dinodex has answered a lot in this channel in the last minute. Try again in ${slow.wait} seconds.`);
     const job = it.type === 2 ? () => L.site(base, false).then(() => B.run(it, base, it.application_id || ENV('DISCORD_APP_ID')))
       : () => L.site(base, false).then(() => B.component(it, base));
-    return answer(res, it, job, { t0, budget: 2300, priv: it.type === 3 });
+    // a button's answer is just for the person who pressed it, except Post in channel, which is for everyone
+    return answer(res, it, job, { t0, budget: 2300, priv: it.type === 3 && !B.isPost(it) });
   }
   return privately(res, 'Unknown command.');
 };

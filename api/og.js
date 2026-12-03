@@ -3,6 +3,8 @@
 //   /api/og?path=/matchup/<you>/<them>[/<c>/<d>][?g=<stages>&n=<group sizes>&b=<dinosaur>:<ability ids>]
 //   /api/og?path=/tournament/<h1>/.../<hN>
 //   /api/og?path=/build/<h>[?a=<ability ids>&s=<subspecies>]
+//   /api/og?path=/dinosaurs/<h>         (v27: the dinosaur, its key stats and its in-game icon)
+//   /api/og?path=/mods/<pack>           (v27: the pack, its authors and its dinosaurs)
 // Anything else, or a busy moment, gets the site's general preview picture instead.
 const { createCanvas, GlobalFonts, loadImage } = require('@napi-rs/canvas');
 const L = require('./_lib.js');
@@ -116,6 +118,22 @@ async function picture(base, path, q) {
     const im = await icon(c);
     return ctx => { D.shFrame(ctx, 'Build', link); D.shDrawBuild(ctx, { c, used, s, marks, dps }, im); };
   }
+  if (seg[0] === 'dinosaurs') {
+    const e = seg[1] && L.byH(seg[1]);
+    if (!e || seg.length > 2) return null;
+    const c = await L.full(base, e.h);
+    const im = await icon(c);
+    return ctx => { D.shFrame(ctx, c.mod ? 'Modded dinosaur' : 'Dinosaur', '/dinosaurs/' + c.h); D.shDrawDino(ctx, c, im); };
+  }
+  if (seg[0] === 'mods') {
+    const p = seg[1] && seg.length === 2 && L.modPacks().find(x => x.s === seg[1]);
+    if (!p) return null;
+    let M = null;
+    try { M = await L.mods(base); } catch (e) { /* the authors are an extra */ }
+    const au = L.packAuthors(p, M);
+    const ims = await Promise.all(p.d.slice(0, 12).map(icon));
+    return ctx => { D.shFrame(ctx, p.one ? 'Mod' : 'Mod pack', '/mods/' + p.s); D.shDrawPack(ctx, p, au, ims); };
+  }
   return null;
 }
 
@@ -133,7 +151,7 @@ module.exports = async (req, res) => {
     const i = raw.indexOf('?');
     let path = (i >= 0 ? raw.slice(0, i) : raw).replace(/\/+$/, '');
     try { path = decodeURIComponent(path); } catch (e) { return fallback(); }
-    if (!/^\/(matchup|tournament|build)\/[a-z0-9/_-]+$/.test(path)) return fallback();
+    if (!/^\/(matchup|tournament|build|dinosaurs|mods)\/[a-z0-9/_-]+$/.test(path)) return fallback();
     if (busy()) { res.setHeader('Retry-After', '60'); return fallback(); }
     const base = L.selfBase();
     await L.site(base, false);

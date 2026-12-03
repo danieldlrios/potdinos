@@ -248,6 +248,10 @@
  ],
  "homeDesc": "Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.",
  "guides": {
+  "start-here": {
+   "t": "Start here: your first days",
+   "s": "New to Path of Titans? How the game works in seven short steps, with a link to the full guide for each."
+  },
   "growth": {
    "t": "Growth & life stages",
    "s": "How a hatchling becomes an adult, what changes at each stage, and how to grow faster."
@@ -356,13 +360,16 @@
   "tournament": "Pick 4 to 16 Path of Titans dinosaurs and see who wins a single-elimination tournament, worked out from current game stats.",
   "build": "Plan a Path of Titans build: pick an ability for each slot and a subspecies, see the Marks it costs and how hard it hits, and share it.",
   "guides": "Plain-English Path of Titans guides: growth, stats, combat, status effects, nesting, groups, quests, marks, maps, servers, mods and more.",
-  "tools": "Path of Titans tools: fight matchups, tournaments, a build planner, records, an ability finder, patch history, mod packs, travel times, a quiz and a Discord bot.",
+  "tools": "Path of Titans tools: game updates and what's coming, fight matchups, tournaments, a build planner, records, an ability finder, patch history, mod packs, a server mod list, travel times, a quiz and a Discord bot.",
   "discord": "Path of Titans in Discord: dinosaur stats, fights, counters, tournaments, growth stages, builds, records, map lookups and travel times, mod pack IDs and more, from potdinos.com.",
   "mods": "Every Path of Titans mod pack on Potservers: who made it, which modded dinosaurs it adds and the mod version, with stats and abilities for each dinosaur.",
   "patch-history": "Every Path of Titans stat and ability number that changed in each patch and hotfix, before and after, for official and modded dinosaurs.",
   "records": "Path of Titans records: the fastest, toughest, heaviest and hardest-hitting dinosaurs, top 10 in every category.",
   "abilities": "Search every Path of Titans ability by name or effect (bone break, bleed, venom, pounce, clamp, armor-piercing and more) with exact numbers.",
   "quiz": "Answer five quick questions and get three Path of Titans dinosaurs that fit how you like to play, with the stats that make them fit.",
+  "server-mods": "Pick Path of Titans mods for your community server and copy the EnabledMods lines for GameUserSettings.ini, or a plain list of mod IDs for your host's control panel.",
+  "updates": "Every Path of Titans patch and hotfix since the Microraptor Update, newest first: what Alderon's notes say and which dinosaurs' numbers changed.",
+  "upcoming": "What Alderon Games has announced for Path of Titans and not released yet: matchmaking, Store Nest, the emote wheel, AI dinosaurs, balance plans, new quests and more, in Alderon's own words.",
   "credits": "Credits, sources and the legal notice for Path of Titans Dinodex, an unofficial fan site.",
   "contact": "Contact Path of Titans Dinodex with suggestions or corrections."
  }
