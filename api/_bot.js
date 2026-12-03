@@ -38,6 +38,9 @@ const REC_CATS = [
   ['hit', 'Hardest single hit', null, '', null, 'Base damage of the biggest damage number in the kit, before weight and armor.'],
   ['dps', 'Most damage per second', null, '', null, 'All attacks used the way the fight matchup does, against an equal-weight target with no armor.'],
 ];
+// a quiz hint shown in brackets after its answer: first letter lowercase, but the word "I" stays a capital
+// ("Solo (I can look after myself)", "Meat (hunt and scavenge)")
+const hintCase = h => /^I\b/.test(h) ? h : h.charAt(0).toLowerCase() + h.slice(1);
 // the "Which dinosaur should I play?" questions, word for word
 const QUIZ_Q = [
   ['diet', 'What do you want to eat?', [['carnivore', 'Meat', 'Hunt and scavenge'], ['herbivore', 'Plants', 'Graze and defend'], ['any', "I don't mind", '']]],
@@ -68,7 +71,7 @@ const COMMANDS = [
     { type: 4, name: 'size', description: 'How many dinosaurs (the rest are picked at random; default 8, or as many as you name)', required: false, choices: [4, 8, 16].map(n => ({ name: `${n} dinosaurs`, value: n })) },
     ...ORD.map((o, i) => DINO_OPT(o, `${o[0].toUpperCase() + o.slice(1)} dinosaur (optional${i ? '' : '; leave them all empty for a random field'})`, false))] },
   { name: 'whichdino', description: 'Five quick picks, then three dinosaurs that fit how you like to play (potdinos.com quiz)', options: [
-    ...QUIZ_Q.map(([k, q, opts]) => ({ type: 3, name: k, description: q, required: true, choices: opts.map(([v, t, h]) => ({ name: h ? `${t} (${h.toLowerCase()})` : t, value: v })) })),
+    ...QUIZ_Q.map(([k, q, opts]) => ({ type: 3, name: k, description: q, required: true, choices: opts.map(([v, t, h]) => ({ name: h ? `${t} (${hintCase(h)})` : t, value: v })) })),
     { type: 5, name: 'mods', description: 'Include modded dinosaurs (default: official only)', required: false }] },
   { name: 'modpack', description: 'A mod pack\'s dinosaurs, author, version and Mod IDs to copy (potdinos.com)', options: [{ type: 3, name: 'name', description: 'Mod pack or mod name', required: true, autocomplete: true, max_length: 60 }] },
   { name: 'where', description: 'Find a region, landmark or resource on Gondwa, Panjura or Riparia (potdinos.com maps)', options: [
