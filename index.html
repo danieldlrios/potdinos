@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-1CFooARWchXCueshyEwF4GGNhR0rW3te496oVZURV8g=' 'sha256-nlQ6rmjbSxD4K8C4pnKP5UcHaTx9fZRm9DUy4linKDA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-1CFooARWchXCueshyEwF4GGNhR0rW3te496oVZURV8g=' 'sha256-KdtM7zw4SizsLIyub7CXp+141F5125q7Rdlm5Y1nmVk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaurs, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -1859,6 +1859,25 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
 .shr-act .btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 @media (max-width: 760px) { .shr-act .btn { flex: 1 1 140px; min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .shr-panel { animation: none; } }
+
+/* ---------- v24: the Discord bot page ---------- */
+.dc-add { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 4px 0 14px; }
+.dc-way { padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); display: grid; gap: 10px; align-content: start; }
+.dc-way .btn { justify-self: start; }
+.dc-way p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.dc-how { margin: 0 0 4px; }
+.dc-how code, .dc-box code { font-size: 13px; background: var(--surface-2); border-radius: 6px; padding: 1px 6px; }
+.dc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.dc-cmd { padding: 14px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 6px; align-content: start; min-width: 0; }
+.dc-cmd h4 { margin: 0; font-size: 16px; }
+.dc-cmd h4 code { font-size: 15px; font-weight: 700; color: var(--accent); background: none; padding: 0; }
+.dc-cmd p { margin: 0; font-size: 14px; }
+.dc-ex { color: var(--ink-2); display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.dc-ex span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.dc-ex code { font-size: 12.5px; background: var(--surface-2); border-radius: 6px; padding: 2px 7px; overflow-wrap: anywhere; white-space: normal; }
+.dc-box { padding: 14px 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.dc-box p { margin: 0; }
+.dc-box ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
 </style>
 </head>
 <body>
@@ -1985,7 +2004,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   </div>
 </section>
 
-<noscript><div class="wrap noscript"><p>Path of Titans Dinodex needs JavaScript for its dinosaur explorer and interactive maps. You can still browse: <a href="/guides">Guides</a> · <a href="/maps/gondwa">Gondwa map</a> · <a href="/maps/panjura">Panjura map</a> · <a href="/maps/riparia">Riparia map</a> · <a href="/tools">Tools</a> · <a href="/patch-history">Patch history</a> · <a href="/records">Records</a> · <a href="/abilities">Ability finder</a> · <a href="/mods">Mod packs</a> · <a href="/credits">Credits &amp; legal</a></p><p><a href="/guides/growth">Growth &amp; life stages</a> · <a href="/guides/stats">Dinosaur stats explained</a> · <a href="/guides/combat">Combat &amp; damage</a> · <a href="/guides/status-effects">Status effects</a> · <a href="/guides/buffs">Buffs &amp; debuffs</a> · <a href="/guides/abilities">Abilities &amp; loadouts</a> · <a href="/guides/food">Food &amp; water</a> · <a href="/guides/nesting">Nesting &amp; raising young</a> · <a href="/guides/groups">Groups &amp; group slots</a> · <a href="/guides/home-caves">Home caves</a> · <a href="/guides/communication">Chat, calls &amp; emotes</a> · <a href="/guides/quests">Quests</a> · <a href="/guides/marks">Marks</a> · <a href="/guides/waystones">Waystones</a> · <a href="/guides/trophies">Trophies</a> · <a href="/guides/skins">Skins &amp; cosmetics</a> · <a href="/guides/maps-guide">Maps &amp; biomes</a> · <a href="/guides/wildlife">AI wildlife &amp; fish</a> · <a href="/guides/servers">Official &amp; community servers</a> · <a href="/guides/commands">Server commands</a> · <a href="/guides/mods">Mods &amp; modded dinosaurs</a> · <a href="/guides/game-modes">Game modes</a></p><p><a href="/dinosaurs/achillobator">Achillobator</a> · <a href="/dinosaurs/albertaceratops">Albertaceratops</a> · <a href="/dinosaurs/alioramus">Alioramus</a> · <a href="/dinosaurs/allosaurus">Allosaurus</a> · <a href="/dinosaurs/amargasaurus">Amargasaurus</a> · <a href="/dinosaurs/anodontosaurus">Anodontosaurus</a> · <a href="/dinosaurs/barsboldia">Barsboldia</a> · <a href="/dinosaurs/camptosaurus">Camptosaurus</a> · <a href="/dinosaurs/ceratosaurus">Ceratosaurus</a> · <a href="/dinosaurs/concavenator">Concavenator</a> · <a href="/dinosaurs/daspletosaurus">Daspletosaurus</a> · <a href="/dinosaurs/deinocheirus">Deinocheirus</a> · <a href="/dinosaurs/deinonychus">Deinonychus</a> · <a href="/dinosaurs/eotriceratops">Eotriceratops</a> · <a href="/dinosaurs/eurhinosaurus">Eurhinosaurus</a> · <a href="/dinosaurs/hatzegopteryx">Hatzegopteryx</a> · <a href="/dinosaurs/iguanodon">Iguanodon</a> · <a href="/dinosaurs/kaiwhekea">Kaiwhekea</a> · <a href="/dinosaurs/kentrosaurus">Kentrosaurus</a> · <a href="/dinosaurs/lambeosaurus">Lambeosaurus</a> · <a href="/dinosaurs/latenivenatrix">Latenivenatrix</a> · <a href="/dinosaurs/leedsichthys">Leedsichthys</a> · <a href="/dinosaurs/megalania">Megalania</a> · <a href="/dinosaurs/metriacanthosaurus">Metriacanthosaurus</a> · <a href="/dinosaurs/microraptor">Microraptor</a> · <a href="/dinosaurs/miragaia">Miragaia</a> · <a href="/dinosaurs/pachycephalosaurus">Pachycephalosaurus</a> · <a href="/dinosaurs/pycnonemosaurus">Pycnonemosaurus</a> · <a href="/dinosaurs/rhamphorhynchus">Rhamphorhynchus</a> · <a href="/dinosaurs/sarcosuchus">Sarcosuchus</a> · <a href="/dinosaurs/spinosaurus">Spinosaurus</a> · <a href="/dinosaurs/stegosaurus">Stegosaurus</a> · <a href="/dinosaurs/struthiomimus">Struthiomimus</a> · <a href="/dinosaurs/styracosaurus">Styracosaurus</a> · <a href="/dinosaurs/suchomimus">Suchomimus</a> · <a href="/dinosaurs/thalassodromeus">Thalassodromeus</a> · <a href="/dinosaurs/tylosaurus">Tylosaurus</a> · <a href="/dinosaurs/tyrannosaurus">Tyrannosaurus</a> · <a href="/dinosaurs/tyrannotitan">Tyrannotitan</a></p></div></noscript>
+<noscript><div class="wrap noscript"><p>Path of Titans Dinodex needs JavaScript for its dinosaur explorer and interactive maps. You can still browse: <a href="/guides">Guides</a> · <a href="/maps/gondwa">Gondwa map</a> · <a href="/maps/panjura">Panjura map</a> · <a href="/maps/riparia">Riparia map</a> · <a href="/tools">Tools</a> · <a href="/patch-history">Patch history</a> · <a href="/records">Records</a> · <a href="/abilities">Ability finder</a> · <a href="/mods">Mod packs</a> · <a href="/discord">Discord bot</a> · <a href="/credits">Credits &amp; legal</a></p><p><a href="/guides/growth">Growth &amp; life stages</a> · <a href="/guides/stats">Dinosaur stats explained</a> · <a href="/guides/combat">Combat &amp; damage</a> · <a href="/guides/status-effects">Status effects</a> · <a href="/guides/buffs">Buffs &amp; debuffs</a> · <a href="/guides/abilities">Abilities &amp; loadouts</a> · <a href="/guides/food">Food &amp; water</a> · <a href="/guides/nesting">Nesting &amp; raising young</a> · <a href="/guides/groups">Groups &amp; group slots</a> · <a href="/guides/home-caves">Home caves</a> · <a href="/guides/communication">Chat, calls &amp; emotes</a> · <a href="/guides/quests">Quests</a> · <a href="/guides/marks">Marks</a> · <a href="/guides/waystones">Waystones</a> · <a href="/guides/trophies">Trophies</a> · <a href="/guides/skins">Skins &amp; cosmetics</a> · <a href="/guides/maps-guide">Maps &amp; biomes</a> · <a href="/guides/wildlife">AI wildlife &amp; fish</a> · <a href="/guides/servers">Official &amp; community servers</a> · <a href="/guides/commands">Server commands</a> · <a href="/guides/mods">Mods &amp; modded dinosaurs</a> · <a href="/guides/game-modes">Game modes</a></p><p><a href="/dinosaurs/achillobator">Achillobator</a> · <a href="/dinosaurs/albertaceratops">Albertaceratops</a> · <a href="/dinosaurs/alioramus">Alioramus</a> · <a href="/dinosaurs/allosaurus">Allosaurus</a> · <a href="/dinosaurs/amargasaurus">Amargasaurus</a> · <a href="/dinosaurs/anodontosaurus">Anodontosaurus</a> · <a href="/dinosaurs/barsboldia">Barsboldia</a> · <a href="/dinosaurs/camptosaurus">Camptosaurus</a> · <a href="/dinosaurs/ceratosaurus">Ceratosaurus</a> · <a href="/dinosaurs/concavenator">Concavenator</a> · <a href="/dinosaurs/daspletosaurus">Daspletosaurus</a> · <a href="/dinosaurs/deinocheirus">Deinocheirus</a> · <a href="/dinosaurs/deinonychus">Deinonychus</a> · <a href="/dinosaurs/eotriceratops">Eotriceratops</a> · <a href="/dinosaurs/eurhinosaurus">Eurhinosaurus</a> · <a href="/dinosaurs/hatzegopteryx">Hatzegopteryx</a> · <a href="/dinosaurs/iguanodon">Iguanodon</a> · <a href="/dinosaurs/kaiwhekea">Kaiwhekea</a> · <a href="/dinosaurs/kentrosaurus">Kentrosaurus</a> · <a href="/dinosaurs/lambeosaurus">Lambeosaurus</a> · <a href="/dinosaurs/latenivenatrix">Latenivenatrix</a> · <a href="/dinosaurs/leedsichthys">Leedsichthys</a> · <a href="/dinosaurs/megalania">Megalania</a> · <a href="/dinosaurs/metriacanthosaurus">Metriacanthosaurus</a> · <a href="/dinosaurs/microraptor">Microraptor</a> · <a href="/dinosaurs/miragaia">Miragaia</a> · <a href="/dinosaurs/pachycephalosaurus">Pachycephalosaurus</a> · <a href="/dinosaurs/pycnonemosaurus">Pycnonemosaurus</a> · <a href="/dinosaurs/rhamphorhynchus">Rhamphorhynchus</a> · <a href="/dinosaurs/sarcosuchus">Sarcosuchus</a> · <a href="/dinosaurs/spinosaurus">Spinosaurus</a> · <a href="/dinosaurs/stegosaurus">Stegosaurus</a> · <a href="/dinosaurs/struthiomimus">Struthiomimus</a> · <a href="/dinosaurs/styracosaurus">Styracosaurus</a> · <a href="/dinosaurs/suchomimus">Suchomimus</a> · <a href="/dinosaurs/thalassodromeus">Thalassodromeus</a> · <a href="/dinosaurs/tylosaurus">Tylosaurus</a> · <a href="/dinosaurs/tyrannosaurus">Tyrannosaurus</a> · <a href="/dinosaurs/tyrannotitan">Tyrannotitan</a></p></div></noscript>
 <main id="app" class="wrap">
   <section id="roster-view">
     <div class="result-line"><span id="result-count">Loading dinosaur data…</span><span id="result-note"></span></div>
@@ -2110,7 +2129,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     <div class="foot-meta">
       <p><strong>Unofficial fan site.</strong> Path of Titans Dinodex is a free, non-commercial project made by a player. It is not affiliated with, endorsed, sponsored or approved by Alderon Games Pty Ltd. Path of Titans and its dinosaurs, maps, ability names, icons and character art are trademarks or copyrights of Alderon Games; modded dinosaurs and their art belong to their mod creators.</p>
       <p>Dinosaur stats, in-game icons and map data come from the <a href="https://potservers.net" target="_blank" rel="noopener">Potservers</a> public API, which reads them from the game files; every picture of a dinosaur or ability is game artwork. Guides are written for this site and checked against Alderon's dev blogs, the <a href="https://pathoftitans.wiki/pot" target="_blank" rel="noopener">Path of Titans Wiki</a> and current game data. Data is refreshed after each game patch and hotfix, and the home page shows the latest update; community servers can still change numbers with their own settings.</p>
-      <p><a href="/credits">Credits &amp; legal</a> · Own something shown here? Message uzzislayerz on Discord to have it credited or removed.</p>
+      <p><a href="/credits">Credits &amp; legal</a> · <a href="/discord">Discord bot</a> · Own something shown here? Message uzzislayerz on Discord to have it credited or removed.</p>
     </div>
   </div>
 </footer>
@@ -7375,7 +7394,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     takeRefocus('#compare-view');
   }
   // ================= Tools: hub, patch history, build planner, records, ability finder, "which dinosaur" quiz, mod packs =================
-  const TOOL_PAGES = { tools: 1, 'patch-history': 1, build: 1, records: 1, abilities: 1, quiz: 1, mods: 1 };
+  const TOOL_PAGES = { tools: 1, 'patch-history': 1, build: 1, records: 1, abilities: 1, quiz: 1, mods: 1, discord: 1 };
   const TOOLS_DATA = {};
   // derived data files, fetched once per visit: history.json, abilities.json (official), abilities-mods.json
   function getJSON(name) {
@@ -7398,7 +7417,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       lastView = 'page';
       setMeta(`${title} · ${SITE}`, desc, path, noindex);
     };
-    ({ tools: renderToolsHub, 'patch-history': renderPatchHistory, build: renderBuild, records: renderRecords, abilities: renderFinder, quiz: renderQuiz, mods: renderMods })[top](view, rest, token, done);
+    ({ tools: renderToolsHub, 'patch-history': renderPatchHistory, build: renderBuild, records: renderRecords, abilities: renderFinder, quiz: renderQuiz, mods: renderMods, discord: renderDiscord })[top](view, rest, token, done);
   }
   const TI = {
     fight: FIGHT_IC,
@@ -7410,6 +7429,8 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     hist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4h4M12 7.5V12l3 2"/></svg>',
     quiz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.6 2.3-2.6 4"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>',
     ruler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5L16.5 4 20 7.5 7.5 20z"/><path d="M8 12.5l1.8 1.8M10.8 9.7l1.8 1.8M13.6 6.9l1.8 1.8"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-5 4v-4H4z"/><path d="M8.5 10.75h.01M12 10.75h.01M15.5 10.75h.01"/></svg>',
     mods: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4.5a2 2 0 1 1 4 0V6h4v4h-1.5a2 2 0 1 0 0 4H18v4h-4v-1.5a2 2 0 1 0-4 0V18H6v-4h1.5a2 2 0 1 0 0-4H6V6h4z"/></svg>',
     app: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5M10.5 18.5h3"/></svg>',
   };
@@ -7434,6 +7455,10 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         ${card('/mods', TI.mods, 'Mod packs', 'Every modded dinosaur by mod pack: who made it, what it adds and the mod version.')}
         ${card('/maps', TI.ruler, 'Travel times', 'On any map, tap the ruler, then two spots, to see how long the trip takes for your dinosaur.')}
       </div>
+      <h3 class="tool-h">In Discord</h3>
+      <div class="tool-grid">
+        ${card('/discord', TI.chat, 'Discord bot', 'Ask about any dinosaur, fight, map or mod pack right in your Discord server, or anywhere with Add to my account.')}
+      </div>
       <h3 class="tool-h">Just for fun</h3>
       <div class="tool-grid">
         ${card('/quiz', TI.quiz, 'Which dinosaur should I play?', 'Five quick questions, then three dinosaurs that fit how you like to play.')}
@@ -7444,7 +7469,69 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       if (a && b) { MU.stage[a.h] = MU.stage[b.h] = 5; MU.count[a.h] = MU.count[b.h] = 1; navigate(muPath([a, b])); }
     });
     view.querySelector('[data-tool="install"]').addEventListener('click', () => openInstall());
-    done('Tools', 'Path of Titans tools: fight matchups, tournaments, a build planner, records, an ability finder, patch history, mod packs, travel times and a quiz.', '/tools');
+    done('Tools', 'Path of Titans tools: fight matchups, tournaments, a build planner, records, an ability finder, patch history, mod packs, travel times, a quiz and a Discord bot.', '/tools');
+  }
+
+  // ---------- the Discord bot: what it does and how to add it ----------
+  const BOT_ID = '1577581757635764334';
+  const BOT_ADD = { server: `https://discord.com/oauth2/authorize?client_id=${BOT_ID}&scope=applications.commands`, me: `https://discord.com/oauth2/authorize?client_id=${BOT_ID}&integration_type=1&scope=applications.commands` };
+  // [group, [command, what it shows, example]]
+  const BOT_CMDS = [
+    ['Dinosaurs', [
+      ['/dino', 'Health, combat weight, armor, top speed, stamina, group slots and main attacks', '/dino name: rex'],
+      ['/compare', '2 to 5 dinosaurs side by side, the best number in bold', '/compare first: titan second: rex third: spino'],
+      ['/growth', 'Health, weight, armor, stamina and speed at every growth stage', '/growth name: ano'],
+      ['/build', 'Every ability by slot with its Marks cost, the subspecies, and the total to unlock every ability', '/build name: dasp'],
+      ['/changes', 'Every number the latest update changed, before and after; or one dinosaur\'s changes', '/changes name: sucho'],
+      ['/records', 'The top 10 in a category: fastest, toughest, best carriers, hardest single hit and more', '/records category: Fastest on land'],
+      ['/ability', 'What an ability does, its slot, cost and numbers, and every dinosaur that has it', '/ability name: Bone Snap'],
+    ]],
+    ['Fights', [
+      ['/fight', 'Who wins, how fast and with how much health left; growth stages and groups of up to 10', '/fight you: dasp them: rex how_many_of_you: 2'],
+      ['/counters', 'Who a dinosaur beats, loses to and has close fights with, one on one', '/counters name: titan'],
+      ['/random', 'A surprise fight between two official dinosaurs that can meet', '/random'],
+      ['/tournament', 'A 4 to 16 dinosaur bracket with every match; name some or let it pick', '/tournament size: 8 first: rex'],
+    ]],
+    ['Maps', [
+      ['/where', 'A region, landmark or resource on Gondwa, Panjura or Riparia: where it is, coordinates and a map link', '/where place: Hoodoo Hills'],
+      ['/travel', 'How long a trip takes for your dinosaur: walking, trotting, sprinting, swimming or flying', '/travel map: Gondwa from: … to: … dino: rex'],
+    ]],
+    ['More', [
+      ['/whichdino', 'The "Which dinosaur should I play?" quiz: five quick picks, three dinosaurs that fit', '/whichdino diet: Meat where: On land …'],
+      ['/modpack', 'A mod pack\'s dinosaurs, author, version and Mod IDs ready to copy', '/modpack name: Absentia'],
+      ['/guide', 'Any of the site\'s guides: growth, combat, nesting, quests, marks and more', '/guide topic: nesting'],
+      ['/update', 'The latest Path of Titans update and when it came out', '/update'],
+      ['/help', 'Everything the bot can do, with the links to add it', '/help'],
+    ]],
+  ];
+  const btnIc = svg => svg.replace('<svg ', '<svg class="fight-ic" width="16" height="16" ');
+  function renderDiscord(view, rest, token, done) {
+    const cmd = ([c, what, ex]) => `<article class="dc-cmd"><h4><code>${esc(c)}</code></h4><p>${esc(what)}</p><p class="dc-ex"><span>Try</span> <code>${esc(ex)}</code></p></article>`;
+    view.innerHTML = `<a class="back" href="/tools">← Tools</a>
+      <div class="page-head"><span class="eyebrow">Discord bot</span><h2>Dinodex in Discord</h2>
+        <p>Ask about any Path of Titans dinosaur, fight, map or mod pack without leaving Discord. Every answer comes from the same current game data as this site and links to the full page here.</p></div>
+      <section class="dc-add" aria-label="Add the bot">
+        <div class="dc-way"><a class="btn primary" href="${esc(BOT_ADD.server)}" target="_blank" rel="noopener">${btnIc(TI.chat)}Add to a server</a>
+          <p>For everyone in your server. Adding it needs the Manage Server permission.</p></div>
+        <div class="dc-way"><a class="btn" href="${esc(BOT_ADD.me)}" target="_blank" rel="noopener">${btnIc(TI.user)}Add to my account</a>
+          <p>Use it yourself anywhere: in any server, even one without the bot, and in your DMs.</p></div>
+      </section>
+      <p class="note dc-how">Type <code>/</code> in a channel and pick a command. Start typing a dinosaur's name and choose it from the list; nicknames like rex, titan, ano and dasp work too.</p>
+      ${BOT_CMDS.map(([g, list]) => `<h3 class="tool-h">${esc(g)}</h3><div class="dc-grid">${list.map(cmd).join('')}</div>`).join('')}
+      <h3 class="tool-h">Right-click lookup</h3>
+      <div class="dc-box"><p>Right-click any message (on a phone, press and hold it), then choose <b>Apps → Dinodex lookup</b>. It finds the dinosaurs the message names, nicknames included, and answers: one name gets its stats, two get the fight, three to five get a side-by-side comparison. Handy when someone asks "rex or spino, who wins?"</p></div>
+      <h3 class="tool-h">Buttons under answers</h3>
+      <div class="dc-box"><p>/dino answers have <b>Growth</b>, <b>Counters</b> and <b>Build</b> buttons; fight answers have <b>Swap sides</b> and a menu to <b>rematch at another growth stage</b>. What a button opens shows just for the person who tapped it, so the channel stays tidy.</p></div>
+      <h3 class="tool-h">For server owners</h3>
+      <div class="dc-box"><ul>
+        <li>The bot answers its commands and nothing else. It doesn't join your member list or read your channels; it only sees what you send it, like a message you right-click for a lookup.</li>
+        <li>Choose which channels and roles can use it in <b>Server Settings → Integrations → Dinodex</b>.</li>
+        <li>Answers are posted in the channel with a link to the full page here. Nothing the bot says ever pings anyone, and it slows down when one person or one channel asks too fast.</li>
+        <li>No commands when you type <code>/</code>? Close and reopen Discord (on a computer, Ctrl+R or Cmd+R).</li>
+        <li>Questions or ideas? Message <b>uzzislayerz</b> on Discord.</li>
+      </ul></div>
+      <p class="note">Dinodex is an unofficial fan project, not made or endorsed by Alderon Games or Discord.</p>`;
+    done('Discord bot', 'Path of Titans in Discord: dinosaur stats, fights, counters, tournaments, growth stages, builds, records, map lookups and travel times, mod pack IDs and more, from potdinos.com.', '/discord');
   }
 
   // ---------- patch history ----------
@@ -8082,6 +8169,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     ['Riparia map', '/maps/riparia', QS_SVG.map, 'Interactive map', 'maps'],
     ['Travel times', '/maps', TI.ruler, 'The map ruler: distance and how long a trip takes', 'distance ruler measure travel time how long'],
     ['Guides', '/guides', QS_SVG.book, 'Every guide', 'help how to tips'],
+    ['Discord bot', '/discord', TI.chat, 'Dinodex in your Discord server', 'discord bot commands slash dino fight server add'],
     ['Tools', '/tools', QS_SVG.wrench, 'Every tool', ''],
     ['Install the app', '', TI.app, 'Put Dinodex on your home screen', 'install app pwa home screen offline download'],
     ['Contact', '/contact', QS_SVG.chat, 'Suggestions and corrections', 'contact suggestion correction feedback bug report message'],

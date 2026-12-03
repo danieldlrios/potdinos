@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Packages for the potdinos.com functions in api/ (picture previews). The site itself needs no build.",
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1"
+  }
+}
