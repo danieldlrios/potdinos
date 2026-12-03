@@ -17,9 +17,12 @@ function inject(html, m) {
   s = setTag(s, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${esc(url)}">`);
   if (m.image) {
     s = setTag(s, /<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${esc(m.image)}">`);
-    s = s.replace(/<meta property="og:image:width" content="[^"]*">\n?/, '').replace(/<meta property="og:image:height" content="[^"]*">\n?/, '');
     s = setTag(s, /<meta property="og:image:alt" content="[^"]*">/, `<meta property="og:image:alt" content="${esc(m.imageAlt || m.title)}">`);
-    s = setTag(s, /<meta name="twitter:card" content="[^"]*">/, '<meta name="twitter:card" content="summary">');
+    // a result picture (api/og.js) keeps the page's 1200 x 630 size and the large card; an icon is a small square
+    if (!m.wide) {
+      s = s.replace(/<meta property="og:image:width" content="[^"]*">\n?/, '').replace(/<meta property="og:image:height" content="[^"]*">\n?/, '');
+      s = setTag(s, /<meta name="twitter:card" content="[^"]*">/, '<meta name="twitter:card" content="summary">');
+    }
   }
   const extra = [`<link rel="canonical" href="${esc(ORIGIN + (m.canonical || m.path))}">`,
     `<meta name="twitter:title" content="${esc(m.ogTitle || m.title)}">`, `<meta name="twitter:description" content="${esc(m.desc)}">`];
@@ -44,6 +47,11 @@ async function metaFor(base, path, q) {
   const top = seg[0] || '';
   const home = { title: `${NAME} · Dinosaurs, abilities, maps and guides`, desc: SITE.homeDesc, path: '/' };
   const iconOf = async c => { const m = await L.icons(); return m[c.id] || null; };
+  // the result picture for this exact address (api/og.js); v= changes with the data, so an update draws a new one
+  const v = String((S.version && (S.version.source_updated || S.version.updated)) || '').replace(/[^0-9]/g, '').slice(0, 14);
+  const picture = p => `${ORIGIN}/api/og?path=${encodeURIComponent(p)}${v ? '&v=' + v : ''}`;
+  // the query as the site writes it (commas and colons left plain), for the picture's address
+  const plainQ = () => { const t = [...q.entries()].map(([k, x]) => encodeURIComponent(k) + '=' + encodeURIComponent(x).replace(/%2C/gi, ',').replace(/%3A/gi, ':')).join('&'); return t ? '?' + t : ''; };
   if (!top) return home;
   if (top === 'dinosaurs' || top === 'creatures') {
     if (!seg[1]) return Object.assign({}, home, { path: '/dinosaurs', canonical: '/' });
@@ -72,7 +80,9 @@ async function metaFor(base, path, q) {
       const R = Fight.sim(U[0], U[0].count, U[1], U[1].count);
       desc = `${L.verdict(R, U[0], U[1])}${U.length > 2 ? `, and ${U.length - 2} more in this matchup` : ''}. Worked out from current game data with every attack; open it for the fight log, group fights and who gets away if one runs.`;
     }
-    return { title: `${U.map(L.who).join(' vs ')} · Fight matchup`, desc, path: path + (q.toString() ? '?' + q.toString() : ''), canonical: path, noindex: true, image: await iconOf(F[0]), imageAlt: `${F[0].n} in-game icon` };
+    const full = path + (q.toString() ? '?' + q.toString() : '');
+    if (U.length > 1) return { title: `${U.map(L.who).join(' vs ')} · Fight matchup`, desc, path: full, canonical: path, noindex: true, image: picture(path + plainQ()), wide: true, imageAlt: desc };
+    return { title: `${U.map(L.who).join(' vs ')} · Fight matchup`, desc, path: full, canonical: path, noindex: true, image: await iconOf(F[0]), imageAlt: `${F[0].n} in-game icon` };
   }
   if (top === 'compare') {
     const hs = []; for (const h of seg.slice(1)) { const e = L.byH(h); if (e && !hs.includes(e)) hs.push(e); }
@@ -85,7 +95,7 @@ async function metaFor(base, path, q) {
     if (hs.length < 4) return { title: `Dinosaur tournament · ${NAME}`, desc: SITE.pages.tournament, path: '/tournament', noindex: true };
     const F = await Promise.all(hs.slice(0, 16).map(e => L.full(base, e.h)));
     const champ = L.bracket(F);
-    return { title: `${F.length}-dinosaur tournament · ${NAME}`, desc: `Champion: ${champ.n}. A single-elimination tournament of ${L.and(F.map(c => c.n))}, worked out from current Path of Titans game data.`, path, noindex: true, image: await iconOf(champ), imageAlt: `${champ.n} in-game icon` };
+    return { title: `${F.length}-dinosaur tournament · ${NAME}`, desc: `Champion: ${champ.n}. A single-elimination tournament of ${L.and(F.map(c => c.n))}, worked out from current Path of Titans game data.`, path, noindex: true, image: picture(path), wide: true, imageAlt: `${champ.n} wins a ${F.length}-dinosaur tournament` };
   }
   if (top === 'build') {
     const e = seg[1] && L.byH(seg[1]);
@@ -96,7 +106,7 @@ async function metaFor(base, path, q) {
     let marks = 0; for (const a of chosen) if (!a[4] && a[3] != null) marks += Number(a[3]);
     const si = parseInt(q.get('s'), 10), sub = si >= 1 ? (c.sub || [])[si - 1] : null;
     if (sub && sub[2] != null) marks += Number(sub[2]);
-    return { title: `${c.n} build · ${NAME}`, desc: chosen.length ? `${c.n} build: ${chosen.map(a => a[1]).join(', ')}${sub ? `, ${sub[0]} subspecies` : ''}. ${marks.toLocaleString('en-US')} Marks to unlock.` : `Plan a ${c.n} build in Path of Titans: abilities for each slot, subspecies, total Marks and damage.`, path: path + (q.toString() ? '?' + q.toString() : ''), canonical: path, noindex: true, image: await iconOf(c) };
+    return { title: `${c.n} build · ${NAME}`, desc: chosen.length ? `${c.n} build: ${chosen.map(a => a[1]).join(', ')}${sub ? `, ${sub[0]} subspecies` : ''}. ${marks.toLocaleString('en-US')} Marks to unlock.` : `Plan a ${c.n} build in Path of Titans: abilities for each slot, subspecies, total Marks and damage.`, path: path + (q.toString() ? '?' + q.toString() : ''), canonical: path, noindex: true, image: picture(path + plainQ()), wide: true, imageAlt: `${c.n} build` };
   }
   if (top === 'guides') {
     if (!seg[1]) return { title: `Guides · ${NAME}`, desc: SITE.pages.guides, path: '/guides' };
@@ -129,7 +139,7 @@ async function metaFor(base, path, q) {
     };
   }
   if (SITE.pages[top] && !seg[1]) {
-    const t = { tools: 'Tools', 'patch-history': 'Patch history', records: 'Records', abilities: 'Ability finder', mods: 'Mod packs', quiz: 'Which dinosaur should I play?', credits: 'Credits & legal', contact: 'Contact' }[top] || top;
+    const t = { tools: 'Tools', 'patch-history': 'Patch history', records: 'Records', abilities: 'Ability finder', mods: 'Mod packs', quiz: 'Which dinosaur should I play?', discord: 'Discord bot', credits: 'Credits & legal', contact: 'Contact' }[top] || top;
     return { title: `${t} · ${NAME}`, desc: SITE.pages[top], path: '/' + top };
   }
   return null;

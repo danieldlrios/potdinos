@@ -4,7 +4,7 @@ const Fight = require('./_fight.js');
 
 const NAME = 'Path of Titans Dinodex';
 const ORIGIN = 'https://potdinos.com';
-const mem = { at: 0, html: null, index: null, version: null, c: new Map(), icons: null, iconsAt: 0, curves: new Map(), mods: null, modsAt: 0 };
+const mem = { at: 0, html: null, index: null, version: null, c: new Map(), icons: null, iconsAt: 0, curves: new Map(), mods: null, modsAt: 0, hist: null, histAt: 0, maps: new Map() };
 
 // Where the functions read the site's own files: always the real site (PREVIEW_BASE overrides it for local tests).
 // Never taken from the request's Host or X-Forwarded-Host header: a visitor could fake those to make a function load
@@ -124,27 +124,169 @@ function verdict(R, A, B) {
   if (R.winner === 'even') return `Dead even: both go down at ${secs(R.end)}`;
   return 'Nobody wins within 10 minutes';
 }
-// single elimination with byes, like the site's tournament page
-function bracket(F) {
-  const units = new Map(F.map(c => [c.h, Fight.unit(c)]));
-  const match = (a, b) => {
-    const ua = units.get(a.h), ub = units.get(b.h), r = Fight.sim(ua, 1, ub, 1);
-    if (r.winner === 'a') return a;
-    if (r.winner === 'b') return b;
+// ---------- tournaments: 4 to 16 dinosaurs, single elimination, exactly like the site's tournament page ----------
+// Every match is adult against adult, one on one, all attacks. When the field isn't 4, 8 or 16, the first picks get
+// byes into the second round and the rest play an opening round. A draw goes to more health left, then the heavier
+// dinosaur, then the earlier pick.
+function fightMatch(a, b) {
+  const ua = Fight.unit(a), ub = Fight.unit(b);
+  const r = Fight.sim(ua, 1, ub, 1);
+  let w = r.winner === 'a' ? a : r.winner === 'b' ? b : null, tie = false;
+  if (!w) {
+    tie = true;
     const fa = r.a.left / ua.hp, fb = r.b.left / ub.hp;
-    return Math.abs(fa - fb) > 1e-9 ? (fa > fb ? a : b) : ua.cw !== ub.cw ? (ua.cw > ub.cw ? a : b) : a;
-  };
-  let size = 1; while (size < F.length) size *= 2;
-  const byes = size - F.length;
+    w = Math.abs(fa - fb) > 1e-9 ? (fa > fb ? a : b) : ua.cw !== ub.cw ? (ua.cw > ub.cw ? a : b) : a;
+  }
+  return { a, b, w, r, tie, left: w === a ? r.a.left / ua.hp : r.b.left / ub.hp, meet: Fight.meet(a, b).ok };
+}
+function playBracket(F) {
+  const n = F.length;
+  let size = 1; while (size < n) size *= 2;
+  const byes = size - n;
+  const rounds = [];
   let cur = F.slice();
   if (byes) {
-    const sat = F.slice(0, byes), rest = F.slice(byes), wins = [];
-    for (let i = 0; i < rest.length; i += 2) wins.push(match(rest[i], rest[i + 1]));
+    const sat = F.slice(0, byes), rest = F.slice(byes), ms = [];
+    for (let i = 0; i < rest.length; i += 2) ms.push(fightMatch(rest[i], rest[i + 1]));
+    rounds.push({ name: 'Opening round', ms, byes: sat });
+    const wins = ms.map(m => m.w);
     cur = [];
     for (let i = 0; i < Math.max(sat.length, wins.length); i++) { if (i < sat.length) cur.push(sat[i]); if (i < wins.length) cur.push(wins[i]); }
   }
-  while (cur.length > 1) { const nx = []; for (let i = 0; i < cur.length; i += 2) nx.push(match(cur[i], cur[i + 1])); cur = nx; }
-  return cur[0];
+  while (cur.length > 1) {
+    const ms = [];
+    for (let i = 0; i < cur.length; i += 2) ms.push(fightMatch(cur[i], cur[i + 1]));
+    const k = cur.length;
+    rounds.push({ name: k === 2 ? 'Final' : k === 4 ? 'Semifinals' : k === 8 ? 'Quarterfinals' : `Round of ${k}`, ms });
+    cur = ms.map(m => m.w);
+  }
+  const champ = cur[0];
+  const wins = rounds.reduce((t, R) => t + R.ms.filter(m => m.w === champ).length, 0);
+  return { rounds, champ, wins };
+}
+const bracket = F => playBracket(F).champ;
+// the site's random field: official dinosaurs that can fight on land
+function randomField(n, taken) {
+  const pool = (mem.index || []).filter(c => !c.mod && Fight.zonesOf(c).includes('ground') && !(taken || []).includes(c.h));
+  const out = [];
+  while (out.length < n && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  return out;
 }
 
-module.exports = { Fight, NAME, ORIGIN, mem, selfBase, getText, getJSON, site, byH, modSlug, mods, abilities, full, icons, curves, esc, fmtNum, pct, secs, HAB, dietName, STAGES, and, topSpeed, gameSpeed, abilityCount, dinoDesc, fighter, who, verdict, bracket };
+// ---------- mod packs, grouped like the site's /mods page ----------
+const modKey = c => (c.mod && (c.mod.pack || c.mod.name)) || '';
+function modPacks() {
+  const by = new Map();
+  for (const c of mem.index || []) {
+    const s = c.mod ? modSlug(modKey(c)) : '';
+    if (!s) continue;
+    if (!by.has(s)) by.set(s, { s, n: modKey(c), one: !c.mod.pack, d: [] });
+    by.get(s).d.push(c);
+  }
+  for (const p of by.values()) {
+    p.d.sort((a, b) => a.n.localeCompare(b.n));
+    p.chg = p.d.reduce((m, c) => (c.chg || '') > m ? c.chg : m, '');
+    p.carn = p.d.filter(c => c.d === 'carnivore').length;
+    p.herb = p.d.filter(c => c.d === 'herbivore').length;
+  }
+  return [...by.values()];
+}
+// a pack's authors, most dinosaurs first
+function packAuthors(p, M) {
+  const n = new Map();
+  for (const c of p.d) { const a = M && M[c.h] && M[c.h][0]; if (a) n.set(a, (n.get(a) || 0) + 1); }
+  return [...n.keys()].sort((a, b) => n.get(b) - n.get(a) || a.localeCompare(b));
+}
+
+// ---------- the Patch history page's data ----------
+async function history(base) {
+  if (!mem.hist || Date.now() - mem.histAt > 5 * 60e3) { mem.hist = await getJSON(base + '/data/history.json'); mem.histAt = Date.now(); }
+  return mem.hist;
+}
+
+// ---------- maps from Potservers (regions, landmarks, resource spots), the way the site's maps read them ----------
+const MAP_IDS = ['gondwa', 'panjura', 'riparia'];
+const MAP_NAMES = { gondwa: 'Gondwa', panjura: 'Panjura', riparia: 'Riparia' };
+function mapPoint(p) {
+  if (!p) return null;
+  if (Array.isArray(p) && p.length >= 2) return [+p[0], +p[1]];
+  if (typeof p === 'object' && 'x' in p) return [+p.x, +p.y];
+  return null;
+}
+function polyArea(poly) { let a = 0; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) a += (poly[j][0] + poly[i][0]) * (poly[j][1] - poly[i][1]); return Math.abs(a / 2); }
+function normalizeMap(id, d) {
+  if (!d || typeof d !== 'object') return null;
+  const size = (d.coordinates && +d.coordinates.size) || 500;
+  const k = 500 / size;
+  const sc = p => { const q = mapPoint(p); return q && isFinite(q[0]) && isFinite(q[1]) ? [q[0] * k, q[1] * k] : null; };
+  const str = v => String(v == null ? '' : v);
+  const markers = (Array.isArray(d.markers) ? d.markers : []).map(m => ({
+    id: str(m.id), name: str(m.name || m.id), cat: str(m.category || 'other'), catName: str(m.category_name || m.category || 'Other'),
+    pts: (Array.isArray(m.points) ? m.points : []).map(sc).filter(Boolean),
+  })).filter(m => m.id && m.pts.length);
+  const regions = (Array.isArray(d.regions) ? d.regions : []).map(r => {
+    const poly = (Array.isArray(r.polygon) ? r.polygon : []).map(sc).filter(Boolean);
+    let c = sc(r.center);
+    if (!c && poly.length) { const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]); c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; }
+    return { id: str(r.id), name: str(r.name || r.id), c, poly, a: poly.length > 2 ? polyArea(poly) : 0, w: Array.isArray(r.world_center) ? r.world_center : null };
+  }).filter(r => r.id && r.c);
+  const landmarks = (Array.isArray(d.landmarks) ? d.landmarks : []).map(l => ({ id: str(l.id), name: str(l.name || l.id), p: sc(l.position), w: Array.isArray(l.world_position) ? l.world_position : null }))
+    .filter(l => l.id && l.p);
+  return { id, name: str(d.name) || MAP_NAMES[id], coords: d.coordinates || {}, markers, regions, landmarks };
+}
+function mapData(id, ms) {
+  if (!MAP_IDS.includes(id)) return Promise.reject(new Error('unknown map'));
+  const old = mem.maps.get(id);
+  if (old && (old.loading || Date.now() - old.at < 3600e3)) return old.p;
+  const p = getJSON('https://potservers.net/api/v1/maps/' + id, ms || 6000).then(j => {
+    const d = normalizeMap(id, j && j.data);
+    if (!d) throw new Error('no map data');
+    mem.maps.set(id, { p: Promise.resolve(d), at: Date.now(), d });
+    return d;
+  }, e => {
+    if (old && old.d) { mem.maps.set(id, { p: Promise.resolve(old.d), at: Date.now() - 3000e3, d: old.d }); return old.d; }   // keep the last copy, try again in 10 minutes
+    mem.maps.delete(id);
+    throw e;
+  });
+  mem.maps.set(id, { p, at: Date.now(), loading: true, d: old && old.d });
+  p.then(() => {}, () => {});
+  return p;
+}
+// metres between two points on the map, like the site's ruler
+function mapMetres(d, a, b) {
+  const c = d.coords || {}, size = +c.size || 500, k = 500 / size;
+  if (c.meters_per_unit) return Math.hypot((b[0] - a[0]) / k * c.meters_per_unit, (b[1] - a[1]) / k * (c.meters_per_unit_y || c.meters_per_unit));
+  const wb = c.world_bounds;
+  if (!wb) return null;
+  const w = p => [wb.min_x + (p[0] / 500) * (wb.max_x - wb.min_x), wb.min_y + (p[1] / 500) * (wb.max_y - wb.min_y)];
+  const A = w(a), B = w(b);
+  return Math.hypot(B[0] - A[0], B[1] - A[1]) / (c.world_unit === 'm' ? 1 : 100);
+}
+function inPoly(p, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+// the smallest region whose outline holds the point
+function regionAt(d, p) {
+  let best = null;
+  for (const r of d.regions) if (r.poly.length > 2 && inPoly(p, r.poly) && (!best || r.a < best.a)) best = r;
+  return best;
+}
+// coordinates written like the site's map popups, and the form /teleport takes
+function worldText(w) {
+  if (!w) return '';
+  const n = x => Math.round(x).toLocaleString('en-US');
+  return `X ${n(w[0])} · Y ${n(w[1])}${w.length > 2 && w[2] != null ? ' · Z ' + n(w[2]) : ''}`;
+}
+function teleportText(w) {
+  if (!w) return '';
+  const r = x => Math.round(x);
+  return `(X=${r(w[0])},Y=${r(w[1])}${w.length > 2 && w[2] != null ? `,Z=${r(w[2])}` : ''})`;
+}
+
+module.exports = { Fight, NAME, ORIGIN, mem, selfBase, getText, getJSON, site, byH, modSlug, mods, abilities, full, icons, curves, esc, fmtNum, pct, secs, HAB, dietName, STAGES, and, topSpeed, gameSpeed, abilityCount, dinoDesc, fighter, who, verdict,
+  fightMatch, playBracket, bracket, randomField, modKey, modPacks, packAuthors, history, MAP_IDS, MAP_NAMES, mapData, mapMetres, regionAt, worldText, teleportText };

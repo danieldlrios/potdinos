@@ -1,11 +1,14 @@
-// Discord bot for potdinos.com: /dino, /fight, /counters, /compare, /ability and /update slash commands, answered from
-// the site's own data.
+// Discord bot for potdinos.com: 18 slash commands and the "Dinodex lookup" right-click command (the answers are in
+// _bot.js), answered from the site's own data. This file checks Discord's signature, keeps the pace, answers in two
+// steps when an answer is slow, and serves the setup and status pages.
 // One-time setup (steps are in the launch guide):
 //   1. Create an application at https://discord.com/developers/applications.
 //   2. In Vercel: Settings > Environment Variables, add DISCORD_APP_ID, DISCORD_PUBLIC_KEY and DISCORD_BOT_TOKEN,
 //      then redeploy.
 //   3. In the Discord application: set Interactions Endpoint URL to https://potdinos.com/api/discord and save.
-//   4. Open https://potdinos.com/api/discord?setup=1 once: it registers the commands and gives the invite link.
+//   4. Open https://potdinos.com/api/discord?setup=1 once: it registers the commands and gives the invite links.
+//      Open it again after an update that adds or changes commands. For "Add to my account", tick User Install in
+//      the Developer Portal (Installation) first.
 const crypto = require('crypto');
 const L = require('./_lib.js');
 const { Fight, NAME, ORIGIN, fmtNum } = L;
@@ -63,7 +66,7 @@ function bodyCandidates(req) {
     req.on('error', () => finish(null));
   });
 }
-const VERSION = 'v23';
+const VERSION = 'v24';
 // The app as Discord describes it, looked up with the bot token: its public key settles which key signs the
 // requests, even if DISCORD_PUBLIC_KEY in Vercel was copied from somewhere else.
 const APP = { at: 0, info: null, err: '' };
@@ -75,14 +78,15 @@ async function discordApp(maxAge, ms) {
     const r = await fetch('https://discord.com/api/v10/applications/@me', { headers: { Authorization: `Bot ${token}`, 'User-Agent': 'DiscordBot (https://potdinos.com, 1)' }, signal: AbortSignal.timeout(ms) });
     if (!r.ok) { APP.err = r.status === 401 ? 'Discord rejected the bot token (401)' : `Discord answered ${r.status}`; return null; }
     const j = await r.json();
-    APP.info = { id: String(j.id || ''), name: String(j.name || ''), key: String(j.verify_key || '').trim(), url: String(j.interactions_endpoint_url || '') };
+    APP.info = { id: String(j.id || ''), name: String(j.name || ''), key: String(j.verify_key || '').trim(), url: String(j.interactions_endpoint_url || ''),
+      types: Object.keys((j && j.integration_types_config) || {}).map(Number).filter(n => n === 0 || n === 1) };
     APP.at = Date.now(); APP.err = '';
     return APP.info;
   } catch (e) { APP.err = 'could not reach Discord'; return null; }
 }
 // what happened to the last requests that reached this copy of the bot (newest first); also in Vercel's logs
 const RECENT = [];
-const ST = { at: 0, target: '', val: null }, SETUP = { at: 0 };   // last self-test and last setup, to keep both cheap
+const ST = { at: 0, target: '', val: null }, SETUP = { at: 0, msg: '' };   // last self-test and last setup, to keep both cheap
 let served = 0;
 const clock = () => { try { return new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York' }) + ' ET'; } catch (e) { return new Date().toISOString().slice(11, 19) + ' UTC'; } };
 function note(entry, selfTest) {
@@ -178,239 +182,54 @@ function slowDown(it) {
   return null;
 }
 
-const DINO_OPT = (name, description) => ({ type: 3, name, description, required: true, autocomplete: true, max_length: 60 });
-const STAGE_OPT = name => ({ type: 4, name, description: 'Growth stage (default Adult)', required: false, choices: L.STAGES.map((s, i) => ({ name: s, value: i + 1 })) });
-const COUNT_OPT = name => ({ type: 4, name, description: 'How many of them (1 to 10, default 1)', required: false, min_value: 1, max_value: 10 });
-const COMMANDS = [
-  { name: 'dino', description: 'Stats for a Path of Titans dinosaur from potdinos.com', options: [DINO_OPT('name', 'Dinosaur name')] },
-  { name: 'fight', description: 'Who wins a fight between two dinosaurs (potdinos.com fight matchup)', options: [
-    DINO_OPT('you', 'The dinosaur you play'), DINO_OPT('them', 'The dinosaur you fight'),
-    STAGE_OPT('your_stage'), STAGE_OPT('their_stage'), COUNT_OPT('how_many_of_you'), COUNT_OPT('how_many_of_them')] },
-  { name: 'counters', description: 'Who a dinosaur beats and loses to, one on one (potdinos.com fight matchups)', options: [DINO_OPT('name', 'Dinosaur name')] },
-  { name: 'compare', description: "Two dinosaurs' stats side by side (potdinos.com)", options: [DINO_OPT('first', 'First dinosaur'), DINO_OPT('second', 'Second dinosaur')] },
-  { name: 'ability', description: 'What an ability does and which dinosaurs have it (potdinos.com)', options: [{ type: 3, name: 'name', description: 'Ability name', required: true, autocomplete: true, max_length: 60 }] },
-  { name: 'update', description: 'The latest Path of Titans update on potdinos.com' },
-];
-const COMMAND_LIST = '/dino, /fight, /counters, /compare, /ability and /update';
+const B = require('./_bot.js');   // what each command answers
+const { COMMANDS, MESSAGE_COMMANDS, COMMAND_LIST, LOOKUP } = B;
 
-const COLORS = { carnivore: 0xc0392b, herbivore: 0x2f8a4f };
-// names players use in chat
-const NICK = require('./_nick.js');   // the nicknames the site search knows ("rex", "dasp"...), made by build.py from dx/nick.js
-const fmtDate = iso => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00Z'); return isNaN(d) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); };
-function find(q) {
-  const s = String(q || '').trim().toLowerCase();
-  if (!s) return null;
-  const idx = L.mem.index || [];
-  if (NICK[s.replace(/\s+/g, '')]) { const e = idx.find(x => x.h === NICK[s.replace(/\s+/g, '')]); if (e) return e; }
-  return idx.find(e => e.h === s || e.id === s) || idx.find(e => e.n.toLowerCase() === s)
-    || idx.find(e => !e.mod && e.n.toLowerCase().startsWith(s)) || idx.find(e => e.n.toLowerCase().startsWith(s))
-    || idx.find(e => e.n.toLowerCase().includes(s)) || null;
-}
-function suggest(q) {
-  const s = String(q || '').trim().toLowerCase();
-  const idx = (L.mem.index || []).slice().sort((a, b) => (!!a.mod - !!b.mod) || a.n.localeCompare(b.n));
-  let hit = s ? idx.filter(e => e.n.toLowerCase().includes(s)).sort((a, b) => (b.n.toLowerCase().startsWith(s) - a.n.toLowerCase().startsWith(s))) : idx;
-  const nick = Object.keys(NICK).filter(k => s && k.startsWith(s.replace(/\s+/g, ''))).map(k => idx.find(e => e.h === NICK[k])).filter(Boolean);
-  hit = [...new Set(nick.concat(hit))];
-  return hit.slice(0, 25).map(e => ({ name: e.n.slice(0, 100), value: e.h }));
-}
-const opt = (data, name) => { const o = ((data && data.options) || []).find(x => x.name === name); return o ? o.value : undefined; };
-// ability names for autocomplete, from the same list the site's search uses (official dinosaurs' names first)
-function abilityNames() {
-  if (abilityNames.idx === L.mem.index && abilityNames.m) return abilityNames.m;
-  const m = new Map();
-  for (const e of L.mem.index || []) for (const a of e.an || []) {
-    const k = String(a).trim().toLowerCase();
-    if (!k) continue;
-    let x = m.get(k);
-    if (!x) m.set(k, x = { n: String(a).trim(), off: 0, mod: 0 });
-    if (e.mod) x.mod++; else { if (!x.off) x.n = String(a).trim(); x.off++; }
-  }
-  abilityNames.idx = L.mem.index; abilityNames.m = m;
-  return m;
-}
-function suggestAbility(q) {
-  const s = String(q || '').trim().toLowerCase();
-  const all = [...abilityNames().values()];
-  const hit = (s ? all.filter(x => x.n.toLowerCase().includes(s)) : all)
-    .sort((a, b) => (s ? (b.n.toLowerCase().startsWith(s) - a.n.toLowerCase().startsWith(s)) : 0) || (!a.off - !b.off) || a.n.localeCompare(b.n));
-  return hit.slice(0, 25).map(x => ({ name: x.n.slice(0, 100), value: x.n.slice(0, 100) }));
-}
-const SLOT = { other: 'Generic', head: 'Head', front_limb: 'Front Limb', back_limb: 'Back Limb', legs: 'Legs', tail: 'Tail', hide: 'Hide', senses: 'Senses', voice: 'Voice', metabolism: 'Metabolism', passives: 'Passives' };
-// text from the game files shows as written: Discord's formatting characters in it are escaped
-const plain = s => String(s == null ? '' : s).replace(/[\\*_~`|>\[\]]/g, '\\$&').replace(/^(\s*)([#-])/gm, '$1\\$2');
-// names joined with " · " up to Discord's 1,024 characters per field, then "and N more"
-const clip = (t, max) => { t = String(t); return t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t; };
-function fitList(items, max) {
-  max = max || 1000;
-  let out = '';
-  for (let i = 0; i < items.length; i++) {
-    const more = items.length - i, next = (out ? out + ' · ' : '') + items[i];
-    if (next.length > max - 16) return out ? `${out} and ${more} more` : clip(items[i], max);
-    out = next;
-  }
-  return out;
-}
-// the site's numbers for an ability: "Cooldown 8s", "Damage 90", "Can Bone Break Yes"
-function metricTxt(m) {
-  const [name, val, unit] = m;
-  const kind = m[3] || '';
-  if (kind === 'bone_break') return `Can Bone Break ${val ? 'Yes' : 'No'}`;
-  const u = unit === 's' ? 's' : unit === '%' ? '%' : unit === '%/s' ? '%/s' : unit === '/s' ? '/s' : unit === 'm' ? ' m' : unit ? ' ' + unit : '';
-  return `${name} ${fmtNum(val)}${u}`;
-}
-// Answers that need every official dinosaur's data stop waiting before Discord's 3 seconds are up; the data keeps
-// loading, so asking again a moment later works.
+// ---------- answering: at once when the answer is quick, in two steps when it isn't ----------
+// Discord waits 3 seconds for an answer. A slow one (a cold start, data still loading, a 16-dinosaur tournament)
+// first gets Discord's "Dinodex is thinking…", and that message is then edited into the answer as soon as it's
+// ready. waitUntil keeps the function running after the first reply; this is the same lookup @vercel/functions'
+// waitUntil does. Without it (local tests, other hosts) a slow answer says to try again, as before.
 const LATE = Symbol('late');
 const inTime = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(LATE), Math.max(0, ms)))]);
-
-async function dinoEmbed(base, e) {
-  const c = await L.full(base, e.h);
-  const st = c.st || {}, sp = L.topSpeed(c), icon = (await L.icons(1200))[c.id];
-  const f = (name, v, inline = true) => ({ name, value: String(v), inline });
-  const fields = [f('Health', fmtNum(st.health)), f('Combat weight', fmtNum(st.combat_weight)), f('Armor', fmtNum(st.armor || 1)),
-    f(sp.label[0].toUpperCase() + sp.label.slice(1) + ' (cm/s)', sp.v != null ? fmtNum(L.gameSpeed(sp.v)) : '–'),
-    f('Stamina', `${fmtNum(st.stamina)} (+${fmtNum(st.stamina_recovery)}/s)`), f('Group slots', c.gs)];
-  const atk = Fight.loadout(c, 'all').slice(0, 4).map(a => `${a.name} ${fmtNum(Fight.perHit(a))}`);
-  if (atk.length) fields.push(f('Attacks', atk.join(' · '), false));
-  return {
-    title: c.n, url: `${ORIGIN}/dinosaurs/${c.h}`, color: COLORS[c.d] || 0x9a5b0c,
-    description: `${L.dietName(c.d)} · ${L.dietName(L.HAB[c.hab] || c.hab)} · ${c.mod ? `${c.mod.pack || c.mod.name} mod (v${c.mod.v})` : 'Official'} · ${L.abilityCount(c)} abilities`,
-    fields, thumbnail: icon ? { url: icon } : undefined, footer: { text: `${NAME} · game data via Potservers` },
-  };
+function laterOK() {
+  try { const c = globalThis[Symbol.for('@vercel/request-context')]; const x = c && c.get && c.get(); return x && typeof x.waitUntil === 'function' ? x : null; } catch (e) { return null; }
 }
-async function fightEmbed(base, data) {
-  const ea = find(opt(data, 'you')), eb = find(opt(data, 'them'));
-  if (!ea || !eb) return { missing: !ea ? opt(data, 'you') : opt(data, 'them') };
-  const [A, B] = await Promise.all([L.full(base, ea.h), L.full(base, eb.h)]);
-  const [uA, uB] = await Promise.all([
-    L.fighter(A, { stage: opt(data, 'your_stage'), count: opt(data, 'how_many_of_you') }),
-    L.fighter(B, { stage: opt(data, 'their_stage'), count: opt(data, 'how_many_of_them') }),
-  ]);
-  const R = Fight.sim(uA, uA.count, uB, uB.count);
-  const uses = (U, u) => U.atk.filter(a => u[a.id]).sort((p, q) => u[q.id] - u[p.id]).map(a => `${a.name} ×${u[a.id]}`).join(', ') || 'none';
-  const lines = [`**${L.verdict(R, uA, uB)}.**`, `Your attacks: ${uses(uA, R.a.uses)}`, `Their attacks: ${uses(uB, R.b.uses)}`];
-  const M = Fight.meet(A, B);
-  if (!M.ok) lines.push("These two can't normally meet (one lives only in the water); this assumes a fight at the water's edge.");
-  else {
-    const run = Fight.chase(uA, uB, 25, M.where);
-    if (run) lines.push(`If you run (25 m head start): ${run.caught ? `they catch you in ${L.secs(run.t)}` : 'you get away'}.`);
+const hook = (it, tail) => `https://discord.com/api/v10/webhooks/${encodeURIComponent(it.application_id)}/${encodeURIComponent(it.token)}${tail}`;
+async function discordCall(url, method, body) {
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'User-Agent': 'DiscordBot (https://potdinos.com, 1)' },
+        body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(8000) });
+      if (r.status === 429) { const j = await r.json().catch(() => ({})); await new Promise(z => setTimeout(z, Math.min(5000, (+j.retry_after || 1) * 1000))); continue; }
+      if (r.status >= 500) { await new Promise(z => setTimeout(z, 800)); continue; }
+      return r.ok;
+    } catch (e) { await new Promise(z => setTimeout(z, 500)); }
   }
-  const g = [uA.want, uB.want], n = [uA.count, uB.count], q = [];
-  if (g.some(x => x !== 5)) q.push('g=' + g.join(','));
-  if (n.some(x => x !== 1)) q.push('n=' + n.join(','));
-  const url = `${ORIGIN}/matchup/${A.h}/${B.h}${q.length ? '?' + q.join('&') : ''}`;
-  return { embeds: [{ title: `${L.who(uA)} vs ${L.who(uB)}`, url, color: R.winner === 'a' ? COLORS.herbivore : R.winner === 'b' ? COLORS.carnivore : 0x9a5b0c,
-    description: lines.join('\n') + `\n\n[Full breakdown, growth stages and fight log](${url})`,
-    footer: { text: 'On paper: body hits, all attacks; bleed damage, buffs and skill not counted' } }] };
+  return false;
 }
-
-// The site's "Fight matchups" on a dinosaur page, worked out the same way: adult against adult, one on one, all
-// attacks, against every official dinosaur it can meet. A win or a loss leaves the winner at least 15% health;
-// anything closer is a close fight.
-async function countersEmbed(base, e) {
-  const c = await L.full(base, e.h);
-  const others = (L.mem.index || []).filter(o => !o.mod && o.h !== c.h);
-  const fulls = await Promise.all(others.map(o => L.full(base, o.h).catch(() => null)));
-  const me = Fight.unit(c);
-  const res = [], away = [];
-  for (const o of fulls) {
-    if (!o) continue;
-    if (!Fight.meet(c, o).ok) { away.push(o); continue; }
-    const uo = Fight.unit(o), r = Fight.sim(me, 1, uo, 1);
-    res.push({ o, r, mine: r.a.left / me.hp, theirs: r.b.left / uo.hp });
-  }
-  const win = res.filter(x => x.r.winner === 'a' && x.mine >= 0.15).sort((p, q) => p.mine - q.mine);
-  const lose = res.filter(x => x.r.winner === 'b' && x.theirs >= 0.15).sort((p, q) => q.theirs - p.theirs);
-  const close = res.filter(x => !win.includes(x) && !lose.includes(x)).sort((p, q) => (q.mine - q.theirs) - (p.mine - p.theirs));
-  // a close fight shows win or loss and the winner's health, like the site's "wins · 9%"
-  const v = (x, kind) => kind === 'close' ? (x.r.winner === 'a' ? `win, ${L.pct(x.mine)} left` : x.r.winner === 'b' ? `loss, ${L.pct(x.theirs)} left` : 'even')
-    : x.r.winner === 'a' ? L.pct(x.mine) + ' left' : x.r.winner === 'b' ? L.pct(x.theirs) + ' left' : 'even';
-  const group = (list, kind) => list.length ? fitList(list.map(x => `${x.o.n} (${v(x, kind)})`)) : 'None';
-  const fields = [
-    { name: `Beats (${win.length})`, value: group(win, 'win') },
-    { name: `Close fights (${close.length})`, value: group(close, 'close') },
-    { name: `Loses to (${lose.length})`, value: group(lose, 'lose') },
-  ];
-  if (away.length) fields.push({ name: "Can't normally meet", value: `${fitList(away.map(o => o.n), 960)} (${Fight.zonesOf(c).includes('water') ? 'land only' : 'water only'})` });
-  const icon = (await L.icons(800))[c.id];
-  return {
-    title: `${c.n}: fight matchups`, url: `${ORIGIN}/dinosaurs/${c.h}`, color: COLORS[c.d] || 0x9a5b0c,
-    description: `${c.n} against every official dinosaur it can meet: adult against adult, one on one, all attacks. Toughest wins and worst losses first, with the health the winner has left; close fights are decided with less than 15% left.`,
-    fields, thumbnail: icon ? { url: icon } : undefined,
-    footer: { text: 'On paper: body hits, all attacks; bleed damage, buffs and skill not counted' },
-  };
+const msgOf = r => Object.assign({ allowed_mentions: NO_PINGS }, r.data || r.privateData || { content: r.private || 'Something went wrong. Try again in a moment.' });
+// the second step: "thinking…" becomes the answer. An answer meant only for the asker (a name that isn't found)
+// never shows in the channel: the public "thinking…" is removed and the answer is sent privately instead.
+async function finish(it, r, priv) {
+  const body = msgOf(r);
+  if (priv || r.data) return discordCall(hook(it, '/messages/@original'), 'PATCH', body);
+  await discordCall(hook(it, '/messages/@original'), 'DELETE');
+  return discordCall(hook(it, ''), 'POST', Object.assign(body, { flags: 64 }));
 }
-// two dinosaurs' adult stats, the better number in bold (speeds in game units, cm/s, like /dino)
-async function compareEmbed(base, ea, eb) {
-  const [A, B] = await Promise.all([L.full(base, ea.h), L.full(base, eb.h)]);
-  const a = A.st || {}, b = B.st || {};
-  const lines = [];
-  const row = (label, x, y, better) => {
-    if (x == null && y == null) return;
-    let fx = fmtNum(x), fy = fmtNum(y);
-    if (better && x != null && y != null && x !== y) { if ((x > y) === (better > 0)) fx = `**${fx}**`; else fy = `**${fy}**`; }
-    lines.push(`${label}: ${fx} vs ${fy}`);
-  };
-  row('Health', a.health, b.health, 1);
-  row('Combat weight', a.combat_weight, b.combat_weight, 1);
-  row('Armor', a.armor || 1, b.armor || 1, 1);
-  row('Heal rate', a.heal_rate, b.heal_rate, 1);
-  const sa = L.topSpeed(A), sb = L.topSpeed(B);
-  const ga = sa.v != null ? L.gameSpeed(sa.v) : null, gb = sb.v != null ? L.gameSpeed(sb.v) : null;
-  if (sa.k === sb.k) row(`Top speed, ${sa.label} (cm/s)`, ga, gb, 1);
-  else lines.push(`Top speed (cm/s): ${sa.label} ${fmtNum(ga)} vs ${sb.label} ${fmtNum(gb)}`);
-  row('Stamina', a.stamina, b.stamina, 1);
-  row('Stamina recovery', a.stamina_recovery, b.stamina_recovery, 1);
-  row('Group slots', A.gs, B.gs, 0);
-  row('Abilities', L.abilityCount(A), L.abilityCount(B), 0);
-  const kind = c => `${L.dietName(c.d)}, ${L.HAB[c.hab] || c.hab}${c.mod ? `, ${c.mod.pack || c.mod.name} mod` : ''}`;
-  const url = `${ORIGIN}/compare/${A.h}/${B.h}`;
-  return {
-    title: `${A.n} vs ${B.n}`, url, color: 0x9a5b0c,
-    description: `**${A.n}** (${kind(A)}) vs **${B.n}** (${kind(B)}). Adult stats; the better number is in bold.\n\n${lines.join('\n')}\n\n[Every stat side by side](${url}) · [Who wins a fight](${ORIGIN}/matchup/${A.h}/${B.h})`,
-    footer: { text: `${NAME} · game data via Potservers` },
-  };
+async function answer(res, it, job, o) {
+  const p = Promise.resolve().then(job).catch(e => { console.error(e); return { private: 'Something went wrong reading the data. Try again in a moment.' }; });
+  const ctx = laterOK();
+  const left = o.budget - (Date.now() - o.t0);
+  const r = await inTime(p, ctx ? Math.min(left, 1500) : left);
+  if (r !== LATE) return send(res, 200, { type: 4, data: Object.assign(msgOf(r), o.priv || !r.data ? { flags: 64 } : {}) });
+  if (!ctx) return privately(res, o.late || 'Working that out took longer than Discord waits. Try again in a few seconds.');
+  send(res, 200, { type: 5, data: o.priv ? { flags: 64 } : {} });
+  ctx.waitUntil(p.then(x => finish(it, x, o.priv)).catch(e => console.error(e)));
 }
-// an ability: what it does (the game's own words), its slot and cost, its numbers, and every dinosaur that has it
-async function abilityEmbed(base, q) {
-  const s = String(q || '').trim().toLowerCase();
-  if (!s) return null;
-  const names = [...abilityNames().values()];
-  const pick = names.find(x => x.n.toLowerCase() === s) || names.find(x => x.n.toLowerCase().startsWith(s)) || names.find(x => x.n.toLowerCase().includes(s));
-  if (!pick) return null;
-  const key = pick.n.toLowerCase();
-  const rowsOff = (await L.abilities(base, false)).filter(r => String(r[2]).toLowerCase() === key);
-  const rows = rowsOff.length ? rowsOff : (await L.abilities(base, true)).filter(r => String(r[2]).toLowerCase() === key);
-  const byH = h => (L.mem.index || []).find(e => e.h === h);
-  const off = (L.mem.index || []).filter(e => !e.mod && (e.an || []).some(a => String(a).trim().toLowerCase() === key));
-  const mod = (L.mem.index || []).filter(e => e.mod && (e.an || []).some(a => String(a).trim().toLowerCase() === key));
-  const first = rows[0];
-  const same = (f) => rows.every(r => JSON.stringify(f(r)) === JSON.stringify(f(first)));
-  const cost = r => r[5] ? 'Starter' : r[4] == null ? 'Free' : `${Number(r[4]).toLocaleString('en-US')} Marks`;
-  const fields = [];
-  if (first) {
-    fields.push({ name: 'Slot', value: [...new Set(rows.map(r => SLOT[r[3]] || r[3]))].join(' or '), inline: true });
-    fields.push({ name: 'Cost', value: same(cost) ? cost(first) : 'Varies by dinosaur', inline: true });
-    const ms = r => (r[7] || []).map(metricTxt).join(' · ');
-    if (rows.some(r => (r[7] || []).length)) {
-      if (same(ms)) fields.push({ name: rows.length > 1 ? `Numbers (the same for all ${rows.length})` : 'Numbers', value: clip(ms(first) || 'None listed', 1000) });
-      else {
-        for (const r of rows.slice(0, 4)) { const e = byH(r[0]); fields.push({ name: clip(e ? e.n : r[0], 250), value: clip(ms(r) || 'None listed', 1000) }); }
-        if (rows.length > 4) fields.push({ name: 'Numbers for the rest', value: `They differ by dinosaur: see the [ability finder](${ORIGIN}/abilities?q=${encodeURIComponent(pick.n)}${off.length ? '' : '&mods=1'}).` });
-      }
-    }
-  }
-  fields.push({ name: `Official dinosaurs (${off.length})`, value: off.length ? fitList(off.map(e => e.n).sort()) : 'None' });
-  if (mod.length) fields.push({ name: `Modded dinosaurs (${mod.length})`, value: fitList(mod.map(e => e.n).sort()) });
-  const desc = first && first[6] ? String(first[6]).trim() : '';
-  const url = `${ORIGIN}/abilities?q=${encodeURIComponent(pick.n)}${off.length ? '' : '&mods=1'}`;
-  return {
-    title: pick.n.slice(0, 250), url, color: 0x9a5b0c,
-    description: (desc ? plain(desc.length > 700 ? desc.slice(0, 700).trimEnd() + '…' : desc) + '\n\n' : '') + `[Exact numbers for every dinosaur](${url})`,
-    fields, footer: { text: `${NAME} · game data via Potservers` },
-  };
-}
+// the commands as registered: with "Add to my account" switched on in the Developer Portal, everywhere the person
+// is (servers without the bot, DMs, group DMs); otherwise Discord's defaults, as before
+const registered = userInstall => COMMANDS.concat(MESSAGE_COMMANDS).map(c => Object.assign({}, c, userInstall ? { integration_types: [0, 1], contexts: [0, 1, 2] } : {}));
 
 const handler = async (req, res) => {
   const base = L.selfBase(req), cold = served++ === 0, t0 = Date.now();
@@ -420,21 +239,26 @@ const handler = async (req, res) => {
       const app = ENV('DISCORD_APP_ID'), token = ENV('DISCORD_BOT_TOKEN');
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
       if (!app || !token) { res.statusCode = 400; return res.end('Add DISCORD_APP_ID, DISCORD_PUBLIC_KEY and DISCORD_BOT_TOKEN in Vercel (Settings > Environment Variables), redeploy, then open this page again.'); }
-      const invite = `Add the bot to a server with this link:\nhttps://discord.com/oauth2/authorize?client_id=${app}&scope=applications.commands`;
       // anyone can open this address, so it talks to Discord at most once a minute
-      if (Date.now() - SETUP.at < 60 * 1000) { res.statusCode = 200; return res.end(`Done a moment ago: ${COMMAND_LIST} are registered.\n\n${invite}`); }
+      if (Date.now() - SETUP.at < 60 * 1000 && SETUP.msg) { res.statusCode = 200; return res.end('Done a moment ago. ' + SETUP.msg); }
       SETUP.at = Date.now();
       try {
+        // "Add to my account" works once User Install is ticked in the Developer Portal (Installation); Discord
+        // refuses commands for an install type the app doesn't allow, so they're registered for what it allows
+        const info = await discordApp(0, 3000);
+        const user = !!(info && Array.isArray(info.types) && info.types.includes(1));
         const r = await fetch(`https://discord.com/api/v10/applications/${encodeURIComponent(app)}/commands`, {
           method: 'PUT', headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json', 'User-Agent': 'DiscordBot (https://potdinos.com, 1)' },
-          body: JSON.stringify(COMMANDS), signal: AbortSignal.timeout(8000) });
+          body: JSON.stringify(registered(user)), signal: AbortSignal.timeout(8000) });
         const txt = await r.text();
         res.statusCode = r.ok ? 200 : 502;
-        if (!r.ok) SETUP.at = 0;
-        return res.end(r.ok
-          ? `Done: ${COMMAND_LIST} are registered (new commands can take a minute to appear).\n\n${invite}`
-          : `Discord said ${r.status}: ${txt.slice(0, 400)}`);
-      } catch (e) { SETUP.at = 0; res.statusCode = 502; return res.end('Could not reach Discord. Try again in a minute.'); }
+        if (!r.ok) { SETUP.at = 0; SETUP.msg = ''; return res.end(`Discord said ${r.status}: ${txt.slice(0, 400)}`); }
+        SETUP.msg = `${COMMAND_LIST} and the "${LOOKUP}" right-click command are registered, in every server that has the bot. They can take a minute to appear; if they still don't, close and reopen Discord.\n\n`
+          + `Add the bot to a server with this link:\n${B.ADD_SERVER(app)}\n\n`
+          + (user ? `Add it to your own account (use it anywhere, even in servers without the bot, and in DMs):\n${B.ADD_ACCOUNT(app)}`
+            : 'Add to my account is off. To switch it on: Discord Developer Portal > this app > Installation > under Installation Contexts tick User Install > Save Changes. Then open this page again.');
+        return res.end('Done: ' + SETUP.msg);
+      } catch (e) { SETUP.at = 0; SETUP.msg = ''; res.statusCode = 502; return res.end('Could not reach Discord. Try again in a minute.'); }
     }
     // the status page: the three settings (without showing them), Discord's own view of the app, a self-test and
     // the last requests Discord sent
@@ -455,7 +279,8 @@ const handler = async (req, res) => {
       !info.key ? 'Public Key: Discord did not say' : keyMatch ? 'Public Key: matches DISCORD_PUBLIC_KEY'
         : "Public Key: DOESN'T match DISCORD_PUBLIC_KEY (the bot now uses the app's own key from Discord)",
       info.id === app ? 'Application ID: matches DISCORD_APP_ID' : "Application ID: DOESN'T match DISCORD_APP_ID",
-      `Interactions Endpoint URL saved in Discord: ${info.url || '(none yet)'}`];
+      `Interactions Endpoint URL saved in Discord: ${info.url || '(none yet)'}`,
+      `Add to my account (User Install): ${Array.isArray(info.types) && info.types.includes(1) ? 'on' : 'off (Developer Portal > Installation > tick User Install)'}`];
     const recent = RECENT.length ? RECENT.map(r => `${r.at} · ${r.result}${r.via !== 'web handler' ? ` [${r.via}]` : ''}${r.cold ? ' [bot was starting up]' : ''}`)
       : ['(none yet on this copy of the bot)'];
     const pongAt = (RECENT.find(r => /^200: Discord's check/.test(r.result)) || {}).at;
@@ -513,58 +338,19 @@ const handler = async (req, res) => {
   if (keyFrom === 'the self-test key' && it.type !== 1) { res.statusCode = 401; return res.end('invalid request signature'); }
   note({ via, cold, result: it.type === 1 ? `200: Discord's check, answered (signed with ${keyFrom})` : `200: type ${it.type} (signed with ${keyFrom})` }, self);
   if (it.type === 1) return send(res, 200, { type: 1 });   // Discord's PING when the endpoint is saved
-  try {
-    await L.site(base, false);
-    if (it.type === 4) {   // autocomplete for dinosaur names
-      const focused = ((it.data && it.data.options) || []).find(o => o.focused);
-      const q = focused && typeof focused.value === 'string' ? focused.value.slice(0, 60) : '';
-      return send(res, 200, { type: 8, data: { choices: it.data && it.data.name === 'ability' ? suggestAbility(q) : suggest(q) } });
-    }
-    if (it.type === 2) {
-      const name = it.data && it.data.name;
-      const slow = slowDown(it);
-      if (slow) return privately(res, slow.who === 'you' ? `You're going a bit fast. Try again in ${slow.wait} seconds.`
-        : `Dinodex has answered a lot in this channel in the last minute. Try again in ${slow.wait} seconds.`);
-      const notFound = q => privately(res, `I couldn't find ${shown(q)}. Start typing a dinosaur's name and pick one from the list.`);
-      if (name === 'dino') {
-        const e = find(opt(it.data, 'name'));
-        if (!e) return notFound(opt(it.data, 'name'));
-        return reply(res, { embeds: [await dinoEmbed(base, e)] });
-      }
-      if (name === 'fight') {
-        const f = await fightEmbed(base, it.data);
-        return 'missing' in f ? notFound(f.missing) : reply(res, f);
-      }
-      if (name === 'counters') {
-        const e = find(opt(it.data, 'name'));
-        if (!e) return notFound(opt(it.data, 'name'));
-        const emb = await inTime(countersEmbed(base, e), 2300 - (Date.now() - t0));
-        if (emb === LATE) return privately(res, `Working out ${e.n}'s fights took longer than Discord waits. Try /counters again in a few seconds.`);
-        return reply(res, { embeds: [emb] });
-      }
-      if (name === 'compare') {
-        const ea = find(opt(it.data, 'first')), eb = find(opt(it.data, 'second'));
-        if (!ea || !eb) return notFound(!ea ? opt(it.data, 'first') : opt(it.data, 'second'));
-        return reply(res, { embeds: [await compareEmbed(base, ea, eb)] });
-      }
-      if (name === 'ability') {
-        const emb = await inTime(abilityEmbed(base, opt(it.data, 'name')), 2300 - (Date.now() - t0));
-        if (emb === LATE) return privately(res, 'Looking that up took longer than Discord waits. Try /ability again in a few seconds.');
-        if (!emb) return privately(res, `I couldn't find an ability called ${shown(opt(it.data, 'name'))}. Start typing its name and pick one from the list.`);
-        return reply(res, { embeds: [emb] });
-      }
-      if (name === 'update') {
-        const v = L.mem.version || {};
-        const hot = v.hotfix && (!v.patch_date || (v.hotfix_date || '') >= v.patch_date);
-        const title = hot ? v.hotfix : v.patch, date = hot ? v.hotfix_date : v.patch_date, url = hot ? v.hotfix_url : v.patch_url;
-        return reply(res, { embeds: [{ title: `Latest update: ${title || 'unknown'}`, url: url || ORIGIN, color: 0x9a5b0c,
-          description: `${date ? `Released ${fmtDate(date)}. ` : ''}Every changed number is on [potdinos.com/patch-history](${ORIGIN}/patch-history).`, footer: { text: NAME } }] });
-      }
-    }
-    return privately(res, 'Unknown command.');
-  } catch (e) {
-    return privately(res, 'Something went wrong reading the data. Try again in a moment.');
+  if (it.type === 4) {   // suggestions while someone types (never limited)
+    const choices = await inTime(L.site(base, false).then(() => B.autocomplete(it)), 2400 - (Date.now() - t0)).catch(() => []);
+    return send(res, 200, { type: 8, data: { choices: Array.isArray(choices) ? choices : [] } });
   }
+  if (it.type === 2 || it.type === 3) {   // a slash command or the right-click lookup; a button or menu under an answer
+    const slow = slowDown(it);
+    if (slow) return privately(res, slow.who === 'you' ? `You're going a bit fast. Try again in ${slow.wait} seconds.`
+      : `Dinodex has answered a lot in this channel in the last minute. Try again in ${slow.wait} seconds.`);
+    const job = it.type === 2 ? () => L.site(base, false).then(() => B.run(it, base, it.application_id || ENV('DISCORD_APP_ID')))
+      : () => L.site(base, false).then(() => B.component(it, base));
+    return answer(res, it, job, { t0, budget: 2300, priv: it.type === 3 });
+  }
+  return privately(res, 'Unknown command.');
 };
 // On Vercel a module that exports GET or POST runs as a web handler: it gets a standard Request whose body nothing
 // has read yet, so the signature is checked against the exact bytes Discord sent. (With the classic (req, res)
@@ -590,5 +376,5 @@ module.exports = handler;
 module.exports.GET = webHandler;
 module.exports.POST = webHandler;
 module.exports.COMMANDS = COMMANDS;
-module.exports._reset = () => { APP.info = null; APP.at = 0; APP.err = ''; RECENT.length = 0; HITS.clear(); ST.at = 0; ST.val = null; SETUP.at = 0; };   // for tests
+module.exports._reset = () => { APP.info = null; APP.at = 0; APP.err = ''; RECENT.length = 0; HITS.clear(); ST.at = 0; ST.val = null; SETUP.at = 0; SETUP.msg = ''; };   // for tests
 module.exports.verify = verify;

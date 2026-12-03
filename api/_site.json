@@ -1,4 +1,251 @@
 {
+ "stats": [
+  [
+   "health",
+   "Health",
+   "Combat",
+   "",
+   1
+  ],
+  [
+   "combat_weight",
+   "Combat Weight",
+   "Combat",
+   "",
+   1
+  ],
+  [
+   "armor",
+   "Armor",
+   "Combat",
+   "",
+   1
+  ],
+  [
+   "heal_rate",
+   "Heal Rate",
+   "Combat",
+   "",
+   1
+  ],
+  [
+   "group_carry_weight",
+   "Group Carry Weight",
+   "Combat",
+   "",
+   1
+  ],
+  [
+   "walk_speed",
+   "Walk",
+   "Movement",
+   "spd",
+   1
+  ],
+  [
+   "trot_speed",
+   "Trot",
+   "Movement",
+   "spd",
+   1
+  ],
+  [
+   "sprint_speed",
+   "Sprint",
+   "Movement",
+   "spd",
+   1
+  ],
+  [
+   "crouch_speed",
+   "Crouch",
+   "Movement",
+   "spd",
+   1
+  ],
+  [
+   "normal_swim_speed",
+   "Swim",
+   "Movement",
+   "spd",
+   1
+  ],
+  [
+   "swim_speed",
+   "Sprint Swim",
+   "Movement",
+   "spd",
+   1
+  ],
+  [
+   "fly_speed",
+   "Flight",
+   "Movement",
+   "spd",
+   1
+  ],
+  [
+   "turn_radius",
+   "Turn Radius",
+   "Movement",
+   "m",
+   -1
+  ],
+  [
+   "jump_height",
+   "Jump Height",
+   "Movement",
+   "m",
+   1
+  ],
+  [
+   "stamina",
+   "Stamina",
+   "Stamina",
+   "",
+   1
+  ],
+  [
+   "stamina_recovery",
+   "Stamina Recovery",
+   "Stamina",
+   "",
+   1
+  ],
+  [
+   "sprint_stamina_cost",
+   "Sprint Cost",
+   "Stamina",
+   "/s",
+   -1
+  ],
+  [
+   "swim_stamina_cost",
+   "Swim Cost",
+   "Stamina",
+   "/s",
+   -1
+  ],
+  [
+   "fast_swim_stamina_cost",
+   "Sprint Swim Cost",
+   "Stamina",
+   "/s",
+   -1
+  ],
+  [
+   "dive_stamina_cost",
+   "Underwater Cost",
+   "Stamina",
+   "/s",
+   -1
+  ],
+  [
+   "fast_dive_stamina_cost",
+   "Underwater Sprint Cost",
+   "Stamina",
+   "/s",
+   -1
+  ],
+  [
+   "jump_stamina_cost",
+   "Jump Cost",
+   "Stamina",
+   "",
+   -1
+  ],
+  [
+   "food_duration",
+   "Food Lasts",
+   "Survival",
+   "min",
+   1
+  ],
+  [
+   "water_duration",
+   "Water Lasts",
+   "Survival",
+   "min",
+   1
+  ],
+  [
+   "oxygen",
+   "Oxygen",
+   "Survival",
+   "",
+   1
+  ],
+  [
+   "oxygen_recovery",
+   "Oxygen Recovery",
+   "Survival",
+   "",
+   1
+  ],
+  [
+   "oxygen_drain",
+   "Oxygen Drain",
+   "Survival",
+   "",
+   -1
+  ],
+  [
+   "fall_death_speed",
+   "Fall Death Speed",
+   "Survival",
+   "spd",
+   1
+  ],
+  [
+   "corpse_food",
+   "Corpse Food",
+   "Survival",
+   "",
+   0
+  ],
+  [
+   "leg_heal_rate",
+   "Fracture Heal",
+   "Status Healing",
+   "",
+   1
+  ],
+  [
+   "bleed_heal_rate",
+   "Bleed Heal",
+   "Status Healing",
+   "",
+   1
+  ],
+  [
+   "poison_heal_rate",
+   "Poison Heal",
+   "Status Healing",
+   "",
+   1
+  ],
+  [
+   "venom_heal_rate",
+   "Venom Heal",
+   "Status Healing",
+   "",
+   1
+  ],
+  [
+   "toxin_heal_rate",
+   "Toxin Heal",
+   "Status Healing",
+   "",
+   1
+  ],
+  [
+   "paralysis_heal_rate",
+   "Paralysis Heal",
+   "Status Healing",
+   "",
+   1
+  ]
+ ],
  "homeDesc": "Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.",
  "guides": {
   "growth": {
@@ -109,7 +356,8 @@
   "tournament": "Pick 4 to 16 Path of Titans dinosaurs and see who wins a single-elimination tournament, worked out from current game stats.",
   "build": "Plan a Path of Titans build: pick an ability for each slot and a subspecies, see the Marks it costs and how hard it hits, and share it.",
   "guides": "Plain-English Path of Titans guides: growth, stats, combat, status effects, nesting, groups, quests, marks, maps, servers, mods and more.",
-  "tools": "Path of Titans tools: fight matchups, tournaments, a build planner, records, an ability finder, patch history, mod packs, travel times and a quiz.",
+  "tools": "Path of Titans tools: fight matchups, tournaments, a build planner, records, an ability finder, patch history, mod packs, travel times, a quiz and a Discord bot.",
+  "discord": "Path of Titans in Discord: dinosaur stats, fights, counters, tournaments, growth stages, builds, records, map lookups and travel times, mod pack IDs and more, from potdinos.com.",
   "mods": "Every Path of Titans mod pack on Potservers: who made it, which modded dinosaurs it adds and the mod version, with stats and abilities for each dinosaur.",
   "patch-history": "Every Path of Titans stat and ability number that changed in each patch and hotfix, before and after, for official and modded dinosaurs.",
   "records": "Path of Titans records: the fastest, toughest, heaviest and hardest-hitting dinosaurs, top 10 in every category.",
