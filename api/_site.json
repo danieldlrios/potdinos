@@ -322,7 +322,7 @@
   },
   "wildlife": {
    "t": "AI wildlife & fish",
-   "s": "The fish, krill and critters that share the world with you, and what eating them does."
+   "s": "The AI dinosaurs, fish, krill and critters that share the world with you, and what eating them does."
   },
   "servers": {
    "t": "Official & community servers",
@@ -369,7 +369,7 @@
   "quiz": "Answer five quick questions and get three Path of Titans dinosaurs that fit how you like to play, with the stats that make them fit.",
   "server-mods": "Pick Path of Titans mods for your community server and copy the EnabledMods lines for GameUserSettings.ini, or a plain list of mod IDs for your host's control panel.",
   "updates": "Every Path of Titans patch and hotfix since the Microraptor Update, newest first: what Alderon's notes say and which dinosaurs' numbers changed.",
-  "upcoming": "What Alderon Games has announced for Path of Titans and not released yet: matchmaking, Store Nest, the emote wheel, AI dinosaurs, balance plans, new quests and more, in Alderon's own words.",
+  "upcoming": "What Alderon Games has announced for Path of Titans and not released yet: matchmaking, Store Nest, the emote wheel, balance plans, new quests and more, in Alderon's own words.",
   "credits": "Credits, sources and the legal notice for Path of Titans Dinodex, an unofficial fan site.",
   "contact": "Contact Path of Titans Dinodex with suggestions or corrections."
  }
