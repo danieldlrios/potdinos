@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JM2qbuERNHv1qn0NIg02XjfyLXBnIkOjzaFRGGuAu/U=' 'sha256-Z6Md/9GKdRpnZOXDyaEEv978IJ7YLMnS4tk1jUYmH8M='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JM2qbuERNHv1qn0NIg02XjfyLXBnIkOjzaFRGGuAu/U=' 'sha256-Eqhcu/tOfh32AFzgq6nFYOwQhEakStvPbBJpNOesWcI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaurs, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -4112,7 +4112,8 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       return `<div class="toc-grp${open ? ' open' : ''}"><button type="button" class="toc-gh" aria-expanded="${open}"><span class="chev" aria-hidden="true"></span><span class="tg-n">${esc(gr.name)}</span><span class="tg-c">${list.length}</span></button>
         <div class="toc-items">${list.map(x => `<a href="/guides/${x.slug}"${x === g ? ' aria-current="page"' : ''}>${esc(x.title)}</a>${x === g && secs.length ? `<div class="toc-secs">${secs.map(jump).join('')}</div>` : ''}`).join('')}</div></div>`;
     }).join('');
-    const src = g.src.map(([label, path]) => `<a href="${esc(srcUrl(path))}" target="_blank" rel="noopener">${esc(label)}</a>`).join(' · ');
+    // (v28) a source with no address (something seen in game) is plain text
+    const src = g.src.map(([label, path]) => path ? `<a href="${esc(srcUrl(path))}" target="_blank" rel="noopener">${esc(label)}</a>` : esc(label)).join(' · ');
     view.innerHTML = `<a class="back" href="/guides">← All guides</a>
       <div class="guide-layout">
         <nav class="guide-toc" aria-label="Guides">${toc}</nav>
@@ -5749,10 +5750,10 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       body: null,
     },
     {
-      slug: 'wildlife', g: 'world', icon: 'fish', title: 'AI wildlife & fish', kw: 'fish critters ai catfish trout pike tuna arapaima stingray turtle shark burrow krill goniopholis tortoise',
-      sum: 'The fish, krill and critters that share the world with you, and what eating them does.',
-      facts: ["Any dinosaur can carry fish; carnivores eat them", "Many fish give a buff when eaten", "Bigger critters fight back"],
-      src: [['Official wiki: AI', 'ai/ai'], ['Official wiki: Fish', 'ai/fish'], ['Community wiki: AI', 'https://path-of-titans.fandom.com/wiki/AI'], ['Dev blog: July 2025', 'https://pathoftitans.com/blog/dev-blog-july-2025'], ['Dev blog: Leedsichthys', 'https://pathoftitans.com/blog/leedsichthys-released'], ['Dev blog: October 2026', 'https://pathoftitans.com/blog/dev-blog-october-2026']],
+      slug: 'wildlife', g: 'world', icon: 'fish', title: 'AI wildlife & fish', kw: 'ai dinosaurs dino ai fish critters ai catfish trout pike tuna arapaima stingray turtle shark burrow krill goniopholis tortoise',
+      sum: 'The AI dinosaurs, fish, krill and critters that share the world with you, and what eating them does.',
+      facts: ["AI dinosaurs have roamed the official servers since December 2026","Many fish give a buff when eaten", "Bigger critters fight back"],
+      src: [['Official wiki: AI', 'ai/ai'], ['Official wiki: Fish', 'ai/fish'], ['Community wiki: AI', 'https://path-of-titans.fandom.com/wiki/AI'], ['Dev blog: July 2025', 'https://pathoftitans.com/blog/dev-blog-july-2025'], ['Dev blog: Leedsichthys', 'https://pathoftitans.com/blog/leedsichthys-released'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Dev blog: September 2026', 'https://pathoftitans.com/blog/dev-blog-september-2026'], ['Dev blog: October 2026', 'https://pathoftitans.com/blog/dev-blog-october-2026'], ['AI dinosaurs: seen in game on the official servers, December 2026', '']],
       body: null,
     },
     {
@@ -7258,7 +7259,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       <h3 class="tool-h">News</h3>
       <div class="tool-grid">
         ${card('/updates', TI.hist, 'Game updates', "Every patch and hotfix since the Microraptor Update: what Alderon's notes say and which numbers changed.")}
-        ${card('/upcoming', TI.soon, "What's coming", 'What Alderon has announced and not released yet, in its own words: matchmaking, Store Nest, AI dinosaurs and more.')}
+        ${card('/upcoming', TI.soon, "What's coming", 'What Alderon has announced and not released yet, in its own words: matchmaking, Store Nest, the emote wheel and more.')}
         ${card('/guides/start-here', TI.start, 'Start here', 'New to Path of Titans? How the game works in seven short steps.')}
       </div>
       <h3 class="tool-h">Fights</h3>
@@ -7441,6 +7442,11 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   const UPD_DATA = ['Game data on Potservers', 'https://potservers.net'];
   const UPD_BLOG = (t, slug) => ['Dev blog: ' + t, 'https://pathoftitans.com/blog/' + slug];
   const GAME_UPDATES = [
+    { when: 'Since early December 2026', t: 'AI dinosaurs on the official servers', sub: 'No patch notes',
+      pts: ['AI-controlled dinosaurs now roam the official servers on Gondwa, Panjura and Riparia, among them [[Camptosaurus]], [[Tyrannosaurus]] and [[Metriacanthosaurus]].',
+        "Alderon's dev blogs described the AI while it was being built: dinosaurs that run from danger and use the same abilities and calls as players, and a combat system that picks abilities to fit the moment."],
+      note: "Seen in game. Alderon hasn't posted notes about it yet.", more: ['/guides/wildlife', 'More in AI wildlife & fish'],
+      src: [['Seen in game on the official servers', ''], UPD_BLOG('October 2026', 'dev-blog-october-2026'), UPD_BLOG('August 2026', 'dev-blog-august-2026')] },
     { day: '2026-12-01', t: 'Hotfix 27', sub: 'Patch 53835', plat: 'Windows, Mac, Linux, Xbox One and Xbox Series',
       pts: ['Crash fixes.', 'More server performance optimizations.', 'Fixes for name tags.'],
       note: 'No published stat or ability numbers changed.', src: [UPD_DISCORD] },
@@ -7486,7 +7492,6 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       { t: 'Store Nest', st: '"Soon"', d: 'Pack up a built nest with its health, building progress, ready eggs and decorations, and place it somewhere else. Stored food and water are not kept. The same post announced eggs you can see in the nest.', src: [UPD_BLOG('October 2026', 'dev-blog-october-2026')], more: ['/guides/nesting', 'Nesting guide'] },
       { t: 'Customizable emote wheel', st: '"Nearly finished"', d: 'Arrange your favorite emotes on the wheel, with pages for different sets and the emote names shown. [[Albertaceratops]] comes first, with 14 emotes.', src: [UPD_BLOG('October 2026', 'dev-blog-october-2026')], more: ['/guides/communication', 'Chat, calls & emotes'] },
       { t: 'Crosshairs and mono audio', st: 'Being added', d: 'An optional on-screen aiming mark (a cross, circle or dot), off by default, in Gameplay Settings, and a Mono sound option next to the default Stereo.', src: [UPD_BLOG('October 2026', 'dev-blog-october-2026')] },
-      { t: 'AI dinosaurs for single player', st: '"Getting closer to its first implementation"', d: 'AI that runs from danger is being polished, and a combat system is in development so AI dinosaurs pick abilities that fit the moment. Alderon is building it to be moddable.', src: [UPD_BLOG('October 2026', 'dev-blog-october-2026'), UPD_BLOG('September 2026', 'dev-blog-september-2026')], more: ['/guides/wildlife', 'AI wildlife guide'] },
       { t: 'Balance plans', st: 'Planned', d: "Split damage hitboxes for the area attacks of [[Spinosaurus]], [[Barsboldia]] and [[Hatzegopteryx]], as [[Anodontosaurus]] already has, and small reworks for [[Tyrannotitan]] and [[Iguanodon]]. Alderon is also looking at faster bleed damage and healing. [[Tylosaurus]]'s abilities have already been adjusted to cut its constant crowd control.", src: [UPD_BLOG('October 2026', 'dev-blog-october-2026')] },
     ] },
     { g: 'Announced earlier in 2026', items: [
@@ -7500,7 +7505,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     ] },
   ];
   const updLinks = t => esc(t).replace(/\[\[([^\]]+)\]\]/g, (m, n) => dinoLink(n));
-  const updSrc = src => (src || []).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ');
+  const updSrc = src => (src || []).map(([l, u]) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>` : esc(l)).join(' · ');
   function renderUpdates(view, rest, token, done) {
     view.innerHTML = `<a class="back" href="/tools">← Tools</a>
       <div class="page-head"><span class="eyebrow">News</span><h2>Game updates</h2>
@@ -7523,7 +7528,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         <p class="src">${x.more ? `<a href="${esc(x.more[0])}">${esc(x.more[1])}</a> · ` : ''}Source: ${updSrc(x.src)}</p></article>`).join('')}</div>`).join('')}
       <p class="note">Recently released: see <a href="/updates">Game updates</a>.</p>`;
     applyIcons(view);
-    done("What's coming", "What Alderon Games has announced for Path of Titans and not released yet: matchmaking, Store Nest, the emote wheel, AI dinosaurs, balance plans, new quests and more, in Alderon's own words.", '/upcoming');
+    done("What's coming", "What Alderon Games has announced for Path of Titans and not released yet: matchmaking, Store Nest, the emote wheel, balance plans, new quests and more, in Alderon's own words.", '/upcoming');
   }
 
   // ---------- build planner ----------
