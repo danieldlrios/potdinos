@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JM2qbuERNHv1qn0NIg02XjfyLXBnIkOjzaFRGGuAu/U=' 'sha256-E27aSQkPJ8Srabkqb4NyQuH1RS5u9KFruSKmrBVMknw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JM2qbuERNHv1qn0NIg02XjfyLXBnIkOjzaFRGGuAu/U=' 'sha256-ZC2AN5eY9BMnutIS6ShsBGfaQaafqvAXvU0XAs38VR0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaurs, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -1895,6 +1895,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
 .dc-ex code { font-size: 12.5px; background: var(--surface-2); border-radius: 6px; padding: 2px 7px; overflow-wrap: anywhere; white-space: normal; }
 .dc-box { padding: 14px 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
 .dc-box p { margin: 0; }
+.dc-box p + p { margin-top: 10px; }
 .dc-box ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
 
 /* v27: compare's title is the page's second-level heading (under the page's h1), drawn like the other panel titles */
@@ -3460,7 +3461,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         <section class="legal-card"><h3>Accuracy</h3>
           <p>Numbers come from game data and can change with patches, live hotfixes and server settings. The home page shows the latest game update, and each guide says when it was last checked. Everything here is provided as is, without warranty of any kind.</p></section>
         <section class="legal-card"><h3>Privacy</h3>
-          <p>There are no accounts. Your favorites, map marks, server mod list and settings stay in your own browser. To count visits and see how fast pages load, the site uses Vercel Web Analytics and Speed Insights, which use no cookies and don't identify you. Game data and pictures load from Potservers, and the Discord bot only sees the commands people send it.</p></section>
+          <p>There are no accounts. Your favorites, map marks, server mod list and settings stay in your own browser. To count visits and see how fast pages load, the site uses Vercel Web Analytics and Speed Insights, which use no cookies and don't identify you. Game data and pictures load from Potservers. The Discord bot only sees the commands people send it, and keeps only what people ask it to save: a main dinosaur from /main, stored with that person's Discord user ID, and a server's /settings and /servermods choices, stored with the server's ID. /main clear and /settings reset delete them.</p></section>
         <section class="legal-card"><h3>Corrections and removals</h3>
           <p>If you own something shown here and want it credited differently or taken down, or you spot a mistake, message <b>uzzislayerz</b> on Discord (in game: Uzzi) and it will be fixed quickly.</p>
           <button class="btn primary" type="button" data-copy-discord>Copy Discord username</button></section>
@@ -7304,7 +7305,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   // [group, [command, what it shows, example]]
   const BOT_CMDS = [
     ['Dinosaurs', [
-      ['/dino', 'Health, combat weight, armor, top speed, stamina, group slots and main attacks', '/dino name: rex'],
+      ['/dino', 'Health, combat weight, armor, top speed, stamina, group slots and main attacks, with its picture card from this site', '/dino name: rex'],
       ['/compare', '2 to 5 dinosaurs side by side, the best number in bold', '/compare first: titan second: rex third: spino'],
       ['/growth', 'Health, weight, armor, stamina and speed at every growth stage', '/growth name: ano'],
       ['/build', 'Every ability by slot with its Marks cost, the subspecies, and the total to unlock every ability', '/build name: dasp'],
@@ -7313,21 +7314,37 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       ['/ability', 'What an ability does, its slot, cost and numbers, and every dinosaur that has it', '/ability name: Bone Snap'],
     ]],
     ['Fights', [
-      ['/fight', 'Who wins, how fast and with how much health left; growth stages and groups of up to 10', '/fight you: dasp them: rex how_many_of_you: 2'],
-      ['/counters', 'Who a dinosaur beats, loses to and has close fights with, one on one', '/counters name: titan'],
-      ['/random', 'A surprise fight between two official dinosaurs that can meet', '/random'],
+      ['/fight', 'Who wins, how fast and with how much health left: growth stages, groups of up to 10, one chosen attack each, or up to 3 opponents one on one', '/fight you: dasp them: rex your_attack: Bite'],
+      ['/hit', 'The damage calculator: damage per hit after combat weight and armor, and hits to kill, by attack, where it lands and what the target is doing', '/hit attacker: rex target: stego where: Head'],
+      ['/counters', 'Who a dinosaur beats, loses to and has close fights with, one on one. Leave the name out for your main', '/counters name: titan'],
+      ['/random', 'A surprise fight between two dinosaurs that can meet', '/random'],
       ['/tournament', 'A 4 to 16 dinosaur bracket with every match; name some or let it pick', '/tournament size: 8 first: rex'],
+      ['/vote', 'A poll in the channel: who wins? The Dinodex verdict waits under a spoiler until someone taps it', '/vote first: rex second: spino'],
     ]],
-    ['Maps', [
+    ['Maps and the world', [
       ['/where', 'A region, landmark or resource on Gondwa, Panjura or Riparia: where it is, coordinates and a map link', '/where place: Hoodoo Hills'],
       ['/travel', 'How long a trip takes for your dinosaur: walking, trotting, sprinting, swimming or flying', '/travel map: Gondwa from: … to: … dino: rex'],
+      ['/nest', 'A dinosaur\'s nest materials on a map: how many spots of each and the region with the most', '/nest dino: rex map: Gondwa'],
+      ['/ai', 'The AI dinosaurs spotted on the official servers and the maps they roam', '/ai'],
+      ['/fish', 'What eating each fish does, or one fish\'s buff', '/fish fish: Pike'],
     ]],
-    ['More', [
+    ['News and guides', [
+      ['/update', 'The latest Path of Titans update and the newest entries from Game updates', '/update'],
+      ['/upcoming', 'What Alderon has announced and not released yet, or the details of one item', '/upcoming item: Store Nest'],
+      ['/howto', 'Ask a question and get the part of a guide that answers it', '/howto question: how do I get marks?'],
+      ['/guide', 'Any of the site\'s guides: growth, combat, nesting, quests, marks and more', '/guide topic: nesting'],
+      ['/search', 'Anything on this site: dinosaurs, abilities, mod packs, guides, pages and map places', '/search query: primordial'],
+    ]],
+    ['Games and more', [
+      ['/guess', 'Guess the dinosaur: one hint at a time, anyone in the channel can guess, and the first right answer wins', '/guess'],
       ['/whichdino', 'The "Which dinosaur should I play?" quiz: five quick picks, three dinosaurs that fit', '/whichdino diet: Meat where: On land …'],
       ['/modpack', 'A mod pack\'s dinosaurs, author, version and Mod IDs, with the server config lines a button away', '/modpack name: Absentia'],
-      ['/guide', 'Any of the site\'s guides: growth, combat, nesting, quests, marks and more', '/guide topic: nesting'],
-      ['/update', 'The latest Path of Titans update and when it came out', '/update'],
       ['/help', 'Everything the bot can do, with the links to add it', '/help'],
+    ]],
+    ['Saved choices', [
+      ['/main', 'Save your main dinosaur and its growth stage. "Your main" then tops the dinosaur list in /fight, /hit, /dino and more', '/main set dino: dasp stage: Adult'],
+      ['/settings', 'This server\'s speed units (cm/s, km/h or mph) and whether modded dinosaurs are in by default. Changing them needs Manage Server', '/settings units: km/h'],
+      ['/servermods', 'Your server\'s own mods, pasted as a Server mod list link or your EnabledMods line. Random fights, tournaments and name suggestions then include them, and so do /records, /whichdino and /guess with mods on', '/servermods set'],
     ]],
   ];
   const btnIc = svg => svg.replace('<svg ', '<svg class="fight-ic" width="16" height="16" ');
@@ -7346,18 +7363,22 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       ${BOT_CMDS.map(([g, list]) => `<h3 class="tool-h">${esc(g)}</h3><div class="dc-grid">${list.map(cmd).join('')}</div>`).join('')}
       <h3 class="tool-h">Right-click lookup</h3>
       <div class="dc-box"><p>Right-click any message (on a phone, press and hold it), then choose <b>Apps → Dinodex lookup</b>. It finds the dinosaurs the message names, nicknames included, and answers: one name gets its stats, two get the fight, three to five get a side-by-side comparison. Handy when someone asks "rex or spino, who wins?"</p></div>
-      <h3 class="tool-h">Buttons under answers</h3>
-      <div class="dc-box"><p>/dino answers have <b>Growth</b>, <b>Counters</b> and <b>Build</b> buttons; fight answers have <b>Swap sides</b> and a menu to <b>rematch at another growth stage</b>; /modpack answers have <b>Server config</b>, the lines a community server needs. What a button opens shows just for the person who tapped it, so the channel stays tidy, and comes with a <b>Post in channel</b> button for when it's worth sharing.</p></div>
+      <h3 class="tool-h">Cards and buttons</h3>
+      <div class="dc-box"><p>Answers come as cards. A dinosaur's card is red for a carnivore and green for a herbivore, with its in-game icon beside the name and this site's picture card under it.</p>
+        <p>/dino answers have <b>Growth</b>, <b>Counters</b> and <b>Build</b> buttons; fight answers have <b>Swap sides</b> and a menu to <b>rematch at another growth stage</b>; /modpack answers have <b>Server config</b>, the lines a community server needs. What a button opens shows just for the person who tapped it, so the channel stays tidy, and comes with a <b>Post in channel</b> button for when it's worth sharing.</p>
+        <p>A /guess game has <b>Guess</b>, <b>Next hint</b> and <b>Give up</b> buttons that anyone in the channel can use, and <b>Play again</b> when it's over.</p></div>
       <h3 class="tool-h">For server owners</h3>
       <div class="dc-box"><ul>
         <li>The bot answers its commands and nothing else. It doesn't join your member list or read your channels; it only sees what you send it, like a message you right-click for a lookup.</li>
         <li>Choose which channels and roles can use it in <b>Server Settings → Integrations → Dinodex</b>.</li>
+        <li>With the Manage Server permission you can set this server's speed units and mods with <b>/settings</b> and <b>/servermods</b>. <b>/settings reset</b> forgets everything saved for the server.</li>
+        <li>It keeps only what people ask it to save: a main dinosaur from /main, stored with that person's Discord user ID, and a server's /settings and /servermods choices, stored with the server's ID. <b>/main clear</b> and <b>/settings reset</b> delete them.</li>
         <li>Answers are posted in the channel with a link to the full page here. Nothing the bot says ever pings anyone, and it slows down when one person or one channel asks too fast.</li>
         <li>No commands when you type <code>/</code>? Close and reopen Discord (on a computer, Ctrl+R or Cmd+R).</li>
         <li>Questions or ideas? Message <b>uzzislayerz</b> on Discord.</li>
       </ul></div>
       <p class="note">Dinodex is an unofficial fan project, not made or endorsed by Alderon Games or Discord.</p>`;
-    done('Discord bot', 'Path of Titans in Discord: dinosaur stats, fights, counters, tournaments, growth stages, builds, records, map lookups and travel times, mod pack IDs and more, from potdinos.com.', '/discord');
+    done('Discord bot', 'Path of Titans in Discord: dinosaur stats, fights, counters, tournaments, growth stages, builds, records, a damage calculator, nests, map lookups and travel times, game updates, polls, a guessing game, mod pack IDs and more, from potdinos.com.', '/discord');
   }
 
   // ---------- patch history ----------
