@@ -96,6 +96,17 @@ function topSpeed(c) {
   return { k, label: { fly_speed: 'flight', swim_speed: 'sprint swim', sprint_speed: 'sprint' }[k], v: st[k] };
 }
 const gameSpeed = kmh => Math.round(kmh / 0.036);   // km/h in the data -> game units (cm/s), the site's default
+// (v30) the request's settings, kept for the whole answer: speed units chosen with /settings ('game' = cm/s, the
+// site's default, 'kmh', 'mph'), the server's mod list and the person's main dinosaur. Set by discord.js per request.
+const { AsyncLocalStorage } = require('async_hooks');
+const CTX = new AsyncLocalStorage();
+const ctx = () => CTX.getStore() || {};
+const UNIT_LABEL = { game: 'cm/s', kmh: 'km/h', mph: 'mph' };
+const unitOf = () => (UNIT_LABEL[ctx().units] ? ctx().units : 'game');
+const speedUnit = () => UNIT_LABEL[unitOf()];
+// the site's speedVal: km/h in the data shown in the chosen unit
+function speedVal(kmh) { const u = unitOf(); return u === 'mph' ? kmh * 0.621371 : u === 'game' ? Math.round(kmh / 0.036) : kmh; }
+const speedTxt = kmh => (kmh == null ? '–' : `${fmtNum(speedVal(kmh))} ${speedUnit()}`);
 function abilityCount(c) { let n = 0; for (const a of c.ab || []) { n++; n += (a[7] || []).length; } return n || c.na || 0; }
 function dinoDesc(c) {
   const st = c.st || {}, sp = topSpeed(c), nums = [];
@@ -165,9 +176,10 @@ function playBracket(F) {
   return { rounds, champ, wins };
 }
 const bracket = F => playBracket(F).champ;
-// the site's random field: official dinosaurs that can fight on land
-function randomField(n, taken) {
-  const pool = (mem.index || []).filter(c => !c.mod && Fight.zonesOf(c).includes('ground') && !(taken || []).includes(c.h));
+// the site's random field: official dinosaurs that can fight on land (v30: or the pool given, such as the official
+// dinosaurs plus a server's own mods)
+function randomField(n, taken, from) {
+  const pool = (from || (mem.index || []).filter(c => !c.mod)).filter(c => Fight.zonesOf(c).includes('ground') && !(taken || []).includes(c.h));
   const out = [];
   while (out.length < n && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   return out;
@@ -232,7 +244,7 @@ function normalizeMap(id, d) {
   }).filter(r => r.id && r.c);
   const landmarks = (Array.isArray(d.landmarks) ? d.landmarks : []).map(l => ({ id: str(l.id), name: str(l.name || l.id), p: sc(l.position), w: Array.isArray(l.world_position) ? l.world_position : null }))
     .filter(l => l.id && l.p);
-  return { id, name: str(d.name) || MAP_NAMES[id], coords: d.coordinates || {}, markers, regions, landmarks };
+  return { id, name: MAP_NAMES[id] || str(d.name), coords: d.coordinates || {}, markers, regions, landmarks };   // (v30) the site's own map names
 }
 function mapData(id, ms) {
   if (!MAP_IDS.includes(id)) return Promise.reject(new Error('unknown map'));
@@ -276,6 +288,11 @@ function regionAt(d, p) {
   for (const r of d.regions) if (r.poly.length > 2 && inPoly(p, r.poly) && (!best || r.a < best.a)) best = r;
   return best;
 }
+// (v30) the picture the site draws for a page (api/og.js), at the address the link previews use; v= changes with the data
+function picture(path) {
+  const v = String((mem.version && (mem.version.source_updated || mem.version.updated)) || '').replace(/[^0-9]/g, '').slice(0, 14);
+  return `${ORIGIN}/api/og?path=${encodeURIComponent(path)}${v ? '&v=' + v : ''}`;
+}
 // coordinates written like the site's map popups, and the form /teleport takes
 function worldText(w) {
   if (!w) return '';
@@ -289,4 +306,5 @@ function teleportText(w) {
 }
 
 module.exports = { Fight, NAME, ORIGIN, mem, selfBase, getText, getJSON, site, byH, modSlug, mods, abilities, full, icons, curves, esc, fmtNum, pct, secs, HAB, dietName, STAGES, and, topSpeed, gameSpeed, abilityCount, dinoDesc, fighter, who, verdict,
-  fightMatch, playBracket, bracket, randomField, modKey, modPacks, packAuthors, history, MAP_IDS, MAP_NAMES, mapData, mapMetres, regionAt, worldText, teleportText };
+  fightMatch, playBracket, bracket, randomField, modKey, modPacks, packAuthors, history, MAP_IDS, MAP_NAMES, mapData, mapMetres, regionAt, worldText, teleportText,
+  CTX, ctx, speedUnit, speedVal, speedTxt, picture };

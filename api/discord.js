@@ -1,6 +1,7 @@
-// Discord bot for potdinos.com: 18 slash commands and the "Dinodex lookup" right-click command (the answers are in
+// Discord bot for potdinos.com: 31 slash commands and the "Dinodex lookup" right-click command (the answers are in
 // _bot.js), answered from the site's own data. This file checks Discord's signature, keeps the pace, answers in two
-// steps when an answer is slow, and serves the setup and status pages.
+// steps when an answer is slow, and serves the setup and status pages. (v30) Answers go out as cards (_v2.js), saved
+// choices come from a small database (_store.js, optional) and the owner can post updates to a channel (/postupdate).
 // One-time setup (steps are in the launch guide):
 //   1. Create an application at https://discord.com/developers/applications.
 //   2. In Vercel: Settings > Environment Variables, add DISCORD_APP_ID, DISCORD_PUBLIC_KEY and DISCORD_BOT_TOKEN,
@@ -9,8 +10,14 @@
 //   4. Open https://potdinos.com/api/discord?setup=1 once: it registers the commands and gives the invite links.
 //      Open it again after an update that adds or changes commands. For "Add to my account", tick User Install in
 //      the Developer Portal (Installation) first.
+//   (v30, optional) 5. Saved choices (/main, /settings, /servermods): in Vercel, Storage (or Marketplace) > Upstash for
+//      Redis > connect it to this project, then redeploy. 6. Update posts (/postupdate): in your announcement channel,
+//      Edit Channel > Integrations > Webhooks > New Webhook > Copy Webhook URL, and add it in Vercel as
+//      DINODEX_UPDATES_WEBHOOK, then redeploy. 7. DINODEX_CLASSIC=1 switches the cards back to the older embeds.
 const crypto = require('crypto');
 const L = require('./_lib.js');
+const STORE = require('./_store.js');
+const { toV2 } = require('./_v2.js');
 const { Fight, NAME, ORIGIN, fmtNum } = L;
 
 const ED25519_SPKI = Buffer.from('302a300506032b6570032100', 'hex');
@@ -66,7 +73,7 @@ function bodyCandidates(req) {
     req.on('error', () => finish(null));
   });
 }
-const VERSION = 'v27';
+const VERSION = 'v30';
 // The app as Discord describes it, looked up with the bot token: its public key settles which key signs the
 // requests, even if DISCORD_PUBLIC_KEY in Vercel was copied from somewhere else.
 const APP = { at: 0, info: null, err: '' };
@@ -82,7 +89,9 @@ async function discordApp(maxAge, ms) {
       types: Object.keys((j && j.integration_types_config) || {}).map(Number).filter(n => n === 0 || n === 1),
       // Discord's own approximate install counts (v27)
       guilds: Number.isFinite(j.approximate_guild_count) ? j.approximate_guild_count : null,
-      users: Number.isFinite(j.approximate_user_install_count) ? j.approximate_user_install_count : null };
+      users: Number.isFinite(j.approximate_user_install_count) ? j.approximate_user_install_count : null,
+      // (v30) who may use /postupdate: the app's owner (or its team's owner)
+      owner: String((j.team && j.team.owner_user_id) || (j.owner && j.owner.id) || '') };
     APP.at = Date.now(); APP.err = '';
     return APP.info;
   } catch (e) { APP.err = 'could not reach Discord'; return null; }
@@ -211,24 +220,88 @@ async function discordCall(url, method, body) {
   }
   return false;
 }
-const msgOf = r => Object.assign({ allowed_mentions: NO_PINGS }, r.data || r.privateData || { content: r.private || 'Something went wrong. Try again in a moment.' });
+// (v30) answers go out as cards (Components V2) unless DINODEX_CLASSIC=1; an answer too big for a card stays an embed
+const cardsOn = () => ENV('DINODEX_CLASSIC') !== '1';
+const card = d => (d && cardsOn() && toV2(d)) || d;
+const msgOf = r => Object.assign({ allowed_mentions: NO_PINGS }, card(r.data || r.privateData || r.update) || { content: r.private || 'Something went wrong. Try again in a moment.' });
+const userOf = it => String((it && it.member && it.member.user && it.member.user.id) || (it && it.user && it.user.id) || '');
+// (v30) the person's and the server's saved choices, for the whole answer (L.ctx() in _lib.js and _bot.js)
+async function ctxFor(it) {
+  if (!STORE.on()) return {};
+  const gid = it.guild_id, uid = userOf(it);
+  const [g, u] = await Promise.all([gid ? STORE.get('guild', gid, 700) : null, uid ? STORE.get('user', uid, 700) : null]);
+  return { units: g && g.units, modsDefault: !!(g && g.mods), serverMods: g && Array.isArray(g.list) ? g.list : null, main: u && u.main ? { h: u.main, stage: u.stage } : null };
+}
+const inCtx = (it, fn) => ctxFor(it).catch(() => ({})).then(c => L.CTX.run(c || {}, fn));
+// an answer as Discord's interaction response: a window (9), the game message changed (7), or a message (4)
+function responseOf(r, priv) {
+  if (r.modal) return { type: 9, data: r.modal };
+  if (r.update) return { type: 7, data: msgOf(r) };
+  const body = msgOf(r);
+  if (priv || !r.data) body.flags = (body.flags || 0) | 64;
+  return { type: 4, data: body };
+}
 // the second step: "thinking…" becomes the answer. An answer meant only for the asker (a name that isn't found)
 // never shows in the channel: the public "thinking…" is removed and the answer is sent privately instead.
 async function finish(it, r, priv) {
   const body = msgOf(r);
-  if (priv || r.data) return discordCall(hook(it, '/messages/@original'), 'PATCH', body);
+  if (r.modal) return discordCall(hook(it, '/messages/@original'), 'PATCH', { content: 'That took too long to open. Try again.', components: [], embeds: [] });
+  // a poll can't be added to a message by changing it, so a late /vote replaces "thinking…" with a new message
+  if (body.poll && !priv) { await discordCall(hook(it, '/messages/@original'), 'DELETE'); return discordCall(hook(it, ''), 'POST', body); }
+  if (priv || r.data || r.update) return discordCall(hook(it, '/messages/@original'), 'PATCH', body);
   await discordCall(hook(it, '/messages/@original'), 'DELETE');
-  return discordCall(hook(it, ''), 'POST', Object.assign(body, { flags: 64 }));
+  return discordCall(hook(it, ''), 'POST', Object.assign(body, { flags: (body.flags || 0) | 64 }));
 }
+// (v30) the second step after "the message is changing" (type 6): the game message is changed, or a separate
+// answer is sent (a wrong guess only to the person who made it)
+async function finishUpdate(it, r) {
+  const body = msgOf(r);
+  if (r.update) return discordCall(hook(it, '/messages/@original'), 'PATCH', body);
+  if (r.modal) return discordCall(hook(it, ''), 'POST', { content: 'That took too long to open. Press the button again.', flags: 64, allowed_mentions: NO_PINGS });
+  if (r.data) return discordCall(hook(it, ''), 'POST', body);
+  return discordCall(hook(it, ''), 'POST', Object.assign(body, { flags: (body.flags || 0) | 64 }));
+}
+// o.kind: what the answer will be, for when it's slow: 'update' (a game button or guess: the message is held with
+// type 6), 'modal' (a window must open at once) or a message (type 5, "thinking…")
 async function answer(res, it, job, o) {
   const p = Promise.resolve().then(job).catch(e => { console.error(e); return { private: 'Something went wrong reading the data. Try again in a moment.' }; });
   const ctx = laterOK();
   const left = o.budget - (Date.now() - o.t0);
   const r = await inTime(p, ctx ? Math.min(left, 1500) : left);
-  if (r !== LATE) return send(res, 200, { type: 4, data: Object.assign(msgOf(r), o.priv || !r.data ? { flags: 64 } : {}) });
-  if (!ctx) return privately(res, o.late || 'Working that out took longer than Discord waits. Try again in a few seconds.');
+  if (r !== LATE) return send(res, 200, responseOf(r, o.priv));
+  if (!ctx || o.kind === 'modal') return privately(res, o.late || 'Working that out took longer than Discord waits. Try again in a few seconds.');
+  if (o.kind === 'update') {
+    send(res, 200, { type: 6 });
+    ctx.waitUntil(p.then(x => finishUpdate(it, x)).catch(e => console.error(e)));
+    return;
+  }
   send(res, 200, { type: 5, data: o.priv ? { flags: 64 } : {} });
   ctx.waitUntil(p.then(x => finish(it, x, o.priv)).catch(e => console.error(e)));
+}
+// (v30) /postupdate: only the app's owner; the draft opens in a window to edit, then goes to the updates channel
+const WEBHOOK_OK = /^https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\d{15,22}\/[\w-]{30,100}$/;
+async function isOwner(it) {
+  const info = await discordApp(5 * 60 * 1000, 1500);
+  return !!(info && info.owner && info.owner === userOf(it));
+}
+async function postUpdateStart(it, base) {
+  if (!(await isOwner(it))) return { private: 'Only the person who runs Dinodex can post updates with this.' };
+  const draft = await B.postDraft(base);
+  return { modal: { custom_id: 'dx:pu', title: 'Post an update', components: [{ type: 18, label: 'The post (edit it as you like)',
+    description: ENV('DINODEX_UPDATES_WEBHOOK') ? 'It goes to your updates channel' : 'No updates channel is set up yet: you get the text to copy',
+    component: { type: 4, custom_id: 'post', style: 2, required: true, max_length: 2000, value: draft } }] } };
+}
+async function postUpdateSend(it, text) {
+  if (!(await isOwner(it))) return { private: 'Only the person who runs Dinodex can post updates with this.' };
+  const t = String(text || '').trim().slice(0, 2000);
+  if (!t) return { private: 'The post was empty, so nothing was posted.' };
+  const url = ENV('DINODEX_UPDATES_WEBHOOK');
+  if (!WEBHOOK_OK.test(url)) {
+    const copy = t.replace(/```/g, "'''");
+    return { private: `No updates channel is set up (DINODEX_UPDATES_WEBHOOK in Vercel), so here's the text to copy:\n\`\`\`\n${copy.slice(0, 1850)}\n\`\`\`` };
+  }
+  const ok = await discordCall(url + '?wait=true', 'POST', { content: t, allowed_mentions: NO_PINGS });
+  return { private: ok ? "Posted to your updates channel. If it's an announcement channel, tap Publish on the post so servers that follow it get it too." : "Discord didn't take the post. Check DINODEX_UPDATES_WEBHOOK in Vercel (the webhook may have been deleted) and try again." };
 }
 // the commands as registered: with "Add to my account" switched on in the Developer Portal, everywhere the person
 // is (servers without the bot, DMs, group DMs); otherwise Discord's defaults, as before
@@ -304,8 +377,19 @@ const handler = async (req, res) => {
       : RECENT.length ? ['bad', `Discord's requests arrive, but none was signed with this app's key. Make sure you're saving the address in the app "${info ? info.name : '?'}", the one the bot token belongs to.`]
       : ['good', `This end is ready: the bot passes both checks Discord makes. In Discord, set Interactions Endpoint URL to exactly ${ORIGIN}/api/discord and press Save Changes, then reload this page: Discord's attempt shows up under "Recent requests from Discord". (If it doesn't, Vercel may have used another copy of the bot: Vercel > your project > Logs lists every request.)`];
     const head = `code ${VERSION}, ${'rawBody' in req ? 'web handler' : 'classic handler'}`;
+    // (v30) the optional extras
+    const store = await STORE.check();
+    const hookUrl = ENV('DINODEX_UPDATES_WEBHOOK');
+    const extras = [
+      store === 'ok' ? 'Saving (/main, /settings, /servermods): on, the database answers: OK'
+        : store === 'off' ? 'Saving (/main, /settings, /servermods): off (optional: Vercel > Storage > Upstash for Redis, connect it to this project, redeploy)'
+        : `Saving: PROBLEM, the database didn't answer (${store.replace(/^error: /, '')})`,
+      !hookUrl ? 'Updates channel (/postupdate): not set (optional: DINODEX_UPDATES_WEBHOOK)' : WEBHOOK_OK.test(hookUrl) ? 'Updates channel (/postupdate): set' : "Updates channel: PROBLEM, DINODEX_UPDATES_WEBHOOK doesn't look like a Discord webhook URL",
+      cardsOn() ? 'Answers: cards' : 'Answers: classic embeds (DINODEX_CLASSIC=1)',
+      info && info.owner ? `Who can use /postupdate: the app's owner (Discord user ${info.owner})` : 'Who can use /postupdate: unknown until Discord answers'];
     const sections = [
       ['Settings in Vercel', '', [keyTxt, appTxt, tokTxt]],
+      ['Extras', 'optional', extras],
       ["Discord's view", 'asked with the bot token', dc],
       ['Self-test', `the bot just sent ${target} the two requests Discord sends when you press Save Changes`, [`Signed check: ${describe(st.signed, 200)}`, `Fake check: ${describe(st.fake, 401)}`]],
       ['Recent requests from Discord', 'newest first', recent],
@@ -346,17 +430,29 @@ const handler = async (req, res) => {
   note({ via, cold, result: it.type === 1 ? `200: Discord's check, answered (signed with ${keyFrom})` : `200: type ${it.type} (signed with ${keyFrom})` }, self);
   if (it.type === 1) return send(res, 200, { type: 1 });   // Discord's PING when the endpoint is saved
   if (it.type === 4) {   // suggestions while someone types (never limited)
-    const choices = await inTime(L.site(base, false).then(() => B.autocomplete(it)), 2400 - (Date.now() - t0)).catch(() => []);
-    return send(res, 200, { type: 8, data: { choices: Array.isArray(choices) ? choices : [] } });
+    const choices = await inTime(L.site(base, false).then(() => inCtx(it, () => B.autocomplete(it, base))), 2400 - (Date.now() - t0)).catch(() => []);
+    return send(res, 200, { type: 8, data: { choices: Array.isArray(choices) ? choices.slice(0, 25) : [] } });
   }
-  if (it.type === 2 || it.type === 3) {   // a slash command or the right-click lookup; a button or menu under an answer
+  if (it.type === 2 || it.type === 3 || it.type === 5) {   // a command or the right-click lookup; a button or menu; (v30) a window filled in
     const slow = slowDown(it);
     if (slow) return privately(res, slow.who === 'you' ? `You're going a bit fast. Try again in ${slow.wait} seconds.`
       : `Dinodex has answered a lot in this channel in the last minute. Try again in ${slow.wait} seconds.`);
-    const job = it.type === 2 ? () => L.site(base, false).then(() => B.run(it, base, it.application_id || ENV('DISCORD_APP_ID')))
-      : () => L.site(base, false).then(() => B.component(it, base));
-    // a button's answer is just for the person who pressed it, except Post in channel, which is for everyone
-    return answer(res, it, job, { t0, budget: 2300, priv: it.type === 3 && !B.isPost(it) });
+    const data = it.data || {}, id = String(data.custom_id || '');
+    const appId = it.application_id || ENV('DISCORD_APP_ID');
+    const work = fn => () => L.site(base, false).then(() => inCtx(it, fn));
+    if (it.type === 2 && data.name === 'postupdate') return answer(res, it, work(() => postUpdateStart(it, base)), { t0, budget: 2300, kind: 'modal' });
+    if (it.type === 5 && id === 'dx:pu') {
+      const v = B.modalValues(data);
+      return answer(res, it, () => postUpdateSend(it, v.post), { t0, budget: 2300, priv: true });
+    }
+    if (it.type === 5) return answer(res, it, work(() => B.modal(it, base)), { t0, budget: 2300, kind: /^dx:gm:/.test(id) ? 'update' : '', priv: !/^dx:gm:/.test(id) });
+    if (it.type === 2) return answer(res, it, work(() => B.run(it, base, appId)),
+      { t0, budget: 2300, kind: data.name === 'servermods' && ((data.options || [])[0] || {}).name === 'set' ? 'modal' : '' });
+    // a button's answer is just for the person who pressed it, except Post in channel, which is for everyone;
+    // (v30) the guessing game's buttons change the game (Next hint, Give up), open the guess window or start a new game
+    const g = /^dx:gx:([a-z])/.exec(id), op = g && g[1];
+    const kind = op === 'q' ? 'modal' : op === 'h' || op === 'a' ? 'update' : '';
+    return answer(res, it, work(() => B.component(it, base)), { t0, budget: 2300, kind, priv: !B.isPost(it) && op !== 'n' && !kind });
   }
   return privately(res, 'Unknown command.');
 };

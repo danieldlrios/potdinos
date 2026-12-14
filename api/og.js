@@ -3,7 +3,7 @@
 //   /api/og?path=/matchup/<you>/<them>[/<c>/<d>][?g=<stages>&n=<group sizes>&b=<dinosaur>:<ability ids>]
 //   /api/og?path=/tournament/<h1>/.../<hN>
 //   /api/og?path=/build/<h>[?a=<ability ids>&s=<subspecies>]
-//   /api/og?path=/dinosaurs/<h>         (v27: the dinosaur, its key stats and its in-game icon)
+//   /api/og?path=/dinosaurs/<h>         (v27: the dinosaur, its key stats and its in-game icon; v30: ?u=kmh or mph)
 //   /api/og?path=/mods/<pack>           (v27: the pack, its authors and its dinosaurs)
 // Anything else, or a busy moment, gets the site's general preview picture instead.
 const { createCanvas, GlobalFonts, loadImage } = require('@napi-rs/canvas');
@@ -123,7 +123,9 @@ async function picture(base, path, q) {
     if (!e || seg.length > 2) return null;
     const c = await L.full(base, e.h);
     const im = await icon(c);
-    return ctx => { D.shFrame(ctx, c.mod ? 'Modded dinosaur' : 'Dinosaur', '/dinosaurs/' + c.h); D.shDrawDino(ctx, c, im); };
+    // (v30) u=kmh or u=mph: the speed in a Discord server's units (/settings); the site's own pictures use cm/s
+    const unit = ['kmh', 'mph'].includes(q.get('u')) ? q.get('u') : 'game';
+    return ctx => { D.shFrame(ctx, c.mod ? 'Modded dinosaur' : 'Dinosaur', '/dinosaurs/' + c.h); D.shDrawDino(ctx, c, im, unit); };
   }
   if (seg[0] === 'mods') {
     const p = seg[1] && seg.length === 2 && L.modPacks().find(x => x.s === seg[1]);

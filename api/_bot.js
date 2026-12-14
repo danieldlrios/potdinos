@@ -3,9 +3,11 @@
 // matches potdinos.com. discord.js checks Discord's signature, keeps the pace and sends these answers.
 // Every handler returns { data } (shown to the channel), { private: text } or { privateData } (shown only to the
 // person who asked).
+const crypto = require('crypto');
 const L = require('./_lib.js');
 const SITE = require('./_site.json');
 const NICK = require('./_nick.js');   // the nicknames the site search knows ("rex", "dasp"...), made by build.py from dx/nick.js
+const STORE = require('./_store.js');   // (v30) saved choices: /main, /settings, /servermods
 const { Fight, NAME, ORIGIN, fmtNum } = L;
 
 const COLORS = { carnivore: 0xc0392b, herbivore: 0x2f8a4f, amber: 0x9a5b0c };
@@ -21,6 +23,10 @@ const STAGE_OPT = name => ({ type: 4, name, description: 'Growth stage (default 
 const COUNT_OPT = name => ({ type: 4, name, description: 'How many of them (1 to 10, default 1)', required: false, min_value: 1, max_value: 10 });
 const MAP_OPT = (required, description) => ({ type: 3, name: 'map', description, required, choices: L.MAP_IDS.map(id => ({ name: L.MAP_NAMES[id], value: id })) });
 const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
+const ATTACK_OPT = (name, description) => ({ type: 3, name, description, required: false, autocomplete: true, max_length: 100 });
+// (v30) the damage calculator's choices, as in the Stats guide
+const HIT_ZONES = [['body', 'Body (×1)', 1], ['head', 'Head (×1.2)', 1.2], ['tail', 'Tail (×0.25)', 0.25]];
+const HIT_POSES = [['standing', 'Standing or moving (×1)', 1], ['sitting', 'Sitting (×2)', 2], ['sleeping', 'Sleeping (×4)', 4]];
 
 // the Records page's categories: [key, title, value, unit, who counts, note]
 const REC_CATS = [
@@ -54,8 +60,10 @@ const COMMANDS = [
   { name: 'dino', description: 'Stats for a Path of Titans dinosaur from potdinos.com', options: [DINO_OPT('name', 'Dinosaur name')] },
   { name: 'fight', description: 'Who wins a fight between two dinosaurs (potdinos.com fight matchup)', options: [
     DINO_OPT('you', 'The dinosaur you play'), DINO_OPT('them', 'The dinosaur you fight'),
-    STAGE_OPT('your_stage'), STAGE_OPT('their_stage'), COUNT_OPT('how_many_of_you'), COUNT_OPT('how_many_of_them')] },
-  { name: 'counters', description: 'Who a dinosaur beats and loses to, one on one (potdinos.com fight matchups)', options: [DINO_OPT('name', 'Dinosaur name')] },
+    STAGE_OPT('your_stage'), STAGE_OPT('their_stage'), COUNT_OPT('how_many_of_you'), COUNT_OPT('how_many_of_them'),
+    ATTACK_OPT('your_attack', 'Only this attack for you (default: all attacks)'), ATTACK_OPT('their_attack', 'Only this attack for the dinosaur you fight (default: all attacks)'),
+    DINO_OPT('them2', 'Another dinosaur you fight, one on one (optional)', false), DINO_OPT('them3', 'One more, one on one (optional)', false)] },
+  { name: 'counters', description: 'Who a dinosaur beats and loses to, one on one (potdinos.com fight matchups)', options: [DINO_OPT('name', 'Dinosaur name (default: your saved main)', false)] },
   { name: 'compare', description: '2 to 5 dinosaurs\' stats side by side (potdinos.com)', options: [DINO_OPT('first', 'First dinosaur'), DINO_OPT('second', 'Second dinosaur'),
     DINO_OPT('third', 'Third dinosaur (optional)', false), DINO_OPT('fourth', 'Fourth dinosaur (optional)', false), DINO_OPT('fifth', 'Fifth dinosaur (optional)', false)] },
   { name: 'ability', description: 'What an ability does and which dinosaurs have it (potdinos.com)', options: [{ type: 3, name: 'name', description: 'Ability name', required: true, autocomplete: true, max_length: 60 }] },
@@ -63,8 +71,8 @@ const COMMANDS = [
   { name: 'changes', description: 'Every number the latest update changed, before and after (potdinos.com patch history)', options: [DINO_OPT('name', 'Only this dinosaur, every update (optional)', false)] },
   { name: 'records', description: 'The top 10 dinosaurs in a category: fastest, toughest, hardest-hitting… (potdinos.com)', options: [
     { type: 3, name: 'category', description: 'Which record', required: true, choices: REC_CATS.map(r => ({ name: r[1], value: r[0] })) },
-    { type: 5, name: 'mods', description: 'Include modded dinosaurs (default: official only)', required: false }] },
-  { name: 'random', description: 'A random fight between two official dinosaurs that can meet (potdinos.com)' },
+    { type: 5, name: 'mods', description: 'Include modded dinosaurs (default: official only, unless /settings changed it)', required: false }] },
+  { name: 'random', description: 'A random fight between two dinosaurs that can meet: official ones, plus your server\'s mods' },
   { name: 'build', description: 'Every ability by slot with its Marks cost, plus subspecies (potdinos.com build planner)', options: [DINO_OPT('name', 'Dinosaur name')] },
   { name: 'growth', description: 'Health, weight, armor, stamina and speed at every growth stage (potdinos.com)', options: [DINO_OPT('name', 'Dinosaur name')] },
   { name: 'tournament', description: 'A 4 to 16 dinosaur bracket: who comes out on top? (potdinos.com tournament)', options: [
@@ -72,7 +80,7 @@ const COMMANDS = [
     ...ORD.map((o, i) => DINO_OPT(o, `${o[0].toUpperCase() + o.slice(1)} dinosaur (optional${i ? '' : '; leave them all empty for a random field'})`, false))] },
   { name: 'whichdino', description: 'Five quick picks, then three dinosaurs that fit how you like to play (potdinos.com quiz)', options: [
     ...QUIZ_Q.map(([k, q, opts]) => ({ type: 3, name: k, description: q, required: true, choices: opts.map(([v, t, h]) => ({ name: h ? `${t} (${hintCase(h)})` : t, value: v })) })),
-    { type: 5, name: 'mods', description: 'Include modded dinosaurs (default: official only)', required: false }] },
+    { type: 5, name: 'mods', description: 'Include modded dinosaurs (default: official only, unless /settings changed it)', required: false }] },
   { name: 'modpack', description: 'A mod pack\'s dinosaurs, author, version, Mod IDs and server config (potdinos.com)', options: [{ type: 3, name: 'name', description: 'Mod pack or mod name', required: true, autocomplete: true, max_length: 60 }] },
   { name: 'where', description: 'Find a region, landmark or resource on Gondwa, Panjura or Riparia (potdinos.com maps)', options: [
     { type: 3, name: 'place', description: 'A region, landmark or resource (berries, fish…)', required: true, autocomplete: true, max_length: 60 },
@@ -83,31 +91,98 @@ const COMMANDS = [
     { type: 3, name: 'to', description: 'Where you\'re going', required: true, autocomplete: true, max_length: 60 },
     DINO_OPT('dino', 'The dinosaur that travels')] },
   { name: 'guide', description: 'A potdinos.com guide: growth, combat, nesting, quests, marks and more', options: [{ type: 3, name: 'topic', description: 'What it\'s about', required: true, autocomplete: true, max_length: 60 }] },
+  // (v30)
+  { name: 'hit', description: 'Damage per hit after weight and armor, and hits to kill (potdinos.com damage calculator)', options: [
+    DINO_OPT('attacker', 'The dinosaur that hits'), DINO_OPT('target', 'The dinosaur it hits'),
+    { type: 3, name: 'attack', description: 'Which attack (default: its plain damage attack)', required: false, autocomplete: true, max_length: 100 },
+    { type: 3, name: 'where', description: 'Where the hit lands (default: body)', required: false, choices: HIT_ZONES.map(z => ({ name: z[1], value: z[0] })) },
+    { type: 3, name: 'target_is', description: 'What the target is doing (default: standing or moving)', required: false, choices: HIT_POSES.map(z => ({ name: z[1], value: z[0] })) },
+    STAGE_OPT('attacker_stage'), STAGE_OPT('target_stage')] },
+  { name: 'vote', description: 'A poll: who wins a fight? The Dinodex verdict is hidden until someone taps it', options: [
+    DINO_OPT('first', 'First dinosaur'), DINO_OPT('second', 'Second dinosaur'),
+    { type: 4, name: 'hours', description: 'How long the vote runs (default 1 day)', required: false, choices: [[1, '1 hour'], [4, '4 hours'], [24, '1 day'], [72, '3 days']].map(([value, name]) => ({ name, value })) }] },
+  { name: 'guess', description: 'Guess the dinosaur: one hint at a time, anyone can guess', options: [
+    { type: 5, name: 'mods', description: 'Include modded dinosaurs (default: official only, unless /settings changed it)', required: false }] },
+  { name: 'upcoming', description: "What Alderon has announced and not released yet (potdinos.com What's coming)", options: [
+    { type: 3, name: 'item', description: 'One announcement in full (optional)', required: false, autocomplete: true, max_length: 100 }] },
+  { name: 'ai', description: 'The AI dinosaurs spotted on the official servers (potdinos.com wildlife guide)' },
+  { name: 'fish', description: 'What eating each fish does (potdinos.com wildlife guide)', options: [
+    { type: 3, name: 'fish', description: 'One fish (optional)', required: false, choices: (SITE.fish || []).slice(0, 25).map(f => ({ name: f[0].slice(0, 100), value: f[0].slice(0, 100) })) }] },
+  { name: 'nest', description: "A dinosaur's nest materials and where to find the most of each (potdinos.com maps)", options: [
+    DINO_OPT('dino', 'Dinosaur name'), MAP_OPT(true, 'Which map')] },
+  { name: 'search', description: 'Find anything on potdinos.com: dinosaurs, abilities, mod packs, guides, pages, map places', options: [
+    { type: 3, name: 'query', description: 'What to find', required: true, autocomplete: true, max_length: 100 }] },
+  { name: 'howto', description: 'Ask a question and get the part of a potdinos.com guide that answers it', options: [
+    { type: 3, name: 'question', description: 'Your question, like "how do I get Marks?"', required: true, autocomplete: true, max_length: 100 }] },
+  { name: 'main', description: 'Save your main dinosaur: /fight, /hit and /counters can start from it', options: [
+    { type: 1, name: 'set', description: 'Save your main dinosaur', options: [DINO_OPT('dino', 'Your main dinosaur'), STAGE_OPT('stage')] },
+    { type: 1, name: 'show', description: 'See your saved main dinosaur' },
+    { type: 1, name: 'clear', description: 'Forget your saved main dinosaur' }] },
+  { name: 'settings', description: "This server's speed units and modded dinosaurs (changing them needs Manage Server)", options: [
+    { type: 3, name: 'units', description: 'Speed units in this server', required: false, choices: [['game', 'Game units (cm/s), like the site'], ['kmh', 'km/h'], ['mph', 'mph']].map(([value, name]) => ({ name, value })) },
+    { type: 5, name: 'mods', description: 'Modded dinosaurs on by default in /records, /whichdino, /guess, and /random without server mods', required: false },
+    { type: 5, name: 'reset', description: "Forget everything saved for this server, its mods too", required: false }] },
+  { name: 'servermods', description: "This server's own mods, for random fights, tournaments, name suggestions and answers with mods on", options: [
+    { type: 1, name: 'set', description: 'Paste your server mod list link or EnabledMods lines (needs Manage Server)' },
+    { type: 1, name: 'show', description: "Show this server's mods" },
+    { type: 1, name: 'clear', description: "Forget this server's mods (needs Manage Server)" }] },
+  { name: 'postupdate', description: 'Post the latest potdinos.com update to your updates channel (Dinodex owner only)', default_member_permissions: '0' },
   { name: 'help', description: 'Everything Dinodex can do, and how to add it' },
 ];
 // right-click a message → Apps → Dinodex lookup
 const LOOKUP = 'Dinodex lookup';
 const MESSAGE_COMMANDS = [{ type: 3, name: LOOKUP }];
-const COMMAND_LIST = COMMANDS.slice(0, -1).map(c => '/' + c.name).join(', ') + ' and /help';
+const COMMAND_LIST = COMMANDS.filter(c => c.name !== 'help' && c.name !== 'postupdate').map(c => '/' + c.name).join(', ') + ' and /help';
 
 // ---------- names: dinosaurs (with players' nicknames), abilities, packs, guides, places ----------
 const fmtDate = iso => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00Z'); return isNaN(d) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); };
+// (v30) "@main" is the person's saved main dinosaur (/main), offered first in the lists
+const MAIN = '@main';
+const mainOf = () => { const m = L.ctx().main; const e = m && L.byH(m.h); return e ? { e, stage: m.stage >= 1 && m.stage <= 5 ? m.stage : 5 } : null; };
 function find(q) {
   const s = String(q || '').trim().toLowerCase();
   if (!s) return null;
+  if (s === MAIN) { const m = mainOf(); return m ? m.e : null; }
   const idx = L.mem.index || [];
   if (NICK[s.replace(/\s+/g, '')]) { const e = idx.find(x => x.h === NICK[s.replace(/\s+/g, '')]); if (e) return e; }
   return idx.find(e => e.h === s || e.id === s) || idx.find(e => e.n.toLowerCase() === s)
     || idx.find(e => !e.mod && e.n.toLowerCase().startsWith(s)) || idx.find(e => e.n.toLowerCase().startsWith(s))
     || idx.find(e => e.n.toLowerCase().includes(s)) || null;
 }
-function suggest(q) {
+// (v30) official dinosaurs first, then this server's own mods (/servermods), then every other mod; the person's main
+// dinosaur at the very top when the field takes it
+function suggest(q, withMain) {
   const s = String(q || '').trim().toLowerCase();
-  const idx = (L.mem.index || []).slice().sort((a, b) => (!!a.mod - !!b.mod) || a.n.localeCompare(b.n));
+  const own = new Set((serverMods() || []).map(e => e.h));
+  const rank = e => (!e.mod ? 0 : own.has(e.h) ? 1 : 2);
+  const idx = (L.mem.index || []).slice().sort((a, b) => (rank(a) - rank(b)) || a.n.localeCompare(b.n));
   let hit = s ? idx.filter(e => e.n.toLowerCase().includes(s)).sort((a, b) => (b.n.toLowerCase().startsWith(s) - a.n.toLowerCase().startsWith(s))) : idx;
   const nick = Object.keys(NICK).filter(k => s && k.startsWith(s.replace(/\s+/g, ''))).map(k => idx.find(e => e.h === NICK[k])).filter(Boolean);
   hit = [...new Set(nick.concat(hit))];
-  return hit.slice(0, 25).map(e => ({ name: e.n.slice(0, 100), value: e.h }));
+  const out = hit.slice(0, 25).map(e => ({ name: e.n.slice(0, 100), value: e.h }));
+  const m = withMain && mainOf();
+  if (m && (!s || m.e.n.toLowerCase().includes(s) || 'your main'.startsWith(s))) {
+    out.unshift({ name: `Your main: ${m.e.n}${m.stage < 5 ? ` (${L.STAGES[m.stage - 1]})` : ''}`.slice(0, 100), value: MAIN });
+    if (out.length > 25) out.length = 25;
+  }
+  return out;
+}
+// ---------- (v30) this server's dinosaurs: the official ones plus the server's own mods, when it saved a list ----------
+function serverMods() {
+  const list = L.ctx().serverMods;
+  return Array.isArray(list) ? list.map(h => L.byH(h)).filter(e => e && e.mod) : null;
+}
+// what "modded dinosaurs" means here: this server's own mods when it saved a list, otherwise every mod
+function modPool() { const s = serverMods(); return s && s.length ? s : (L.mem.index || []).filter(c => c.mod); }
+const modsWord = () => { const s = serverMods(); return s && s.length ? "official dinosaurs and this server's mods" : 'official and modded dinosaurs'; };
+// the switch for commands with a mods option: what the person picked, else this server's setting (off by default)
+const modsOn = v => (v == null ? !!L.ctx().modsDefault : !!v);
+// (v30) the site's picture card for a dinosaur, its speed in this server's units
+const dinoPicture = h => { const u = L.ctx().units; return L.picture('/dinosaurs/' + h + (u === 'kmh' || u === 'mph' ? '?u=' + u : '')); };
+// random picks: the official dinosaurs, plus this server's own mods (or every mod, when the server switched mods on)
+function randomPool() {
+  const off = (L.mem.index || []).filter(c => !c.mod), s = serverMods();
+  return off.concat(s && s.length ? s : L.ctx().modsDefault ? modPool() : []);
 }
 const opt = (data, name) => { const o = ((data && data.options) || []).find(x => x.name === name); return o ? o.value : undefined; };
 // ability names, from the same list the site's search uses (official dinosaurs' names first)
@@ -179,9 +254,10 @@ const shown = s => {
   const t = String(s == null ? '' : s).replace(/[`\\]/g, '').replace(/\s+/g, ' ').trim();
   return t ? '`' + (t.length > 40 ? t.slice(0, 40) + '…' : t) + '`' : 'that';
 };
-const notFound = q => ({ private: `I couldn't find ${shown(q)}. Start typing a dinosaur's name and pick one from the list.` });
+const notFound = q => (String(q || '').trim().toLowerCase() === MAIN ? { private: "You haven't saved a main dinosaur yet. Save one with /main set, or pick a dinosaur from the list." }
+  : { private: `I couldn't find ${shown(q)}. Start typing a dinosaur's name and pick one from the list.` });
 const link = (text, path) => `[${plain(String(text).replace(/[[\]]/g, ''))}](${ORIGIN}${path})`;
-const cms = kmh => `${fmtNum(L.gameSpeed(kmh))} cm/s`;
+const cms = kmh => L.speedTxt(kmh);   // (v30) in this server's speed units (cm/s unless /settings says otherwise)
 // the site's numbers for an ability: "Cooldown 8s", "Damage 90", "Can Bone Break Yes"
 function metricTxt(m) {
   const [name, val, unit] = m;
@@ -202,7 +278,7 @@ async function dinoEmbed(base, e) {
   const st = c.st || {}, sp = L.topSpeed(c), icon = (await L.icons(1200))[c.id];
   const f = (name, v, inline = true) => ({ name, value: String(v), inline });
   const fields = [f('Health', fmtNum(st.health)), f('Combat weight', fmtNum(st.combat_weight)), f('Armor', fmtNum(st.armor || 1)),
-    f(sp.label[0].toUpperCase() + sp.label.slice(1) + ' (cm/s)', sp.v != null ? fmtNum(L.gameSpeed(sp.v)) : '–'),
+    f(sp.label[0].toUpperCase() + sp.label.slice(1) + ` (${L.speedUnit()})`, sp.v != null ? fmtNum(L.speedVal(sp.v)) : '–'),
     f('Stamina', `${fmtNum(st.stamina)} (+${fmtNum(st.stamina_recovery)}/s)`), f('Group slots', c.gs)];
   const atk = Fight.loadout(c, 'all').slice(0, 4).map(a => `${a.name} ${fmtNum(Fight.perHit(a))}`);
   if (atk.length) fields.push(f('Attacks', atk.join(' · '), false));
@@ -210,38 +286,82 @@ async function dinoEmbed(base, e) {
     title: c.n, url: `${ORIGIN}/dinosaurs/${c.h}`, color: tone(c),
     description: `${L.dietName(c.d)} · ${L.dietName(L.HAB[c.hab] || c.hab)} · ${c.mod ? `${plain(c.mod.pack || c.mod.name)} mod (v${c.mod.v})` : 'Official'} · ${L.abilityCount(c)} abilities`,
     fields, thumbnail: icon ? { url: icon } : undefined, footer: FOOT,
+    image: { url: dinoPicture(c.h) },   // (v30) the site's card for this dinosaur
   };
 }
 const dinoAnswer = async (base, e) => ({ data: { embeds: [await dinoEmbed(base, e)], components: dinoButtons(e.h) } });
 
 // ---------- /fight, /random, the Swap sides button and the Rematch menu ----------
-async function fightAnswer(base, ea, eb, o) {
+// o: ga, gb = growth stages, na, nb = how many, aa, ab = only this attack (an id from Fight.attacksOf, as in the
+// matchup page's Attacks menu; otherwise all attacks). more: (v30) up to two more dinosaurs to fight, each one on one
+// like the site's matchup page with 3 or 4 dinosaurs (their stage, count and attacks follow "them").
+const attackLabel = o => `${o.name} · ${fmtNum(o.dmg)}${o.pierce ? (o.dmg ? ` + ${fmtNum(o.pierce)} armor-piercing` : ' armor-piercing') : ''}${o.cd ? ` / ${fmtNum(o.cd)} s` : ''}`;
+// an attack picked from the list (its id) or typed (its name), or null for all attacks
+function attackOf(c, q) {
+  const s = String(q == null ? '' : q).trim();
+  if (!s) return null;
+  const all = Fight.attacksOf(c), t = s.toLowerCase();
+  return all.find(x => x.id === s) || all.find(x => x.name.toLowerCase() === t) || all.find(x => x.name.toLowerCase().startsWith(t)) || all.find(x => x.name.toLowerCase().includes(t)) || null;
+}
+const atkKey = id => encodeURIComponent(id || '');
+const atkUnkey = k => { try { return decodeURIComponent(k || ''); } catch (e) { return ''; } };
+async function fightAnswer(base, ea, eb, o, more) {
   o = o || {};
-  const [A, B] = await Promise.all([L.full(base, ea.h), L.full(base, eb.h)]);
-  const [uA, uB] = await Promise.all([L.fighter(A, { stage: o.ga, count: o.na }), L.fighter(B, { stage: o.gb, count: o.nb })]);
-  const R = Fight.sim(uA, uA.count, uB, uB.count);
-  const uses = (U, u) => U.atk.filter(a => u[a.id]).sort((p, q) => u[q.id] - u[p.id]).map(a => `${a.name} ×${u[a.id]}`).join(', ') || 'none';
-  const lines = [`**${plain(L.verdict(R, uA, uB))}.**`, `Your attacks: ${uses(uA, R.a.uses)}`, `Their attacks: ${uses(uB, R.b.uses)}`];
-  const M = Fight.meet(A, B);
-  if (!M.ok) lines.push("These two can't normally meet (one lives only in the water); this assumes a fight at the water's edge.");
-  else {
-    const run = Fight.chase(uA, uB, 25, M.where);
-    if (run) lines.push(`If you run (25 m head start): ${run.caught ? `they catch you in ${L.secs(run.t)}` : 'you get away'}.`);
-  }
-  const g = [uA.want, uB.want], n = [uA.count, uB.count], q = [];
+  more = (more || []).filter((e, i, a) => e && e !== ea && e !== eb && a.indexOf(e) === i).slice(0, 2);
+  const F = await Promise.all([ea, eb, ...more].map(e => L.full(base, e.h)));
+  const A = F[0], B = F[1];
+  const xa = attackOf(A, o.aa), xb = attackOf(B, o.ab);
+  const missed = [o.aa && !xa ? A.n : '', o.ab && !xb ? B.n : ''].filter(Boolean);
+  const U = await Promise.all(F.map((c, i) => i === 0 ? L.fighter(c, { stage: o.ga, count: o.na, mode: xa ? xa.id : 'all' })
+    : L.fighter(c, { stage: o.gb, count: o.nb, mode: i === 1 && xb ? xb.id : 'all' })));
+  const uA = U[0];
+  const uses = (Uu, u) => Uu.atk.filter(a => u[a.id]).sort((p, q) => u[q.id] - u[p.id]).map(a => `${a.name} ×${u[a.id]}`).join(', ') || 'none';
+  const fights = U.slice(1).map((uB, i) => {
+    const R = Fight.sim(uA, uA.count, uB, uB.count);
+    const lines = [`**${plain(L.verdict(R, uA, uB))}.**`, `Your attacks: ${uses(uA, R.a.uses)}`, `Their attacks: ${uses(uB, R.b.uses)}`];
+    const M = Fight.meet(A, F[i + 1]);
+    if (!M.ok) lines.push("These two can't normally meet (one lives only in the water); this assumes a fight at the water's edge.");
+    else {
+      const run = Fight.chase(uA, uB, 25, M.where);
+      if (run) lines.push(`If you run (25 m head start): ${run.caught ? `they catch you in ${L.secs(run.t)}` : 'you get away'}.`);
+    }
+    return { R, uB, lines };
+  });
+  const g = U.map(u => u.want), n = U.map(u => u.count), q = [];
   if (g.some(x => x !== 5)) q.push('g=' + g.join(','));
   if (n.some(x => x !== 1)) q.push('n=' + n.join(','));
-  const url = `${ORIGIN}/matchup/${A.h}/${B.h}${q.length ? '?' + q.join('&') : ''}`;
-  const components = [
-    { type: 1, components: [{ type: 2, style: 2, label: 'Swap sides', custom_id: `dx:sw:${A.h}:${B.h}:${g[0]}:${g[1]}:${n[0]}:${n[1]}` }] },
-    { type: 1, components: [{ type: 3, custom_id: `dx:st:${A.h}:${B.h}:${n[0]}:${n[1]}`, placeholder: 'Rematch at another growth stage',
-      options: L.STAGES.map((s, i) => ({ label: `Both ${s}`, value: String(i + 1) })) }] },
-  ];
-  return { data: { embeds: [{ title: `${L.who(uA)} vs ${L.who(uB)}`, url, color: R.winner === 'a' ? COLORS.herbivore : R.winner === 'b' ? COLORS.carnivore : COLORS.amber,
-    description: lines.join('\n') + `\n\n[Full breakdown, growth stages and fight log](${url})`, footer: FIGHT_FOOT }], components } };
+  const path = `/matchup/${F.map(c => c.h).join('/')}${q.length ? '?' + q.join('&') : ''}`;
+  const url = ORIGIN + path;
+  const notes = [];
+  if (xa) notes.push(`You use only ${plain(attackLabel(xa))}.`);
+  if (xb) notes.push(`${plain(B.n)} uses only ${plain(attackLabel(xb))}.`);
+  if (missed.length) notes.push(`That attack isn't in ${plain(L.and(missed))}'s kit, so all attacks are used.`);
+  const ak = (xa || xb) ? `:${atkKey(xa && xa.id)}:${atkKey(xb && xb.id)}` : '';
+  const components = [];
+  const fit = id => id.length <= 100;
+  if (F.length === 2) {
+    const sw = `dx:sw:${A.h}:${B.h}:${g[0]}:${g[1]}:${n[0]}:${n[1]}${(xa || xb) ? `:${atkKey(xa && xa.id)}:${atkKey(xb && xb.id)}` : ''}`;
+    if (fit(sw)) components.push({ type: 1, components: [{ type: 2, style: 2, label: 'Swap sides', custom_id: sw }] });
+    const st = `dx:st:${A.h}:${B.h}:${n[0]}:${n[1]}${ak}`;
+    if (fit(st)) components.push({ type: 1, components: [{ type: 3, custom_id: st, placeholder: 'Rematch at another growth stage', options: L.STAGES.map((s, i) => ({ label: `Both ${s}`, value: String(i + 1) })) }] });
+  } else {
+    const sm = `dx:sm:${F.map(c => c.h).join(',')}:${n[0]}:${n[1]}${xa ? ':' + atkKey(xa.id) : ''}`;
+    if (fit(sm)) components.push({ type: 1, components: [{ type: 3, custom_id: sm, placeholder: 'Rematch at another growth stage', options: L.STAGES.map((s, i) => ({ label: `Everyone ${s}`, value: String(i + 1) })) }] });
+  }
+  // (v30) the site's own picture of this matchup; not when one attack is picked, which the picture can't show
+  const image = !xa && !xb ? { url: L.picture(path) } : undefined;
+  if (F.length === 2) {
+    const R = fights[0].R;
+    return { data: { embeds: [{ title: `${L.who(uA)} vs ${L.who(fights[0].uB)}`, url, color: R.winner === 'a' ? COLORS.herbivore : R.winner === 'b' ? COLORS.carnivore : COLORS.amber,
+      description: fights[0].lines.join('\n') + (notes.length ? '\n' + notes.join(' ') : '') + `\n\n[Full breakdown, growth stages and fight log](${url})`, footer: FIGHT_FOOT, image }], components } };
+  }
+  const wins = fights.filter(f => f.R.winner === 'a').length;
+  return { data: { embeds: [{ title: clip(`${L.who(uA)} vs ${L.and(fights.map(f => L.who(f.uB)))}`, 250), url, color: wins === fights.length ? COLORS.herbivore : wins === 0 ? COLORS.carnivore : COLORS.amber,
+    description: `One on one against each of them, like the site's fight matchup.${notes.length ? ' ' + notes.join(' ') : ''}\n\n[Full breakdown, growth stages and fight logs](${url})`,
+    fields: fights.map(f => ({ name: clip(`vs ${plain(L.who(f.uB))}`, 250), value: clip(f.lines.join('\n'), 1000) })), footer: FIGHT_FOOT, image }], components } };
 }
 function randomPair() {
-  const pool = (L.mem.index || []).filter(c => !c.mod);
+  const pool = randomPool();
   for (let k = 0; k < 50; k++) {
     const a = pool[Math.floor(Math.random() * pool.length)], b = pool[Math.floor(Math.random() * pool.length)];
     if (a && b && a !== b && Fight.meet(a, b).ok) return [a, b];
@@ -301,9 +421,9 @@ async function compareTwo(base, ea, eb) {
   row('Armor', a.armor || 1, b.armor || 1, 1);
   row('Heal rate', a.heal_rate, b.heal_rate, 1);
   const sa = L.topSpeed(A), sb = L.topSpeed(B);
-  const ga = sa.v != null ? L.gameSpeed(sa.v) : null, gb = sb.v != null ? L.gameSpeed(sb.v) : null;
-  if (sa.k === sb.k) row(`Top speed, ${sa.label} (cm/s)`, ga, gb, 1);
-  else lines.push(`Top speed (cm/s): ${sa.label} ${fmtNum(ga)} vs ${sb.label} ${fmtNum(gb)}`);
+  const ga = sa.v != null ? L.speedVal(sa.v) : null, gb = sb.v != null ? L.speedVal(sb.v) : null;
+  if (sa.k === sb.k) row(`Top speed, ${sa.label} (${L.speedUnit()})`, ga, gb, 1);
+  else lines.push(`Top speed (${L.speedUnit()}): ${sa.label} ${fmtNum(ga)} vs ${sb.label} ${fmtNum(gb)}`);
   row('Stamina', a.stamina, b.stamina, 1);
   row('Stamina recovery', a.stamina_recovery, b.stamina_recovery, 1);
   row('Group slots', A.gs, B.gs, 0);
@@ -322,7 +442,7 @@ async function compareMany(base, list) {
   const rows = [
     ['Health', c => (c.st || {}).health, 1], ['Combat weight', c => (c.st || {}).combat_weight, 1], ['Armor', c => (c.st || {}).armor || 1, 1],
     ['Heal rate', c => (c.st || {}).heal_rate, 1],
-    ['Top speed', (c, i) => sp[i].v != null ? L.gameSpeed(sp[i].v) : null, sameSpeed ? 1 : 0, (c, i) => ` cm/s${sameSpeed ? '' : ` (${sp[i].label})`}`],
+    ['Top speed', (c, i) => sp[i].v != null ? L.speedVal(sp[i].v) : null, sameSpeed ? 1 : 0, (c, i) => ` ${L.speedUnit()}${sameSpeed ? '' : ` (${sp[i].label})`}`],
     ['Stamina', c => (c.st || {}).stamina, 1], ['Stamina recovery', c => (c.st || {}).stamina_recovery, 1],
     ['Group slots', c => c.gs, 0], ['Abilities', c => L.abilityCount(c), 0],
   ];
@@ -383,14 +503,101 @@ async function abilityEmbed(base, q) {
   };
 }
 
-// ---------- /update and /changes: the Patch history page ----------
+// ---------- (v30) the site's own words: [[Name]] links, sources, guide sections ----------
+function nameLink(n) {
+  const idx = L.mem.index || [], t = String(n).toLowerCase();
+  const e = idx.find(x => !x.mod && x.n.toLowerCase() === t) || idx.find(x => x.n.toLowerCase() === t);
+  return e ? link(n, '/dinosaurs/' + e.h) : plain(n);
+}
+// text written for the site's Game updates and What's coming pages: plain words, [[Name]] a link to that dinosaur
+const updText = t => String(t || '').split(/(\[\[[^\]]+\]\])/).map(x => (/^\[\[.+\]\]$/.test(x) ? nameLink(x.slice(2, -2)) : plain(x))).join('');
+// guide text, already markdown (build.py made it from the guide's HTML): only the [[Name]] links are left to make
+const guideText = t => String(t || '').replace(/\[\[([^\]]+)\]\]/g, (m, n) => nameLink(n));
+const noLinks = t => String(t || '').replace(/\[\[([^\]]+)\]\]/g, '$1');
+const srcText = src => (src || []).map(([l, u]) => (u ? `[${plain(l).replace(/[[\]]/g, '')}](${u})` : plain(l))).join(' · ');
+const SECTIONS = SITE.sections || [];
+const sectionOf = (g, h) => SECTIONS.find(x => x.g === g && x.h === h) || null;
+// markdown cut at a paragraph (or a line) before max characters, so no link or list item is cut in half
+function cutText(t, max) {
+  t = String(t || '');
+  if (t.length <= max) return t;
+  let cut = t.lastIndexOf('\n\n', max);
+  if (cut < max * 0.5) cut = t.lastIndexOf('\n', max);
+  if (cut < max * 0.5) cut = t.lastIndexOf(' ', max);
+  return t.slice(0, cut > 0 ? cut : max).trimEnd() + '\n…';
+}
+
+// ---------- /update (v30: with the news from the Game updates page) and /changes: the Patch history page ----------
 function updateAnswer() {
   const v = L.mem.version || {};
   const hot = v.hotfix && (!v.patch_date || (v.hotfix_date || '') >= v.patch_date);
   const title = hot ? v.hotfix : v.patch, date = hot ? v.hotfix_date : v.patch_date, url = hot ? v.hotfix_url : v.patch_url;
+  const when = u => (u.day ? fmtDate(u.day) : u.when || '');
+  const fields = (SITE.updates || []).slice(0, 3).map(u => {
+    const lines = [[when(u), u.plat].filter(Boolean).map(plain).join(' · ')].filter(Boolean).concat(u.pts.map(x => '- ' + updText(x)));
+    if (u.note) lines.push(`*${plain(u.note)}*`);
+    return { name: clip(`${u.t}${u.sub ? ` · ${u.sub}` : ''}`, 250), value: fitList(lines, 1000, '\n') };
+  });
   return { data: { embeds: [{ title: `Latest update: ${title || 'unknown'}`, url: url || ORIGIN, color: COLORS.amber,
-    description: `${date ? `Released ${fmtDate(date)}. ` : ''}Every changed number is on [potdinos.com/patch-history](${ORIGIN}/patch-history), or ask /changes.`, footer: { text: NAME } }] } };
+    description: `${date ? `Released ${fmtDate(date)}. ` : ''}Every changed number is on [potdinos.com/patch-history](${ORIGIN}/patch-history), or ask /changes. The latest from the site's Game updates page:`
+      + `\n\n[Every update](${ORIGIN}/updates) · [What's coming](${ORIGIN}/upcoming)`,
+    fields, footer: { text: NAME } }] } };
 }
+
+// ---------- (v30) /upcoming: the What's coming page ----------
+function upcomingItems() {
+  const out = [];
+  for (const g of SITE.upcoming || []) for (const x of g.items || []) out.push(Object.assign({ g: g.g }, x));
+  return out;
+}
+function suggestUpcoming(q) {
+  const s = String(q || '').trim().toLowerCase();
+  const all = upcomingItems();
+  const hit = s ? all.filter(x => x.t.toLowerCase().includes(s) || x.d.toLowerCase().includes(s)).sort((a, b) => b.t.toLowerCase().includes(s) - a.t.toLowerCase().includes(s)) : all;
+  return hit.slice(0, 25).map(x => ({ name: `${x.t} (${x.st})`.slice(0, 100), value: x.t.slice(0, 100) }));
+}
+function upcomingAnswer(q) {
+  const s = String(q || '').trim().toLowerCase();
+  const tail = `[What's coming](${ORIGIN}/upcoming) · [Game updates](${ORIGIN}/updates)`;
+  if (s) {
+    const all = upcomingItems();
+    const x = all.find(i => i.t.toLowerCase() === s) || all.find(i => i.t.toLowerCase().startsWith(s)) || all.find(i => i.t.toLowerCase().includes(s));
+    if (!x) return { private: `I couldn't find ${shown(q)} in What's coming. Start typing and pick one from the list.` };
+    return { data: { embeds: [{ title: x.t, url: `${ORIGIN}/upcoming`, color: COLORS.amber,
+      description: `**${plain(x.st)}** · ${plain(x.g)}\n\n${updText(x.d)}\n\nSource: ${srcText(x.src)}${x.more ? `\n${link(x.more[1], x.more[0])}` : ''}\n\n${tail}`,
+      footer: { text: `${NAME} · plans change: these are Alderon's intentions, not promises` } }] } };
+  }
+  return { data: { embeds: [{ title: "What's coming", url: `${ORIGIN}/upcoming`, color: COLORS.amber,
+    description: `What Alderon Games has announced for Path of Titans and not released yet, with what it last said about each and when. Plans change, so treat these as Alderon's intentions, not promises. Ask /upcoming with an item for the details.\n\n${tail}`,
+    fields: (SITE.upcoming || []).map(g => ({ name: clip(g.g, 250), value: fitList(g.items.map(x => `**${plain(x.t)}** · ${plain(x.st)}`), 1000, '\n') })),
+    footer: { text: NAME } }] } };
+}
+
+// ---------- (v30) /ai and /fish: the AI wildlife & fish guide ----------
+function aiAnswer() {
+  const s = sectionOf('wildlife', 'AI dinosaurs');
+  if (!s) return { private: 'The AI dinosaurs part of the guide is missing right now. See potdinos.com/guides/wildlife.' };
+  return { data: { embeds: [{ title: 'AI dinosaurs on the official servers', url: `${ORIGIN}/guides/wildlife`, color: COLORS.amber,
+    description: cutText(guideText(s.md), 3200) + `\n\n${link('AI wildlife & fish guide', '/guides/wildlife')} · ${link('Game updates', '/updates')}`,
+    footer: { text: NAME } }] } };
+}
+function fishAnswer(which) {
+  const rows = SITE.fish || [], sec = sectionOf('wildlife', 'Fish');
+  const s = String(which || '').trim().toLowerCase();
+  const general = sec ? sec.md.split('\n').filter(l => /^- /.test(l) && !/^- \*\*/.test(l)) : [];
+  if (s) {
+    const r = rows.find(x => x[0].toLowerCase() === s) || rows.find(x => x[0].toLowerCase().startsWith(s));
+    if (!r) return { private: `I couldn't find a fish called ${shown(which)}. Pick one from the list.` };
+    const same = rows.filter(x => x !== r && x[1] === r[1]).map(x => plain(x[0]));
+    return { data: { embeds: [{ title: r[0], url: `${ORIGIN}/guides/wildlife`, color: COLORS.amber,
+      description: `**${plain(r[0])}** when eaten: ${plain(r[1])}.${same.length ? ` ${L.and(same)} give${same.length === 1 ? 's' : ''} the same buff.` : ''}${general.length ? '\n\n' + general.map(guideText).join('\n') : ''}\n\n${link('Every fish', '/guides/wildlife')}`,
+      footer: { text: NAME } }] } };
+  }
+  return { data: { embeds: [{ title: 'Fish, and what eating them does', url: `${ORIGIN}/guides/wildlife`, color: COLORS.amber,
+    description: cutText(sec ? guideText(sec.md) : rows.map(r => `- **${plain(r[0])}**: ${plain(r[1])}`).join('\n'), 3400) + `\n\n${link('AI wildlife & fish guide', '/guides/wildlife')}`,
+    footer: { text: NAME } }] } };
+}
+
 const DEF = Object.fromEntries((SITE.stats || []).map(d => [d[0], d]));
 const statLabel = k => (DEF[k] ? DEF[k][1] : k.replace(/_/g, ' ').replace(/^./, x => x.toUpperCase()));
 function statShow(k, v) {
@@ -459,7 +666,7 @@ async function changesAnswer(base, e) {
 // ---------- /records: the Records page, top 10 in a category ----------
 async function recordsAnswer(base, key, mods) {
   const cat = REC_CATS.find(r => r[0] === key) || REC_CATS[0];
-  const pool = (L.mem.index || []).filter(c => mods || !c.mod);
+  const pool = (L.mem.index || []).filter(c => !c.mod).concat(mods ? modPool() : []);
   let get = cat[2];
   if (!get) {
     const rows = (await L.abilities(base, false)).concat(mods ? await L.abilities(base, true) : []);
@@ -483,7 +690,7 @@ async function recordsAnswer(base, key, mods) {
   const fmt = v => cat[3] === 'spd' ? cms(v) : cat[3] === 's' ? L.secs(v) : fmtNum(Math.round(v * 1000) / 1000) + (cat[3] === '/s' ? '/s' : '');
   const lines = top.map((x, i) => `${i + 1}. ${link(x.c.n, '/dinosaurs/' + x.c.h)} · ${fmt(x.v)}`);
   return { data: { embeds: [{ title: `Records: ${cat[1]}`, url: `${ORIGIN}/records`, color: COLORS.amber,
-    description: `${cat[5] ? cat[5] + '\n\n' : ''}${lines.join('\n') || 'No dinosaur has this number.'}\n\nAdult stats from the current game data, ${mods ? 'official and modded dinosaurs' : 'official dinosaurs only'}.`,
+    description: `${cat[5] ? cat[5] + '\n\n' : ''}${lines.join('\n') || 'No dinosaur has this number.'}\n\nAdult stats from the current game data, ${mods ? modsWord() : 'official dinosaurs only'}.`,
     footer: FOOT }] } };
 }
 
@@ -509,7 +716,7 @@ async function buildAnswer(base, e) {
   const dummy = { h: 'dummy', hp: 1e12, cw: u.cw, armor: 1, stam: 0, rec: 0, atk: [], zones: ['ground'] };
   const dps = u.atk.length ? (1e12 - Fight.sim(u, 1, dummy, 1, { limit: 60 }).b.left) / 60 : 0;
   const icon = (await L.icons(800))[c.id];
-  return { data: { embeds: [{ title: `${c.n} build`, url: `${ORIGIN}/build/${c.h}`, color: tone(c),
+  return { data: { embeds: [{ title: `${c.n} build`, url: `${ORIGIN}/build/${c.h}`, color: tone(c), image: { url: L.picture('/build/' + c.h) },
     description: `One ability per slot and a subspecies. Starter abilities are free; the rest cost Marks once. Unlocking every ability costs **${all.toLocaleString('en-US')} Marks**.${u.atk.length ? ` With only its starter abilities, ${plain(c.n)} does ${fmtNum(Math.round(dps * 10) / 10)} damage per second (base damage against an equal-weight target with no armor).` : ''}\n\n[Plan a build and share it](${ORIGIN}/build/${c.h})`,
     fields, thumbnail: icon ? { url: icon } : undefined, footer: FOOT }] } };
 }
@@ -562,7 +769,7 @@ async function tournamentAnswer(base, data) {
   const size = [4, 8, 16].includes(opt(data, 'size')) ? opt(data, 'size') : 0;
   let target = size || (found.length >= 4 ? found.length : found.length ? 4 : 8);
   target = Math.min(16, Math.max(target, found.length));
-  const fill = L.randomField(target - found.length, found.map(e => e.h));
+  const fill = L.randomField(target - found.length, found.map(e => e.h), randomPool());
   const F = await Promise.all(found.concat(fill).map(e => L.full(base, e.h)));
   if (F.length < 4) return { private: 'A tournament needs at least 4 dinosaurs.' };
   const B = L.playBracket(F);
@@ -573,7 +780,7 @@ async function tournamentAnswer(base, data) {
     return `**${plain(m.w.n)}** beat ${plain(lost.n)} · ${L.pct(m.left)} left, ${L.secs(m.r.end)}${m.tie ? ' · a draw, decided on health left' : ''}${!m.meet ? ' · shoreline fight' : ''}`;
   }).concat(R.byes && R.byes.length ? [`Byes into the next round: ${R.byes.map(c => plain(c.n)).join(', ')}`] : []), 1000, '\n') }));
   const icon = (await L.icons(800))[B.champ.id];
-  return { data: { embeds: [{ title: `${B.champ.n} wins the tournament`, url, color: tone(B.champ),
+  return { data: { embeds: [{ title: `${B.champ.n} wins the tournament`, url, color: tone(B.champ), image: { url: L.picture(url.slice(ORIGIN.length)) },
     description: [`${F.length}-dinosaur tournament: adult against adult, one on one, all attacks.${fill.length ? ` Picked at random: ${L.and(fill.map(c => plain(c.n)))}.` : ''}`,
       `**Champion: ${plain(B.champ.n)}**, with ${B.wins} win${B.wins === 1 ? '' : 's'}. Final: beat ${plain(ru.n)} with ${L.pct(fin.left)} health left in ${L.secs(fin.r.end)}${fin.tie ? ' (a draw, decided on health left)' : ''}.`,
       `[See the bracket and every fight](${url})`].join('\n\n'),
@@ -581,8 +788,8 @@ async function tournamentAnswer(base, data) {
 }
 
 // ---------- /whichdino: "Which dinosaur should I play?" ----------
-function quizPick(A, mods) {
-  const pool = (L.mem.index || []).filter(c => mods || !c.mod);
+function quizPick(A, mods, from) {
+  const pool = from || (L.mem.index || []).filter(c => mods || !c.mod);
   const rank = f => { const vals = pool.map(f).filter(v => v != null).sort((a, b) => a - b); return v => v == null || !vals.length ? 0.5 : vals.filter(x => x < v).length / Math.max(1, vals.length - 1); };
   const top = c => c.st[L.topSpeed(c).k];
   const sprintT = c => c.st.stamina && c.st.sprint_stamina_cost ? c.st.stamina / c.st.sprint_stamina_cost : null;
@@ -618,13 +825,13 @@ function whichdinoAnswer(data) {
     if (!o) return { private: 'Pick one answer from each list.' };
     A[k] = v; said.push(o[1]);
   }
-  const mods = !!opt(data, 'mods');
-  const list = quizPick(A, mods);
+  const mods = modsOn(opt(data, 'mods'));
+  const list = quizPick(A, mods, (L.mem.index || []).filter(c => !c.mod).concat(mods ? modPool() : []));
   const RANK = ['Best match', 'Also great', 'Worth a try'];
   return { data: { embeds: [{ title: 'Which dinosaur should I play?', url: `${ORIGIN}/quiz`, color: COLORS.amber,
     description: `${said.join(' · ')}\n\n${list.length ? "Picked from your answers using each dinosaur's adult stats. Any dinosaur can be fun; these just fit how you said you like to play." : 'No dinosaur fits all of those answers. Try "Anywhere" or "I don\'t mind".'}`,
     fields: list.map((x, i) => ({ name: `${RANK[i]}: ${plain(x.c.n)}`, value: quizWhy(x, A, mods).map(t => '• ' + t).join('\n') + `\n${link('Stats and abilities', '/dinosaurs/' + x.c.h)} · ${link('Plan a build', '/build/' + x.c.h)}` })),
-    footer: { text: `${NAME} · ${mods ? 'official and modded' : 'official'} dinosaurs` } }] } };
+    footer: { text: `${NAME} · ${mods ? modsWord() : 'official dinosaurs'}` } }] } };
 }
 
 // ---------- /modpack: a pack's page on /mods ----------
@@ -642,7 +849,7 @@ async function modpackAnswer(base, p) {
   const btns = [];
   if (ids.length && ('dx:mc:' + p.s).length <= 90) btns.push({ type: 2, style: 2, label: 'Server config', custom_id: 'dx:mc:' + p.s });
   btns.push({ type: 2, style: 5, label: 'Server mod list', url: `${ORIGIN}/server-mods?add=${encodeURIComponent(p.s)}` });
-  return { data: { components: [{ type: 1, components: btns }], embeds: [{ title: `${p.n} ${p.one ? 'mod' : 'mod pack'}`, url: `${ORIGIN}/mods/${p.s}`, color: COLORS.amber,
+  return { data: { components: [{ type: 1, components: btns }], embeds: [{ title: `${p.n} ${p.one ? 'mod' : 'mod pack'}`, url: `${ORIGIN}/mods/${p.s}`, color: COLORS.amber, image: { url: L.picture('/mods/' + p.s) },
     description: `${au.length ? `By ${plain(au.join(', '))}. ` : 'Author not listed. '}${plural(p.d.length, 'dinosaur')}${diet ? `: ${diet}` : ''}. Only servers running this mod have its dinosaurs.${p.d.length >= 2 && p.d.length <= 4 ? `\n\n${link('Fight matchup', '/matchup/' + p.d.map(c => c.h).join('/'))}` : ''}`,
     fields, thumbnail: icon ? { url: icon } : undefined, footer: FOOT }] } };
 }
@@ -678,11 +885,13 @@ function guideAnswer(g) {
 function helpAnswer(appId) {
   const groups = [
     ['Dinosaurs', '/dino stats · /compare 2 to 5 side by side · /growth every stage · /build abilities and Marks · /changes what the latest update changed · /records top 10s · /ability who has it'],
-    ['Fights', '/fight who wins (stages and groups too) · /counters who it beats and loses to · /random a surprise matchup · /tournament a 4 to 16 bracket'],
-    ['Maps', '/where a region, landmark or resource · /travel trip times for your dinosaur'],
-    ['More', '/whichdino the "Which dinosaur should I play?" quiz · /modpack Mod IDs and server config · /guide any guide · /update the latest patch'],
+    ['Fights', '/fight who wins (stages, groups, one attack, up to 3 opponents) · /hit damage per hit and hits to kill · /counters who it beats and loses to · /random a surprise matchup · /tournament a 4 to 16 bracket · /vote a poll with the verdict hidden'],
+    ['Maps and the world', '/where a region, landmark or resource · /travel trip times · /nest where your nest materials are · /ai the AI dinosaurs · /fish what eating each fish does'],
+    ['News and guides', '/update the latest patch and news · /upcoming what Alderon has announced · /howto ask a question, get the guide part that answers it · /guide any guide · /search anything on the site'],
+    ['More', '/whichdino the "Which dinosaur should I play?" quiz · /guess guess the dinosaur · /modpack Mod IDs and server config'],
+    ['Saved choices', '/main your main dinosaur, first in the lists · /settings this server\'s speed units and modded dinosaurs · /servermods this server\'s own mods'],
     ['Right-click a message', `Apps → ${LOOKUP}: finds the dinosaurs named in it and answers with stats, the fight or a comparison.`],
-    ['Tips', 'Start typing a name and pick it from the list; nicknames like rex, titan, ano and dasp work. Buttons under answers show the result just to you, with a Post in channel button to share it. Nothing the bot says ever pings anyone.'],
+    ['Tips', 'Start typing a name and pick it from the list; nicknames like rex, titan, ano and dasp work. Buttons under answers show the result just to you, with a Post in channel button to share it; a /guess game\'s buttons are for everyone. Nothing the bot says ever pings anyone.'],
   ];
   const add = appId ? `[Add to a server](${ADD_SERVER(appId)}) · [Add to my account](${ADD_ACCOUNT(appId)}) · ` : '';
   return { data: { embeds: [{ title: 'Dinodex: Path of Titans in Discord', url: `${ORIGIN}/discord`, color: COLORS.amber,
@@ -802,6 +1011,449 @@ async function travelAnswer(data) {
     footer: { text: `${NAME} · map data via Potservers` } }] } };
 }
 
+// ---------- (v30) /nest: a dinosaur's nest materials and where the most of each are ----------
+async function nestAnswer(base, e, mapId) {
+  if (!L.MAP_IDS.includes(mapId)) return { private: 'Pick a map: Gondwa, Panjura or Riparia.' };
+  const c = await L.full(base, e.h);
+  const mats = (c.nest || []).filter(Boolean);
+  const icon = (await L.icons(800))[c.id];
+  if (!mats.length) return { data: { embeds: [{ title: `${c.n}: nest`, url: `${ORIGIN}/dinosaurs/${c.h}`, color: tone(c), description: `No nest materials are listed for ${plain(c.n)}.`, thumbnail: icon ? { url: icon } : undefined, footer: FOOT }] } };
+  const maps = await loadedMaps([mapId], 8000);
+  if (!maps.length) return { private: "Potservers' map data isn't answering right now. Try again in a minute." };
+  const d = maps[0];
+  const marker = id => d.markers.find(x => x.id === id);
+  const nameOf = id => { const m = marker(id); return m ? m.name : id.charAt(0).toUpperCase() + id.slice(1); };
+  const fields = mats.map(id => {
+    const m = marker(id);
+    if (!m || !m.pts.length) return { name: plain(nameOf(id)), value: `None on ${d.name}.` };
+    const cnt = new Map();
+    for (const pt of m.pts) { const r = L.regionAt(d, pt); if (r) cnt.set(r, (cnt.get(r) || 0) + 1); }
+    const top = [...cnt.entries()].sort((a, b) => b[1] - a[1] || a[0].name.localeCompare(b[0].name)).slice(0, 3);
+    const lines = [top.length ? `Most in ${top.map(([r, k]) => `${plain(r.name)} (${k})`).join(', ')}` : 'Spread across the map'];
+    if (top[0] && top[0][0].w) lines.push(`${plain(top[0][0].name)}: \`${L.teleportText(top[0][0].w)}\``);
+    return { name: clip(`${plain(m.name)}: ${m.pts.length} spot${m.pts.length === 1 ? '' : 's'}`, 250), value: lines.join('\n') };
+  });
+  const kinds = `/maps/${d.id}/kinds/${mats.map(encodeURIComponent).join(',')}`;
+  return { data: { embeds: [{ title: `${c.n}'s nest on ${d.name}`, url: ORIGIN + kinds, color: tone(c),
+    description: `${plain(c.n)}'s nest needs ${L.and(mats.map(id => plain(nameOf(id).toLowerCase())))}. The regions with the most of each on ${d.name}, and the center of the best one for /teleport on servers that allow it.\n\n[Show them all on the ${d.name} map](${ORIGIN}${kinds})`,
+    fields, thumbnail: icon ? { url: icon } : undefined, footer: { text: `${NAME} · map data via Potservers` } }] } };
+}
+
+// ---------- (v30) /search: one box for everything, like the site's search ----------
+const PAGES = [['Records', '/records', 'records'], ['Ability finder', '/abilities', 'abilities'], ['Fight matchup', '/matchup', 'matchup'],
+  ['Tournament', '/tournament', 'tournament'], ['Build planner', '/build', 'build'], ['Patch history', '/patch-history', 'patch-history'],
+  ['Game updates', '/updates', 'updates'], ["What's coming", '/upcoming', 'upcoming'], ['Mod packs', '/mods', 'mods'],
+  ['Server mod list', '/server-mods', 'server-mods'], ['Quiz: which dinosaur should I play?', '/quiz', 'quiz'], ['Tools', '/tools', 'tools'],
+  ['Discord bot', '/discord', 'discord'], ['Guides', '/guides', 'guides'], ['Credits and legal', '/credits', 'credits'], ['Contact', '/contact', 'contact'],
+  ['Gondwa map', '/maps/gondwa', 'm:gondwa'], ['Panjura map', '/maps/panjura', 'm:panjura'], ['Riparia map', '/maps/riparia', 'm:riparia']];
+const pageDesc = k => (k.startsWith('m:') ? ((SITE.maps || {})[k.slice(2)] || {}).desc : (SITE.pages || {})[k]) || '';
+function pageAnswer(path) {
+  const p = PAGES.find(x => x[1] === path);
+  if (!p) return { private: "That page isn't on the list. Start typing and pick one." };
+  return { data: { embeds: [{ title: p[0], url: ORIGIN + p[1], color: COLORS.amber, description: `${plain(pageDesc(p[2]))}\n\n[Open it on potdinos.com](${ORIGIN}${p[1]})`, footer: { text: NAME } }] } };
+}
+// the maps already loaded on this copy of the bot (suggestions must be quick); the others start loading for next time
+function mapsAtHand() {
+  const out = [];
+  for (const id of L.MAP_IDS) { const m = L.mem.maps.get(id); if (m && m.d) out.push(m.d); else L.mapData(id).catch(() => {}); }
+  return out;
+}
+function suggestAll(q) {
+  const s = String(q || '').trim().toLowerCase();
+  const out = [];
+  const push = (name, value) => { if (out.length < 25 && !out.some(o => o.value === value)) out.push({ name: name.slice(0, 100), value: value.slice(0, 100) }); };
+  for (const c of suggest(q).slice(0, s ? 8 : 5)) push(`Dinosaur: ${c.name}`, 'd|' + c.value);
+  if (!s) { for (const p of PAGES.slice(0, 8)) push(`Page: ${p[0]}`, 't|' + p[1]); return out; }
+  for (const p of suggestPack(q).slice(0, 4)) push(`Mod pack: ${p.name}`, 'p|' + p.value);
+  for (const a of suggestAbility(q).slice(0, 4)) push(`Ability: ${a.name}`, 'a|' + a.value);
+  for (const g of suggestGuide(q).slice(0, 3)) push(`Guide: ${g.name}`, 'g|' + g.value);
+  for (const p of PAGES.filter(p => p[0].toLowerCase().includes(s)).slice(0, 3)) push(`Page: ${p[0]}`, 't|' + p[1]);
+  for (const p of suggestPlaces(mapsAtHand(), q, true)) push(`Place: ${p.name}`, 'm|' + p.value);
+  return out;
+}
+async function searchAnswer(base, q) {
+  const v = String(q || '').trim();
+  const m = /^([dapgtm])\|(.{1,98})$/.exec(v);
+  const sorry = { private: `I couldn't find ${shown(q)}. Start typing and pick something from the list.` };
+  if (m) {
+    const [, t, x] = m;
+    if (t === 'd') { const e = L.byH(x) || find(x); return e ? dinoAnswer(base, e) : notFound(x); }
+    if (t === 'a') { const emb = await abilityEmbed(base, x); return emb ? { data: { embeds: [emb] } } : sorry; }
+    if (t === 'p') { const p = findPack(x); return p ? modpackAnswer(base, p) : sorry; }
+    if (t === 'g') { const g = findGuide(x); return g ? guideAnswer(g) : sorry; }
+    if (t === 't') return pageAnswer(x);
+    return whereAnswer({ options: [{ name: 'place', value: x }] });
+  }
+  if (!v) return sorry;
+  // typed, not picked: an exact name first (dinosaur, mod pack, ability, guide, page), then the closest match
+  const s = v.toLowerCase(), idx = L.mem.index || [];
+  const nick = NICK[s.replace(/\s+/g, '')];
+  const exact = (nick && L.byH(nick)) || idx.find(e => !e.mod && e.n.toLowerCase() === s) || idx.find(e => e.n.toLowerCase() === s || e.h === s);
+  if (exact) return dinoAnswer(base, exact);
+  const pk = L.modPacks().find(p => p.n.toLowerCase() === s);
+  if (pk) return modpackAnswer(base, pk);
+  if (abilityNames().has(s)) { const emb = await abilityEmbed(base, v); if (emb) return { data: { embeds: [emb] } }; }
+  const gd = GUIDES.find(g => g.t.toLowerCase() === s);
+  if (gd) return guideAnswer(gd);
+  const pg = PAGES.find(p => p[0].toLowerCase() === s);
+  if (pg) return pageAnswer(pg[1]);
+  const e = find(v);
+  if (e) return dinoAnswer(base, e);
+  const p2 = findPack(v);
+  if (p2) return modpackAnswer(base, p2);
+  const g2 = findGuide(v);
+  if (g2) return guideAnswer(g2);
+  const emb = await abilityEmbed(base, v);
+  if (emb) return { data: { embeds: [emb] } };
+  const pl = findPlaces(await loadedMaps(L.MAP_IDS, 1500), v, true);
+  if (pl.length) return whereAnswer({ options: [{ name: 'place', value: v }] });
+  return sorry;
+}
+
+// ---------- (v30) /howto: the part of a guide that answers a question ----------
+const STOP = new Set(('a an and are as at be been by can could do does doing did for from get gets got have has how i if in into is it its me my of on or '
+  + 'should so than that the their them then there these they this to up use using want what when where which who why will with would you your').split(' '));
+const qWords = q => String(q || '').toLowerCase().replace(/[^a-z0-9\s'-]/g, ' ').split(/\s+/).map(w => w.replace(/'s$/, '').replace(/^'+|'+$/g, '')).filter(w => w.length > 1 && !STOP.has(w));
+const stemOf = w => (w.length > 4 ? w.replace(/(ing|es|s)$/, '') : w);
+// what a question word usually means in the guides' headings ("how do I get Marks" is about Earning Marks); these only
+// break ties: they add a little when a heading has them and never make a part match on their own
+const ALSO = { get: ['earn'], gets: ['earn'], got: ['earn'], farm: ['earn'], gain: ['earn'], obtain: ['earn'], make: ['earn'],
+  buy: ['spend', 'unlock'], purchase: ['spend', 'unlock'], heal: ['recover', 'rest'], recover: ['rest'] };
+function rankSections(q) {
+  const raw = String(q || '').toLowerCase().replace(/[^a-z0-9\s'-]/g, ' ').split(/\s+/);
+  const ws = qWords(q).map(stemOf);
+  const soft = [...new Set(raw.flatMap(w => ALSO[w] || []))].filter(w => !ws.includes(w));
+  if (!ws.length) return [];
+  return SECTIONS.map((x, i) => {
+    const h = x.h.toLowerCase(), gt = x.gt.toLowerCase(), t = x.md.toLowerCase();
+    let score = 0, hit = 0;
+    for (const w of ws) {
+      const n = t.split(w).length - 1;
+      if (h.includes(w)) score += 6;
+      if (gt.includes(w)) score += 3;
+      score += Math.min(n, 4);
+      if (n || h.includes(w) || gt.includes(w)) hit++;
+    }
+    if (hit) for (const w of soft) { if (h.includes(w)) score += 3; else if (gt.includes(w)) score += 1; }
+    return { x, i, hit, s: score + hit * 4 };
+  }).filter(r => r.hit > 0).sort((a, b) => b.s - a.s || a.i - b.i);
+}
+const sectionName = x => (x.h === x.gt ? x.gt : `${x.gt}: ${x.h}`);
+function suggestHowto(q) {
+  const s = String(q || '').trim();
+  const list = s ? rankSections(s).slice(0, 25) : SECTIONS.slice(0, 25).map((x, i) => ({ x, i }));
+  return list.map(r => ({ name: sectionName(r.x).slice(0, 100), value: 's|' + r.i }));
+}
+function howtoAnswer(q) {
+  const v = String(q || '').trim();
+  const m = /^s\|(\d{1,4})$/.exec(v);
+  let pick = m ? SECTIONS[+m[1]] : null, others = [];
+  if (!pick) {
+    const r = rankSections(v);
+    if (!r.length) return { private: `No guide part answers ${shown(q)}. Try other words, or start typing and pick one from the list.` };
+    pick = r[0].x; others = r.slice(1, 3).map(y => y.x);
+  }
+  return { data: { embeds: [{ title: clip(pick.h === pick.gt ? pick.gt : pick.h, 250), url: `${ORIGIN}/guides/${pick.g}`, color: COLORS.amber,
+    description: cutText(guideText(pick.md), 3300) + `\n\n${link('Read the whole guide', '/guides/' + pick.g)}${others.length ? ' · Also: ' + others.map(o => link(sectionName(o), '/guides/' + o.g)).join(' · ') : ''}`,
+    footer: { text: `From the ${pick.gt} guide on potdinos.com` } }] } };
+}
+
+// ---------- (v30) /hit: the damage calculator in the Stats guide ----------
+// its Attack menu: every damage number in the kit (sub-abilities too), labeled like the site's
+const isDamage = m => (m[3] || (m[2] == null && /damage$/i.test(String(m[0] || '')) ? 'damage' : null)) === 'damage';
+function calcAttacks(c) {
+  const out = [];
+  const walk = (list, parent, path) => {
+    for (const ab of list || []) {
+      const name = parent ? `${parent}: ${ab[1]}` : ab[1], id = (path ? path + '/' : '') + ab[0];
+      for (const m of ab[6] || []) {
+        if (!isDamage(m) || !(m[1] > 0)) continue;
+        const plainD = /^damage$/i.test(m[0]);
+        out.push({ id: `${id}|${m[0]}`, label: plainD ? name : `${name} (${m[0]})`, v: m[1], plain: plainD, ap: /pierc|peirc|\bap\b/i.test(m[0]), abName: ab[1], metric: m[0] });
+      }
+      walk(ab[7], ab[1], id);
+    }
+  };
+  walk(c && c.ab, null, '');
+  return out;
+}
+const NO_HEAD_RX = /no extra damage from head attacks/i;
+function headProof(c) {
+  let hit = null;
+  const walk = list => { for (const ab of list || []) { if (!hit && ab[4] && NO_HEAD_RX.test(ab[5] || '')) hit = ab[1]; walk(ab[7]); } };
+  walk(c && c.ab);
+  return hit;
+}
+async function hitAnswer(base, eA, eD, o) {
+  const [A, D] = await Promise.all([L.full(base, eA.h), L.full(base, eD.h)]);
+  const opts = calcAttacks(A);
+  if (!opts.length) return { private: `${plain(A.n)} has no attack with a damage number.` };
+  const q = String(o.attack == null ? '' : o.attack).trim(), ql = q.toLowerCase();
+  let a = q ? (opts.find(x => x.id === q) || opts.find(x => x.label.toLowerCase() === ql) || opts.find(x => x.label.toLowerCase().startsWith(ql)) || opts.find(x => x.label.toLowerCase().includes(ql))) : null;
+  if (q && !a) return { private: `${shown(q)} isn't one of ${plain(A.n)}'s attacks. Start typing and pick one from the list.` };
+  if (!a) a = opts[Math.max(0, opts.findIndex(x => x.plain))];
+  const sa = o.sa >= 1 && o.sa <= 5 ? o.sa : 5, sd = o.sd >= 1 && o.sd <= 5 ? o.sd : 5;
+  const [cvA, cvD] = await Promise.all([sa < 5 ? L.curves(A.id || A.h.replace(/-/g, '_')) : null, sd < 5 ? L.curves(D.id || D.h.replace(/-/g, '_')) : null]);
+  const scA = sa < 5 ? Fight.stageScaler(cvA, sa) : null, scD = sd < 5 ? Fight.stageScaler(cvD, sd) : null;
+  const notes = [];
+  if ((sa < 5 && !scA) || (sd < 5 && !scD)) notes.push("Potservers' growth numbers didn't load, so adult numbers are used.");
+  const r = (sc, ...names) => { if (!sc) return 1; const x = sc(...names); return x == null ? 1 : x; };
+  const stA = scA ? sa : 5, stD = scD ? sd : 5;
+  const dmg0 = a.v * r(scA, a.plain ? null : `${a.abName} ${a.metric}`, `${a.abName} damage`);
+  const cwA = (A.st.combat_weight || 1) * r(scA, 'Combat weight'), cwD = (D.st.combat_weight || 1) * r(scD, 'Combat weight');
+  const hp = (D.st.health || 0) * r(scD, 'Max health');
+  const armor = (D.st.armor ? D.st.armor : 1) * r(scD, 'Armor');
+  const Z = HIT_ZONES.find(z => z[0] === o.where) || HIT_ZONES[0], P = HIT_POSES.find(z => z[0] === o.pose) || HIT_POSES[0];
+  let zone = Z[2];
+  const shield = zone === 1.2 ? headProof(D) : null;
+  if (shield) { zone = 1; notes.push(`${plain(D.n)}'s ${plain(shield)} means no extra damage from head hits.`); }
+  const arm = !a.ap && armor ? armor : 1;
+  const dmg = dmg0 * (cwA / cwD) * zone * P[2] / arm;
+  const hits = dmg > 0 && hp ? Math.ceil(hp / dmg - 1e-9) : null;
+  const who = (c, st) => `${st < 5 ? L.STAGES[st - 1] : 'Adult'} ${plain(c.n)}`;
+  const formula = `${fmtNum(dmg0)} × (${fmtNum(cwA)} ÷ ${fmtNum(cwD)})${zone !== 1 ? ` × ${zone}` : ''}${P[2] !== 1 ? ` × ${P[2]}` : ''}${arm !== 1 ? ` ÷ ${fmtNum(arm)} armor` : ''} = **${fmtNum(dmg)}**`;
+  const lines = [`${who(A, stA)}'s **${plain(a.label)}** on ${/^[AEIOU]/.test(who(D, stD)) ? 'an' : 'a'} ${who(D, stD).replace(/^Adult/, 'adult').replace(/^(Hatchling|Juvenile|Adolescent|Sub-Adult)/, x => x.toLowerCase())}${Z[0] !== 'body' ? `, ${Z[0]} hit` : ''}${P[0] !== 'standing' ? `, ${P[0]}` : ''}:`,
+    `**${fmtNum(dmg)} damage per hit**${hp ? ` · ${fmtNum(dmg / hp * 100)}% of its ${fmtNum(hp)} health` : ''}${hits ? ` · **${hits.toLocaleString('en-US')} hit${hits === 1 ? '' : 's'}** to bring it down` : ''}`,
+    formula];
+  if (a.ap) lines.push("Armor-piercing: the target's armor doesn't reduce it.");
+  const g = [stA, stD];
+  const mu = `/matchup/${A.h}/${D.h}${g.some(x => x !== 5) ? '?g=' + g.join(',') : ''}`;
+  const icon = (await L.icons(800))[A.id];
+  return { data: { embeds: [{ title: clip(`${A.n}: ${a.label} on ${D.n}`, 250), url: `${ORIGIN}/guides/stats`, color: tone(A),
+    description: lines.concat(notes).join('\n') + `\n\nBase damage × your combat weight ÷ the target's, × where it lands × what the target is doing, ÷ the target's armor (the community wiki's formula). Bleed, buffs and abilities aren't counted.\n\n[Damage calculator](${ORIGIN}/guides/stats) · [Who wins a fight](${ORIGIN}${mu})`,
+    thumbnail: icon ? { url: icon } : undefined, footer: { text: `${NAME} · one hit on paper` } }] } };
+}
+function suggestCalcAttacks(c, q) {
+  const s = String(q || '').trim().toLowerCase();
+  const opts = calcAttacks(c);
+  return (s ? opts.filter(x => x.label.toLowerCase().includes(s)) : opts).slice(0, 25).map(x => ({ name: `${x.label}: ${fmtNum(x.v)}`.slice(0, 100), value: x.id.slice(0, 100) }));
+}
+function suggestFightAttacks(c, q) {
+  const s = String(q || '').trim().toLowerCase();
+  const opts = Fight.attacksOf(c);
+  return (s ? opts.filter(x => x.name.toLowerCase().includes(s)) : opts).slice(0, 25).map(x => ({ name: `Only ${attackLabel(x)}`.slice(0, 100), value: x.id.slice(0, 100) }));
+}
+
+// ---------- (v30) /vote: a Discord poll with the Dinodex verdict hidden in a spoiler ----------
+async function voteAnswer(base, ea, eb, hours) {
+  if (ea === eb) return { private: 'Pick two different dinosaurs.' };
+  const [A, B] = await Promise.all([L.full(base, ea.h), L.full(base, eb.h)]);
+  const [uA, uB] = await Promise.all([L.fighter(A, {}), L.fighter(B, {})]);
+  const R = Fight.sim(uA, 1, uB, 1);
+  const h = [1, 4, 24, 72].includes(hours) ? hours : 24;
+  return { data: {
+    content: `**Who wins: ${plain(A.n)} or ${plain(B.n)}?** Adult against adult, one on one. Vote below.\nThe Dinodex verdict is hidden here, tap to see it: ||${plain(L.verdict(R, uA, uB))}.||\nFull breakdown: <${ORIGIN}/matchup/${A.h}/${B.h}>`,
+    poll: { question: { text: clip(`Who wins: ${A.n} or ${B.n}?`, 300) }, answers: [A, B].map(c => ({ poll_media: { text: clip(c.n, 55) } })), duration: h, allow_multiselect: false, layout_type: 1 },
+  } };
+}
+
+// ---------- (v30) saved choices: /main, /settings, /servermods ----------
+const userIdOf = it => String((it && it.member && it.member.user && it.member.user.id) || (it && it.user && it.user.id) || '');
+// Manage Server or Administrator, from the permissions Discord sends with the command
+function canManage(it) {
+  try { const p = BigInt((it && it.member && it.member.permissions) || '0'); return (p & 0x20n) !== 0n || (p & 0x8n) !== 0n; } catch (e) { return false; }
+}
+const SAVE_OFF = "Saving isn't switched on for Dinodex yet, so it can't remember this.";
+const SAVE_FAIL = "Dinodex couldn't reach its database just now. Try again in a minute.";
+const subOf = data => { const o = ((data && data.options) || [])[0]; return o && o.type === 1 ? o : null; };
+async function mainAnswer(it) {
+  const sc = subOf(it.data), uid = userIdOf(it);
+  if (!sc) return { private: 'Use /main set, /main show or /main clear.' };
+  if (!STORE.on()) return { private: SAVE_OFF };
+  if (sc.name === 'show') {
+    const m = mainOf();
+    return { private: m ? `Your main dinosaur: **${plain(m.e.n)}**${m.stage < 5 ? ` (${L.STAGES[m.stage - 1]})` : ''}. Pick "Your main" at the top of the list in /fight, /hit and more; /counters with no name shows yours.` : "You haven't saved a main dinosaur. Save one with /main set." };
+  }
+  if (sc.name === 'clear') return { private: (await STORE.put('user', uid, null)) ? 'Done: your main dinosaur is forgotten.' : SAVE_FAIL };
+  const q = opt(sc, 'dino'), e = find(q);
+  if (!e) return notFound(q);
+  const stage = num(opt(sc, 'stage'), 1, 5, 5);
+  return { private: (await STORE.put('user', uid, { main: e.h, stage })) ? `Saved: your main dinosaur is **${plain(e.n)}**${stage < 5 ? ` (${L.STAGES[stage - 1]})` : ''}. It's at the top of the list as "Your main" in /fight, /hit and more, and /counters with no name shows yours.` : SAVE_FAIL };
+}
+const UNIT_NAME = { game: 'game units (cm/s), like the site', kmh: 'km/h', mph: 'mph' };
+// what the server's choices do, as randomPool, modPool and modsOn use them
+function settingsText(c) {
+  const n = Array.isArray(c.list) ? c.list.length : 0, on = !!c.mods;
+  const rand = n ? `official dinosaurs and this server's ${n} modded dinosaur${n === 1 ? '' : 's'}` : on ? 'official and modded dinosaurs' : 'official dinosaurs only';
+  return `Speeds: ${UNIT_NAME[c.units] || UNIT_NAME.game}. Modded dinosaurs in /records, /whichdino and /guess: ${on ? 'on' : 'off'} unless someone picks otherwise${n && on ? " (this server's mods)" : ''}. /random and /tournament: ${rand}. Server mods: ${n ? `${n} saved (/servermods show)` : 'none saved'}.`;
+}
+// a server's saved choices, keeping only what differs from the defaults; nothing left means nothing is kept
+function tidyGuild(o) {
+  const x = Object.assign({}, o);
+  if (!UNIT_NAME[x.units] || x.units === 'game') delete x.units;
+  if (!x.mods) delete x.mods;
+  if (!Array.isArray(x.list) || !x.list.length) delete x.list;
+  return Object.keys(x).length ? x : null;
+}
+async function settingsAnswer(it) {
+  if (!it.guild_id) return { private: 'Server settings only work in a server.' };
+  if (!STORE.on()) return { private: SAVE_OFF };
+  const data = it.data || {}, units = opt(data, 'units'), mods = opt(data, 'mods'), reset = opt(data, 'reset') === true;
+  const cur = (await STORE.get('guild', it.guild_id)) || {};
+  if (units == null && mods == null && !reset) return { private: `This server's Dinodex settings. ${settingsText(cur)}` };
+  if (!canManage(it)) return { private: 'Changing these needs the Manage Server permission.' };
+  if (reset) return { private: (await STORE.put('guild', it.guild_id, null)) ? `Done: everything saved for this server is forgotten. ${settingsText({})}` : SAVE_FAIL };
+  const next = Object.assign({}, cur);
+  if (UNIT_NAME[units]) next.units = units;
+  if (mods != null) next.mods = !!mods;
+  const keep = tidyGuild(next);
+  return { private: (await STORE.put('guild', it.guild_id, keep)) ? `Saved for this server. ${settingsText(keep || {})}` : SAVE_FAIL };
+}
+function serverModsEmbed(list) {
+  const packs = new Map();
+  for (const e of list) { const k = L.modKey(e); packs.set(k, (packs.get(k) || 0) + 1); }
+  const d = `/server-mods?d=${list.map(e => e.h).join(',')}`;
+  return { title: "This server's mods", url: d.length < 1800 ? ORIGIN + d : `${ORIGIN}/server-mods`, color: COLORS.amber,
+    description: `${list.length} modded dinosaur${list.length === 1 ? '' : 's'} from ${packs.size} mod${packs.size === 1 ? '' : 's'}: ${[...packs.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${plain(k)} (${n})`).join(', ')}. /random, /tournament, name suggestions, and /records, /whichdino and /guess with mods use these here.`,
+    fields: [{ name: 'Dinosaurs', value: fitList(list.map(e => link(e.n, '/dinosaurs/' + e.h))) }], footer: FOOT };
+}
+async function servermodsAnswer(it) {
+  const sc = subOf(it.data);
+  if (!it.guild_id) return { private: "A server's mods only work in a server." };
+  if (!STORE.on()) return { private: SAVE_OFF };
+  if (!sc || sc.name === 'show') {
+    const list = serverMods();
+    return list && list.length ? { data: { embeds: [serverModsEmbed(list)] } } : { private: "This server hasn't saved its mods. Someone with Manage Server can add them with /servermods set." };
+  }
+  if (!canManage(it)) return { private: 'Changing this needs the Manage Server permission.' };
+  if (sc.name === 'clear') {
+    const cur = Object.assign({}, (await STORE.get('guild', it.guild_id)) || {});
+    delete cur.list;
+    return { private: (await STORE.put('guild', it.guild_id, tidyGuild(cur))) ? "Done: this server's mods are forgotten. Random picks use official dinosaurs again." : SAVE_FAIL };
+  }
+  return { modal: { custom_id: 'dx:sv', title: "This server's mods", components: [{ type: 18, label: 'Server mod list link or EnabledMods lines',
+    description: 'From potdinos.com/server-mods (Copy link), or your GameUserSettings.ini mod lines',
+    component: { type: 4, custom_id: 'list', style: 2, required: true, max_length: 4000, placeholder: 'https://potdinos.com/server-mods?d=… or EnabledMods="UGC_M_…_SK"' } }] } };
+}
+// what was pasted: a potdinos.com server mod list link (d=<dinosaurs>, add=<pack>), pack pages, or the Mod IDs from
+// GameUserSettings.ini lines
+async function serverModsSave(it, base, text) {
+  if (!it.guild_id) return { private: "A server's mods only work in a server." };
+  if (!canManage(it)) return { private: 'Changing this needs the Manage Server permission.' };
+  if (!STORE.on()) return { private: SAVE_OFF };
+  const t = String(text || '').slice(0, 6000), hs = new Set();
+  for (const m of t.matchAll(/[?&]d=([a-z0-9,%-]+)/gi)) { let x = m[1]; try { x = decodeURIComponent(x); } catch (e) { /* as written */ } for (const h of x.split(',')) if (L.byH(h.trim().toLowerCase())) hs.add(h.trim().toLowerCase()); }
+  for (const m of t.matchAll(/(?:[?&]add=|\/mods\/)([a-z0-9-]+)/gi)) { const p = L.modPacks().find(x => x.s === m[1].toLowerCase()); if (p) p.d.forEach(c => hs.add(c.h)); }
+  const ids = new Set([...t.matchAll(/UGC_M_[A-Z0-9]{6,16}_SK/g)].map(m => m[0]));
+  if (ids.size) {
+    let M = null;
+    try { M = await L.mods(base); } catch (e) { return { private: 'The mod IDs could not load. Try again in a moment.' }; }
+    for (const [h, v] of Object.entries(M || {})) if (v && ids.has(v[1])) hs.add(h);
+  }
+  const list = [...hs].map(h => L.byH(h)).filter(e => e && e.mod).sort((a, b) => a.n.localeCompare(b.n)).slice(0, 300);
+  if (!list.length) return { private: "I couldn't find any modded dinosaurs in that. Paste the link from potdinos.com/server-mods (Copy link) or your EnabledMods lines." };
+  const cur = (await STORE.get('guild', it.guild_id)) || {};
+  if (!(await STORE.put('guild', it.guild_id, tidyGuild(Object.assign({}, cur, { list: list.map(e => e.h) }))))) return { private: SAVE_FAIL };
+  return { privateData: { embeds: [Object.assign(serverModsEmbed(list), { title: "Saved: this server's mods" })] } };
+}
+
+// ---------- (v30) /guess: guess the dinosaur, one hint at a time ----------
+// The answer travels in the buttons, sealed with a key made from the bot token, so it can't be read from them.
+function guessKey(nonce) {
+  const sec = process.env.DISCORD_BOT_TOKEN || 'dinodex-local';
+  return Buffer.concat([crypto.createHmac('sha256', sec).update('guess1:' + nonce).digest(), crypto.createHmac('sha256', sec).update('guess2:' + nonce).digest()]);
+}
+function seal(h, nonce) {
+  const key = guessKey(nonce), body = Buffer.from(h, 'utf8');
+  const chk = crypto.createHmac('sha256', key).update(body).digest().subarray(0, 3);
+  const msg = Buffer.concat([body, chk]);
+  if (msg.length > key.length) return null;
+  return Buffer.from(msg.map((x, i) => x ^ key[i])).toString('base64url');
+}
+function unseal(enc, nonce) {
+  try {
+    const key = guessKey(nonce), b = Buffer.from(String(enc || ''), 'base64url');
+    if (b.length < 4 || b.length > key.length) return null;
+    const msg = Buffer.from(b.map((x, i) => x ^ key[i]));
+    const body = msg.subarray(0, msg.length - 3), chk = msg.subarray(msg.length - 3);
+    const want = crypto.createHmac('sha256', key).update(body).digest().subarray(0, 3);
+    return crypto.timingSafeEqual(chk, want) ? body.toString('utf8') : null;
+  } catch (e) { return null; }
+}
+const baseName = n => String(n || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+const HAB_PHRASE = { land: 'lives on land', semi: 'lives on land and in the water', aquatic: 'lives in the water', flyer: 'flies' };
+// a game's hints, in order; the ability hint is picked from the game's code, so every player sees the same one
+function guessHints(e, nonce) {
+  const st = e.st || {}, sp = L.topSpeed(e);
+  const parts = baseName(e.n).toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 4);
+  const abs = [...new Set(e.an || [])].filter(a => a && !parts.some(w => a.toLowerCase().includes(w)) && !/^(bite|bark|call|roar|growl|attack|balanced|stamina|hypercarnivore|carnivore|herbivore|omnivore|diet|scent|sniff|rest|sit|sleep)$/i.test(a));
+  const n = parseInt(crypto.createHash('sha256').update(String(nonce)).digest('hex').slice(0, 8), 16);
+  const ab = abs.length ? abs[n % abs.length] : null;
+  const letters = baseName(e.n).replace(/[^A-Za-z]/g, '');
+  return [
+    `It's ${e.d === 'herbivore' ? 'a herbivore' : e.d === 'carnivore' ? 'a carnivore' : 'a dinosaur'} that ${HAB_PHRASE[e.hab] || 'lives on land'}${e.mod ? ', from a mod' : ''}.`,
+    `It takes ${e.gs} group slot${e.gs === 1 ? '' : 's'} and has ${e.na || L.abilityCount(e)} abilities.`,
+    `As an adult it has ${fmtNum(st.health)} health and ${fmtNum(st.combat_weight)} combat weight.`,
+    `Its top ${sp.label} speed is ${cms(sp.v)}, and its armor is ${fmtNum(st.armor || 1)}.`,
+    ab ? `One of its abilities is ${plain(ab)}.` : `It heals ${fmtNum(st.heal_rate)} health a second.`,
+    `Its name starts with ${plain(letters.charAt(0))} and has ${letters.length} letters.`,
+  ];
+}
+const GUESS_MAX = 6;
+const guessId = (op, g) => `dx:gx:${op}:${g.nonce}:${g.enc}:${g.n}:${g.pool}`;
+function guessCard(g) {
+  const hints = guessHints(g.e, g.nonce).slice(0, g.n);
+  return { embeds: [{ title: 'Guess the dinosaur', url: `${ORIGIN}/dinosaurs`, color: COLORS.amber,
+    description: hints.map((h, i) => `**Hint ${i + 1}:** ${h}`).join('\n') + '\n\nPress **Guess** to answer. Anyone here can play.',
+    footer: { text: `${NAME} · ${g.pool === 'm' ? modsWord() : 'official dinosaurs'}` } }],
+  components: [{ type: 1, components: [
+    { type: 2, style: 1, label: 'Guess', custom_id: guessId('q', g) },
+    { type: 2, style: 2, label: g.n >= GUESS_MAX ? 'No more hints' : 'Next hint', custom_id: guessId('h', g), disabled: g.n >= GUESS_MAX },
+    { type: 2, style: 2, label: 'Give up', custom_id: guessId('a', g) }] }] };
+}
+function guessStart(mods) {
+  const pool = (L.mem.index || []).filter(c => !c.mod).concat(mods ? modPool() : []);
+  const e = pool[Math.floor(Math.random() * pool.length)];
+  if (!e) return { private: 'No dinosaurs to pick from right now.' };
+  const nonce = crypto.randomBytes(5).toString('base64url'), enc = seal(e.h, nonce);
+  if (!enc) return { private: 'Something went wrong starting the game. Try again.' };
+  return { data: guessCard({ e, nonce, enc, n: 1, pool: mods ? 'm' : 'o' }) };
+}
+function guessState(p) {
+  const [nonce, enc, n, pool] = p;
+  const h = unseal(enc, nonce), e = h && L.byH(h);
+  return e ? { e, nonce, enc, n: num(n, 1, GUESS_MAX, 1), pool: pool === 'm' ? 'm' : 'o' } : null;
+}
+async function guessReveal(base, g, by) {
+  const c = await L.full(base, g.e.h), icon = (await L.icons(800))[c.id];
+  const hints = guessHints(g.e, g.nonce).slice(0, g.n);
+  return { embeds: [{ title: by ? `It's ${c.n}!` : `It was ${c.n}`, url: `${ORIGIN}/dinosaurs/${c.h}`, color: tone(c),
+    description: `${by ? `<@${by}> got it after ${g.n} hint${g.n === 1 ? '' : 's'}.` : `Nobody got it after ${g.n} hint${g.n === 1 ? '' : 's'}.`}\n\n${hints.map((h, i) => `**Hint ${i + 1}:** ${h}`).join('\n')}\n\n${link(`${c.n}: stats and abilities`, '/dinosaurs/' + c.h)}`,
+    thumbnail: icon ? { url: icon } : undefined, image: { url: dinoPicture(c.h) }, footer: FOOT }],
+  components: [{ type: 1, components: [{ type: 2, style: 1, label: 'Play again', custom_id: `dx:gx:n:${g.pool}` }] }] };
+}
+async function guessComponent(base, it, p) {
+  const op = p[0];
+  if (op === 'n') return guessStart(p[1] === 'm');
+  const g = guessState(p.slice(1));
+  if (!g) return { private: 'This game is from an older version of Dinodex. Start a new one with /guess.' };
+  if (op === 'h') return { update: guessCard(Object.assign(g, { n: Math.min(GUESS_MAX, g.n + 1) })) };
+  if (op === 'a') return { update: await guessReveal(base, g, null) };
+  if (op === 'q') return { modal: { custom_id: `dx:gm:${g.nonce}:${g.enc}:${g.n}:${g.pool}`, title: 'Guess the dinosaur', components: [{ type: 18, label: 'Which dinosaur is it?',
+    component: { type: 4, custom_id: 'guess', style: 1, required: true, max_length: 60, placeholder: 'A name or a nickname, like rex or dasp' } }] } };
+  return { private: 'This button is from an older version of Dinodex. Start a new game with /guess.' };
+}
+async function guessSubmit(base, it, p, text) {
+  const g = guessState(p);
+  if (!g) return { private: 'This game is from an older version of Dinodex. Start a new one with /guess.' };
+  const e = find(text);
+  if (!e) return { private: `I don't know a dinosaur called ${shown(text)}. Try its full name or a nickname.` };
+  if (e.h !== g.e.h && baseName(e.n).toLowerCase() !== baseName(g.e.n).toLowerCase()) return { private: `Not ${plain(e.n)}. Keep guessing, or press Next hint.` };
+  return { update: await guessReveal(base, g, userIdOf(it) || null) };
+}
+
+// ---------- (v30) /postupdate: the draft the owner edits before it's posted ----------
+async function postDraft(base) {
+  const lines = ['**potdinos.com has been updated!**', ''];
+  const u = (SITE.updates || [])[0];
+  if (u) lines.push('**New on the website**', `- **${noLinks(u.t)}:** ${noLinks(u.pts[0] || '')}`, '');
+  let H = null;
+  try { H = (await L.history(base))[0]; } catch (e) { /* the numbers part is an extra */ }
+  if (H && Array.isArray(H.dinos) && H.dinos.length) lines.push('**New numbers**', `- **${H.title} (${fmtDate(H.date)}):** ${L.and(H.dinos.map(d => d.n))} changed. <${ORIGIN}/patch-history>`, '');
+  lines.push(`See everything new: <${ORIGIN}/updates>`);
+  return lines.join('\n').slice(0, 2000);
+}
+
 // ---------- right-click lookup: the dinosaurs a message names ----------
 function nameFinder() {
   if (nameFinder.idx === L.mem.index && nameFinder.re) return nameFinder;
@@ -834,24 +1486,40 @@ async function lookupAnswer(base, data) {
 }
 
 // ---------- routing ----------
-const DINO_FIELDS = new Set(['name', 'you', 'them', 'dino', ...ORD]);
+const DINO_FIELDS = new Set(['name', 'you', 'them', 'them2', 'them3', 'dino', 'attacker', 'target', ...ORD]);
+const MAIN_FIELDS = new Set(['name', 'you', 'attacker', 'dino', 'first']);
+// a command's options, also when they sit under a subcommand (/main set)
+const optsOf = data => { const o = (data && data.options) || []; return o[0] && (o[0].type === 1 || o[0].type === 2) ? (o[0].options || []) : o; };
 // what to suggest while someone types; null when the list needs data that is still loading
-async function autocomplete(it) {
+async function autocomplete(it, base) {
   const data = it.data || {}, cmd = data.name;
-  const focused = (data.options || []).find(o => o.focused);
-  const q = focused && typeof focused.value === 'string' ? focused.value.slice(0, 60) : '';
+  const list = optsOf(data), flat = { options: list };
+  const focused = list.find(o => o.focused);
+  const q = focused && typeof focused.value === 'string' ? focused.value.slice(0, 100) : '';
   const field = focused && focused.name;
   if (cmd === 'ability') return suggestAbility(q);
   if (cmd === 'modpack') return suggestPack(q);
   if (cmd === 'guide') return suggestGuide(q);
+  if (cmd === 'upcoming') return suggestUpcoming(q);
+  if (cmd === 'search') return suggestAll(q);
+  if (cmd === 'howto') return suggestHowto(q);
   if (cmd === 'where' || (cmd === 'travel' && (field === 'from' || field === 'to'))) {
-    const want = opt(data, 'map');
+    const want = opt(flat, 'map');
     const maps = await loadedMaps(L.MAP_IDS.includes(want) ? [want] : L.MAP_IDS, 2000);
     return suggestPlaces(maps, q, cmd === 'where');
   }
-  if (DINO_FIELDS.has(field)) return suggest(q);
+  // (v30) attacks: the chosen dinosaur's own, as the site's Attacks menu (/fight) or damage calculator (/hit) lists them
+  if ((cmd === 'fight' && (field === 'your_attack' || field === 'their_attack')) || (cmd === 'hit' && field === 'attack')) {
+    const e = find(opt(flat, cmd === 'hit' ? 'attacker' : field === 'your_attack' ? 'you' : 'them'));
+    if (!e) return [];
+    const c = await L.full(base, e.h);
+    return cmd === 'hit' ? suggestCalcAttacks(c, q) : suggestFightAttacks(c, q);
+  }
+  if (DINO_FIELDS.has(field)) return suggest(q, cmd !== 'main' && MAIN_FIELDS.has(field));
   return [];
 }
+// the stage for a dinosaur option: the one picked, else the saved main's when "Your main" was picked
+const stageFor = (data, dinoField, stageField) => { const g = opt(data, stageField); if (g) return g; const m = mainOf(); return m && String(opt(data, dinoField) || '').trim().toLowerCase() === MAIN ? m.stage : undefined; };
 // a slash command or the right-click lookup
 async function run(it, base, appId) {
   const data = it.data || {}, name = data.name;
@@ -862,9 +1530,22 @@ async function run(it, base, appId) {
     case 'fight': {
       const ea = find(opt(data, 'you')), eb = find(opt(data, 'them'));
       if (!ea || !eb) return notFound(!ea ? opt(data, 'you') : opt(data, 'them'));
-      return fightAnswer(base, ea, eb, { ga: opt(data, 'your_stage'), gb: opt(data, 'their_stage'), na: opt(data, 'how_many_of_you'), nb: opt(data, 'how_many_of_them') });
+      const more = [];
+      for (const k of ['them2', 'them3']) {
+        const q = opt(data, k);
+        if (q == null || String(q).trim() === '') continue;
+        const e = find(q);
+        if (!e) return notFound(q);
+        more.push(e);
+      }
+      return fightAnswer(base, ea, eb, { ga: stageFor(data, 'you', 'your_stage'), gb: opt(data, 'their_stage'), na: opt(data, 'how_many_of_you'), nb: opt(data, 'how_many_of_them'),
+        aa: opt(data, 'your_attack'), ab: opt(data, 'their_attack') }, more);
     }
-    case 'counters': return one('name', async e => ({ data: { embeds: [await countersEmbed(base, e)] } }));
+    case 'counters': {
+      const q = opt(data, 'name');
+      if (q == null || String(q).trim() === '') { const m = mainOf(); return m ? { data: { embeds: [await countersEmbed(base, m.e)] } } : { private: 'Pick a dinosaur, or save your main dinosaur with /main set so /counters shows yours.' }; }
+      return one('name', async e => ({ data: { embeds: [await countersEmbed(base, e)] } }));
+    }
     case 'compare': {
       const list = [];
       for (const k of ORD.slice(0, 5)) {
@@ -887,7 +1568,7 @@ async function run(it, base, appId) {
       if (q == null || String(q).trim() === '') return changesAnswer(base, null);
       return one('name', e => changesAnswer(base, e));
     }
-    case 'records': return recordsAnswer(base, opt(data, 'category'), !!opt(data, 'mods'));
+    case 'records': return recordsAnswer(base, opt(data, 'category'), modsOn(opt(data, 'mods')));
     case 'random': { const [a, b] = randomPair(); return a && b ? fightAnswer(base, a, b) : { private: 'No fight to pick right now.' }; }
     case 'build': return one('name', e => buildAnswer(base, e));
     case 'growth': return one('name', e => growthAnswer(base, e));
@@ -898,18 +1579,50 @@ async function run(it, base, appId) {
     case 'help': return helpAnswer(appId);
     case 'where': return whereAnswer(data);
     case 'travel': return travelAnswer(data);
+    // (v30)
+    case 'hit': {
+      const ea = find(opt(data, 'attacker')), ed = find(opt(data, 'target'));
+      if (!ea || !ed) return notFound(!ea ? opt(data, 'attacker') : opt(data, 'target'));
+      return hitAnswer(base, ea, ed, { attack: opt(data, 'attack'), where: opt(data, 'where'), pose: opt(data, 'target_is'), sa: stageFor(data, 'attacker', 'attacker_stage'), sd: opt(data, 'target_stage') });
+    }
+    case 'vote': {
+      const ea = find(opt(data, 'first')), eb = find(opt(data, 'second'));
+      if (!ea || !eb) return notFound(!ea ? opt(data, 'first') : opt(data, 'second'));
+      return voteAnswer(base, ea, eb, opt(data, 'hours'));
+    }
+    case 'guess': return guessStart(modsOn(opt(data, 'mods')));
+    case 'upcoming': return upcomingAnswer(opt(data, 'item'));
+    case 'ai': return aiAnswer();
+    case 'fish': return fishAnswer(opt(data, 'fish'));
+    case 'nest': return one('dino', e => nestAnswer(base, e, opt(data, 'map')));
+    case 'search': return searchAnswer(base, opt(data, 'query'));
+    case 'howto': return howtoAnswer(opt(data, 'question'));
+    case 'main': return mainAnswer(it);
+    case 'settings': return settingsAnswer(it);
+    case 'servermods': return servermodsAnswer(it);
   }
   return { private: 'Unknown command.' };
 }
 // a button or menu under an answer. The answer shows just to the person who used it, with a Post in channel button
 // (dx:p:<key>) that shows that same answer to everyone. <key> re-creates the exact answer: g/c/b:<h> (growth,
-// counters, build), f:<a>:<b>:<stage a>:<stage b>:<how many a>:<how many b> (a fight), mc:<pack> (server config).
+// counters, build), f:<a>:<b>:<stage a>:<stage b>:<how many a>:<how many b>[:<attack a>:<attack b>] (a fight),
+// fm:<a>,<b>,<c>[,<d>]:<stage you>:<stage them>:<how many you>:<how many them>[:<attack>] (v30: a fight with 3 or 4
+// dinosaurs), mc:<pack> (server config). (v30) The guessing game's buttons (dx:gx:...) change the game itself.
 const num = (v, lo, hi, d) => { const n = parseInt(v, 10); return n >= lo && n <= hi ? n : d; };
 async function componentWork(base, p, values) {
   const gone = { r: { private: 'That dinosaur is no longer listed. Run the command again.' } };
   if (p[0] === 'mc') {
     const pk = L.modPacks().find(x => x.s === p[1]);
     return pk ? { r: await modConfigAnswer(base, pk), key: 'mc:' + pk.s } : { r: { private: 'That mod pack is no longer listed. Run /modpack again.' } };
+  }
+  if (p[0] === 'sm' || p[0] === 'fm') {
+    // (v30) 3 or 4 dinosaurs: dx:sm:<list>:<n you>:<n them>[:<attack>] takes the stage from the menu
+    const es = String(p[1] || '').split(',').map(h => L.byH(h));
+    if (es.length < 3 || es.length > 4 || es.some(e => !e)) return gone;
+    let o;
+    if (p[0] === 'sm') { const g = num((values || [])[0], 1, 5, 5); o = { ga: g, gb: g, na: num(p[2], 1, 10, 1), nb: num(p[3], 1, 10, 1), aa: atkUnkey(p[4]) }; }
+    else o = { ga: num(p[2], 1, 5, 5), gb: num(p[3], 1, 5, 5), na: num(p[4], 1, 10, 1), nb: num(p[5], 1, 10, 1), aa: atkUnkey(p[6]) };
+    return { r: await fightAnswer(base, es[0], es[1], o, es.slice(2)), key: `fm:${es.map(e => e.h).join(',')}:${o.ga}:${o.gb}:${o.na}:${o.nb}${o.aa ? ':' + atkKey(o.aa) : ''}` };
   }
   const e = L.byH(p[1]);
   if (!e) return gone;
@@ -920,19 +1633,25 @@ async function componentWork(base, p, values) {
     const eb = L.byH(p[2]);
     if (!eb) return gone;
     let A = e, B = eb, o;
-    // dx:sw:<a>:<b>:<stage a>:<stage b>:<n a>:<n b> swaps sides; dx:st:<a>:<b>:<n a>:<n b> takes the stage from the menu
-    if (p[0] === 'sw') { A = eb; B = e; o = { ga: num(p[4], 1, 5, 5), gb: num(p[3], 1, 5, 5), na: num(p[6], 1, 10, 1), nb: num(p[5], 1, 10, 1) }; }
-    else if (p[0] === 'st') { const g = num((values || [])[0], 1, 5, 5); o = { ga: g, gb: g, na: num(p[3], 1, 10, 1), nb: num(p[4], 1, 10, 1) }; }
-    else o = { ga: num(p[3], 1, 5, 5), gb: num(p[4], 1, 5, 5), na: num(p[5], 1, 10, 1), nb: num(p[6], 1, 10, 1) };
-    return { r: await fightAnswer(base, A, B, o), key: `f:${A.h}:${B.h}:${o.ga}:${o.gb}:${o.na}:${o.nb}` };
+    // dx:sw:<a>:<b>:<stage a>:<stage b>:<n a>:<n b>[:<attack a>:<attack b>] swaps sides;
+    // dx:st:<a>:<b>:<n a>:<n b>[:<attack a>:<attack b>] takes the stage from the menu
+    if (p[0] === 'sw') { A = eb; B = e; o = { ga: num(p[4], 1, 5, 5), gb: num(p[3], 1, 5, 5), na: num(p[6], 1, 10, 1), nb: num(p[5], 1, 10, 1), aa: atkUnkey(p[8]), ab: atkUnkey(p[7]) }; }
+    else if (p[0] === 'st') { const g = num((values || [])[0], 1, 5, 5); o = { ga: g, gb: g, na: num(p[3], 1, 10, 1), nb: num(p[4], 1, 10, 1), aa: atkUnkey(p[5]), ab: atkUnkey(p[6]) }; }
+    else o = { ga: num(p[3], 1, 5, 5), gb: num(p[4], 1, 5, 5), na: num(p[5], 1, 10, 1), nb: num(p[6], 1, 10, 1), aa: atkUnkey(p[7]), ab: atkUnkey(p[8]) };
+    const ak = o.aa || o.ab ? `:${atkKey(o.aa)}:${atkKey(o.ab)}` : '';
+    return { r: await fightAnswer(base, A, B, o), key: `f:${A.h}:${B.h}:${o.ga}:${o.gb}:${o.na}:${o.nb}${ak}` };
   }
   return { r: { private: 'This button is from an older version of Dinodex. Run the command again.' } };
 }
 const isPost = it => /^dx:p:/.test(String(((it && it.data) || {}).custom_id || ''));
+// what pressing a button or picking from a menu does. Most answers show just to the person who pressed, with a
+// Post in channel button; (v30) the guessing game's buttons change the game for everyone (update), open the guess
+// window (modal) or start a new game in the channel (data)
 async function component(it, base) {
   const data = it.data || {};
   const parts = String(data.custom_id || '').split(':');
   if (parts[0] !== 'dx') return { private: 'This button is from an older version of Dinodex. Run the command again.' };
+  if (parts[1] === 'gx') return guessComponent(base, it, parts.slice(2));
   const post = parts[1] === 'p';
   const { r, key } = await componentWork(base, parts.slice(post ? 2 : 1), data.values);
   if (!r.data) return r;
@@ -942,5 +1661,19 @@ async function component(it, base) {
   const postRow = id && id.length <= 100 ? [{ type: 1, components: [{ type: 2, style: 1, label: 'Post in channel', custom_id: id }] }] : [];
   return { privateData: Object.assign({}, r.data, { components: rows.concat(postRow) }) };
 }
-
-module.exports = { COMMANDS, MESSAGE_COMMANDS, COMMAND_LIST, LOOKUP, ADD_SERVER, ADD_ACCOUNT, autocomplete, run, component, isPost, shown, namesIn, quizPick, REC_CATS };
+// (v30) a window someone filled in: the guessing game's guess (dx:gm:...) or a server's mod list (dx:sv)
+function modalValues(data) {
+  const out = {};
+  const walk = list => { for (const c of list || []) { if (!c) continue; if (c.custom_id && typeof c.value === 'string') out[c.custom_id] = c.value; if (c.component) walk([c.component]); walk(c.components); } };
+  walk(data && data.components);
+  return out;
+}
+async function modal(it, base) {
+  const data = it.data || {}, v = modalValues(data);
+  const parts = String(data.custom_id || '').split(':');
+  if (parts[0] === 'dx' && parts[1] === 'gm') return guessSubmit(base, it, parts.slice(2), v.guess);
+  if (parts[0] === 'dx' && parts[1] === 'sv') return serverModsSave(it, base, v.list);
+  return { private: 'This window is from an older version of Dinodex. Run the command again.' };
+}
+module.exports = { COMMANDS, MESSAGE_COMMANDS, COMMAND_LIST, LOOKUP, ADD_SERVER, ADD_ACCOUNT, autocomplete, run, component, modal, isPost, shown, namesIn, quizPick, REC_CATS,
+  postDraft, calcAttacks, headProof, guessHints, seal, unseal, rankSections, modalValues, HIT_ZONES, HIT_POSES };

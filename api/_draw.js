@@ -269,7 +269,7 @@ function shStat(ctx, label, value, x, y, w) {
   shText(ctx, value, x + 18, y + 84, { font: 'd', weight: 800, size: 44, max: w - 36, min: 24 });
 }
 // c: the dinosaur's full record
-function shDrawDino(ctx, c, im) {
+function shDrawDino(ctx, c, im, unit) {
   const { W } = SH, st = c.st || {};
   shTile(ctx, c, im, 48, 104, 232);
   const diet = c.d === 'carnivore' ? 'Carnivore' : c.d === 'herbivore' ? 'Herbivore' : 'Dinosaur';
@@ -282,7 +282,9 @@ function shDrawDino(ctx, c, im) {
   const n = L.abilityCount(c);
   if (n) shText(ctx, `${n} abilities with exact numbers`, 312, 290, { size: 21, weight: 600, max: W - 360, min: 14 });
   const sp = L.topSpeed(c);
-  const cells = [['Health', st.health], ['Combat weight', st.combat_weight], ['Armor', st.armor], [sp.label[0].toUpperCase() + sp.label.slice(1) + ' (cm/s)', sp.v != null ? L.gameSpeed(sp.v) : null]]
+  // speeds in cm/s like the site, or in the km/h or mph a Discord server picked (sp.v is km/h)
+  const su = unit === 'kmh' ? ['km/h', v => v] : unit === 'mph' ? ['mph', v => v * 0.621371] : ['cm/s', v => L.gameSpeed(v)];
+  const cells = [['Health', st.health], ['Combat weight', st.combat_weight], ['Armor', st.armor], [sp.label[0].toUpperCase() + sp.label.slice(1) + ` (${su[0]})`, sp.v != null ? su[1](sp.v) : null]]
     .filter(x => x[1] != null);
   const gap = 14, w = (W - 96 - gap * (cells.length - 1)) / Math.max(1, cells.length);
   cells.forEach(([label, v], i) => shStat(ctx, label, fmtNum(v), 48 + i * (w + gap), 380, w));
