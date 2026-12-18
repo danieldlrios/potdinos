@@ -369,11 +369,32 @@
   "quiz": "Answer five quick questions and get three Path of Titans dinosaurs that fit how you like to play, with the stats that make them fit.",
   "server-mods": "Pick Path of Titans mods for your community server and copy the EnabledMods lines for GameUserSettings.ini, or a plain list of mod IDs for your host's control panel.",
   "updates": "Every Path of Titans patch and hotfix since the Microraptor Update, newest first: what Alderon's notes say and which dinosaurs' numbers changed.",
-  "upcoming": "What Alderon Games has announced for Path of Titans and not released yet: matchmaking, Store Nest, the emote wheel, balance plans, new quests and more, in Alderon's own words.",
+  "upcoming": "What Alderon Games has announced for Path of Titans and not released yet: the next patch, the early 2027 roadmap, matchmaking, Store Nest, the emote wheel, balance plans and more, in Alderon's own words.",
   "credits": "Credits, sources and the legal notice for Path of Titans Dinodex, an unofficial fan site.",
   "contact": "Contact Path of Titans Dinodex with suggestions or corrections."
  },
  "updates": [
+  {
+   "day": "2026-12-16",
+   "t": "Official servers back to 150 players",
+   "sub": "End of 200-player testing",
+   "pts": [
+    "Alderon moved every official map from 200 player slots back to 150. Some maps were only designed for 100 players, others can feel empty at 200, and players said the high player count made it hard to grow, with too many players and groups around.",
+    "Alderon is happy to revisit 200-player servers or more after the Matchmaking Update ships, which is meant to create a more balanced ecosystem. It also still has performance optimizations to do.",
+    "The AI dinosaurs stay on for now, and the next patch, coming soon, brings improvements to them."
+   ],
+   "note": "No published stat or ability numbers changed.",
+   "more": [
+    "/upcoming",
+    "What's coming"
+   ],
+   "src": [
+    [
+     "Notes on the official Path of Titans Discord",
+     "https://discord.gg/P6t8FGn"
+    ]
+   ]
+  },
   {
    "when": "Since early December 2026",
    "t": "AI dinosaurs on the official servers",
@@ -382,7 +403,7 @@
     "AI-controlled dinosaurs now roam the official servers on Gondwa, Panjura and Riparia. Spotted so far: the herbivores [[Camptosaurus]] and [[Struthiomimus]], and the carnivores [[Ceratosaurus]], [[Concavenator]], [[Deinonychus]], [[Latenivenatrix]] and [[Tyrannosaurus]].",
     "Alderon's dev blogs described the AI while it was being built: dinosaurs that run from danger and use the same abilities and calls as players, and a combat system that picks abilities to fit the moment."
    ],
-   "note": "Seen in game. Alderon hasn't posted notes about it yet.",
+   "note": "Seen in game. Alderon hasn't posted patch notes about them, but on Dec 16 it said they stay on for now and get improvements in the next patch.",
    "more": [
     "/guides/wildlife",
     "More in AI wildlife & fish"
@@ -391,6 +412,10 @@
     [
      "Seen in game on the official servers",
      ""
+    ],
+    [
+     "Notes on the official Path of Titans Discord",
+     "https://discord.gg/P6t8FGn"
     ],
     [
      "Dev blog: October 2026",
@@ -588,12 +613,47 @@
  ],
  "upcoming": [
   {
+   "g": "Coming next",
+   "items": [
+    {
+     "t": "The next patch",
+     "st": "\"Coming out soon\" (Dec 2026)",
+     "d": "On Dec 16 Alderon said it was finalizing the December update, and that the next patch brings improvements to the AI dinosaurs. On Dec 18 it said the upcoming patch was held up in Apple's approval process for iOS and by ongoing issues with Nintendo, so it may go live on other platforms first, with iOS and Nintendo following once they're approved.",
+     "src": [
+      [
+       "Notes on the official Path of Titans Discord",
+       "https://discord.gg/P6t8FGn"
+      ]
+     ],
+     "more": [
+      "/guides/wildlife",
+      "AI dinosaurs"
+     ]
+    },
+    {
+     "t": "Server performance",
+     "st": "Still being worked on (Dec 2026)",
+     "d": "Hotfix 16 brought optimizations for 200-player servers, and Hotfix 22 over 100 client and server optimizations for a stress test on Panjura. On Dec 16 Alderon ended the 200-player test on the official servers, moved them back to 150 slots, and said it still has performance optimizations to do.",
+     "src": [
+      [
+       "Notes on the official Path of Titans Discord",
+       "https://discord.gg/P6t8FGn"
+      ]
+     ],
+     "more": [
+      "/updates",
+      "Game updates"
+     ]
+    }
+   ]
+  },
+  {
    "g": "Being tested now",
    "items": [
     {
      "t": "Matchmaking Update",
      "st": "Early test, North America only (Nov 2026)",
-     "d": "Alderon aims to give it a dedicated solo mode and an option to limit megapacking. The test groups you only with your lobby group, hides other players from the player list, turns chat off and shows group markers from any distance.",
+     "d": "Alderon aims to give it a dedicated solo mode and an option to limit megapacking. The test groups you only with your lobby group, hides other players from the player list, turns chat off and shows group markers from any distance. In December Alderon said it's designed to create a more balanced ecosystem, and that it's happy to revisit 200-player servers or more once it ships.",
      "src": [
       [
        "Notes on the official Path of Titans Discord",
@@ -606,24 +666,9 @@
      ]
     },
     {
-     "t": "Server performance",
-     "st": "Being tested (Nov 2026)",
-     "d": "Hotfix 16 brought optimizations for 200-player servers, and Hotfix 22 over 100 client and server optimizations for a stress test on Panjura.",
-     "src": [
-      [
-       "Notes on the official Path of Titans Discord",
-       "https://discord.gg/P6t8FGn"
-      ]
-     ],
-     "more": [
-      "/updates",
-      "Game updates"
-     ]
-    },
-    {
      "t": "Easier self-hosting",
      "st": "\"One step closer to release\" (Aug 2026)",
-     "d": "Invite friends straight into your single-player game, with testing moving to PS4, iOS and Mac.",
+     "d": "Invite friends straight into your single-player game, with testing moving to PS4, iOS and Mac. Alderon's early 2027 roadmap says easier server hosting is already being worked on.",
      "src": [
       [
        "Dev blog: August 2026",
@@ -632,7 +677,46 @@
       [
        "Dev blog: June 2026",
        "https://pathoftitans.com/blog/dev-blog-june-2026"
+      ],
+      [
+       "Notes on the official Path of Titans Discord",
+       "https://discord.gg/P6t8FGn"
       ]
+     ]
+    }
+   ]
+  },
+  {
+   "g": "Early 2027 roadmap (Dec 2026)",
+   "items": [
+    {
+     "t": "Polish for what is already in the game",
+     "st": "Early 2027",
+     "d": "Dinosaur TLCs, map TLCs, Home Cave improvements, questing and AI dinosaur improvements, each worked on step by step to add polish and fit it into the larger gameplay loop.",
+     "src": [
+      [
+       "Notes on the official Path of Titans Discord",
+       "https://discord.gg/P6t8FGn"
+      ]
+     ],
+     "more": [
+      "/guides/wildlife",
+      "AI dinosaurs"
+     ]
+    },
+    {
+     "t": "Social and networking fixes",
+     "st": "\"Already being worked on\"",
+     "d": "Grouping, matchmaking, solo play, easier server hosting, server transfers, improved friends lists and more, to answer common feedback about megapacking and revenge killing.",
+     "src": [
+      [
+       "Notes on the official Path of Titans Discord",
+       "https://discord.gg/P6t8FGn"
+      ]
+     ],
+     "more": [
+      "/guides/servers",
+      "Servers guide"
      ]
     }
    ]
@@ -779,11 +863,15 @@
     {
      "t": "Character Transfers",
      "st": "Paused until the Chat Update ships (June 2026)",
-     "d": "One dinosaur that can play on every official map. Today each map keeps its own characters.",
+     "d": "One dinosaur that can play on every official map. Today each map keeps its own characters. Alderon's early 2027 roadmap lists server transfers among the things already being worked on.",
      "src": [
       [
        "Dev blog: June 2026",
        "https://pathoftitans.com/blog/dev-blog-june-2026"
+      ],
+      [
+       "Notes on the official Path of Titans Discord",
+       "https://discord.gg/P6t8FGn"
       ]
      ]
     },
@@ -1110,7 +1198,7 @@
    "g": "groups",
    "gt": "Groups & group slots",
    "h": "Why group up",
-   "md": "- Group quests share objectives: there is more to do, but the rewards are split by contribution and can reach 60 seconds of growth.\n- Calls such as Healing Call, Hustle and Rallying Call only help group members.\n- Group chat lets you plan without the whole server reading along.\n\nAlderon is testing a Matchmaking Update in North America, where you can only group with the players you grouped with in the lobby before starting. It is aiming for a dedicated solo mode and an option to cut down on megapacking beyond group-slot limits. See [Official & community servers](https://potdinos.com/guides/servers)."
+   "md": "- Group quests share objectives: there is more to do, but the rewards are split by contribution and can reach 60 seconds of growth.\n- Calls such as Healing Call, Hustle and Rallying Call only help group members.\n- Group chat lets you plan without the whole server reading along.\n\nAlderon is testing a Matchmaking Update in North America, where you can only group with the players you grouped with in the lobby before starting. It is aiming for a dedicated solo mode and an option to cut down on megapacking beyond group-slot limits, and its early 2027 roadmap (Dec 2026) lists grouping, matchmaking and solo play among the fixes already being worked on. See [Official & community servers](https://potdinos.com/guides/servers)."
   },
   {
    "g": "home-caves",
@@ -1272,7 +1360,7 @@
    "g": "wildlife",
    "gt": "AI wildlife & fish",
    "h": "AI dinosaurs",
-   "md": "Since early December 2026, AI-controlled dinosaurs have roamed the official servers on Gondwa, Panjura and Riparia. Spotted so far: the herbivores [[Camptosaurus]] and [[Struthiomimus]], and the carnivores [[Ceratosaurus]], [[Concavenator]], [[Deinonychus]], [[Latenivenatrix]] and [[Tyrannosaurus]]. Alderon hasn't posted notes about them yet.\n\nWhile Alderon was building them, its dev blogs described AI that runs from danger and uses the same abilities and calls as players (an AI Camptosaurus hops away and calls for help), a combat system that picks abilities to fit the moment, and tools for modders to give their own dinosaurs AI."
+   "md": "Since early December 2026, AI-controlled dinosaurs have roamed the official servers on Gondwa, Panjura and Riparia. Spotted so far: the herbivores [[Camptosaurus]] and [[Struthiomimus]], and the carnivores [[Ceratosaurus]], [[Concavenator]], [[Deinonychus]], [[Latenivenatrix]] and [[Tyrannosaurus]]. Alderon hasn't posted patch notes about them, but on Dec 16, 2026 it said they will stay on for now and that the next patch, coming soon, brings improvements to them. Its early 2027 roadmap lists AI dinosaur improvements too.\n\nWhile Alderon was building them, its dev blogs described AI that runs from danger and uses the same abilities and calls as players (an AI Camptosaurus hops away and calls for help), a combat system that picks abilities to fit the moment, and tools for modders to give their own dinosaurs AI."
   },
   {
    "g": "wildlife",
@@ -1308,7 +1396,7 @@
    "g": "servers",
    "gt": "Official & community servers",
    "h": "What's being worked on",
-   "md": "- **Character Transfers**, so one dinosaur can play on every official map. In mid-2026 Alderon paused this until its Chat Update ships.\n- **The Matchmaking Update**, which Alderon is aiming to give a dedicated solo mode and an option to limit megapacking, is in early testing in North America only. In the test you can only group with the players you grouped with in the lobby before starting; other players don't appear on the player list, chat is turned off, and group markers show from any distance. Alderon calls it an early, unfinished version, suggests it for solo players and groups looking for a fairer fight, and notes that \"helping / debuffing anyone on Rhampy or Micro isn't against the rules\" there. It isn't on Nintendo Switch yet. Hotfix 22 (Nov 29, 2026) was used for limited tests of early versions of its lobby system; Hotfixes 23, 25 and 27 (the last on Dec 1, 2026) fixed group name tags going missing after death, added name tags in the lobby and a button to copy an invite code, and fixed more name tag bugs.\n- **Performance and a Panjura stress test:** Hotfix 22 (Nov 29, 2026) brought over 100 optimizations for client and server performance, and Alderon said it would use it for the stress test on Panjura that it had mentioned earlier. Hotfix 25 added more server performance optimizations, and Hotfix 27 (Dec 1, 2026, for Windows, Mac, Linux, Xbox One and Xbox Series) brought crash fixes and further server performance optimizations.\n- **Easier self-hosting:** start a single-player game and invite friends straight from your friends list, being tested on several platforms in August 2026."
+   "md": "- **Character Transfers**, so one dinosaur can play on every official map. In mid-2026 Alderon paused this until its Chat Update ships. Its early 2027 roadmap (Dec 2026) lists server transfers among the things already being worked on.\n- **The Matchmaking Update**, which Alderon is aiming to give a dedicated solo mode and an option to limit megapacking, is in early testing in North America only. In the test you can only group with the players you grouped with in the lobby before starting; other players don't appear on the player list, chat is turned off, and group markers show from any distance. Alderon calls it an early, unfinished version, suggests it for solo players and groups looking for a fairer fight, and notes that \"helping / debuffing anyone on Rhampy or Micro isn't against the rules\" there. It isn't on Nintendo Switch yet. Hotfix 22 (Nov 29, 2026) was used for limited tests of early versions of its lobby system; Hotfixes 23, 25 and 27 (the last on Dec 1, 2026) fixed group name tags going missing after death, added name tags in the lobby and a button to copy an invite code, and fixed more name tag bugs. On Dec 16, 2026 Alderon said the update is designed to create a more balanced ecosystem, and that it's happy to revisit 200-player servers or more once it ships. Its early 2027 roadmap lists grouping, matchmaking and solo play among the fixes already being worked on, to answer common feedback about megapacking and revenge killing.\n- **Performance and a Panjura stress test:** Hotfix 22 (Nov 29, 2026) brought over 100 optimizations for client and server performance, and Alderon said it would use it for the stress test on Panjura that it had mentioned earlier. Hotfix 25 added more server performance optimizations, and Hotfix 27 (Dec 1, 2026, for Windows, Mac, Linux, Xbox One and Xbox Series) brought crash fixes and further server performance optimizations. The official servers ran a 200-player test until Dec 16, 2026, when Alderon ended it and moved every map back to 150 player slots: some maps were only designed for 100 players, others can feel empty at 200, and players said the high count made it hard to grow. Alderon says it still has performance optimizations to do.\n- **Easier self-hosting:** start a single-player game and invite friends straight from your friends list, being tested on several platforms in August 2026. The early 2027 roadmap says easier server hosting is already being worked on, along with improved friends lists."
   },
   {
    "g": "servers",
@@ -1326,7 +1414,7 @@
    "g": "servers",
    "gt": "Official & community servers",
    "h": "Platforms",
-   "md": "Path of Titans runs on Windows, Mac, Linux, iOS, Android, Xbox and PlayStation, and players on all of them share the same servers. It is also on Nintendo Switch, but in September 2026 Alderon said the Switch version had fallen several patches behind because of Nintendo's certification process."
+   "md": "Path of Titans runs on Windows, Mac, Linux, iOS, Android, Xbox and PlayStation, and players on all of them share the same servers. It is also on Nintendo Switch, but in September 2026 Alderon said the Switch version had fallen several patches behind because of Nintendo's certification process. In December 2026 it said its next patch was held up in Apple's approval process for iOS and by ongoing issues with Nintendo, so it may reach the other platforms first."
   },
   {
    "g": "commands",
