@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JM2qbuERNHv1qn0NIg02XjfyLXBnIkOjzaFRGGuAu/U=' 'sha256-UOvylSPIla/eKmNcNN03AzBctVG7YUqhnNzV2T41SdU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JM2qbuERNHv1qn0NIg02XjfyLXBnIkOjzaFRGGuAu/U=' 'sha256-Ay337P+TlIhLz6FrMTs39GsiR0S0UtW/llU2btvTkY8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaurs, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -2060,7 +2060,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       <p class="hero-tag">Your one-stop shop for everything Path of Titans.</p>
       <p class="lede">Every playable dinosaur with full stats and ability kits, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more. No more wiki-hopping.</p>
       <div class="patch-strip" id="patch-strip">
-        <a class="pill accent patch-link" id="patch-pill" href="/updates" title="What changed in this update and the ones before it"><span class="pl-k">Latest update:</span> <strong id="patch-name">Patch 53835 Hotfix 27</strong> <span class="pl-end"><span id="patch-when">(<span id="patch-date">Dec 1, 2026</span>)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="sr-only" id="patch-sr"> (see what changed)</span></a>
+        <a class="pill accent patch-link" id="patch-pill" href="/updates" title="What changed in this update and the ones before it"><span class="pl-k">Latest update:</span> <strong id="patch-name">Patch 55687</strong> <span class="pl-end"><span id="patch-when">(<span id="patch-date">Dec 18, 2026</span>)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="sr-only" id="patch-sr"> (see what changed)</span></a>
         <span class="pill" id="count-pill">Loading roster</span>
       </div>
     </div>
@@ -2643,8 +2643,13 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   }
 
   // ---------- detail ----------
+  function plainPlural(t) {
+    const pick = (n, one, other) => Number(n) === 1 ? one : other;
+    return String(t || '').replace(/(-?\d+(?:\.\d+)?)\s+\1\|plural\(one=([^,()]*),other=([^()]*)\)/g, (m, n, one, other) => `${n} ${pick(n, one, other)}`)
+      .replace(/(-?\d+(?:\.\d+)?)\|plural\(one=([^,()]*),other=([^()]*)\)/g, (m, n, one, other) => pick(n, one, other));
+  }
   function descHTML(text) {
-    const lines = String(text || '').split('\n').filter(l => l.trim().length);
+    const lines = plainPlural(text).split('\n').filter(l => l.trim().length);
     return lines.map(l => `<p>${esc(l).replace(/(\d+(?:\.\d+)?\s?%|\b\d+(?:\.\d+)?x\b|\b\d+(?:\.\d+)?\s(?:seconds?|meters?|stacks?|times)\b)/g, '<strong>$1</strong>')}</p>`).join('');
   }
   function abilityHTML(a, nested) {
@@ -3511,24 +3516,48 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     }
   }
 
-  // ---------- hotfix notes that arrive before the new numbers ----------
+  // ---------- patch and hotfix notes that arrive before the new numbers ----------
   // When Alderon's notes say a dinosaur's numbers changed but Potservers hasn't published the new values yet, its page
-  // (and any compare or matchup it is in) says so. A note shows only while that dinosaur's data is older than the hotfix:
-  // a data refresh that brings a newer "stats last changed" or live-hotfix date switches it off by itself.
+  // (and any compare or matchup it is in) says so. A note shows only while that dinosaur's data is older than the update:
+  // a data refresh that brings a newer "stats last changed" date (and, with offBy 'both', a newer live-hotfix date) switches
+  // it off by itself. `all` adds a line for changes that the notes make to every official dinosaur.
   const PENDING_HOTFIX = {
-    name: 'Hotfix 16', date: '2026-11-21',   // last used for Hotfix 16; its numbers reached Potservers on Nov 24
-    dinos: {},   // e.g. thalassodromeus: { what: 'flight speeds', detail: "Alderon's notes say ..." }
+    name: 'Patch 55687', date: '2026-12-18', kind: 'patch',
+    offBy: 'chg',   // Potservers read the live servers on Dec 18 before the patch, so only a new stats date counts
+    all: { what: 'bleed, status recovery and bucking',
+      detail: "It also changed bleed for every dinosaur: bleed now heals faster and deals its damage faster, for about the same total damage. Recovery from venom, toxin, wetness and paralysis improved, and bucking costs less stamina per attempt." },
+    dinos: {
+      allosaurus: { what: 'abilities and stats (TLC)', detail: "Alderon's notes say Patch 55687 gave Allosaurus a TLC: a new model, textures and sounds, with ability and stat changes, and Grapple, a new mechanic that lunges forward and grabs onto larger prey to slow it down. Its fall resistance went up too." },
+      deinocheirus: { what: 'combat weight, armor and abilities', detail: "Alderon's notes say Patch 55687 raised Deinocheirus' base combat weight to 5,250 (from 4,500) and its bleeding heal rate to 0.032 (from 0.024), lowered its base armor to 1.05 (from 1.1), removed the Waterlogged weight buff, lowered Water Spout's water drain to 5% (from 15%), and made Murder Goose a 30% damage boost (from 50%) that lasts 60 seconds (from 30)." },
+      barsboldia: { what: 'health, armor and attacks', detail: "Alderon's notes say Patch 55687 lowered Barsboldia's base health to 900 (from 950) and its health recovery to 1.67 (from 1.75), raised its base armor to 1.15 (from 1.1), lowered the stamina cost of Tail Slam to 2 (from 4) and Tail Smash to 4 (from 8), lowered Sweep's base damage to 80 (from 110) and removed Sweep's stamina cost." },
+      miragaia: { what: 'paralysis reflect and fall resistance', detail: "Alderon's notes say Patch 55687 raised Miragaia's paralysis reflect to 0.4 (from 0.2) and its adult fall death speed to 2,500." },
+      daspletosaurus: { what: 'health recovery and fall resistance', detail: "Alderon's notes say Patch 55687 lowered the health recovery bonus from Daspletosaurus' hides to 10% (from 25%) and raised its adult fall death speed to 2,500." },
+      sarcosuchus: { what: 'Death Roll damage', detail: "Alderon's notes say Patch 55687 lowered Death Roll's damage to 30 (from 50)." },
+      deinonychus: { what: 'Mob Rally and Raptor Strikes', detail: "Alderon's notes say Patch 55687 lowered Mob Rally's damage boost for smaller raptors to 12.5% (from 20%), and Raptor Strikes now deals 20% more damage while pounced (from 50%)." },
+      latenivenatrix: { what: 'Mob Rally and Raptor Strikes', detail: "Alderon's notes say Patch 55687 lowered Mob Rally's damage boost for smaller raptors to 12.5% (from 20%), and Raptor Strikes now deals 20% more damage while pounced (from 50%)." },
+    },
   };
+  ['albertaceratops', 'anodontosaurus', 'iguanodon', 'lambeosaurus', 'pycnonemosaurus', 'stegosaurus', 'suchomimus'].forEach(h => {
+    PENDING_HOTFIX.dinos[h] = { what: 'fall resistance', detail: "Alderon's notes say Patch 55687 raised its adult fall death speed to 2,500, so falls hurt it less." };
+  });
   function isPendingHotfix(c) {
-    if (!c || c.mod || !PENDING_HOTFIX.dinos[c.h]) return false;
+    if (!c || c.mod || !(PENDING_HOTFIX.dinos[c.h] || PENDING_HOTFIX.all)) return false;
     const after = d => typeof d === 'string' && d.slice(0, 10) >= PENDING_HOTFIX.date;
     const hotAt = c.hot && typeof c.hot === 'object' ? c.hot.at : c.hot;   // full records hold {at, rows}; the roster index holds the date
-    return !after(c.chg) && !after(hotAt);
+    return !after(c.chg) && (PENDING_HOTFIX.offBy === 'chg' || !after(hotAt));
   }
+  const pendingWord = () => PENDING_HOTFIX.kind === 'patch' ? 'patch' : 'hotfix';
   const pendingTitle = () => `Changed in ${esc(PENDING_HOTFIX.name)} (${fmtDate(PENDING_HOTFIX.date)})`;
+  const pendingWhat = c => (PENDING_HOTFIX.dinos[c.h] || PENDING_HOTFIX.all).what;
   function pendingHotfixNotice(c) {
     if (!isPendingHotfix(c)) return '';
-    return `<div class="notice pending-hotfix"><strong>${pendingTitle()}</strong>${esc(PENDING_HOTFIX.dinos[c.h].detail)} The numbers below are from before the hotfix and will be updated once the new values are published.</div>`;
+    const own = PENDING_HOTFIX.dinos[c.h];
+    const all = PENDING_HOTFIX.all;
+    const text = own ? own.detail + (all ? ' ' + all.detail : '')
+      : `Alderon's notes say ${esc(PENDING_HOTFIX.name)} changed bleed for every dinosaur: bleed now heals faster and deals its damage faster, for about the same total damage. Recovery from venom, toxin, wetness and paralysis improved, and bucking costs less stamina per attempt.`;
+    const tail = own ? ` The numbers below are from before the ${pendingWord()} and will be updated once the new values are published.`
+      : ` The numbers below may not include these changes yet. They will be updated once the new values are published.`;
+    return `<div class="notice pending-hotfix"><strong>${pendingTitle()}</strong>${own ? esc(text) : text}${tail}</div>`;
   }
   // compare and matchup pages: one line naming every affected dinosaur on the page
   function pendingListNotice(list) {
@@ -3536,11 +3565,11 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     (list || []).forEach(c => { if (isPendingHotfix(c) && !hit.some(x => x.h === c.h)) hit.push(c); });
     if (!hit.length) return '';
     const and = a => a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
-    const whats = [...new Set(hit.map(c => PENDING_HOTFIX.dinos[c.h].what))];
+    const whats = [...new Set(hit.map(pendingWhat))];
     const names = and(hit.map(c => esc(c.n)));
     const body = whats.length === 1
-      ? `Numbers for ${names} are from before the hotfix, which changed ${hit.length > 1 ? 'their' : 'its'} ${esc(whats[0])}.`
-      : `Numbers for ${and(hit.map(c => `${esc(c.n)} (${esc(PENDING_HOTFIX.dinos[c.h].what)})`))} are from before the hotfix.`;
+      ? `Numbers for ${names} are from before the ${pendingWord()}, which changed ${hit.length > 1 ? 'their' : 'its'} ${esc(whats[0])}.`
+      : `Numbers for ${and(hit.map(c => `${esc(c.n)} (${esc(pendingWhat(c))})`))} are from before the ${pendingWord()}.`;
     return `<div class="notice pending-hotfix"><strong>${pendingTitle()}</strong>${body} They will be updated once the new values are published.</div>`;
   }
   // Live-hotfix rows are Potservers curve names split at capital letters; keep an acronym apart from the next word
@@ -4316,7 +4345,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       for (const ab of list || []) {
         if (ab[7] && ab[7].length) { take(c, ab[7]); continue; }
         if (ab[2] !== 'voice') continue;
-        const desc = String(ab[5] || '').replace(/\s+/g, ' ').trim();
+        const desc = plainPlural(ab[5]).replace(/\s+/g, ' ').trim();
         if (!desc) continue;
         if (!rows.has(ab[1])) rows.set(ab[1], []);
         const list2 = rows.get(ab[1]);
@@ -5642,21 +5671,21 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       slug: 'stats', g: 'core', icon: 'bars', title: 'Dinosaur stats explained', kw: 'health armor armour piercing combat weight stamina heal rate speed swimming climbing gliding calculator damage formula game units',
       sum: 'What every number on a dinosaur page means, plus a calculator for how hard a hit lands.',
       facts: ["Damage = base × attacker weight ÷ defender weight", "Head ×1.2 (no extra for armored ceratopsians), tail ×0.25", "Sitting takes ×2 damage, sleeping ×4"],
-      src: [['Official wiki: Dinosaur Stats', 'game-mechanics/stats'], ['Game data via Potservers', 'https://potservers.net'], ['Dev blog: Climbing and Megalania', 'https://pathoftitans.com/blog/climbing-megalania-tlc-and-amargasaurus-tlc-released'], ['Dev blog: Microraptor', 'https://pathoftitans.com/blog/microraptor-spotlight']],
+      src: [['Official wiki: Dinosaur Stats', 'game-mechanics/stats'], ['Game data via Potservers', 'https://potservers.net'], ['Dev blog: Climbing and Megalania', 'https://pathoftitans.com/blog/climbing-megalania-tlc-and-amargasaurus-tlc-released'], ['Dev blog: Microraptor', 'https://pathoftitans.com/blog/microraptor-spotlight'], ['Patch 55687 notes (official Discord)', 'https://discord.gg/P6t8FGn']],
       body: null,
     },
     {
       slug: 'combat', g: 'core', icon: 'claws', title: 'Combat & damage', kw: 'fight pvp hit location head tail sitting sleeping in combat recently logged in knockback recoil aoe pounce clamp carry',
       sum: 'Where to bite, when you are most vulnerable, and the rules that decide fights.',
       facts: ["Compare combat weights before you fight", "Never sit or sleep mid-fight", "In Combat stops healing and keeps you out of your Home Cave"],
-      src: [['Official wiki: Combat', 'game-mechanics/combat'], ['Official wiki: Dinosaur Stats', 'game-mechanics/stats'], ['Official wiki: Buffs and Debuffs', 'game-mechanics/buffs-debuffs'], ['Official wiki: Nesting', 'game-mechanics/nesting'], ['Game data via Potservers', 'https://potservers.net']],
+      src: [['Official wiki: Combat', 'game-mechanics/combat'], ['Official wiki: Dinosaur Stats', 'game-mechanics/stats'], ['Official wiki: Buffs and Debuffs', 'game-mechanics/buffs-debuffs'], ['Official wiki: Nesting', 'game-mechanics/nesting'], ['Game data via Potservers', 'https://potservers.net'], ['Patch 55687 notes (official Discord)', 'https://discord.gg/P6t8FGn']],
       body: null,
     },
     {
       slug: 'status-effects', g: 'core', icon: 'drop', title: 'Status effects', kw: 'bleed venom enervated toxin fracture bone break tenderized poison paralysis stun daze sliced oxygen asphyxiation wet recover heal',
       sum: 'Bleed, venom, fractures, stuns and more: what they do, how they build up and how to shake them off.',
       facts: ["Bleed ignores armor and stops natural healing", "Fracture builds up until it triggers a Bone Break", "Sit (×2) or sleep (×4) to recover faster"],
-      src: [['Game data via Potservers', 'https://potservers.net'], ['Official wiki: Status Effects', 'game-mechanics/status-effects'], ['Community wiki: Status Effects', 'https://path-of-titans.fandom.com/wiki/Status_Effects'], ['Dev blog: Climbing and Megalania', 'https://pathoftitans.com/blog/climbing-megalania-tlc-and-amargasaurus-tlc-released'], ['Dev blog: Riparia and Tylosaurus', 'https://pathoftitans.com/blog/riparia-and-tylosaurus-released']],
+      src: [['Game data via Potservers', 'https://potservers.net'], ['Official wiki: Status Effects', 'game-mechanics/status-effects'], ['Community wiki: Status Effects', 'https://path-of-titans.fandom.com/wiki/Status_Effects'], ['Dev blog: Climbing and Megalania', 'https://pathoftitans.com/blog/climbing-megalania-tlc-and-amargasaurus-tlc-released'], ['Dev blog: Riparia and Tylosaurus', 'https://pathoftitans.com/blog/riparia-and-tylosaurus-released'], ['Patch 55687 notes (official Discord)', 'https://discord.gg/P6t8FGn']],
       body: null,
     },
     {
@@ -5754,14 +5783,14 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       slug: 'wildlife', g: 'world', icon: 'fish', title: 'AI wildlife & fish', kw: 'ai dinosaurs dino ai fish critters ai catfish trout pike tuna arapaima stingray turtle shark burrow krill goniopholis tortoise',
       sum: 'The AI dinosaurs, fish, krill and critters that share the world with you, and what eating them does.',
       facts: ["AI dinosaurs have roamed the official servers since December 2026", "Many fish give a buff when eaten", "Bigger critters fight back"],
-      src: [['Official wiki: AI', 'ai/ai'], ['Official wiki: Fish', 'ai/fish'], ['Community wiki: AI', 'https://path-of-titans.fandom.com/wiki/AI'], ['Dev blog: July 2025', 'https://pathoftitans.com/blog/dev-blog-july-2025'], ['Dev blog: Leedsichthys', 'https://pathoftitans.com/blog/leedsichthys-released'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Dev blog: September 2026', 'https://pathoftitans.com/blog/dev-blog-september-2026'], ['Dev blog: October 2026', 'https://pathoftitans.com/blog/dev-blog-october-2026'], ['AI dinosaurs: seen in game on the official servers, December 2026', ''], ['Notes and the Early 2027 Roadmap on the official Path of Titans Discord, December 2026', 'https://discord.gg/P6t8FGn']],
+      src: [['Official wiki: AI', 'ai/ai'], ['Official wiki: Fish', 'ai/fish'], ['Community wiki: AI', 'https://path-of-titans.fandom.com/wiki/AI'], ['Dev blog: July 2025', 'https://pathoftitans.com/blog/dev-blog-july-2025'], ['Dev blog: Leedsichthys', 'https://pathoftitans.com/blog/leedsichthys-released'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Dev blog: September 2026', 'https://pathoftitans.com/blog/dev-blog-september-2026'], ['Dev blog: October 2026', 'https://pathoftitans.com/blog/dev-blog-october-2026'], ['AI dinosaurs: seen in game on the official servers, December 2026', ''], ['Notes, the Early 2027 Roadmap and Patch 55687 notes on the official Path of Titans Discord, December 2026', 'https://discord.gg/P6t8FGn']],
       body: null,
     },
     {
       slug: 'servers', g: 'world', icon: 'server', title: 'Official & community servers', kw: 'official community matchmaking region creator mode hosting mods characters per map transfers platforms cross-play switch',
       sum: 'How official servers and matchmaking work, what changes on community servers, and which platforms can play.',
       facts: ["Each official map keeps its own characters", "Community servers can run mods and their own rules", "Change your matchmaking region in Settings, Gameplay"],
-      src: [['Official wiki: Game Servers', 'game-mechanics/game-servers'], ['Official wiki: Matchmaking', 'game-mechanics/matchmaking'], ['Official wiki: Creator Mode', 'game-mechanics/creator-mode'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Nintendo Switch announcement', 'https://pathoftitans.com/blog/nintendo-switch-announcement'], ['Hotfix 22, 23, 25 and 27, Matchmaking Update test, 200-player test and Early 2027 Roadmap notes (official Discord)', 'https://discord.gg/P6t8FGn']],
+      src: [['Official wiki: Game Servers', 'game-mechanics/game-servers'], ['Official wiki: Matchmaking', 'game-mechanics/matchmaking'], ['Official wiki: Creator Mode', 'game-mechanics/creator-mode'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Nintendo Switch announcement', 'https://pathoftitans.com/blog/nintendo-switch-announcement'], ['Hotfix 22, 23, 25 and 27, Matchmaking Update test, 200-player test, Early 2027 Roadmap and Patch 55687 notes (official Discord)', 'https://discord.gg/P6t8FGn']],
       body: null,
     },
     {
@@ -7260,7 +7289,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       <h3 class="tool-h">News</h3>
       <div class="tool-grid">
         ${card('/updates', TI.hist, 'Game updates', "Every patch and hotfix since the Microraptor Update: what Alderon's notes say and which numbers changed.")}
-        ${card('/upcoming', TI.soon, "What's coming", 'What Alderon has announced and not released yet, in its own words: the next patch, the early 2027 roadmap, matchmaking, Store Nest and more.')}
+        ${card('/upcoming', TI.soon, "What's coming", 'What Alderon has announced and not released yet, in its own words: the early 2027 roadmap, matchmaking, Store Nest and more.')}
         ${card('/guides/start-here', TI.start, 'Start here', 'New to Path of Titans? How the game works in seven short steps.')}
       </div>
       <h3 class="tool-h">Fights</h3>
@@ -7463,15 +7492,28 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   const UPD_DATA = ['Game data on Potservers', 'https://potservers.net'];
   const UPD_BLOG = (t, slug) => ['Dev blog: ' + t, 'https://pathoftitans.com/blog/' + slug];
   const GAME_UPDATES = [
+    { day: '2026-12-18', t: 'Patch 55687', sub: 'Allosaurus TLC', plat: 'Windows, Mac, Linux, Android, PS4, PS5, Xbox One and Xbox Series',
+      pts: ['[[Allosaurus]] TLC: a new model, textures and sounds, with ability and stat changes. It brings Grapple, a new mechanic only Allosaurus has: lunge forward and grab onto larger prey to slow it down. Alderon calls Grapple a first version and will update it based on feedback.',
+        'AI dinosaurs now sleep, crouch and stalk, and some react to aggressive vocal calls. Fixes for AI locking up and being unable to move or attack, and for AI sliding as it gets up from resting or sleeping, plus AI performance improvements. Alderon says the AI is still a work in progress and not ready for community servers yet.',
+        'Resting: every dinosaur now has to stay seated for a short time before sitting or sleeping starts restoring health and stamina, so resting in the middle of a fight is riskier.',
+        'Bleed now heals faster and deals its damage faster, for about the same total damage, so bleed-focused dinosaurs have to engage more often. Recovery from venom, toxin, wetness and paralysis improved too.',
+        "Bucking costs less stamina per attempt and can be done more often, reverting a change from last year. Along with it, Mob Rally's damage boost for smaller raptors dropped to 12.5% (from 20%), Raptor Strikes deals 20% more damage while pounced (from 50%), and [[Sarcosuchus]]' Death Roll damage dropped to 30 (from 50).",
+        '[[Deinocheirus]]: base combat weight 5,250 (from 4,500), base armor 1.05 (from 1.1), bleeding heal rate 0.032 (from 0.024), Waterlogged weight buff removed, Water Spout water drain 5% (from 15%), and Murder Goose a 30% damage boost (from 50%) that lasts 60 seconds (from 30).',
+        '[[Barsboldia]]: base health 900 (from 950), base armor 1.15 (from 1.1), health recovery 1.67 (from 1.75), Tail Slam stamina cost 2 (from 4), Tail Smash stamina cost 4 (from 8), and Sweep base damage 80 (from 110) with no stamina cost.',
+        "[[Miragaia]]: paralysis reflect 0.4 (from 0.2). [[Daspletosaurus]]: the health recovery bonus from its hides is 10% (from 25%).",
+        'Fall resistance: adult [[Albertaceratops]], [[Allosaurus]], [[Anodontosaurus]], [[Daspletosaurus]], [[Iguanodon]], [[Lambeosaurus]], [[Miragaia]], [[Pycnonemosaurus]], [[Stegosaurus]] and [[Suchomimus]] now have a fall death speed of 2,500, so falls hurt them less.',
+        "Fixes for server performance, several ability descriptions, duplicated nest decorations, Riparia map bugs, Microraptor quest, emote and pounce soft-lock bugs, Alioramus' pickup animation, group member deaths not updating, modded abilities showing in the upgrade store, and cut-off invite calls breaking abilities, plus a possible fix for attacks visually skipping their cooldowns. The Crag Bluffs quests were updated, including the Amanita mushroom group quest rewards.",
+        'Not out on iOS and Switch yet. Mods and community servers need to update for the patch, and it may take several hours to show up.'],
+      note: "The new numbers aren't in the published game data yet, so the dinosaur pages still show the old ones, with a note on each.", more: ['/guides/wildlife', 'AI dinosaurs'], src: [UPD_DISCORD] },
     { day: '2026-12-16', t: 'Official servers back to 150 players', sub: 'End of 200-player testing',
       pts: ['Alderon moved every official map from 200 player slots back to 150. Some maps were only designed for 100 players, others can feel empty at 200, and players said the high player count made it hard to grow, with too many players and groups around.',
         'Alderon is happy to revisit 200-player servers or more after the Matchmaking Update ships, which is meant to create a more balanced ecosystem. It also still has performance optimizations to do.',
         'The AI dinosaurs stay on for now, and the next patch, coming soon, brings improvements to them.'],
       note: 'No published stat or ability numbers changed.', more: ['/upcoming', "What's coming"], src: [UPD_DISCORD] },
-    { when: 'Since early December 2026', t: 'AI dinosaurs on the official servers', sub: 'No patch notes',
+    { when: 'Since early December 2026', t: 'AI dinosaurs on the official servers', sub: 'Arrived without patch notes',
       pts: ['AI-controlled dinosaurs now roam the official servers on Gondwa, Panjura and Riparia. Spotted so far: the herbivores [[Camptosaurus]] and [[Struthiomimus]], and the carnivores [[Ceratosaurus]], [[Concavenator]], [[Deinonychus]], [[Latenivenatrix]] and [[Tyrannosaurus]].',
         "Alderon's dev blogs described the AI while it was being built: dinosaurs that run from danger and use the same abilities and calls as players, and a combat system that picks abilities to fit the moment."],
-      note: "Seen in game. Alderon hasn't posted patch notes about them, but on Dec 16 it said they stay on for now and get improvements in the next patch.", more: ['/guides/wildlife', 'More in AI wildlife & fish'],
+      note: 'Seen in game. On Dec 16 Alderon said they stay on for now, and Patch 55687 (Dec 18) taught them to sleep, crouch and stalk, and to react to aggressive calls.', more: ['/guides/wildlife', 'More in AI wildlife & fish'],
       src: [['Seen in game on the official servers', ''], UPD_DISCORD, UPD_BLOG('October 2026', 'dev-blog-october-2026'), UPD_BLOG('August 2026', 'dev-blog-august-2026')] },
     { day: '2026-12-01', t: 'Hotfix 27', sub: 'Patch 53835', plat: 'Windows, Mac, Linux, Xbox One and Xbox Series',
       pts: ['Crash fixes.', 'More server performance optimizations.', 'Fixes for name tags.'],
@@ -7510,8 +7552,8 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   // what Alderon has announced and not released, in its own words, newest word first within each group
   const UPCOMING = [
     { g: 'Coming next', items: [
-      { t: 'The next patch', st: '"Coming out soon" (Dec 2026)', d: "On Dec 16 Alderon said it was finalizing the December update, and that the next patch brings improvements to the AI dinosaurs. On Dec 18 it said the upcoming patch was held up in Apple's approval process for iOS and by ongoing issues with Nintendo, so it may go live on other platforms first, with iOS and Nintendo following once they're approved.", src: [UPD_DISCORD], more: ['/guides/wildlife', 'AI dinosaurs'] },
-      { t: 'Server performance', st: 'Still being worked on (Dec 2026)', d: 'Hotfix 16 brought optimizations for 200-player servers, and Hotfix 22 over 100 client and server optimizations for a stress test on Panjura. On Dec 16 Alderon ended the 200-player test on the official servers, moved them back to 150 slots, and said it still has performance optimizations to do.', src: [UPD_DISCORD], more: ['/updates', 'Game updates'] },
+      { t: 'Patch 55687 on iOS and Switch', st: 'Waiting on approval (Dec 2026)', d: "Patch 55687 came out on Dec 18, 2026 for Windows, Mac, Linux, Android, PlayStation and Xbox, but not for iOS and Switch. Alderon said the patch was held up in Apple's approval process for iOS and by ongoing issues with Nintendo, and that those versions follow once it's approved.", src: [UPD_DISCORD], more: ['/updates', 'Game updates'] },
+      { t: 'Server performance', st: 'Still being worked on (Dec 2026)', d: 'Hotfix 16 brought optimizations for 200-player servers, and Hotfix 22 over 100 client and server optimizations for a stress test on Panjura. On Dec 16 Alderon ended the 200-player test on the official servers, moved them back to 150 slots, and said it still has performance optimizations to do. Patch 55687 (Dec 18) brought more server performance improvements.', src: [UPD_DISCORD], more: ['/updates', 'Game updates'] },
     ] },
     { g: 'Being tested now', items: [
       { t: 'Matchmaking Update', st: 'Early test, North America only (Nov 2026)', d: "Alderon aims to give it a dedicated solo mode and an option to limit megapacking. The test groups you only with your lobby group, hides other players from the player list, turns chat off and shows group markers from any distance. In December Alderon said it's designed to create a more balanced ecosystem, and that it's happy to revisit 200-player servers or more once it ships.", src: [UPD_DISCORD], more: ['/guides/servers', 'Servers guide'] },
@@ -7561,7 +7603,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         <p class="src">${x.more ? `<a href="${esc(x.more[0])}">${esc(x.more[1])}</a> · ` : ''}Source: ${updSrc(x.src)}</p></article>`).join('')}</div>`).join('')}
       <p class="note">Recently released: see <a href="/updates">Game updates</a>.</p>`;
     applyIcons(view);
-    done("What's coming", "What Alderon Games has announced for Path of Titans and not released yet: the next patch, the early 2027 roadmap, matchmaking, Store Nest, the emote wheel, balance plans and more, in Alderon's own words.", '/upcoming');
+    done("What's coming", "What Alderon Games has announced for Path of Titans and not released yet: the early 2027 roadmap, matchmaking, Store Nest, the emote wheel, balance plans and more, in Alderon's own words.", '/upcoming');
   }
 
   // ---------- build planner ----------
@@ -7631,7 +7673,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       const on = type === 'checkbox' ? B.pick.other.includes(a[0]) : B.pick[sl] === a[0];
       const locked = type === 'checkbox' && a[4];
       return `<label class="bp-opt${on ? ' on' : ''}"><input type="${type}" name="bp-${sl}" value="${esc(a[0])}"${on ? ' checked' : ''}${locked ? ' disabled' : ''}>
-        <span class="bp-o"><span class="bp-n">${esc(a[1])} ${costTxt(a)}</span>${a[5] ? `<span class="bp-d">${esc(String(a[5]).split('\n')[0])}</span>` : ''}<span class="chips">${chip(a)}</span></span></label>`;
+        <span class="bp-o"><span class="bp-n">${esc(a[1])} ${costTxt(a)}</span>${a[5] ? `<span class="bp-d">${esc(plainPlural(a[5]).split('\n')[0])}</span>` : ''}<span class="chips">${chip(a)}</span></span></label>`;
     };
     const sections = BUILD_SLOTS.filter(sl => (B.bySlot[sl] || []).length).map(sl => {
       const L = B.bySlot[sl];
