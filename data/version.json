@@ -1,14 +1,11 @@
 {
- "patch": "Microraptor Update",
- "patch_date": "2026-11-12",
- "stats_changed": "2026-12-06",
- "updated": "2026-12-14",
- "source_updated": "2026-12-10T01:24:53Z",
+ "patch": "Patch 55687",
+ "patch_date": "2026-12-18",
+ "stats_changed": "2026-12-18",
+ "updated": "2026-12-18",
+ "source_updated": "2026-12-18T15:56:54Z",
  "official": 39,
- "modded": 129,
- "packs": 36,
- "patch_url": "https://pathoftitans.com/blog/microraptor-released",
- "hotfix": "Patch 53835 Hotfix 27",
- "hotfix_date": "2026-12-01",
- "hotfix_url": "https://discord.gg/P6t8FGn"
+ "modded": 131,
+ "packs": 37,
+ "patch_url": "https://discord.gg/P6t8FGn"
 }
