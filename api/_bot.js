@@ -494,7 +494,7 @@ async function abilityEmbed(base, q) {
   }
   fields.push({ name: `Official dinosaurs (${off.length})`, value: off.length ? fitList(off.map(e => plain(e.n)).sort()) : 'None' });
   if (mod.length) fields.push({ name: `Modded dinosaurs (${mod.length})`, value: fitList(mod.map(e => plain(e.n)).sort()) });
-  const desc = first && first[6] ? String(first[6]).trim() : '';
+  const desc = first && first[6] ? plainPlural(first[6]).trim() : '';
   const url = `${ORIGIN}/abilities?q=${encodeURIComponent(pick.n)}${off.length ? '' : '&mods=1'}`;
   return {
     title: pick.n.slice(0, 250), url, color: COLORS.amber,
@@ -1046,6 +1046,12 @@ const PAGES = [['Records', '/records', 'records'], ['Ability finder', '/abilitie
   ['Server mod list', '/server-mods', 'server-mods'], ['Quiz: which dinosaur should I play?', '/quiz', 'quiz'], ['Tools', '/tools', 'tools'],
   ['Discord bot', '/discord', 'discord'], ['Guides', '/guides', 'guides'], ['Credits and legal', '/credits', 'credits'], ['Contact', '/contact', 'contact'],
   ['Gondwa map', '/maps/gondwa', 'm:gondwa'], ['Panjura map', '/maps/panjura', 'm:panjura'], ['Riparia map', '/maps/riparia', 'm:riparia']];
+// (v32) the game's plural markup that Potservers keeps in a few texts: "2 2|plural(one=stack,other=stacks)" reads "2 stacks"
+function plainPlural(t) {
+  const pick = (n, one, other) => Number(n) === 1 ? one : other;
+  return String(t || '').replace(/(-?\d+(?:\.\d+)?)\s+\1\|plural\(one=([^,()]*),other=([^()]*)\)/g, (m, n, one, other) => `${n} ${pick(n, one, other)}`)
+    .replace(/(-?\d+(?:\.\d+)?)\|plural\(one=([^,()]*),other=([^()]*)\)/g, (m, n, one, other) => pick(n, one, other));
+}
 const pageDesc = k => (k.startsWith('m:') ? ((SITE.maps || {})[k.slice(2)] || {}).desc : (SITE.pages || {})[k]) || '';
 function pageAnswer(path) {
   const p = PAGES.find(x => x[1] === path);

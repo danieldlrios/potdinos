@@ -369,11 +369,41 @@
   "quiz": "Answer five quick questions and get three Path of Titans dinosaurs that fit how you like to play, with the stats that make them fit.",
   "server-mods": "Pick Path of Titans mods for your community server and copy the EnabledMods lines for GameUserSettings.ini, or a plain list of mod IDs for your host's control panel.",
   "updates": "Every Path of Titans patch and hotfix since the Microraptor Update, newest first: what Alderon's notes say and which dinosaurs' numbers changed.",
-  "upcoming": "What Alderon Games has announced for Path of Titans and not released yet: the next patch, the early 2027 roadmap, matchmaking, Store Nest, the emote wheel, balance plans and more, in Alderon's own words.",
+  "upcoming": "What Alderon Games has announced for Path of Titans and not released yet: the early 2027 roadmap, matchmaking, Store Nest, the emote wheel, balance plans and more, in Alderon's own words.",
   "credits": "Credits, sources and the legal notice for Path of Titans Dinodex, an unofficial fan site.",
   "contact": "Contact Path of Titans Dinodex with suggestions or corrections."
  },
  "updates": [
+  {
+   "day": "2026-12-18",
+   "t": "Patch 55687",
+   "sub": "Allosaurus TLC",
+   "plat": "Windows, Mac, Linux, Android, PS4, PS5, Xbox One and Xbox Series",
+   "pts": [
+    "[[Allosaurus]] TLC: a new model, textures and sounds, with ability and stat changes. It brings Grapple, a new mechanic only Allosaurus has: lunge forward and grab onto larger prey to slow it down. Alderon calls Grapple a first version and will update it based on feedback.",
+    "AI dinosaurs now sleep, crouch and stalk, and some react to aggressive vocal calls. Fixes for AI locking up and being unable to move or attack, and for AI sliding as it gets up from resting or sleeping, plus AI performance improvements. Alderon says the AI is still a work in progress and not ready for community servers yet.",
+    "Resting: every dinosaur now has to stay seated for a short time before sitting or sleeping starts restoring health and stamina, so resting in the middle of a fight is riskier.",
+    "Bleed now heals faster and deals its damage faster, for about the same total damage, so bleed-focused dinosaurs have to engage more often. Recovery from venom, toxin, wetness and paralysis improved too.",
+    "Bucking costs less stamina per attempt and can be done more often, reverting a change from last year. Along with it, Mob Rally's damage boost for smaller raptors dropped to 12.5% (from 20%), Raptor Strikes deals 20% more damage while pounced (from 50%), and [[Sarcosuchus]]' Death Roll damage dropped to 30 (from 50).",
+    "[[Deinocheirus]]: base combat weight 5,250 (from 4,500), base armor 1.05 (from 1.1), bleeding heal rate 0.032 (from 0.024), Waterlogged weight buff removed, Water Spout water drain 5% (from 15%), and Murder Goose a 30% damage boost (from 50%) that lasts 60 seconds (from 30).",
+    "[[Barsboldia]]: base health 900 (from 950), base armor 1.15 (from 1.1), health recovery 1.67 (from 1.75), Tail Slam stamina cost 2 (from 4), Tail Smash stamina cost 4 (from 8), and Sweep base damage 80 (from 110) with no stamina cost.",
+    "[[Miragaia]]: paralysis reflect 0.4 (from 0.2). [[Daspletosaurus]]: the health recovery bonus from its hides is 10% (from 25%).",
+    "Fall resistance: adult [[Albertaceratops]], [[Allosaurus]], [[Anodontosaurus]], [[Daspletosaurus]], [[Iguanodon]], [[Lambeosaurus]], [[Miragaia]], [[Pycnonemosaurus]], [[Stegosaurus]] and [[Suchomimus]] now have a fall death speed of 2,500, so falls hurt them less.",
+    "Fixes for server performance, several ability descriptions, duplicated nest decorations, Riparia map bugs, Microraptor quest, emote and pounce soft-lock bugs, Alioramus' pickup animation, group member deaths not updating, modded abilities showing in the upgrade store, and cut-off invite calls breaking abilities, plus a possible fix for attacks visually skipping their cooldowns. The Crag Bluffs quests were updated, including the Amanita mushroom group quest rewards.",
+    "Not out on iOS and Switch yet. Mods and community servers need to update for the patch, and it may take several hours to show up."
+   ],
+   "note": "The new numbers aren't in the published game data yet, so the dinosaur pages still show the old ones, with a note on each.",
+   "more": [
+    "/guides/wildlife",
+    "AI dinosaurs"
+   ],
+   "src": [
+    [
+     "Notes on the official Path of Titans Discord",
+     "https://discord.gg/P6t8FGn"
+    ]
+   ]
+  },
   {
    "day": "2026-12-16",
    "t": "Official servers back to 150 players",
@@ -398,12 +428,12 @@
   {
    "when": "Since early December 2026",
    "t": "AI dinosaurs on the official servers",
-   "sub": "No patch notes",
+   "sub": "Arrived without patch notes",
    "pts": [
     "AI-controlled dinosaurs now roam the official servers on Gondwa, Panjura and Riparia. Spotted so far: the herbivores [[Camptosaurus]] and [[Struthiomimus]], and the carnivores [[Ceratosaurus]], [[Concavenator]], [[Deinonychus]], [[Latenivenatrix]] and [[Tyrannosaurus]].",
     "Alderon's dev blogs described the AI while it was being built: dinosaurs that run from danger and use the same abilities and calls as players, and a combat system that picks abilities to fit the moment."
    ],
-   "note": "Seen in game. Alderon hasn't posted patch notes about them, but on Dec 16 it said they stay on for now and get improvements in the next patch.",
+   "note": "Seen in game. On Dec 16 Alderon said they stay on for now, and Patch 55687 (Dec 18) taught them to sleep, crouch and stalk, and to react to aggressive calls.",
    "more": [
     "/guides/wildlife",
     "More in AI wildlife & fish"
@@ -616,9 +646,9 @@
    "g": "Coming next",
    "items": [
     {
-     "t": "The next patch",
-     "st": "\"Coming out soon\" (Dec 2026)",
-     "d": "On Dec 16 Alderon said it was finalizing the December update, and that the next patch brings improvements to the AI dinosaurs. On Dec 18 it said the upcoming patch was held up in Apple's approval process for iOS and by ongoing issues with Nintendo, so it may go live on other platforms first, with iOS and Nintendo following once they're approved.",
+     "t": "Patch 55687 on iOS and Switch",
+     "st": "Waiting on approval (Dec 2026)",
+     "d": "Patch 55687 came out on Dec 18, 2026 for Windows, Mac, Linux, Android, PlayStation and Xbox, but not for iOS and Switch. Alderon said the patch was held up in Apple's approval process for iOS and by ongoing issues with Nintendo, and that those versions follow once it's approved.",
      "src": [
       [
        "Notes on the official Path of Titans Discord",
@@ -626,14 +656,14 @@
       ]
      ],
      "more": [
-      "/guides/wildlife",
-      "AI dinosaurs"
+      "/updates",
+      "Game updates"
      ]
     },
     {
      "t": "Server performance",
      "st": "Still being worked on (Dec 2026)",
-     "d": "Hotfix 16 brought optimizations for 200-player servers, and Hotfix 22 over 100 client and server optimizations for a stress test on Panjura. On Dec 16 Alderon ended the 200-player test on the official servers, moved them back to 150 slots, and said it still has performance optimizations to do.",
+     "d": "Hotfix 16 brought optimizations for 200-player servers, and Hotfix 22 over 100 client and server optimizations for a stress test on Panjura. On Dec 16 Alderon ended the 200-player test on the official servers, moved them back to 150 slots, and said it still has performance optimizations to do. Patch 55687 (Dec 18) brought more server performance improvements.",
      "src": [
       [
        "Notes on the official Path of Titans Discord",
@@ -970,7 +1000,7 @@
    "g": "stats",
    "gt": "Dinosaur stats explained",
    "h": "Combat and health",
-   "md": "- **Health**: Damage you can take before dying. It refills over time at your heal rate.\n- **Combat weight**: Based on size. Heavier dinosaurs hit harder and take less from lighter attackers. It matters as much as health.\n- **Armor**: A multiplier that reduces incoming damage. Some dinosaurs have extra armor built in; others gain it from abilities. Armor-piercing attacks get past some or all of it.\n- **Heal rate**: Health regained per second out of combat. Sitting raises it and sleeping raises it more. Bleeding stops it.\n- **Group slots**: How much room you take in a group, which has 10 slots by default. See [Groups](https://potdinos.com/guides/groups)."
+   "md": "- **Health**: Damage you can take before dying. It refills over time at your heal rate.\n- **Combat weight**: Based on size. Heavier dinosaurs hit harder and take less from lighter attackers. It matters as much as health.\n- **Armor**: A multiplier that reduces incoming damage. Some dinosaurs have extra armor built in; others gain it from abilities. Armor-piercing attacks get past some or all of it.\n- **Heal rate**: Health regained per second out of combat. Sitting raises it and sleeping raises it more, after a short wait since Patch 55687 (Dec 2026). Bleeding stops it.\n- **Group slots**: How much room you take in a group, which has 10 slots by default. See [Groups](https://potdinos.com/guides/groups)."
   },
   {
    "g": "stats",
@@ -1012,13 +1042,13 @@
    "g": "combat",
    "gt": "Combat & damage",
    "h": "Never sit down mid-fight",
-   "md": "A sitting dinosaur takes double damage and a sleeping one takes four times as much. Rest only when you are sure you are safe."
+   "md": "A sitting dinosaur takes double damage and a sleeping one takes four times as much. Since Patch 55687 (Dec 18, 2026) you also have to stay seated for a short time before sitting or sleeping restores any health or stamina, so resting is no quick fix in a fight. Rest only when you are sure you are safe."
   },
   {
    "g": "combat",
    "gt": "Combat & damage",
    "h": "Special hit effects",
-   "md": "- **Area of effect:** hurts every enemy within a radius of the attacker.\n- **Knockback:** pushes the target back.\n- **Recoil:** damages the attacker instead of the target.\n- **Pounce, clamp and carry:** small hunters such as [[Deinonychus]] can pounce and latch onto bigger prey, and some large dinosaurs clamp smaller ones to carry or drag them; [[Tylosaurus]] drags prey into the water.\n- **Bleed, venom, fractures, stuns and more:** see [Status effects](https://potdinos.com/guides/status-effects)."
+   "md": "- **Area of effect:** hurts every enemy within a radius of the attacker.\n- **Knockback:** pushes the target back.\n- **Recoil:** damages the attacker instead of the target.\n- **Pounce, clamp and carry:** small hunters such as [[Deinonychus]] can pounce and latch onto bigger prey, and some large dinosaurs clamp smaller ones to carry or drag them; [[Tylosaurus]] drags prey into the water. A pounced dinosaur can buck to throw its attacker off, and since Patch 55687 (Dec 18, 2026) each buck costs less stamina and you can buck more often. The same patch gave [[Allosaurus]] Grapple: it lunges forward and grabs onto larger prey, slowing it down.\n- **Bleed, venom, fractures, stuns and more:** see [Status effects](https://potdinos.com/guides/status-effects)."
   },
   {
    "g": "combat",
@@ -1042,19 +1072,19 @@
    "g": "status-effects",
    "gt": "Status effects",
    "h": "Damage and drain",
-   "md": "**Bleed**Drains health every second, ignores armor and stops natural healing. More bleed attacks stack. Shown as red droplets.\n\n**Venom**Builds up as a percentage and slows your stamina recovery; the higher it climbs, the harder it bites. Since June 2026 it has a build-up bar like Fracture.\n\n**Enervated**[[Megalania]]'s Enervating Bite applies it once your Venom is above 90%: no stamina recovery, and 22.5% of your stamina drained over 30 seconds. Afterwards you are immune for 5 minutes.\n\n**Toxin**Builds a toxin level, shown as a black section on your health bar. If your health falls to it, you die. More toxin raises the level.\n\n**Poison**Poison damage from [[Metriacanthosaurus]]' Putrid Scales, which hurts dinosaurs that attack it, and from [[Rhamphorhynchus]]' Infectious Touch.\n\n**Oxygen drain**Underwater, [[Sarcosuchus]]' Asphyxiating Snap and [[Leedsichthys]]' Crushing Pressure drain your oxygen."
+   "md": "**Bleed**Drains health every second, ignores armor and stops natural healing. More bleed attacks stack. Shown as red droplets. Since Patch 55687 (Dec 18, 2026) bleed deals its damage faster and heals faster, for about the same total damage, so bleed-focused dinosaurs have to keep up the pressure.\n\n**Venom**Builds up as a percentage and slows your stamina recovery; the higher it climbs, the harder it bites. Since June 2026 it has a build-up bar like Fracture.\n\n**Enervated**[[Megalania]]'s Enervating Bite applies it once your Venom is above 90%: no stamina recovery, and 22.5% of your stamina drained over 30 seconds. Afterwards you are immune for 5 minutes.\n\n**Toxin**Builds a toxin level, shown as a black section on your health bar. If your health falls to it, you die. More toxin raises the level.\n\n**Poison**Poison damage from [[Metriacanthosaurus]]' Putrid Scales, which hurts dinosaurs that attack it, and from [[Rhamphorhynchus]]' Infectious Touch.\n\n**Oxygen drain**Underwater, [[Sarcosuchus]]' Asphyxiating Snap and [[Leedsichthys]]' Crushing Pressure drain your oxygen."
   },
   {
    "g": "status-effects",
    "gt": "Status effects",
    "h": "Slows and lockouts",
-   "md": "**Fracture**Builds up with each fracture hit and slows you more as it grows. At 100% it triggers a Bone Break.\n\n**Bone Break**A full break: no sprinting, Legs abilities switched off and slowed to a walk for a set time. Some dinosaurs shorten or ignore it, and [[Anodontosaurus]]' Tenderized stacks strip that immunity for 5 minutes.\n\n**Sliced**Each stack slows you by 2%, up to 5 stacks, after which you are immune to Sliced for 4 minutes.\n\n**Stun**[[Tylosaurus]] and [[Leedsichthys]] stun for 5 seconds: no abilities, 15% slower, and you drop anything you carry.\n\n**Daze**[[Pachycephalosaurus]]' Skull Bash: 3 seconds with no active abilities and 5% less speed, at most once every 20 seconds.\n\n**Paralysis**Attacking a [[Miragaia]] builds it up: up to 20% longer ability cooldowns and 10% less speed, and at full Paralysis you are briefly paralyzed.\n\nBeing **wet** isn't a debuff, but it matters. Water, rain or a [[Deinocheirus]]' Water Spout make you wet; some attacks, like [[Concavenator]]'s Riptide, hit wet targets harder, and some dinosaurs, like [[Spinosaurus]], fight better while wet themselves."
+   "md": "**Fracture**Builds up with each fracture hit and slows you more as it grows. At 100% it triggers a Bone Break.\n\n**Bone Break**A full break: no sprinting, Legs abilities switched off and slowed to a walk for a set time. Some dinosaurs shorten or ignore it, and [[Anodontosaurus]]' Tenderized stacks strip that immunity for 5 minutes.\n\n**Sliced**Each stack slows you by 2%, up to 5 stacks, after which you are immune to Sliced for 4 minutes.\n\n**Stun**[[Tylosaurus]] and [[Leedsichthys]] stun for 5 seconds: no abilities, 15% slower, and you drop anything you carry.\n\n**Daze**[[Pachycephalosaurus]]' Skull Bash: 3 seconds with no active abilities and 5% less speed, at most once every 20 seconds.\n\n**Paralysis**Attacking a [[Miragaia]] builds it up: up to 20% longer ability cooldowns and 10% less speed, and at full Paralysis you are briefly paralyzed. Patch 55687 (Dec 18, 2026) doubled the paralysis each hit reflects, to 0.4 from 0.2.\n\nBeing **wet** isn't a debuff, but it matters. Water, rain or a [[Deinocheirus]]' Water Spout make you wet; some attacks, like [[Concavenator]]'s Riptide, hit wet targets harder, and some dinosaurs, like [[Spinosaurus]], fight better while wet themselves."
   },
   {
    "g": "status-effects",
    "gt": "Status effects",
    "h": "Shaking them off",
-   "md": "Everything wears off over time. How fast depends on your heal rate for that effect (listed under Status Healing on each dinosaur page) and on what you are doing:\n\n- **Sitting**: ×2\n- **Sleeping**: ×4\n- **Trotting**: ×½\n- **Sprinting**: ×¼\n\nBone Break runs on a timer: moving doesn't slow its recovery, but sitting and sleeping still speed it up."
+   "md": "Everything wears off over time. How fast depends on your heal rate for that effect (listed under Status Healing on each dinosaur page) and on what you are doing. Patch 55687 (Dec 18, 2026) made recovery from venom, toxin, wetness and paralysis faster, and since then you have to stay seated for a short time before sitting or sleeping restores health and stamina:\n\n- **Sitting**: ×2\n- **Sleeping**: ×4\n- **Trotting**: ×½\n- **Sprinting**: ×¼\n\nBone Break runs on a timer: moving doesn't slow its recovery, but sitting and sleeping still speed it up."
   },
   {
    "g": "status-effects",
@@ -1360,7 +1390,7 @@
    "g": "wildlife",
    "gt": "AI wildlife & fish",
    "h": "AI dinosaurs",
-   "md": "Since early December 2026, AI-controlled dinosaurs have roamed the official servers on Gondwa, Panjura and Riparia. Spotted so far: the herbivores [[Camptosaurus]] and [[Struthiomimus]], and the carnivores [[Ceratosaurus]], [[Concavenator]], [[Deinonychus]], [[Latenivenatrix]] and [[Tyrannosaurus]]. Alderon hasn't posted patch notes about them, but on Dec 16, 2026 it said they will stay on for now and that the next patch, coming soon, brings improvements to them. Its early 2027 roadmap lists AI dinosaur improvements too.\n\nWhile Alderon was building them, its dev blogs described AI that runs from danger and uses the same abilities and calls as players (an AI Camptosaurus hops away and calls for help), a combat system that picks abilities to fit the moment, and tools for modders to give their own dinosaurs AI."
+   "md": "Since early December 2026, AI-controlled dinosaurs have roamed the official servers on Gondwa, Panjura and Riparia. Spotted so far: the herbivores [[Camptosaurus]] and [[Struthiomimus]], and the carnivores [[Ceratosaurus]], [[Concavenator]], [[Deinonychus]], [[Latenivenatrix]] and [[Tyrannosaurus]]. Alderon posted no patch notes for their arrival, but on Dec 16, 2026 it said they will stay on for now, and Patch 55687 (Dec 18, 2026) improved them: AI dinosaurs now sleep, crouch and stalk, some react to aggressive vocal calls, and they no longer lock up unable to move or attack, or slide as they get up from resting. Alderon says the AI is still a work in progress, isn't ready for community servers yet, and will get better behaviors and new attacks in future patches. Its early 2027 roadmap lists AI dinosaur improvements too.\n\nWhile Alderon was building them, its dev blogs described AI that runs from danger and uses the same abilities and calls as players (an AI Camptosaurus hops away and calls for help), a combat system that picks abilities to fit the moment, and tools for modders to give their own dinosaurs AI."
   },
   {
    "g": "wildlife",
@@ -1396,7 +1426,7 @@
    "g": "servers",
    "gt": "Official & community servers",
    "h": "What's being worked on",
-   "md": "- **Character Transfers**, so one dinosaur can play on every official map. In mid-2026 Alderon paused this until its Chat Update ships. Its early 2027 roadmap (Dec 2026) lists server transfers among the things already being worked on.\n- **The Matchmaking Update**, which Alderon is aiming to give a dedicated solo mode and an option to limit megapacking, is in early testing in North America only. In the test you can only group with the players you grouped with in the lobby before starting; other players don't appear on the player list, chat is turned off, and group markers show from any distance. Alderon calls it an early, unfinished version, suggests it for solo players and groups looking for a fairer fight, and notes that \"helping / debuffing anyone on Rhampy or Micro isn't against the rules\" there. It isn't on Nintendo Switch yet. Hotfix 22 (Nov 29, 2026) was used for limited tests of early versions of its lobby system; Hotfixes 23, 25 and 27 (the last on Dec 1, 2026) fixed group name tags going missing after death, added name tags in the lobby and a button to copy an invite code, and fixed more name tag bugs. On Dec 16, 2026 Alderon said the update is designed to create a more balanced ecosystem, and that it's happy to revisit 200-player servers or more once it ships. Its early 2027 roadmap lists grouping, matchmaking and solo play among the fixes already being worked on, to answer common feedback about megapacking and revenge killing.\n- **Performance and a Panjura stress test:** Hotfix 22 (Nov 29, 2026) brought over 100 optimizations for client and server performance, and Alderon said it would use it for the stress test on Panjura that it had mentioned earlier. Hotfix 25 added more server performance optimizations, and Hotfix 27 (Dec 1, 2026, for Windows, Mac, Linux, Xbox One and Xbox Series) brought crash fixes and further server performance optimizations. The official servers ran a 200-player test until Dec 16, 2026, when Alderon ended it and moved every map back to 150 player slots: some maps were only designed for 100 players, others can feel empty at 200, and players said the high count made it hard to grow. Alderon says it still has performance optimizations to do.\n- **Easier self-hosting:** start a single-player game and invite friends straight from your friends list, being tested on several platforms in August 2026. The early 2027 roadmap says easier server hosting is already being worked on, along with improved friends lists."
+   "md": "- **Character Transfers**, so one dinosaur can play on every official map. In mid-2026 Alderon paused this until its Chat Update ships. Its early 2027 roadmap (Dec 2026) lists server transfers among the things already being worked on.\n- **The Matchmaking Update**, which Alderon is aiming to give a dedicated solo mode and an option to limit megapacking, is in early testing in North America only. In the test you can only group with the players you grouped with in the lobby before starting; other players don't appear on the player list, chat is turned off, and group markers show from any distance. Alderon calls it an early, unfinished version, suggests it for solo players and groups looking for a fairer fight, and notes that \"helping / debuffing anyone on Rhampy or Micro isn't against the rules\" there. It isn't on Nintendo Switch yet. Hotfix 22 (Nov 29, 2026) was used for limited tests of early versions of its lobby system; Hotfixes 23, 25 and 27 (the last on Dec 1, 2026) fixed group name tags going missing after death, added name tags in the lobby and a button to copy an invite code, and fixed more name tag bugs. On Dec 16, 2026 Alderon said the update is designed to create a more balanced ecosystem, and that it's happy to revisit 200-player servers or more once it ships. Its early 2027 roadmap lists grouping, matchmaking and solo play among the fixes already being worked on, to answer common feedback about megapacking and revenge killing.\n- **Performance and a Panjura stress test:** Hotfix 22 (Nov 29, 2026) brought over 100 optimizations for client and server performance, and Alderon said it would use it for the stress test on Panjura that it had mentioned earlier. Hotfix 25 added more server performance optimizations, and Hotfix 27 (Dec 1, 2026, for Windows, Mac, Linux, Xbox One and Xbox Series) brought crash fixes and further server performance optimizations. The official servers ran a 200-player test until Dec 16, 2026, when Alderon ended it and moved every map back to 150 player slots: some maps were only designed for 100 players, others can feel empty at 200, and players said the high count made it hard to grow. Alderon says it still has performance optimizations to do, and Patch 55687 (Dec 18, 2026) brought more server performance improvements.\n- **Easier self-hosting:** start a single-player game and invite friends straight from your friends list, being tested on several platforms in August 2026. The early 2027 roadmap says easier server hosting is already being worked on, along with improved friends lists."
   },
   {
    "g": "servers",
@@ -1408,13 +1438,13 @@
    "g": "servers",
    "gt": "Official & community servers",
    "h": "Hosting your own",
-   "md": "Server files and setup guides are on the official [hosting wiki](https://hosting.pathoftitans.wiki/). Owners can choose playable dinosaurs, stats, game modes and mods, use ban and allow lists, reserve slots and turn on anti-cheat. See [Server commands](https://potdinos.com/guides/commands) for admin tools, and [Mods & modded dinosaurs](https://potdinos.com/guides/mods) or the [Server mod list](https://potdinos.com/server-mods) to add mods. Alderon has also announced a free Path of Titans Server Manager app for managing a server from a phone or computer, which it called nearly finished in August 2026."
+   "md": "Server files and setup guides are on the official [hosting wiki](https://hosting.pathoftitans.wiki/). Owners can choose playable dinosaurs, stats, game modes and mods, use ban and allow lists, reserve slots and turn on anti-cheat. See [Server commands](https://potdinos.com/guides/commands) for admin tools, and [Mods & modded dinosaurs](https://potdinos.com/guides/mods) or the [Server mod list](https://potdinos.com/server-mods) to add mods. Alderon has also announced a free Path of Titans Server Manager app for managing a server from a phone or computer, which it called nearly finished in August 2026. After a game patch, community servers need time to update, and mods have to be updated too; with Patch 55687 (Dec 18, 2026) Alderon also said its AI dinosaurs aren't ready for community servers yet."
   },
   {
    "g": "servers",
    "gt": "Official & community servers",
    "h": "Platforms",
-   "md": "Path of Titans runs on Windows, Mac, Linux, iOS, Android, Xbox and PlayStation, and players on all of them share the same servers. It is also on Nintendo Switch, but in September 2026 Alderon said the Switch version had fallen several patches behind because of Nintendo's certification process. In December 2026 it said its next patch was held up in Apple's approval process for iOS and by ongoing issues with Nintendo, so it may reach the other platforms first."
+   "md": "Path of Titans runs on Windows, Mac, Linux, iOS, Android, Xbox and PlayStation, and players on all of them share the same servers. It is also on Nintendo Switch, but in September 2026 Alderon said the Switch version had fallen several patches behind because of Nintendo's certification process. In December 2026 it said its next patch was held up in Apple's approval process for iOS and by ongoing issues with Nintendo, and Patch 55687 (Dec 18, 2026) came out first for Windows, Mac, Linux, Android, PlayStation and Xbox, with iOS and Switch to follow once approved."
   },
   {
    "g": "commands",
