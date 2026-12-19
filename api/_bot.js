@@ -623,7 +623,7 @@ async function changesAnswer(base, e) {
   const H = await L.history(base);
   if (!Array.isArray(H) || !H.length) return { private: 'No changes are recorded yet.' };
   const fields = [];
-  let used = 0;
+  let used = 0, budget = 5000;
   // a dinosaur's changes in full, over two or more fields when they're long; one that no longer fits waits for the site
   const add = (name, lines) => {
     const chunks = [];
@@ -636,7 +636,7 @@ async function changesAnswer(base, e) {
     if (cur.length) chunks.push(cur);
     if (!chunks.length) chunks.push(['No numbers listed']);
     const need = chunks.reduce((s, c, i) => s + c.join('\n').length + name.length + (i ? 12 : 0), 0);
-    if (fields.length + chunks.length > 24 || used + need > 5000) {
+    if (fields.length + chunks.length > 24 || used + need > budget) {
       if (fields.length) return false;
       const value = fitList(lines, 1000, '\n');
       fields.push({ name: clip(name, 250), value }); used += name.length + value.length;
@@ -656,6 +656,9 @@ async function changesAnswer(base, e) {
       description: `Changes to ${plain(e.n)}'s published numbers, newest first.${skipped ? ` ${skipped} older update${skipped === 1 ? ' is' : 's are'} on the site.` : ''}\n\n${link('Every update', '/patch-history')}`, fields, footer: FOOT }] } };
   }
   const x = H[0];
+  // (v33) Discord counts the title, description, field names and values and the footer together, 6,000 at most: a long
+  // note (Patch 55687's) leaves less room for the fields. 140 covers the "N more dinosaurs" line and the link.
+  budget = Math.min(5000, 5900 - (clip(x.title || 'Latest changes', 250).length + fmtDate(x.date).length + (x.note ? plain(clip(x.note, 900)).length + 3 : 0) + 140 + FOOT.text.length));
   const list = (x.dinos || []).filter(d => !d.mod).concat((x.dinos || []).filter(d => d.mod));
   let skipped = 0;
   for (const d of list) if (!add(plain(d.n) + (d.mod ? ` (${plain(d.mod)} mod)` : ''), changeLines(d))) skipped++;

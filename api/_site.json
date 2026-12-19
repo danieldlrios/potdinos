@@ -381,6 +381,7 @@
    "plat": "Windows, Mac, Linux, Android, PS4, PS5, Xbox One and Xbox Series",
    "pts": [
     "[[Allosaurus]] TLC: a new model, textures and sounds, with ability and stat changes. It brings Grapple, a new mechanic only Allosaurus has: lunge forward and grab onto larger prey to slow it down. Alderon calls Grapple a first version and will update it based on feedback.",
+    "Alderon's blog post describes the new [[Allosaurus]] as a well-rounded generalist with bleed, a swift trot and good maneuverability that can take on larger dinosaurs, in a slightly smaller body. Grapple, Strong Grip, Meat Hooks, Disengage and Strong Armed are built for grappling big prey. Against targets too light to grapple, Grapple rips at them for high damage instead, and Rend, Claw Attack and Bloodcrazed build on bleed.",
     "AI dinosaurs now sleep, crouch and stalk, and some react to aggressive vocal calls. Fixes for AI locking up and being unable to move or attack, and for AI sliding as it gets up from resting or sleeping, plus AI performance improvements. Alderon says the AI is still a work in progress and not ready for community servers yet.",
     "Resting: every dinosaur now has to stay seated for a short time before sitting or sleeping starts restoring health and stamina, so resting in the middle of a fight is riskier.",
     "Bleed now heals faster and deals its damage faster, for about the same total damage, so bleed-focused dinosaurs have to engage more often. Recovery from venom, toxin, wetness and paralysis improved too.",
@@ -392,15 +393,24 @@
     "Fixes for server performance, several ability descriptions, duplicated nest decorations, Riparia map bugs, Microraptor quest, emote and pounce soft-lock bugs, Alioramus' pickup animation, group member deaths not updating, modded abilities showing in the upgrade store, and cut-off invite calls breaking abilities, plus a possible fix for attacks visually skipping their cooldowns. The Crag Bluffs quests were updated, including the Amanita mushroom group quest rewards.",
     "Not out on iOS and Switch yet. Mods and community servers need to update for the patch, and it may take several hours to show up."
    ],
-   "note": "The new numbers aren't in the published game data yet, so the dinosaur pages still show the old ones, with a note on each.",
+   "ph": "2026-12-18",
+   "note": "The new numbers reached the published game data on Dec 18, 2026. Alderon's changes to bleed, status recovery and resting don't show in the published numbers.",
    "more": [
-    "/guides/wildlife",
-    "AI dinosaurs"
+    "/dinosaurs/allosaurus",
+    "The new Allosaurus"
    ],
    "src": [
     [
      "Notes on the official Path of Titans Discord",
      "https://discord.gg/P6t8FGn"
+    ],
+    [
+     "Blog: Allosaurus TLC Released! (Dec 18, 2026)",
+     "https://pathoftitans.com/blog/allosaurus-tlc-released"
+    ],
+    [
+     "Game data on Potservers",
+     "https://potservers.net"
     ]
    ]
   },
@@ -658,6 +668,21 @@
      "more": [
       "/updates",
       "Game updates"
+     ]
+    },
+    {
+     "t": "Gondwa TLC",
+     "st": "First playable version \"coming soon\" (Dec 2026)",
+     "d": "Alderon's Allosaurus TLC blog post says a first playable version of the Gondwa map TLC is coming soon, in the Matchmaking playlist. Existing Gondwa characters can play on it, so you won't need new ones. Alderon wants as much feedback as possible and will share more details once it's playable, and says to watch for it this holiday season.",
+     "src": [
+      [
+       "Blog: Allosaurus TLC Released! (Dec 18, 2026)",
+       "https://pathoftitans.com/blog/allosaurus-tlc-released"
+      ]
+     ],
+     "more": [
+      "/maps/gondwa",
+      "Gondwa map"
      ]
     },
     {
