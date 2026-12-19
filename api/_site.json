@@ -356,15 +356,16 @@
   }
  },
  "pages": {
-  "matchup": "Path of Titans fight matchup: pick 2 to 4 dinosaurs and see who wins, with every attack, growth stages, group fights and who gets away if one runs.",
-  "tournament": "Pick 4 to 16 Path of Titans dinosaurs and see who wins a single-elimination tournament, worked out from current game stats.",
+  "matchup": "Path of Titans fight matchup: pick 2 to 4 dinosaurs and see who wins, with every attack, growth stages, group fights, fight conditions (misses with a win chance, head hits, ambushes) and who gets away if one runs.",
+  "tournament": "Pick 4 to 16 Path of Titans dinosaurs and see who wins a single-elimination tournament, worked out from current game stats, with misses and wounds that carry over if you like.",
   "build": "Plan a Path of Titans build: pick an ability for each slot and a subspecies, see the Marks it costs and how hard it hits, and share it.",
   "guides": "Plain-English Path of Titans guides: growth, stats, combat, status effects, nesting, groups, quests, marks, maps, servers, mods and more.",
-  "tools": "Path of Titans tools: game updates, notifications and what's coming, fight matchups, a matchup chart, tournaments, a build planner, records, an ability finder, patch history, mod packs, a server mod list, travel times, a quiz and a Discord bot.",
+  "tools": "Path of Titans tools: game updates, notifications and what's coming, fight matchups, a matchup chart, tournaments, a build planner, records, stat rankings, an ability finder, patch history, mod packs, a server mod list, travel times, a quiz and a Discord bot.",
   "discord": "Path of Titans in Discord: dinosaur stats, fights and group fights, counters, tournaments, growth stages, builds, records, a damage calculator, quests, nests, map lookups and travel times, game updates and update posts, polls, trivia, a guessing game, mod pack IDs and more, from potdinos.com.",
   "mods": "Every Path of Titans mod pack on Potservers: who made it, which modded dinosaurs it adds and the mod version, with stats and abilities for each dinosaur.",
   "patch-history": "Every Path of Titans stat and ability number that changed in each patch and hotfix, before and after, for official and modded dinosaurs.",
   "records": "Path of Titans records: the fastest, toughest, heaviest and hardest-hitting dinosaurs, top 10 in every category.",
+  "rankings": "Every Path of Titans stat, with every dinosaur in order: health, combat weight, armor, speeds, stamina, survival and status healing.",
   "matchups": "Every official Path of Titans dinosaur against every other on one chart: adult against adult, one on one, all attacks, who wins and how close it is.",
   "abilities": "Search every Path of Titans ability by name or effect (bone break, bleed, venom, pounce, clamp, armor-piercing and more) with exact numbers.",
   "quiz": "Answer five quick questions and get three Path of Titans dinosaurs that fit how you like to play, with the stats that make them fit.",
@@ -949,6 +950,183 @@
    ]
   }
  ],
+ "ranks": {
+  "health": [
+   "health",
+   "Health",
+   "hp hit points"
+  ],
+  "combat_weight": [
+   "combat-weight",
+   "Combat weight",
+   "cw weight heaviest"
+  ],
+  "armor": [
+   "armor",
+   "Armor",
+   "armour defense toughest"
+  ],
+  "heal_rate": [
+   "heal-rate",
+   "Heal rate",
+   "healing health regen regeneration"
+  ],
+  "group_carry_weight": [
+   "group-carry-weight",
+   "Group carry weight",
+   "carry carrying carriers"
+  ],
+  "walk_speed": [
+   "walk-speed",
+   "Walk speed",
+   "walking"
+  ],
+  "trot_speed": [
+   "trot-speed",
+   "Trot speed",
+   "trotting"
+  ],
+  "sprint_speed": [
+   "sprint-speed",
+   "Sprint speed",
+   "speed running run fastest"
+  ],
+  "crouch_speed": [
+   "crouch-speed",
+   "Crouch speed",
+   "sneak sneaking crouching"
+  ],
+  "normal_swim_speed": [
+   "swim-speed",
+   "Swim speed",
+   "swimming"
+  ],
+  "swim_speed": [
+   "sprint-swim-speed",
+   "Sprint swim speed",
+   "fast swim swimming"
+  ],
+  "fly_speed": [
+   "flight-speed",
+   "Flight speed",
+   "fly flying"
+  ],
+  "turn_radius": [
+   "turn-radius",
+   "Turn radius",
+   "turning agility"
+  ],
+  "jump_height": [
+   "jump-height",
+   "Jump height",
+   "jumping"
+  ],
+  "stamina": [
+   "stamina",
+   "Stamina",
+   "endurance"
+  ],
+  "stamina_recovery": [
+   "stamina-recovery",
+   "Stamina recovery",
+   "stamina regen"
+  ],
+  "sprint_stamina_cost": [
+   "sprint-cost",
+   "Sprint stamina cost",
+   "sprint drain"
+  ],
+  "swim_stamina_cost": [
+   "swim-cost",
+   "Swim stamina cost",
+   "swim drain"
+  ],
+  "fast_swim_stamina_cost": [
+   "sprint-swim-cost",
+   "Sprint swim stamina cost",
+   "fast swim drain"
+  ],
+  "dive_stamina_cost": [
+   "underwater-cost",
+   "Underwater stamina cost",
+   "dive diving"
+  ],
+  "fast_dive_stamina_cost": [
+   "underwater-sprint-cost",
+   "Underwater sprint stamina cost",
+   "fast dive diving"
+  ],
+  "jump_stamina_cost": [
+   "jump-cost",
+   "Jump stamina cost",
+   "jump drain"
+  ],
+  "food_duration": [
+   "food",
+   "How long food lasts",
+   "hunger food lasts duration"
+  ],
+  "water_duration": [
+   "water",
+   "How long water lasts",
+   "thirst water lasts duration"
+  ],
+  "oxygen": [
+   "oxygen",
+   "Oxygen",
+   "breath air underwater"
+  ],
+  "oxygen_recovery": [
+   "oxygen-recovery",
+   "Oxygen recovery",
+   "breath recovery"
+  ],
+  "oxygen_drain": [
+   "oxygen-drain",
+   "Oxygen drain",
+   "breath drain"
+  ],
+  "fall_death_speed": [
+   "fall-death-speed",
+   "Fall death speed",
+   "fall damage falling"
+  ],
+  "corpse_food": [
+   "corpse-food",
+   "Corpse food",
+   "carcass meat"
+  ],
+  "leg_heal_rate": [
+   "fracture-heal",
+   "Fracture heal",
+   "fracture broken leg bone break"
+  ],
+  "bleed_heal_rate": [
+   "bleed-heal",
+   "Bleed heal",
+   "bleed bleeding"
+  ],
+  "poison_heal_rate": [
+   "poison-heal",
+   "Poison heal",
+   "poison"
+  ],
+  "venom_heal_rate": [
+   "venom-heal",
+   "Venom heal",
+   "venom"
+  ],
+  "toxin_heal_rate": [
+   "toxin-heal",
+   "Toxin heal",
+   "toxin"
+  ],
+  "paralysis_heal_rate": [
+   "paralysis-heal",
+   "Paralysis heal",
+   "paralysis"
+  ]
+ },
  "sections": [
   {
    "g": "start-here",

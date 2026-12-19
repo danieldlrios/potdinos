@@ -74,20 +74,23 @@ async function metaFor(base, path, q) {
     const F = await Promise.all(hs.slice(0, 4).map(e => L.full(base, e.h)));
     const g = (q.get('g') || '').split(','), n = (q.get('n') || '').split(','), b = q.get('b') || '';
     const bi = b.indexOf(':'), bh = bi > 0 ? b.slice(0, bi) : '', ids = bi > 0 ? b.slice(bi + 1).split(',').filter(Boolean) : [];
-    const U = await Promise.all(F.map((c, i) => L.fighter(c, { stage: parseInt(g[i], 10), count: parseInt(n[i], 10), mode: c.h === bh && ids.length ? ids : 'all' })));
+    // (v35) Fight conditions: k (hits that land), z (head hits), am (an ambush)
+    const C = L.conds(q, F.length);
+    const U = await Promise.all(F.map((c, i) => L.fighter(c, { stage: parseInt(g[i], 10), count: parseInt(n[i], 10), mode: c.h === bh && ids.length ? ids : 'all', skill: C.skill[i], zone: C.zone[i] })));
     const names = F.map(c => c.n);
     let desc = `Path of Titans fight matchup: ${L.and(names)}.`;
+    const how = L.condOn(C) ? `Fight conditions: ${L.condText(C, names, false)}. ` : '';
     // (v34) Two groups
     const G = L.groups(F, U, q.get('t'));
     if (G) {
-      const R = Fight.simGroups(G.a, G.b);
-      desc = `${L.groupVerdict(R, G)}. Two groups worked out from current game data with every attack; open it for the fight log and to watch the fight hit by hit.`;
+      const R = Fight.play(G.a, G.b, { ambush: C.amb });
+      desc = `${L.groupVerdict(R, G)}. ${L.condOn(C) ? `Fight conditions: ${L.condText(C, names, true)}. ` : ''}Two groups worked out from current game data with every attack; open it for the fight log and to watch the fight hit by hit.`;
       const title = `${L.sideWho(G.a)} vs ${L.sideWho(G.b)} · Fight matchup`;
       return { title, desc, path: path + (q.toString() ? '?' + q.toString() : ''), canonical: path, noindex: true, image: picture(path + plainQ()), wide: true, imageAlt: desc };
     }
     if (U.length > 1) {
-      const R = Fight.sim(U[0], U[0].count, U[1], U[1].count);
-      desc = `${L.verdict(R, U[0], U[1])}${U.length > 2 ? `, and ${U.length - 2} more in this matchup` : ''}. Worked out from current game data with every attack; open it for the fight log, group fights and who gets away if one runs.`;
+      const R = Fight.playPair(U[0], U[0].count, U[1], U[1].count, { ambush: C.amb });
+      desc = `${L.verdict(R, U[0], U[1])}${U.length > 2 ? `, and ${U.length - 2} more in this matchup` : ''}. ${how}Worked out from current game data with every attack; open it for the fight log, group fights and who gets away if one runs.`;
     }
     const full = path + (q.toString() ? '?' + q.toString() : '');
     if (U.length > 1) return { title: `${U.map(L.who).join(' vs ')} · Fight matchup`, desc, path: full, canonical: path, noindex: true, image: picture(path + plainQ()), wide: true, imageAlt: desc };
@@ -106,8 +109,11 @@ async function metaFor(base, path, q) {
     const hs = []; for (const h of seg.slice(1)) { const e = L.byH(h); if (e && !hs.includes(e)) hs.push(e); }
     if (hs.length < 4) return { title: `Dinosaur tournament · ${NAME}`, desc: SITE.pages.tournament, path: '/tournament', noindex: true };
     const F = await Promise.all(hs.slice(0, 16).map(e => L.full(base, e.h)));
-    const champ = L.bracket(F);
-    return { title: `${F.length}-dinosaur tournament · ${NAME}`, desc: `Champion: ${champ.n}. A single-elimination tournament of ${L.and(F.map(c => c.n))}, worked out from current Path of Titans game data.`, path, noindex: true, image: picture(path), wide: true, imageAlt: `${champ.n} wins a ${F.length}-dinosaur tournament` };
+    // (v35) Hits that land (k) and Wounds carry over (w)
+    const o = L.tourOpts(q);
+    const champ = L.bracket(F, o);
+    const set = [o.skill < 1 ? `${{ 75: '3 of 4', 67: '2 of 3', 50: 'half of' }[L.skillCode(o.skill)]} the attacks landing` : '', o.wounds ? 'wounds carrying over between rounds' : ''].filter(Boolean);
+    return { title: `${F.length}-dinosaur tournament · ${NAME}`, desc: `Champion: ${champ.n}. A single-elimination tournament of ${L.and(F.map(c => c.n))}, worked out from current Path of Titans game data${set.length ? ' with ' + set.join(' and ') : ''}.`, path: path + L.tourQuery(o), canonical: path, noindex: true, image: picture(path + L.tourQuery(o)), wide: true, imageAlt: `${champ.n} wins a ${F.length}-dinosaur tournament` };
   }
   if (top === 'build') {
     const e = seg[1] && L.byH(seg[1]);
@@ -148,6 +154,32 @@ async function metaFor(base, path, q) {
     return {
       title: `${name} ${one ? 'mod' : 'mod pack'} · ${NAME}`, desc, path: '/mods/' + seg[1], image: picture('/mods/' + seg[1]), wide: true, imageAlt: `${name}: ${one ? 'a Path of Titans mod' : 'a Path of Titans mod pack'} and its dinosaurs`,
       summary: `<p>${esc(desc)}</p><p>${members.map(e => `<a href="/dinosaurs/${esc(e.h)}">${esc(e.n)}</a> (${esc(e.mod.name || '')}, mod version ${esc(e.mod.v)})`).join(' · ')}</p>`,
+    };
+  }
+  // (v35) Stat rankings: the list of stats, and each stat's full ranking (?d= picks dinosaurs out, as on the site)
+  if (top === 'rankings') {
+    const R = SITE.ranks || {}, stats = (SITE.stats || []).filter(d => R[d[0]]);
+    if (!seg[1]) {
+      const items = stats.map(d => {
+        const lead = L.rankRows(d[0], d[4], false).filter(x => x.rank === 1);
+        return `<li><a href="/rankings/${esc(R[d[0]][0])}">${esc(R[d[0]][1])}</a>${lead.length === 1 ? `: ${esc(lead[0].c.n)}, ${esc(L.statTxt(d[3], lead[0].v))}` : ''}</li>`;
+      });
+      return { title: `Stat rankings · ${NAME}`, desc: SITE.pages.rankings, path: '/rankings', summary: `<p>${esc(SITE.pages.rankings)}</p><ul>${items.join('')}</ul>` };
+    }
+    const def = seg.length === 2 ? stats.find(d => R[d[0]][0] === seg[1]) : null;
+    if (!def) return null;
+    const [key, , , unit, dir] = def, name = R[key][1], lower = name.charAt(0).toLowerCase() + name.slice(1);
+    const hs = []; for (const h of String(q.get('d') || '').split(',')) { const e = L.byH(h); if (e && !hs.includes(e) && hs.length < 5) hs.push(e); }
+    // a modded dinosaur is ranked against everyone, as on its own page
+    const all = hs.some(e => e.mod);
+    const rows = L.rankRows(key, dir, all), lead = rows.filter(x => x.rank === 1);
+    const desc = `Every ${all ? 'official and modded' : 'official'} Path of Titans dinosaur ranked by ${lower}${lead.length === 1 ? `: ${lead[0].c.n} is first with ${L.statTxt(unit, lead[0].v)}` : ''}.`;
+    const pos = hs.map(e => { const x = rows.find(r => r.c === e); return x ? `${e.n}: ${dir === 0 ? '' : `#${x.rank} of ${rows.length}, `}${L.statTxt(unit, x.v)}` : null; }).filter(Boolean);
+    const link = '/rankings/' + seg[1] + (hs.length ? '?d=' + hs.map(e => e.h).join(',') : '');
+    return {
+      title: `${name} rankings · ${NAME}`, desc: pos.length ? `${pos.join('. ')}. ${desc}` : desc, path: link, canonical: '/rankings/' + seg[1],
+      image: picture(link), wide: true, imageAlt: `${name}: the top 10 Path of Titans dinosaurs${hs.length ? ` and where ${L.and(hs.map(e => e.n))} ${hs.length === 1 ? 'places' : 'place'}` : ''}`,
+      summary: `<p>${esc(desc)}</p><ol>${rows.map(x => `<li value="${x.rank}"><a href="/dinosaurs/${esc(x.c.h)}">${esc(x.c.n)}</a>: ${esc(L.statTxt(unit, x.v))}</li>`).join('')}</ol>`,
     };
   }
   if (SITE.pages[top] && !seg[1]) {

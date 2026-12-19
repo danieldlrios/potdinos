@@ -4,7 +4,7 @@
 // this header is the site's own, copied as written, so a preview looks exactly like Save image.
 const { Path2D } = require('@napi-rs/canvas');
 const L = require('./_lib.js');
-const { fmtNum } = L;
+const { fmtNum, Fight } = L;
 
 const SH = { W: 1200, H: 630 };
 // one family per font weight (api/og.js registers them from _fonts.js)
@@ -27,10 +27,14 @@ const speedUnit = () => 'cm/s';
 // the fight being drawn, the way the matchup page keeps it: results (MU.res) and each dinosaur's stage, group size,
 // attacks and fighting unit (DS)
 const MU = { res: [] };
-const DS = { stage: {}, count: {}, mode: {}, units: {} };
+const DS = { stage: {}, count: {}, mode: {}, units: {}, skill: {}, zone: {}, amb: '' };
 const stageOf = c => DS.stage[c.h] || 5;
 const countOf = c => DS.count[c.h] || 1;
 const modeOf = c => DS.mode[c.h] || 'all';
+// (v35) Fight conditions (skillOf, zoneOf and ambOf in dx/matchup.js)
+const skillOf = c => DS.skill[c.h] || 1;
+const zoneOf = c => (DS.zone[c.h] === 'head' ? 'head' : 'body');
+const ambOf = () => (/^[ab][124]$/.test(DS.amb) ? { side: DS.amb[0], pose: +DS.amb[1] } : null);
 const attackOptions = () => [];   // a single chosen attack never comes from a link
 function shownC(c) {
   const u = DS.units[c.h];
@@ -132,7 +136,27 @@ const whoTxt = (c, n) => (n > 1 ? `${n} × ` : '') + stageWord(c) + c.n;
   }
   const shPct = (left, n, hp) => pctTxt(Math.max(0, left / (n * hp)));
   const anA = n => (n === 8 || n === 11 || n === 18 ? 'an ' : 'a ') + n;   // an 8-dinosaur tournament
+  function shOdds(R, sA, sB) {
+    const O = R.odds, p = Fight.ofReplays(O[O.top], O.n);
+    if (O.top === 'a') return [`${sA} ${p}`, SHC.herb];
+    if (O.top === 'b') return [`${sB} ${p}`, SHC.carn];
+    return [`${O.top === 'even' ? 'Both go down' : 'Nobody wins within 10 minutes'} in ${p}`, SHC.even];
+  }
+  function shCond(F, grp) {
+    const bits = [];
+    F.forEach((c, i) => {
+      const sk = skillOf(c), hd = zoneOf(c) === 'head';
+      if (sk < 1 || hd) bits.push(`${c.n}: ${sk >= 1 ? 'every hit lands' : Math.abs(sk - 0.5) < 1e-9 ? 'half its hits land' : skillName(sk) + ' hits land'}${hd ? ', on the head' : ''}`);
+    });
+    const am = ambOf();
+    if (am) {
+      const who = am.side === 'a' ? (grp ? 'Your side' : F[0].n) : grp ? 'Their side' : F.length === 2 ? F[1].n : 'They';
+      bits.push(`${who} strike${who === 'They' ? '' : 's'} first${am.pose === 4 ? ' on a sleeping target (×4)' : am.pose === 2 ? ' on a sitting target (×2)' : ''}`);
+    }
+    return bits.join('  ·  ');
+  }
   function shVerdict(R, A, B, nA, nB) {
+    if (R.odds) return shOdds(R, `${whoTxt(A, nA)} win${nA > 1 ? '' : 's'}`, `${whoTxt(B, nB)} win${nB > 1 ? '' : 's'}`);
     const pA = R.a.left / (R.a.n * R.a.hp), pB = R.b.left / (R.b.n * R.b.hp);
     if (R.winner === 'a') return [`${whoTxt(A, nA)} win${nA > 1 ? '' : 's'} in ${secTxt(R.end)} with ${pctTxt(pA)} ${nA > 1 ? "of the group's " : ''}health left`, SHC.herb];
     if (R.winner === 'b') return [`${whoTxt(B, nB)} win${nB > 1 ? '' : 's'} in ${secTxt(R.end)} with ${pctTxt(pB)} ${nB > 1 ? "of the group's " : ''}health left`, SHC.carn];
@@ -142,6 +166,7 @@ const whoTxt = (c, n) => (n > 1 ? `${n} × ` : '') + stageWord(c) + c.n;
   }
   function shGroupVerdict(R, who) {
     const names = list => list.map(g => (g.n > 1 ? g.n + ' × ' : '') + g.c.n).join(' + ');
+    if (R.odds) return shOdds(R, `${names(who.a)} win${R.a.n === 1 ? 's' : ''}`, `${names(who.b)} win${R.b.n === 1 ? 's' : ''}`);
     const won = (S, list) => `${names(list)} win${S.n === 1 ? 's' : ''} in ${secTxt(R.end)} with ${pctTxt(Math.max(0, S.left / S.full))} ${S.n === 1 ? '' : "of the group's "}health left`;
     if (R.winner === 'a') return [won(R.a, who.a), SHC.herb];
     if (R.winner === 'b') return [won(R.b, who.b), SHC.carn];
@@ -174,8 +199,9 @@ const whoTxt = (c, n) => (n > 1 ? `${n} × ` : '') + stageWord(c) + c.n;
       ctx.save(); shRound(ctx, 48, 424, W - 96, 70, 16); ctx.fillStyle = 'rgba(229, 236, 231, .06)'; ctx.fill();
       ctx.fillStyle = col; shRound(ctx, 48, 424, 8, 70, 4); ctx.fill(); ctx.restore();
       shText(ctx, txt, W / 2, 471, { font: 'd', weight: 800, size: 34, upper: true, align: 'center', max: W - 150, min: 18 });
-      shText(ctx, `Two groups  ·  Health ${fmtNum(Math.round(R.a.full))} vs ${fmtNum(Math.round(R.b.full))} in all  ·  Each side hits the first enemy still standing`,
-        W / 2, 530, { size: 17, color: SHC.ink2, align: 'center', max: W - 96, min: 13 });
+      const cd = shCond(F, true);
+      shText(ctx, cd ? `Two groups  ·  ${cd}` : `Two groups  ·  Health ${fmtNum(Math.round(R.a.full))} vs ${fmtNum(Math.round(R.b.full))} in all  ·  Each side hits the first enemy still standing`,
+        W / 2, 530, { size: 17, color: SHC.ink2, align: 'center', max: W - 96, min: 12 });
       return;
     }
     if (F.length === 2 && MU.res[0]) {
@@ -195,8 +221,10 @@ const whoTxt = (c, n) => (n > 1 ? `${n} × ` : '') + stageWord(c) + c.n;
       ctx.fillStyle = col; shRound(ctx, 48, 424, 8, 70, 4); ctx.fill(); ctx.restore();
       shText(ctx, txt, W / 2, 471, { font: 'd', weight: 800, size: 36, upper: true, align: 'center', max: W - 150, min: 22 });
       const sp = c => { const s = topSpeedOf(shownC(c)); return s.v == null ? '–' : fmtNum(speedVal(s.v)); };
-      shText(ctx, `Health ${fmtNum(Math.round(uY.hp))} vs ${fmtNum(Math.round(uO.hp))}  ·  Combat weight ${fmtNum(Math.round(uY.cw))} vs ${fmtNum(Math.round(uO.cw))}  ·  Top speed ${sp(Y)} vs ${sp(O)} ${speedUnit()}`,
-        W / 2, 530, { size: 17, color: SHC.ink2, align: 'center', max: W - 96, min: 13 });
+      // (v35) with Fight conditions, they take this line: the picture has to say the fight wasn't all clean hits
+      const cd = shCond(F, false);
+      shText(ctx, cd || `Health ${fmtNum(Math.round(uY.hp))} vs ${fmtNum(Math.round(uO.hp))}  ·  Combat weight ${fmtNum(Math.round(uY.cw))} vs ${fmtNum(Math.round(uO.cw))}  ·  Top speed ${sp(Y)} vs ${sp(O)} ${speedUnit()}`,
+        W / 2, 530, { size: 17, color: SHC.ink2, align: 'center', max: W - 96, min: 12 });
       return;
     }
     // one dinosaur against two or three others
@@ -204,6 +232,9 @@ const whoTxt = (c, n) => (n > 1 ? `${n} × ` : '') + stageWord(c) + c.n;
     shText(ctx, Y.n, 192, 336, { font: 'd', weight: 800, size: 46, upper: true, max: 300, min: 26, align: 'center' });
     shText(ctx, shSub(Y, countOf(Y)), 192, 368, { size: 17, color: SHC.ink2, align: 'center', max: 300 });
     shText(ctx, `against ${F.length - 1} dinosaurs`, 192, 396, { size: 17, color: SHC.ink2, align: 'center', max: 300 });
+    // (v35) Fight conditions, in short
+    const cb = [F.some(c => skillOf(c) < 1) ? 'misses' : '', F.some(c => zoneOf(c) === 'head') ? 'head hits' : '', ambOf() ? 'an ambush' : ''].filter(Boolean);
+    if (cb.length) shText(ctx, `With ${cb.length > 1 ? cb.slice(0, -1).join(', ') + ' and ' + cb[cb.length - 1] : cb[0]}`, 192, 424, { size: 16, weight: 600, color: SHC.accent, align: 'center', max: 300, min: 11 });
     const rows = F.slice(1), top = 104, gap = 10, rh = Math.min(132, (440 - gap * (rows.length - 1)) / rows.length);
     rows.forEach((O, i) => {
       const res = MU.res[i];
@@ -252,6 +283,38 @@ const whoTxt = (c, n) => (n > 1 ? `${n} × ` : '') + stageWord(c) + c.n;
     });
     shText(ctx, 'Adult values · gold is the best in its row', 64, y0 + rows.length * rh + 2, { size: 15, color: SHC.ink2 });
   }
+  function shDrawRanking(ctx, P, ims) {
+    const { W } = SH;
+    shText(ctx, P.title, 48, 150, { font: 'd', weight: 800, size: 58, upper: true, max: W - 96, min: 28 });
+    shText(ctx, P.sub, 50, 186, { size: 19, color: SHC.ink2, max: W - 100, min: 12 });
+    const colW = (W - 96 - 24) / 2, rh = 58, gap = 9, y0 = 206;
+    P.rows.slice(0, 10).forEach((x, i) => {
+      const col = i < 5 ? 0 : 1, r = i % 5, x0 = 48 + col * (colW + 24), y = y0 + r * (rh + gap);
+      ctx.save(); shRound(ctx, x0, y, colW, rh, 12);
+      ctx.fillStyle = x.on ? 'rgba(240, 176, 74, .2)' : 'rgba(229, 236, 231, .05)'; ctx.fill();
+      if (x.on) { ctx.lineWidth = 2; ctx.strokeStyle = SHC.accent; ctx.stroke(); }
+      ctx.restore();
+      // rows left out before the picked-out dinosaur: a dotted line in the gap above it
+      if (x.gap) { ctx.save(); ctx.fillStyle = SHC.ink2; for (let dx = 14; dx < colW - 10; dx += 9) { ctx.beginPath(); ctx.arc(x0 + dx, y - gap / 2, 1.3, 0, Math.PI * 2); ctx.fill(); } ctx.restore(); }
+      shText(ctx, String(x.rank), x0 + 46, y + 40, { font: 'd', weight: 800, size: 30, align: 'right', color: x.on || x.rank <= 3 ? SHC.accent : SHC.ink2 });
+      shTile(ctx, x.c, ims[i], x0 + 58, y + 9, 40);
+      const nx = x0 + 110, vw = 150, mw = x.c.mod ? 50 : 0;
+      const nw = shText(ctx, x.c.n, nx, y + 38, { font: 'd', weight: 800, size: 26, upper: true, max: colW - (nx - x0) - vw - 14 - mw, min: 14 });
+      // a modded dinosaur says so, like the Mod tag on the page
+      if (mw) { ctx.save(); shRound(ctx, nx + nw + 8, y + 18, 42, 20, 10); ctx.lineWidth = 1.5; ctx.strokeStyle = '#c4a0ff'; ctx.stroke(); ctx.restore(); shText(ctx, 'MOD', nx + nw + 29, y + 33, { size: 12, weight: 700, align: 'center', color: '#c4a0ff', spacing: 1 }); }
+      shText(ctx, x.t, x0 + colW - 14, y + 37, { size: 21, weight: 700, align: 'right', max: vw, min: 12 });
+      shBar(ctx, nx, y + rh - 9, colW - (nx - x0) - 14, 4, Math.max(0.02, Math.min(1, x.p || 0)), x.on ? SHC.accent : x.c.d === 'carnivore' ? SHC.carn : SHC.herb);
+    });
+  }
+  function rankPicRows(rows, on) {
+    const top = rows.slice(0, 10), out = top.map(x => Object.assign({}, x, { on: on && on.includes(x.c) }));
+    const far = on && on.length ? rows.find(x => on.includes(x.c) && !top.includes(x)) : null;
+    if (far) { out.splice(9, 1, Object.assign({}, far, { on: true, gap: true })); }
+    return out;
+  }
+  function rankPicSub(all, dir, of) {
+    return `Every ${all ? 'official and modded' : 'official'} dinosaur, ${dir === -1 ? 'lowest first (lower is better)' : dir === 0 ? 'most first' : 'highest first'} · ${of} ranked · adult stats`;
+  }
   function shDrawTournament(ctx, F, B, ims) {
     const { W } = SH;
     const champ = B.champ, ci = F.indexOf(champ);
@@ -260,8 +323,12 @@ const whoTxt = (c, n) => (n > 1 ? `${n} × ` : '') + stageWord(c) + c.n;
     shTile(ctx, champ, ims[ci], 48, 104, 196);
     shText(ctx, 'Champion', 276, 142, { weight: 700, size: 17, color: SHC.accent, upper: true, spacing: 2.6 });
     shText(ctx, champ.n, 274, 214, { font: 'd', weight: 800, size: 70, upper: true, max: W - 322, min: 34 });
-    shText(ctx, `Wins ${B.wins} fight${B.wins === 1 ? '' : 's'} in ${anA(F.length)}-dinosaur tournament`, 276, 254, { size: 21, color: SHC.ink2, max: W - 324 });
-    shText(ctx, `Final: beat ${ru.n} with ${pctTxt(fin.left)} health left in ${secTxt(fin.r.end)}${fin.tie ? ' (a draw, decided on health left)' : ''}`, 276, 290, { size: 19, weight: 600, max: W - 324, min: 14 });
+    // (v35) the settings: Hits that land, Wounds carry over
+    const o = B.o || {}, set = [o.skill < 1 ? `hits that land: ${skillName(o.skill).toLowerCase()}` : '', o.wounds ? 'wounds carry over' : ''].filter(Boolean).join(' · ');
+    shText(ctx, `Wins ${B.wins} fight${B.wins === 1 ? '' : 's'} in ${anA(F.length)}-dinosaur tournament${set ? ' · ' + set : ''}`, 276, 254, { size: 21, color: SHC.ink2, max: W - 324, min: 14 });
+    const fo = fin.odds, fk = fo ? fo[fin.w === fin.a ? 'a' : 'b'] : 0;
+    shText(ctx, fo ? `Final: beat ${ru.n} in ${Fight.ofReplays(fk, fo.n)} (typical: ${pctTxt(fin.left)} health left in ${secTxt(fin.r.end)})${fin.tie ? ', decided on weight' : ''}`
+      : `Final: beat ${ru.n} with ${pctTxt(fin.left)} health left in ${secTxt(fin.r.end)}${fin.tie ? ' (a draw, decided on health left)' : ''}`, 276, 290, { size: 19, weight: 600, max: W - 324, min: 13 });
     shText(ctx, 'The field', 48, 352, { weight: 700, size: 15, color: SHC.ink2, upper: true, spacing: 2.4 });
     const per = 8, rows = Math.ceil(F.length / per), ts = rows > 1 ? 52 : 70, cw = (W - 96) / per;
     F.forEach((c, i) => {
@@ -325,6 +392,8 @@ const whoTxt = (c, n) => (n > 1 ? `${n} × ` : '') + stageWord(c) + c.n;
     const cost = k === 'sprint_speed' ? 'sprint_stamina_cost' : k === 'swim_speed' ? 'fast_swim_stamina_cost' : null;
     return { k, label: topSpeedLabel(c), v: c.st[k], cost: cost ? c.st[cost] : null };
   }
+  const SKILLS = [[1, '100', 'All'], [0.75, '75', '3 of 4'], [2 / 3, '67', '2 of 3'], [0.5, '50', 'Half']];
+  const skillName = v => (SKILLS.find(x => Math.abs(x[0] - v) < 1e-9) || SKILLS[0])[2];
 
 // ---------- (v27) link pictures for a dinosaur page and a mod pack page (server only; dx/api/_draw_cards.js) ----------
 // Drawn with the same frame, tiles and type as the Save image pictures above.
@@ -372,4 +441,4 @@ function shDrawPack(ctx, p, au, ims) {
   if (p.d.length > shown.length) shText(ctx, `+ ${p.d.length - shown.length} more`, W - 50, 226, { weight: 700, size: 22, color: SHC.accent, align: 'right' });
 }
 
-module.exports = { SH, MU, DS, shFrame, shDrawMatchup, shDrawCompare, shDrawTournament, shDrawBuild, shDrawDino, shDrawPack, shVerdict, anA };
+module.exports = { SH, MU, DS, shFrame, shDrawMatchup, shDrawCompare, shDrawRanking, rankPicRows, rankPicSub, shDrawTournament, shDrawBuild, shDrawDino, shDrawPack, shVerdict, anA };

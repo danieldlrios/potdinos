@@ -137,6 +137,8 @@
     }
 
     // ---------- a fighter at a growth stage, in game numbers (speeds in m/s) ----------
+    // (v35) o.skill: the share of its attacks that land (1, the default, is every one); o.zone: where its hits land,
+    // 'body' (the default) or 'head'
     function unit(c, o) {
       o = o || {};
       const sc = o.scaler || null;
@@ -170,9 +172,14 @@
         fly: st.fly_speed ? st.fly_speed * KMH : 0,
         bleedHeal: (st.bleed_heal_rate || 0) * r('Bleeding heal rate'),
         atk, zones: zonesOf(c), gs: (c && c.gs) || 1,
+        skill: o.skill > 0 && o.skill < 1 ? o.skill : 1, zone: o.zone === 'head' ? 'head' : 'body',
       };
     }
-    const hitOn = (a, A, D) => ((a.dmg || 0) / (D.armor || 1) + (a.pierce || 0)) * (A.cw || 1) / (D.cw || 1);
+    // (v35) where a hit lands, as the Stats guide lists it: head ×1.2, body ×1; the armored ceratopsians take no
+    // extra damage to the head
+    const HEAD = 1.2, NO_HEAD = { albertaceratops: 1, eotriceratops: 1, styracosaurus: 1 };
+    const zoneMul = (A, D) => (A.zone === 'head' && !NO_HEAD[D.h] ? HEAD : 1);
+    const hitOn = (a, A, D) => ((a.dmg || 0) / (D.armor || 1) + (a.pierce || 0)) * (A.cw || 1) / (D.cw || 1) * zoneMul(A, D);
     // bleed a hit leaves (the official wiki: attacker weight ÷ victim weight × the bleed number; it ignores armor)
     const bleedOn = (a, A, D) => (a.bleed || 0) * (A.cw || 1) / (D.cw || 1);
 
@@ -184,15 +191,21 @@
     // (v34) Groups of different dinosaurs: GA and GB list { U, n } (n of the dinosaur U, at its stage), in the order
     // they were added. Each side still hits one enemy at a time, the first one standing in that order. sim(A, nA, B,
     // nB) below is this fight with one kind of dinosaur on each side, exactly as before.
+    // (v35) A dinosaur with a skill under 1 misses some attacks: each attack lands if a random number (opt.rng, or a
+    // fixed seed, so the same fight always plays out the same way) is under its skill. A miss still takes the
+    // attack's time, cooldown and stamina. opt.ambush { side: 'a' or 'b', pose: 1, 2 or 4 }: that side's dinosaurs
+    // open with their biggest hit before the others react, on a target standing (×1), sitting (×2) or sleeping (×4);
+    // the opening hits always land, and after them the fight goes on as usual.
     function simGroups(GA, GB, opt) {
       opt = opt || {};
       const LIMIT = opt.limit || 600, wantLog = !!opt.log;
+      const rng = opt.rng || ((GA || []).concat(GB || []).some(g => g.U.skill < 1) ? seeded(1) : null);
       const mk = (G, side) => {
         const out = [];
         (G || []).forEach((g, k) => {
           const U = g.U, n = Math.max(1, g.n | 0);
           const pace = Math.min.apply(null, U.atk.map(a => (a.cd > 0 ? a.cd : Infinity)).concat([Infinity]));
-          for (let j = 0; j < n; j++) out.push({ U, side, i: out.length, k, hp: U.hp, stam: U.stam, last: 0, ready: U.atk.map(() => 0), next: 0, pace, alive: U.hp > 0, hits: {}, bleed: 0 });
+          for (let j = 0; j < n; j++) out.push({ U, side, i: out.length, k, hp: U.hp, stam: U.stam, last: 0, ready: U.atk.map(() => 0), next: 0, pace, alive: U.hp > 0, hits: {}, bleed: 0, missed: 0 });
         });
         return out;
       };
@@ -221,6 +234,28 @@
       };
       const pend = [], log = [];
       let t = 0, guard = 0, timedOut = false;
+      // (v35) the ambush: each ambusher's biggest hit on the first enemy standing, all at the very start
+      const am = opt.ambush;
+      if (am && (am.side === 'a' || am.side === 'b')) {
+        const pose = am.pose === 2 || am.pose === 4 ? am.pose : 1, dmgTo = new Map(), batch = [];
+        for (const x of S[am.side]) {
+          const y = foe(x);
+          if (!x.alive || !y) continue;
+          let best = -1, bv = 0;
+          x.U.atk.forEach((a, k) => { if ((a.stam || 0) > x.stam + 1e-9) return; const v = hitOn(a, x.U, y.U); if (v > bv) { bv = v; best = k; } });
+          if (best < 0) continue;
+          const a = x.U.atk[best], d = bv * pose, bl = bleedOn(a, x.U, y.U);
+          x.stam -= a.stam || 0;
+          x.ready[best] = a.cd;
+          x.next = x.pace;
+          dmgTo.set(y, (dmgTo.get(y) || 0) + d);
+          y.bleed += bl;
+          x.hits[a.id] = (x.hits[a.id] || 0) + 1;
+          if (wantLog) batch.push({ side: x.side, i: x.i, a: a.name, ab: a.ab, abName: a.abName, d, bl, y });
+        }
+        for (const [y, d] of dmgTo) { y.hp -= d; if (y.hp <= 1e-9) { y.hp = 0; y.alive = false; } }
+        if (wantLog) for (const e of batch) log.push({ t: 0, side: e.side, i: e.i, a: e.a, ab: e.ab, abName: e.abName, d: e.d, bl: e.bl, to: e.y.i, left: e.y.hp, dead: !e.y.alive, amb: pose });
+      }
       while (anyAlive('a') && anyAlive('b')) {
         if (++guard > 100000) { timedOut = true; break; }
         let tn = Infinity;
@@ -248,6 +283,12 @@
         for (const h of hits) {
           const y = foe(h.x);
           if (!y) continue;
+          // (v35) a miss
+          if (rng && h.x.U.skill < 1 && rng() >= h.x.U.skill) {
+            h.x.missed++;
+            if (wantLog) batch.push({ t, side: h.x.side, i: h.x.i, a: h.x.U.atk[h.k].name, ab: h.x.U.atk[h.k].ab, abName: h.x.U.atk[h.k].abName, d: 0, bl: 0, y, miss: true });
+            continue;
+          }
           const a = h.x.U.atk[h.k], d = hitOn(a, h.x.U, y.U), bl = bleedOn(a, h.x.U, y.U);
           dmgTo.set(y, (dmgTo.get(y) || 0) + d);
           y.bleed += bl;
@@ -255,7 +296,7 @@
           if (wantLog) batch.push({ t, side: h.x.side, i: h.x.i, a: a.name, ab: a.ab, abName: a.abName, d, bl, y });
         }
         for (const [y, d] of dmgTo) { y.hp -= d; if (y.hp <= 1e-9) { y.hp = 0; y.alive = false; } }
-        if (wantLog) for (const e of batch) { log.push({ t: e.t, side: e.side, i: e.i, a: e.a, ab: e.ab, abName: e.abName, d: e.d, bl: e.bl, to: e.y.i, left: e.y.hp, dead: !e.y.alive }); }
+        if (wantLog) for (const e of batch) { const x = { t: e.t, side: e.side, i: e.i, a: e.a, ab: e.ab, abName: e.abName, d: e.d, bl: e.bl, to: e.y.i, left: e.y.hp, dead: !e.y.alive && !e.miss }; if (e.miss) x.miss = true; log.push(x); }
       }
       const aA = anyAlive('a'), aB = anyAlive('b');
       const winner = aA && !aB ? 'a' : aB && !aA ? 'b' : !aA && !aB ? 'even' : null;
@@ -268,10 +309,10 @@
         const kinds = (G || []).map((g, k) => {
           const mine = L.filter(x => x.k === k), u = {};
           for (const x of mine) for (const id in x.hits) u[id] = (u[id] || 0) + x.hits[id];
-          return { n: mine.length, hp: g.U.hp, left: mine.reduce((n, x) => n + x.hp, 0), alive: mine.filter(x => x.alive).length, uses: u };
+          return { n: mine.length, hp: g.U.hp, left: mine.reduce((n, x) => n + x.hp, 0), alive: mine.filter(x => x.alive).length, uses: u, missed: mine.reduce((n, x) => n + x.missed, 0) };
         });
         const full = L.reduce((n, x) => n + x.U.hp, 0);
-        return { n: L.length, hp: L.length ? full / L.length : 0, full, left: sum(s), alive: L.filter(x => x.alive).length, uses: uses(s), each: L.map(x => x.hp), who: L.map(x => x.k), kinds };
+        return { n: L.length, hp: L.length ? full / L.length : 0, full, left: sum(s), alive: L.filter(x => x.alive).length, uses: uses(s), each: L.map(x => x.hp), who: L.map(x => x.k), kinds, missed: L.reduce((n, x) => n + x.missed, 0) };
       };
       return { winner, end: t, timedOut: timedOut && !winner, a: side('a', GA), b: side('b', GB), log };
     }
@@ -282,10 +323,129 @@
       return r;
     }
 
-    // smallest group of A that beats one B (up to max), or null
-    function packNeeded(A, B, max) {
-      for (let n = 1; n <= (max || 10); n++) { const r = sim(A, n, B, 1); if (r.winner === 'a') return { n, r }; }
+    // ---------- (v35) misses: the same fight replayed with different misses ----------
+    // a small seeded random number generator (mulberry32): the same seed, the same numbers, on every device
+    function seeded(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    const chancy = G => (G || []).some(g => g.U.skill < 1);
+    const REPLAYS = 200;
+    // a share of the replays as the site writes it: never 100% or 0% unless it's all or none of them
+    const oddsPct = (k, n) => (k >= n ? '100%' : k <= 0 ? '0%' : Math.min(99, Math.max(1, Math.round(k / n * 100))) + '%');
+    // "all 200 replays" or "64% of 200 replays"
+    const ofReplays = (k, n) => (k >= n ? `all ${n} replays` : `${oddsPct(k, n)} of ${n} replays`);
+    // n replays (seeds 1 to n): how often each side wins, and typical(w), the replay with outcome w ('a', 'b', 'even'
+    // or 'none') that ends nearest the middle of those fights, with its fight log
+    function odds(GA, GB, opt, n) {
+      opt = opt || {};
+      n = n || REPLAYS;
+      const tally = { n, a: 0, b: 0, even: 0, none: 0 }, runs = [];
+      for (let k = 1; k <= n; k++) {
+        const r = simGroups(GA, GB, Object.assign({}, opt, { log: false, rng: seeded(k) }));
+        const w = r.winner || 'none';
+        tally[w]++;
+        runs.push({ k, w, end: r.end });
+      }
+      // the most common outcome; a tie goes to a win over a draw, and to your side over theirs
+      tally.top = ['a', 'b', 'even', 'none'].reduce((m, w) => (tally[w] > tally[m] ? w : m), 'a');
+      const typical = w => {
+        const pool = runs.filter(x => x.w === w).sort((p, q) => p.end - q.end || p.k - q.k);
+        if (!pool.length) return null;
+        const R = simGroups(GA, GB, Object.assign({}, opt, { rng: seeded(pool[(pool.length - 1) >> 1].k) }));
+        R.odds = tally;
+        return R;
+      };
+      return { tally, typical };
+    }
+    // the fight as the site shows it: when every attack lands, the one fight; with misses, the typical fight of the
+    // most common outcome out of 200 replays, with R.odds (how often each side won)
+    function play(GA, GB, opt, n) {
+      if (!chancy(GA) && !chancy(GB)) return simGroups(GA, GB, opt);
+      const O = odds(GA, GB, opt, n);
+      return O.typical(O.tally.top);
+    }
+    function playPair(A, nA, B, nB, opt, n) {
+      const r = play([{ U: A, n: nA }], [{ U: B, n: nB }], opt, n);
+      r.a.hp = A.hp; r.b.hp = B.hp;
+      return r;
+    }
+    // smallest group of A that beats one B (up to max), or null; (v35) with misses, that wins at least half of 100
+    // replays
+    function packNeeded(A, B, max, opt) {
+      const ch = A.skill < 1 || B.skill < 1;
+      for (let n = 1; n <= (max || 10); n++) {
+        if (!ch) { const r = sim(A, n, B, 1, opt); if (r.winner === 'a') return { n, r }; continue; }
+        const O = odds([{ U: A, n }], [{ U: B, n: 1 }], opt, 100);
+        if (O.tally.a * 2 >= O.tally.n) { const r = O.typical('a'); r.a.hp = A.hp; r.b.hp = B.hp; return { n, r }; }
+      }
       return null;
+    }
+
+    // ---------- (v35) tournaments: shared by the tournament page, its link previews and the bot ----------
+    // Single elimination, adult against adult, one on one, all attacks; when the field isn't 4, 8 or 16, the first
+    // picks get byes into the second round and the rest play an opening round. o.skill: the share of attacks every
+    // dinosaur lands (under 1: 200 replays per match, which goes to whoever wins more of them); o.wounds: winners
+    // start their next match with the health they had left (stamina refills). A drawn match goes to more health
+    // left, then the heavier dinosaur, then the earlier pick.
+    function match(a, b, o, start) {
+      o = o || {};
+      const ua = unit(a, { skill: o.skill }), ub = unit(b, { skill: o.skill });
+      const fa = start && start.get(a) != null ? start.get(a) : 1, fb = start && start.get(b) != null ? start.get(b) : 1;
+      const A = fa < 1 ? Object.assign({}, ua, { hp: ua.hp * fa }) : ua, B = fb < 1 ? Object.assign({}, ub, { hp: ub.hp * fb }) : ub;
+      let r, w = null, tie = false;
+      if (ua.skill < 1 || ub.skill < 1) {
+        const O = odds([{ U: A, n: 1 }], [{ U: B, n: 1 }], {});
+        const t = O.tally;
+        if (t.a !== t.b) w = t.a > t.b ? a : b;
+        else { tie = true; w = ua.cw !== ub.cw ? (ua.cw > ub.cw ? a : b) : a; }
+        r = O.typical(w === a ? 'a' : 'b') || O.typical(t.top);
+      } else {
+        r = simGroups([{ U: A, n: 1 }], [{ U: B, n: 1 }], {});
+        w = r.winner === 'a' ? a : r.winner === 'b' ? b : null;
+        if (!w) {
+          tie = true;
+          const la = r.a.left / ua.hp, lb = r.b.left / ub.hp;
+          w = Math.abs(la - lb) > 1e-9 ? (la > lb ? a : b) : ua.cw !== ub.cw ? (ua.cw > ub.cw ? a : b) : a;
+        }
+      }
+      r.a.hp = A.hp; r.b.hp = B.hp;
+      // health left as a share of full health
+      const left = w === a ? r.a.left / ua.hp : r.b.left / ub.hp;
+      return { a, b, w, r, tie, left, start: [fa, fb], odds: r.odds || null, meet: meet(a, b).ok };
+    }
+    function bracket(F, o) {
+      o = o || {};
+      const n = F.length, health = o.wounds ? new Map() : null;
+      const fight = (a, b) => { const m = match(a, b, o, health); if (health) health.set(m.w, Math.max(0, m.left)); return m; };
+      let size = 1; while (size < n) size *= 2;
+      const byes = size - n;
+      const rounds = [];
+      let cur = F.slice();
+      if (byes) {
+        const sat = F.slice(0, byes), rest = F.slice(byes), ms = [];
+        for (let i = 0; i < rest.length; i += 2) ms.push(fight(rest[i], rest[i + 1]));
+        rounds.push({ name: 'Opening round', ms, byes: sat });
+        const wins = ms.map(m => m.w);
+        cur = [];
+        for (let i = 0; i < Math.max(sat.length, wins.length); i++) { if (i < sat.length) cur.push(sat[i]); if (i < wins.length) cur.push(wins[i]); }
+      }
+      while (cur.length > 1) {
+        const ms = [];
+        for (let i = 0; i < cur.length; i += 2) ms.push(fight(cur[i], cur[i + 1]));
+        const k = cur.length;
+        rounds.push({ name: k === 2 ? 'Final' : k === 4 ? 'Semifinals' : k === 8 ? 'Quarterfinals' : `Round of ${k}`, ms });
+        cur = ms.map(m => m.w);
+      }
+      const champ = cur[0];
+      const wins = rounds.reduce((t, R) => t + R.ms.filter(m => m.w === champ).length, 0);
+      return { rounds, champ, wins, o };
     }
 
     // ---------- run or fight ----------
@@ -319,7 +479,8 @@
       return { caught: caught != null, t: caught, gap60: g(60), R: pr, C: pc, where };
     }
 
-    return { STAGES, attacksOf, loadout, perHit, dpsOf, cycleOf, stageScaler, zonesOf, meet, unit, hitOn, bleedOn, sim, simGroups, packNeeded, chase, runPlan, norm };
+    return { STAGES, attacksOf, loadout, perHit, dpsOf, cycleOf, stageScaler, zonesOf, meet, unit, hitOn, bleedOn, sim, simGroups, packNeeded, chase, runPlan, norm,
+      seeded, odds, play, playPair, match, bracket, REPLAYS, HEAD, NO_HEAD, oddsPct, ofReplays };
   })();
 
 module.exports = Fight;

@@ -24,6 +24,35 @@ const COUNT_OPT = name => ({ type: 4, name, description: 'How many of them (1 to
 const MAP_OPT = (required, description) => ({ type: 3, name: 'map', description, required, choices: L.MAP_IDS.map(id => ({ name: L.MAP_NAMES[id], value: id })) });
 const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
 const ATTACK_OPT = (name, description) => ({ type: 3, name, description, required: false, autocomplete: true, max_length: 100 });
+// (v35) Fight conditions, like the site's: how many attacks land, where hits land, and an ambush
+const HITS_CHOICES = [['100', 'All of them'], ['75', '3 of 4'], ['67', '2 of 3'], ['50', 'Half']].map(([value, name]) => ({ name, value }));
+const HITS_OPT = (name, description) => ({ type: 3, name, description, required: false, choices: HITS_CHOICES });
+const AIM_OPT = (name, description) => ({ type: 3, name, description, required: false, choices: [{ name: 'Body (×1)', value: 'body' }, { name: 'Head (×1.2)', value: 'head' }] });
+const AMBUSH_OPT = { type: 3, name: 'ambush', description: 'One side lands its biggest hit before the other reacts (default: both start together)', required: false, choices: [
+  ['a1', "You strike first: they're standing"], ['a2', "You strike first: they're sitting (×2 damage)"], ['a4', "You strike first: they're asleep (×4 damage)"],
+  ['b1', "They strike first: you're standing"], ['b2', "They strike first: you're sitting (×2 damage)"], ['b4', "They strike first: you're asleep (×4 damage)"]].map(([value, name]) => ({ name, value })) };
+const FIGHT_FOOT_C = { text: 'On paper: all attacks, with the fight conditions set; bleed damage and buffs not counted' };
+// the conditions in a button's id: 5 letters, your hits and theirs (a all, b 3 of 4, c 2 of 3, d half), your aim and
+// theirs (b body, h head), the ambush (0 none, p q r: you strike first on a target standing, sitting, asleep; x y z:
+// they do). The default, aabb0, is left out.
+const KS = [1, 0.75, 2 / 3, 0.5], AMS = { p: 'a1', q: 'a2', r: 'a4', x: 'b1', y: 'b2', z: 'b4' };
+function fcOf(o) {
+  return { ka: L.SKILL_K[o.ka] || (o.ka > 0 && o.ka < 1 ? o.ka : 1), kb: L.SKILL_K[o.kb] || (o.kb > 0 && o.kb < 1 ? o.kb : 1),
+    za: o.za === 'head' ? 'head' : 'body', zb: o.zb === 'head' ? 'head' : 'body', am: /^[ab][124]$/.test(o.am || '') ? o.am : '' };
+}
+const fcOn = fc => fc.ka < 1 || fc.kb < 1 || fc.za === 'head' || fc.zb === 'head' || !!fc.am;
+function fcKey(fc) {
+  if (!fcOn(fc)) return '';
+  const k = v => 'abcd'[Math.max(0, KS.findIndex(x => Math.abs(x - v) < 1e-9))];
+  return k(fc.ka) + k(fc.kb) + fc.za[0] + fc.zb[0] + (Object.keys(AMS).find(x => AMS[x] === fc.am) || '0');
+}
+function fcUnkey(t) {
+  t = String(t || '');
+  if (!/^[a-d]{2}[bh]{2}[0pqrxyz]$/.test(t)) return fcOf({});
+  return { ka: KS['abcd'.indexOf(t[0])], kb: KS['abcd'.indexOf(t[1])], za: t[2] === 'h' ? 'head' : 'body', zb: t[3] === 'h' ? 'head' : 'body', am: AMS[t[4]] || '' };
+}
+const fcSwap = fc => ({ ka: fc.kb, kb: fc.ka, za: fc.zb, zb: fc.za, am: fc.am ? (fc.am[0] === 'a' ? 'b' : 'a') + fc.am[1] : '' });
+const fcAmb = fc => (fc.am ? { side: fc.am[0], pose: +fc.am[1] } : null);
 // (v30) the damage calculator's choices, as in the Stats guide
 const HIT_ZONES = [['body', 'Body (×1)', 1], ['head', 'Head (×1.2)', 1.2], ['tail', 'Tail (×0.25)', 0.25]];
 const HIT_POSES = [['standing', 'Standing or moving (×1)', 1], ['sitting', 'Sitting (×2)', 2], ['sleeping', 'Sleeping (×4)', 4]];
@@ -66,7 +95,12 @@ const COMMANDS = [
     // (v34) group fights, like the site's Two groups
     DINO_OPT('ally', 'A different dinosaur on your side, which makes it a group fight (optional)', false),
     { type: 4, name: 'how_many_allies', description: 'How many of that dinosaur on your side (1 to 10, default 1)', required: false, min_value: 1, max_value: 10 },
-    { type: 5, name: 'together', description: 'Them, them2 and them3 fight you together as one group, not one at a time', required: false }] },
+    { type: 5, name: 'together', description: 'Them, them2 and them3 fight you together as one group, not one at a time', required: false },
+    // (v35) Fight conditions
+    HITS_OPT('your_hits', 'How many of your attacks land (default: all; misses mean 200 replays and a win chance)'),
+    HITS_OPT('their_hits', 'How many of their attacks land (default: all)'),
+    AIM_OPT('your_aim', 'Where your hits land (default: body; head ×1.2)'), AIM_OPT('their_aim', 'Where their hits land (default: body; head ×1.2)'),
+    AMBUSH_OPT] },
   { name: 'counters', description: 'Who a dinosaur beats and loses to, one on one (potdinos.com fight matchups)', options: [DINO_OPT('name', 'Dinosaur name (default: your saved main)', false)] },
   { name: 'compare', description: '2 to 5 dinosaurs\' stats side by side (potdinos.com)', options: [DINO_OPT('first', 'First dinosaur'), DINO_OPT('second', 'Second dinosaur'),
     DINO_OPT('third', 'Third dinosaur (optional)', false), DINO_OPT('fourth', 'Fourth dinosaur (optional)', false), DINO_OPT('fifth', 'Fifth dinosaur (optional)', false)] },
@@ -81,7 +115,10 @@ const COMMANDS = [
   { name: 'growth', description: 'Health, weight, armor, stamina and speed at every growth stage (potdinos.com)', options: [DINO_OPT('name', 'Dinosaur name')] },
   { name: 'tournament', description: 'A 4 to 16 dinosaur bracket: who comes out on top? (potdinos.com tournament)', options: [
     { type: 4, name: 'size', description: 'How many dinosaurs (the rest are picked at random; default 8, or as many as you name)', required: false, choices: [4, 8, 16].map(n => ({ name: `${n} dinosaurs`, value: n })) },
-    ...ORD.map((o, i) => DINO_OPT(o, `${o[0].toUpperCase() + o.slice(1)} dinosaur (optional${i ? '' : '; leave them all empty for a random field'})`, false))] },
+    ...ORD.map((o, i) => DINO_OPT(o, `${o[0].toUpperCase() + o.slice(1)} dinosaur (optional${i ? '' : '; leave them all empty for a random field'})`, false)),
+    // (v35) like the site's tournament settings
+    HITS_OPT('hits', 'How many attacks every dinosaur lands (default: all; misses mean 200 replays a match)'),
+    { type: 5, name: 'wounds', description: 'Winners keep their wounds into their next fight (default: off)', required: false }] },
   { name: 'whichdino', description: 'Five quick picks, then three dinosaurs that fit how you like to play (potdinos.com quiz)', options: [
     ...QUIZ_Q.map(([k, q, opts]) => ({ type: 3, name: k, description: q, required: true, choices: opts.map(([v, t, h]) => ({ name: h ? `${t} (${hintCase(h)})` : t, value: v })) })),
     { type: 5, name: 'mods', description: 'Include modded dinosaurs (default: official only, unless /settings changed it)', required: false }] },
@@ -324,13 +361,15 @@ async function fightAnswer(base, ea, eb, o, more) {
   const A = F[0], B = F[1];
   const xa = attackOf(A, o.aa), xb = attackOf(B, o.ab);
   const missed = [o.aa && !xa ? A.n : '', o.ab && !xb ? B.n : ''].filter(Boolean);
-  const U = await Promise.all(F.map((c, i) => i === 0 ? L.fighter(c, { stage: o.ga, count: o.na, mode: xa ? xa.id : 'all' })
-    : L.fighter(c, { stage: o.gb, count: o.nb, mode: i === 1 && xb ? xb.id : 'all' })));
+  // (v35) Fight conditions: yours, and theirs for every dinosaur you fight
+  const fc = o.fc || fcOf({}), fk = fcKey(fc);
+  const U = await Promise.all(F.map((c, i) => i === 0 ? L.fighter(c, { stage: o.ga, count: o.na, mode: xa ? xa.id : 'all', skill: fc.ka, zone: fc.za })
+    : L.fighter(c, { stage: o.gb, count: o.nb, mode: i === 1 && xb ? xb.id : 'all', skill: fc.kb, zone: fc.zb })));
   const uA = U[0];
-  const uses = (Uu, u) => Uu.atk.filter(a => u[a.id]).sort((p, q) => u[q.id] - u[p.id]).map(a => `${a.name} ×${u[a.id]}`).join(', ') || 'none';
+  const uses = (Uu, u, m) => (Uu.atk.filter(a => u[a.id]).sort((p, q) => u[q.id] - u[p.id]).map(a => `${a.name} ×${u[a.id]}`).join(', ') || 'none') + (m ? `, ${m} missed` : '');
   const fights = U.slice(1).map((uB, i) => {
-    const R = Fight.sim(uA, uA.count, uB, uB.count);
-    const lines = [`**${plain(L.verdict(R, uA, uB))}.**`, `Your attacks: ${uses(uA, R.a.uses)}`, `Their attacks: ${uses(uB, R.b.uses)}`];
+    const R = Fight.playPair(uA, uA.count, uB, uB.count, { ambush: fcAmb(fc) });
+    const lines = [`**${plain(L.verdict(R, uA, uB))}.**`, `Your attacks: ${uses(uA, R.a.uses, R.a.missed)}`, `Their attacks: ${uses(uB, R.b.uses, R.b.missed)}`];
     const M = Fight.meet(A, F[i + 1]);
     if (!M.ok) lines.push("These two can't normally meet (one lives only in the water); this assumes a fight at the water's edge.");
     else {
@@ -342,22 +381,25 @@ async function fightAnswer(base, ea, eb, o, more) {
   const g = U.map(u => u.want), n = U.map(u => u.count), q = [];
   if (g.some(x => x !== 5)) q.push('g=' + g.join(','));
   if (n.some(x => x !== 1)) q.push('n=' + n.join(','));
+  const C = { skill: F.map((c, i) => (i ? fc.kb : fc.ka)), zone: F.map((c, i) => (i ? fc.zb : fc.za)), amb: fcAmb(fc), am: fc.am };
+  q.push(...L.condQuery(C));
   const path = `/matchup/${F.map(c => c.h).join('/')}${q.length ? '?' + q.join('&') : ''}`;
   const url = ORIGIN + path;
   const notes = [];
+  if (fk) notes.push(`Fight conditions: ${plain(L.condText(C, F.map(c => c.n), false))}.`);
   if (xa) notes.push(`You use only ${plain(attackLabel(xa))}.`);
   if (xb) notes.push(`${plain(B.n)} uses only ${plain(attackLabel(xb))}.`);
   if (missed.length) notes.push(`That attack isn't in ${plain(L.and(missed))}'s kit, so all attacks are used.`);
-  const ak = (xa || xb) ? `:${atkKey(xa && xa.id)}:${atkKey(xb && xb.id)}` : '';
+  const ak = (xa || xb || fk) ? `:${atkKey(xa && xa.id)}:${atkKey(xb && xb.id)}${fk ? ':' + fk : ''}` : '';
   const components = [];
   const fit = id => id.length <= 100;
   if (F.length === 2) {
-    const sw = `dx:sw:${A.h}:${B.h}:${g[0]}:${g[1]}:${n[0]}:${n[1]}${(xa || xb) ? `:${atkKey(xa && xa.id)}:${atkKey(xb && xb.id)}` : ''}`;
+    const sw = `dx:sw:${A.h}:${B.h}:${g[0]}:${g[1]}:${n[0]}:${n[1]}${ak}`;
     if (fit(sw)) components.push({ type: 1, components: [{ type: 2, style: 2, label: 'Swap sides', custom_id: sw }] });
     const st = `dx:st:${A.h}:${B.h}:${n[0]}:${n[1]}${ak}`;
     if (fit(st)) components.push({ type: 1, components: [{ type: 3, custom_id: st, placeholder: 'Rematch at another growth stage', options: L.STAGES.map((s, i) => ({ label: `Both ${s}`, value: String(i + 1) })) }] });
   } else {
-    const sm = `dx:sm:${F.map(c => c.h).join(',')}:${n[0]}:${n[1]}${xa ? ':' + atkKey(xa.id) : ''}`;
+    const sm = `dx:sm:${F.map(c => c.h).join(',')}:${n[0]}:${n[1]}${xa || fk ? ':' + atkKey(xa && xa.id) : ''}${fk ? ':' + fk : ''}`;
     if (fit(sm)) components.push({ type: 1, components: [{ type: 3, custom_id: sm, placeholder: 'Rematch at another growth stage', options: L.STAGES.map((s, i) => ({ label: `Everyone ${s}`, value: String(i + 1) })) }] });
   }
   // (v30) the site's own picture of this matchup; not when one attack is picked, which the picture can't show
@@ -365,26 +407,30 @@ async function fightAnswer(base, ea, eb, o, more) {
   if (F.length === 2) {
     const R = fights[0].R;
     return { data: { embeds: [{ title: `${L.who(uA)} vs ${L.who(fights[0].uB)}`, url, color: R.winner === 'a' ? COLORS.herbivore : R.winner === 'b' ? COLORS.carnivore : COLORS.amber,
-      description: fights[0].lines.join('\n') + (notes.length ? '\n' + notes.join(' ') : '') + `\n\n[Full breakdown, growth stages and fight log](${url})`, footer: FIGHT_FOOT, image }], components } };
+      description: fights[0].lines.join('\n') + (notes.length ? '\n' + notes.join(' ') : '') + `\n\n[Full breakdown, growth stages and fight log](${url})`, footer: fk ? FIGHT_FOOT_C : FIGHT_FOOT, image }], components } };
   }
   const wins = fights.filter(f => f.R.winner === 'a').length;
   return { data: { embeds: [{ title: clip(`${L.who(uA)} vs ${L.and(fights.map(f => L.who(f.uB)))}`, 250), url, color: wins === fights.length ? COLORS.herbivore : wins === 0 ? COLORS.carnivore : COLORS.amber,
     description: `One on one against each of them, like the site's fight matchup.${notes.length ? ' ' + notes.join(' ') : ''}\n\n[Full breakdown, growth stages and fight logs](${url})`,
-    fields: fights.map(f => ({ name: clip(`vs ${plain(L.who(f.uB))}`, 250), value: clip(f.lines.join('\n'), 1000) })), footer: FIGHT_FOOT, image }], components } };
+    fields: fights.map(f => ({ name: clip(`vs ${plain(L.who(f.uB))}`, 250), value: clip(f.lines.join('\n'), 1000) })), footer: fk ? FIGHT_FOOT_C : FIGHT_FOOT, image }], components } };
 }
 // (v34) Two groups: es lists the dinosaurs (your side first), counts how many of each, t the side of each (1 you,
 // 2 them), as the site's fight matchup takes them (/matchup/...?n=...&t=...); ga and gb are the sides' growth stages
-async function groupFight(base, es, counts, t, ga, gb, aa, ab) {
+async function groupFight(base, es, counts, t, ga, gb, aa, ab, fc) {
   const F = await Promise.all(es.map(e => L.full(base, e.h)));
   const ib = t.indexOf('2');
   const xa = attackOf(F[0], aa), xb = attackOf(F[ib], ab);
   const missed = [aa && !xa ? F[0].n : '', ab && !xb ? F[ib].n : ''].filter(Boolean);
-  const U = await Promise.all(F.map((c, i) => L.fighter(c, { stage: t[i] === '1' ? ga : gb, count: counts[i], mode: i === 0 && xa ? xa.id : i === ib && xb ? xb.id : 'all' })));
+  // (v35) Fight conditions: yours for your side, theirs for theirs
+  fc = fc || fcOf({});
+  const fk = fcKey(fc);
+  const U = await Promise.all(F.map((c, i) => L.fighter(c, { stage: t[i] === '1' ? ga : gb, count: counts[i], mode: i === 0 && xa ? xa.id : i === ib && xb ? xb.id : 'all',
+    skill: t[i] === '1' ? fc.ka : fc.kb, zone: t[i] === '1' ? fc.za : fc.zb })));
   const G = L.groups(F, U, t);
   if (!G) return { private: 'Something went wrong setting up that group fight. Try again.' };
-  const R = Fight.simGroups(G.a, G.b);
-  const uses = (Uu, u) => Uu.atk.filter(a => u[a.id]).sort((p, q) => u[q.id] - u[p.id]).map(a => `${a.name} ×${u[a.id]}`).join(', ') || 'no hits landed';
-  const did = (S, list) => list.map((g, k) => `${plain(L.who(g.U))}: ${g.U.atk.length ? uses(g.U, S.kinds[k].uses) : 'no damaging attack listed'}`).join('\n');
+  const R = Fight.play(G.a, G.b, { ambush: fcAmb(fc) });
+  const uses = (Uu, u, m) => (Uu.atk.filter(a => u[a.id]).sort((p, q) => u[q.id] - u[p.id]).map(a => `${a.name} ×${u[a.id]}`).join(', ') || 'no hits landed') + (m ? `, ${m} missed` : '');
+  const did = (S, list) => list.map((g, k) => `${plain(L.who(g.U))}: ${g.U.atk.length ? uses(g.U, S.kinds[k].uses, S.kinds[k].missed) : 'no damaging attack listed'}`).join('\n');
   const sa = L.groupSlots(G.a), sb = L.groupSlots(G.b);
   const lines = [`**${plain(L.groupVerdict(R, G))}.**`, '', '**Your side**', did(R.a, G.a), '**Their side**', did(R.b, G.b), '',
     `Group slots (adult): your side ${sa}, their side ${sb}${sa > 10 || sb > 10 ? ' (a group has 10 by default)' : ''}.`,
@@ -395,17 +441,20 @@ async function groupFight(base, es, counts, t, ga, gb, aa, ab) {
   if (xa) lines.push(`${plain(F[0].n)} uses only ${plain(attackLabel(xa))}.`);
   if (xb) lines.push(`${plain(F[ib].n)} uses only ${plain(attackLabel(xb))}.`);
   if (missed.length) lines.push(`That attack isn't in ${plain(L.and(missed))}'s kit, so all attacks are used.`);
+  const C = { skill: F.map((c, i) => (t[i] === '1' ? fc.ka : fc.kb)), zone: F.map((c, i) => (t[i] === '1' ? fc.za : fc.zb)), amb: fcAmb(fc), am: fc.am };
+  if (fk) lines.push(`Fight conditions: ${plain(L.condText(C, F.map(c => c.n), true))}.`);
   const g = U.map(u => u.want), n = U.map(u => u.count), q = [];
   if (g.some(x => x !== 5)) q.push('g=' + g.join(','));
   if (n.some(x => x !== 1)) q.push('n=' + n.join(','));
   q.push('t=' + t);
+  q.push(...L.condQuery(C));
   const path = `/matchup/${F.map(c => c.h).join('/')}?${q.join('&')}`;
   const url = ORIGIN + path;
   const components = [];
-  const gs = `dx:gs:${F.map(c => c.h).join(',')}:${n.join(',')}:${t}`;
+  const gs = `dx:gs:${F.map(c => c.h).join(',')}:${n.join(',')}:${t}${fk ? ':' + fk : ''}`;
   if (gs.length <= 100) components.push({ type: 1, components: [{ type: 3, custom_id: gs, placeholder: 'Rematch at another growth stage', options: L.STAGES.map((s, i) => ({ label: `Everyone ${s}`, value: String(i + 1) })) }] });
   return { data: { embeds: [{ title: clip(`${L.sideWho(G.a)} vs ${L.sideWho(G.b)}`, 250), url, color: R.winner === 'a' ? COLORS.herbivore : R.winner === 'b' ? COLORS.carnivore : COLORS.amber,
-    description: clip(lines.join('\n'), 3800) + `\n\n[Full breakdown, fight log and Watch the fight](${url})`, footer: FIGHT_FOOT,
+    description: clip(lines.join('\n'), 3800) + `\n\n[Full breakdown, fight log and Watch the fight](${url})`, footer: fk ? FIGHT_FOOT_C : FIGHT_FOOT,
     image: !xa && !xb ? { url: L.picture(path) } : undefined }], components } };
 }
 function randomPair() {
@@ -823,19 +872,25 @@ async function tournamentAnswer(base, data) {
   const fill = L.randomField(target - found.length, found.map(e => e.h), randomPool());
   const F = await Promise.all(found.concat(fill).map(e => L.full(base, e.h)));
   if (F.length < 4) return { private: 'A tournament needs at least 4 dinosaurs.' };
-  const B = L.playBracket(F);
+  // (v35) Hits that land and Wounds carry over, like the site's tournament settings
+  const o = { skill: L.SKILL_K[opt(data, 'hits')] || 1, wounds: opt(data, 'wounds') === true };
+  const B = L.playBracket(F, o);
   const fin = B.rounds[B.rounds.length - 1].ms[0], ru = fin.w === fin.a ? fin.b : fin.a;
-  const url = `${ORIGIN}/tournament/${F.map(c => c.h).join('/')}`;
+  const url = `${ORIGIN}/tournament/${F.map(c => c.h).join('/')}${L.tourQuery(o)}`;
+  // with misses: how often the winner won its match's replays; with wounds: the health each one started with
+  const won = m => Fight.ofReplays(m.odds[m.w === m.a ? 'a' : 'b'], m.odds.n);
+  const from = (m, c) => { const f = m.start[c === m.a ? 0 : 1]; return o.wounds && f < 0.9995 ? ` (from ${L.pct(f)})` : ''; };
   const fields = B.rounds.map(R => ({ name: R.name, value: fitList(R.ms.map(m => {
     const lost = m.w === m.a ? m.b : m.a;
-    return `**${plain(m.w.n)}** beat ${plain(lost.n)} · ${L.pct(m.left)} left, ${L.secs(m.r.end)}${m.tie ? ' · a draw, decided on health left' : ''}${!m.meet ? ' · shoreline fight' : ''}`;
+    return `**${plain(m.w.n)}**${from(m, m.w)} beat ${plain(lost.n)}${from(m, lost)} · ${L.pct(m.left)} left, ${L.secs(m.r.end)}${m.odds ? ` · won ${won(m)}` : ''}${m.tie ? (m.odds ? ' · even odds, decided on combat weight' : ' · a draw, decided on health left') : ''}${!m.meet ? ' · shoreline fight' : ''}`;
   }).concat(R.byes && R.byes.length ? [`Byes into the next round: ${R.byes.map(c => plain(c.n)).join(', ')}`] : []), 1000, '\n') }));
   const icon = (await L.icons(800))[B.champ.id];
+  const set = [o.skill < 1 ? `${{ 75: '3 of 4', 67: '2 of 3', 50: 'half' }[L.skillCode(o.skill)]} of the attacks land, so every match is replayed ${Fight.REPLAYS} times and goes to whoever wins more` : '', o.wounds ? 'winners keep their wounds into their next fight' : ''].filter(Boolean);
   return { data: { embeds: [{ title: `${B.champ.n} wins the tournament`, url, color: tone(B.champ), image: { url: L.picture(url.slice(ORIGIN.length)) },
-    description: [`${F.length}-dinosaur tournament: adult against adult, one on one, all attacks.${fill.length ? ` Picked at random: ${L.and(fill.map(c => plain(c.n)))}.` : ''}`,
-      `**Champion: ${plain(B.champ.n)}**, with ${B.wins} win${B.wins === 1 ? '' : 's'}. Final: beat ${plain(ru.n)} with ${L.pct(fin.left)} health left in ${L.secs(fin.r.end)}${fin.tie ? ' (a draw, decided on health left)' : ''}.`,
+    description: [`${F.length}-dinosaur tournament: adult against adult, one on one, all attacks.${set.length ? ` ${set.join('; ').replace(/^./, ch => ch.toUpperCase())}.` : ''}${fill.length ? ` Picked at random: ${L.and(fill.map(c => plain(c.n)))}.` : ''}`,
+      `**Champion: ${plain(B.champ.n)}**, with ${B.wins} win${B.wins === 1 ? '' : 's'}. Final: beat ${plain(ru.n)}${fin.odds ? ` in ${won(fin)}, typically` : ''} with ${L.pct(fin.left)} health left in ${L.secs(fin.r.end)}${fin.tie ? (fin.odds ? ' (even odds, decided on combat weight)' : ' (a draw, decided on health left)') : ''}.`,
       `[See the bracket and every fight](${url})`].join('\n\n'),
-    fields, thumbnail: icon ? { url: icon } : undefined, footer: FIGHT_FOOT }] } };
+    fields, thumbnail: icon ? { url: icon } : undefined, footer: set.length ? FIGHT_FOOT_C : FIGHT_FOOT }] } };
 }
 
 // ---------- /whichdino: "Which dinosaur should I play?" ----------
@@ -936,7 +991,7 @@ function guideAnswer(g) {
 function helpAnswer(appId) {
   const groups = [
     ['Dinosaurs', '/dino stats · /compare 2 to 5 side by side · /growth every stage · /build abilities and Marks · /changes what the latest update changed · /records top 10s · /ability who has it'],
-    ['Fights', '/fight who wins (stages, groups, one attack, up to 3 opponents; ally and together make two groups) · /hit damage per hit and hits to kill · /counters who it beats and loses to · /random a surprise matchup · /tournament a 4 to 16 bracket · /vote a poll with the verdict hidden'],
+    ['Fights', '/fight who wins (stages, groups, one attack, up to 3 opponents; ally and together make two groups; hits that land, aim and ambush for real-fight conditions) · /hit damage per hit and hits to kill · /counters who it beats and loses to · /random a surprise matchup · /tournament a 4 to 16 bracket, with misses and wounds if you like · /vote a poll with the verdict hidden'],
     ['Maps and the world', '/where a region, landmark or resource · /quest a quest: what to do and where · /travel trip times · /nest where your nest materials are · /ai the AI dinosaurs · /fish what eating each fish does'],
     ['News and guides', '/update the latest patch and news · /upcoming what Alderon has announced · /howto ask a question, get the guide part that answers it · /guide any guide · /search anything on the site'],
     ['More', '/whichdino the "Which dinosaur should I play?" quiz · /guess guess the dinosaur · /trivia a quick question · /scores this server\'s winners · /modpack Mod IDs and server config'],
@@ -1849,7 +1904,9 @@ async function run(it, base, appId) {
         more.push(e);
       }
       const fo = { ga: stageFor(data, 'you', 'your_stage'), gb: opt(data, 'their_stage'), na: opt(data, 'how_many_of_you'), nb: opt(data, 'how_many_of_them'),
-        aa: opt(data, 'your_attack'), ab: opt(data, 'their_attack') };
+        aa: opt(data, 'your_attack'), ab: opt(data, 'their_attack'),
+        // (v35) Fight conditions
+        fc: fcOf({ ka: opt(data, 'your_hits'), kb: opt(data, 'their_hits'), za: opt(data, 'your_aim'), zb: opt(data, 'their_aim'), am: opt(data, 'ambush') }) };
       // (v34) a group fight: an ally on your side, or them2/them3 together with them
       const allyQ = opt(data, 'ally'), together = opt(data, 'together') === true;
       const hasAlly = allyQ != null && String(allyQ).trim() !== '';
@@ -1863,7 +1920,7 @@ async function run(it, base, appId) {
         if (sideA.length + sideB.length > 4) return { private: "A group fight can have up to 4 different dinosaurs, like the site's fight matchup. Leave one out." };
         if (sideA.length + sideB.length < 3) return fightAnswer(base, ea, eb, Object.assign(fo, { na: nA[0] }));
         const nb = num(fo.nb, 1, 10, 1);
-        return groupFight(base, sideA.concat(sideB), nA.concat(sideB.map(() => nb)), sideA.map(() => 1).concat(sideB.map(() => 2)).join(''), fo.ga, fo.gb, fo.aa, fo.ab);
+        return groupFight(base, sideA.concat(sideB), nA.concat(sideB.map(() => nb)), sideA.map(() => 1).concat(sideB.map(() => 2)).join(''), fo.ga, fo.gb, fo.aa, fo.ab, fo.fc);
       }
       return fightAnswer(base, ea, eb, fo, more);
     }
@@ -1950,16 +2007,20 @@ async function componentWork(base, p, values) {
     const es = String(p[1] || '').split(',').map(h => L.byH(h));
     if (es.length < 3 || es.length > 4 || es.some(e => !e)) return gone;
     let o;
-    if (p[0] === 'sm') { const g = num((values || [])[0], 1, 5, 5); o = { ga: g, gb: g, na: num(p[2], 1, 10, 1), nb: num(p[3], 1, 10, 1), aa: atkUnkey(p[4]) }; }
-    else o = { ga: num(p[2], 1, 5, 5), gb: num(p[3], 1, 5, 5), na: num(p[4], 1, 10, 1), nb: num(p[5], 1, 10, 1), aa: atkUnkey(p[6]) };
-    return { r: await fightAnswer(base, es[0], es[1], o, es.slice(2)), key: `fm:${es.map(e => e.h).join(',')}:${o.ga}:${o.gb}:${o.na}:${o.nb}${o.aa ? ':' + atkKey(o.aa) : ''}` };
+    if (p[0] === 'sm') { const g = num((values || [])[0], 1, 5, 5); o = { ga: g, gb: g, na: num(p[2], 1, 10, 1), nb: num(p[3], 1, 10, 1), aa: atkUnkey(p[4]), fc: fcUnkey(p[5]) }; }
+    else o = { ga: num(p[2], 1, 5, 5), gb: num(p[3], 1, 5, 5), na: num(p[4], 1, 10, 1), nb: num(p[5], 1, 10, 1), aa: atkUnkey(p[6]), fc: fcUnkey(p[7]) };
+    // (v35) the Fight conditions ride along at the end
+    const fk = fcKey(o.fc);
+    return { r: await fightAnswer(base, es[0], es[1], o, es.slice(2)), key: `fm:${es.map(e => e.h).join(',')}:${o.ga}:${o.gb}:${o.na}:${o.nb}${o.aa || fk ? ':' + atkKey(o.aa) : ''}${fk ? ':' + fk : ''}` };
   }
   // (v34) group fights: dx:gs:<list>:<counts>:<sides> takes the stage from the menu; gf:...:<stage> re-creates it
   if (p[0] === 'gs' || p[0] === 'gf') {
     const es = String(p[1] || '').split(',').map(h => L.byH(h)), ns = String(p[2] || '').split(',').map(x => num(x, 1, 10, 1)), t = String(p[3] || '');
     if (es.length < 3 || es.length > 4 || es.some(e => !e) || ns.length !== es.length || t.length !== es.length || !/^1[12]+$/.test(t) || !t.includes('2')) return gone;
     const g = p[0] === 'gs' ? num((values || [])[0], 1, 5, 5) : num(p[4], 1, 5, 5);
-    return { r: await groupFight(base, es, ns, t, g, g), key: `gf:${es.map(e => e.h).join(',')}:${ns.join(',')}:${t}:${g}` };
+    // (v35) the Fight conditions: dx:gs:...:<conditions>, gf:...:<stage>:<conditions>
+    const fc = fcUnkey(p[0] === 'gs' ? p[4] : p[5]), fk = fcKey(fc);
+    return { r: await groupFight(base, es, ns, t, g, g, null, null, fc), key: `gf:${es.map(e => e.h).join(',')}:${ns.join(',')}:${t}:${g}${fk ? ':' + fk : ''}` };
   }
   const e = L.byH(p[1]);
   if (!e) return gone;
@@ -1972,10 +2033,12 @@ async function componentWork(base, p, values) {
     let A = e, B = eb, o;
     // dx:sw:<a>:<b>:<stage a>:<stage b>:<n a>:<n b>[:<attack a>:<attack b>] swaps sides;
     // dx:st:<a>:<b>:<n a>:<n b>[:<attack a>:<attack b>] takes the stage from the menu
-    if (p[0] === 'sw') { A = eb; B = e; o = { ga: num(p[4], 1, 5, 5), gb: num(p[3], 1, 5, 5), na: num(p[6], 1, 10, 1), nb: num(p[5], 1, 10, 1), aa: atkUnkey(p[8]), ab: atkUnkey(p[7]) }; }
-    else if (p[0] === 'st') { const g = num((values || [])[0], 1, 5, 5); o = { ga: g, gb: g, na: num(p[3], 1, 10, 1), nb: num(p[4], 1, 10, 1), aa: atkUnkey(p[5]), ab: atkUnkey(p[6]) }; }
-    else o = { ga: num(p[3], 1, 5, 5), gb: num(p[4], 1, 5, 5), na: num(p[5], 1, 10, 1), nb: num(p[6], 1, 10, 1), aa: atkUnkey(p[7]), ab: atkUnkey(p[8]) };
-    const ak = o.aa || o.ab ? `:${atkKey(o.aa)}:${atkKey(o.ab)}` : '';
+    // (v35) and, last, the Fight conditions (fcKey); Swap sides swaps them too
+    if (p[0] === 'sw') { A = eb; B = e; o = { ga: num(p[4], 1, 5, 5), gb: num(p[3], 1, 5, 5), na: num(p[6], 1, 10, 1), nb: num(p[5], 1, 10, 1), aa: atkUnkey(p[8]), ab: atkUnkey(p[7]), fc: fcSwap(fcUnkey(p[9])) }; }
+    else if (p[0] === 'st') { const g = num((values || [])[0], 1, 5, 5); o = { ga: g, gb: g, na: num(p[3], 1, 10, 1), nb: num(p[4], 1, 10, 1), aa: atkUnkey(p[5]), ab: atkUnkey(p[6]), fc: fcUnkey(p[7]) }; }
+    else o = { ga: num(p[3], 1, 5, 5), gb: num(p[4], 1, 5, 5), na: num(p[5], 1, 10, 1), nb: num(p[6], 1, 10, 1), aa: atkUnkey(p[7]), ab: atkUnkey(p[8]), fc: fcUnkey(p[9]) };
+    const fk = fcKey(o.fc);
+    const ak = o.aa || o.ab || fk ? `:${atkKey(o.aa)}:${atkKey(o.ab)}${fk ? ':' + fk : ''}` : '';
     return { r: await fightAnswer(base, A, B, o), key: `f:${A.h}:${B.h}:${o.ga}:${o.gb}:${o.na}:${o.nb}${ak}` };
   }
   return { r: { private: 'This button is from an older version of Dinodex. Run the command again.' } };

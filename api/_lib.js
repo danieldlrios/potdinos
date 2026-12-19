@@ -107,6 +107,23 @@ const speedUnit = () => UNIT_LABEL[unitOf()];
 // the site's speedVal: km/h in the data shown in the chosen unit
 function speedVal(kmh) { const u = unitOf(); return u === 'mph' ? kmh * 0.621371 : u === 'game' ? Math.round(kmh / 0.036) : kmh; }
 const speedTxt = kmh => (kmh == null ? '–' : `${fmtNum(speedVal(kmh))} ${speedUnit()}`);
+// (v35) a stat ranking exactly like the site's Stat rankings pages (dx/tools.js rankRows): every dinosaur with the stat
+// (official ones, or official and modded with all), best first, dinosaurs with the same value sharing a rank.
+// dir: 1 higher is better, -1 lower is better, 0 most first.
+function rankRows(key, dir, all) {
+  const list = (mem.index || []).filter(e => (all || !e.mod) && e.st && e.st[key] != null);
+  const vals = list.map(e => e.st[key]);
+  return list.map(e => {
+    const v = e.st[key];
+    return { c: e, v, rank: 1 + (dir === -1 ? vals.filter(x => x < v).length : vals.filter(x => x > v).length) };
+  }).sort((a, b) => a.rank - b.rank || a.c.n.localeCompare(b.c.n));
+}
+// a stat the way the site writes it (fmtStat): speeds in the chosen unit, cm/s unless /settings says otherwise
+function statTxt(unit, v) {
+  if (v == null) return '–';
+  if (unit === 'spd') return speedTxt(v);
+  return fmtNum(v) + (unit ? (unit === '/s' ? '/s' : ' ' + unit) : '');
+}
 function abilityCount(c) { let n = 0; for (const a of c.ab || []) { n++; n += (a[7] || []).length; } return n || c.na || 0; }
 function dinoDesc(c) {
   const st = c.st || {}, sp = topSpeed(c), nums = [];
@@ -123,12 +140,55 @@ async function fighter(c, o) {
   const stage = o.stage >= 1 && o.stage <= 5 ? o.stage : 5;
   let scaler = null;
   if (stage < 5) { const cv = await curves(c.id || c.h.replace(/-/g, '_')); scaler = cv ? Fight.stageScaler(cv, stage) : null; }
-  const u = Fight.unit(c, { mode: o.mode || 'all', scaler, stage });
+  const u = Fight.unit(c, { mode: o.mode || 'all', scaler, stage, skill: o.skill, zone: o.zone });
   u.want = stage; u.count = o.count >= 1 && o.count <= 10 ? o.count : 1;
   return u;
 }
+// (v35) Fight conditions on a matchup address, as the site's fight matchup reads them (readQuery in dx/matchup.js):
+// k=100,75 (how many of each dinosaur's attacks land, in percent: 100, 75, 67 or 50), z=hb (where each one's hits
+// land: h head, b body), am=a4 (a ambush by your side, b by theirs; the target 1 standing, 2 sitting, 4 sleeping)
+const SKILL_K = { 100: 1, 75: 0.75, 67: 2 / 3, 50: 0.5 };
+const skillCode = v => (Math.abs(v - 2 / 3) < 1e-9 ? '67' : { 1: '100', 0.75: '75', 0.5: '50' }[v] || '100');
+const SKILL_WORDS = { 100: 'every attack', 75: '3 of 4 attacks', 67: '2 of 3 attacks', 50: 'half its attacks' };
+function conds(q, n) {
+  const k = String(q.get('k') || '').split(','), z = String(q.get('z') || ''), am = String(q.get('am') || '');
+  const amb = /^[ab][124]$/.test(am) ? { side: am[0], pose: +am[1] } : null;
+  return {
+    skill: Array.from({ length: n }, (_, i) => SKILL_K[k[i]] || 1),
+    zone: Array.from({ length: n }, (_, i) => (z.length === n && z[i] === 'h' ? 'head' : 'body')),
+    amb, am: amb ? am : '',
+  };
+}
+// the same conditions written back the way the page writes them (muQuery in dx/matchup.js)
+function condQuery(C) {
+  const q = [];
+  if (C.skill.some(v => v < 1)) q.push('k=' + C.skill.map(skillCode).join(','));
+  if (C.zone.some(z => z === 'head')) q.push('z=' + C.zone.map(z => (z === 'head' ? 'h' : 'b')).join(''));
+  if (C.amb) q.push('am=' + C.am);
+  return q;
+}
+const condOn = C => C.skill.some(v => v < 1) || C.zone.some(z => z === 'head') || !!C.amb;
+// "Allosaurus lands 3 of 4 attacks, on the head; Tyrannosaurus strikes first on a sleeping target (×4)"
+function condText(C, names, grp) {
+  const bits = names.map((nm, i) => (C.skill[i] < 1 || C.zone[i] === 'head' ? `${nm} lands ${SKILL_WORDS[skillCode(C.skill[i])]}${C.zone[i] === 'head' ? ', on the head' : ''}` : null)).filter(Boolean);
+  if (C.amb) {
+    const sd = C.amb.side === 'a' ? (grp ? 'Your side' : names[0]) : grp ? 'Their side' : names.length === 2 ? names[1] : 'Each opponent';
+    bits.push(`${sd} strikes first${C.amb.pose === 4 ? ' on a sleeping target (×4 damage)' : C.amb.pose === 2 ? ' on a sitting target (×2 damage)' : ''}`);
+  }
+  return bits.join('; ');
+}
 const who = (U) => (U.count > 1 ? `${U.count} × ` : '') + (U.stage < 5 ? STAGES[U.stage - 1] + ' ' : '') + U.n;
+// (v35) with misses: "Allosaurus wins 64% of 200 replays (Tyrannosaurus wins 36%); typical win in 41 s with 34% health left"
+function oddsText(R, sA, sB) {
+  const O = R.odds, n = O.n, P = x => Fight.oddsPct(x, n), p = Fight.ofReplays(O[O.top], n);
+  const others = [['a', `${sA} ${P(O.a)}`], ['b', `${sB} ${P(O.b)}`], ['even', `both go down in ${P(O.even)}`], ['none', `nobody wins within 10 minutes in ${P(O.none)}`]]
+    .filter(([w]) => w !== O.top && O[w]).map(x => x[1]);
+  const typ = R.winner === 'a' || R.winner === 'b' ? `; typical win in ${secs(R.end)} with ${pct(R[R.winner].left / R[R.winner].full)} health left` : '';
+  const lead = O.top === 'a' ? `${sA} ${p}` : O.top === 'b' ? `${sB} ${p}` : `${O.top === 'even' ? 'Both go down' : 'Nobody wins within 10 minutes'} in ${p}`;
+  return `${lead}${others.length ? ` (${others.join(', ')})` : ''}${typ}`;
+}
 function verdict(R, A, B) {
+  if (R.odds) return oddsText(R, `${who(A)} win${A.count > 1 ? '' : 's'}`, `${who(B)} win${B.count > 1 ? '' : 's'}`);
   const pA = R.a.left / (R.a.n * R.a.hp), pB = R.b.left / (R.b.n * R.b.hp);
   if (R.winner === 'a') return `${who(A)} win${A.count > 1 ? '' : 's'} in ${secs(R.end)} with ${pct(pA)} ${A.count > 1 ? "of the group's" : ''} health left`.replace('  ', ' ');
   if (R.winner === 'b') return `${who(B)} win${B.count > 1 ? '' : 's'} in ${secs(R.end)} with ${pct(pB)} ${B.count > 1 ? "of the group's" : ''} health left`.replace('  ', ' ');
@@ -146,6 +206,7 @@ function groups(F, U, t) {
 }
 const sideWho = list => list.map(g => who(g.U)).join(' + ');
 function groupVerdict(R, G) {
+  if (R.odds) return oddsText(R, `${sideWho(G.a)} win${R.a.n === 1 ? 's' : ''}`, `${sideWho(G.b)} win${R.b.n === 1 ? 's' : ''}`);
   const won = (S, list) => `${sideWho(list)} win${S.n === 1 ? 's' : ''} in ${secs(R.end)} with ${pct(S.left / S.full)} ${S.n === 1 ? '' : "of the group's "}health left`;
   if (R.winner === 'a') return won(R.a, G.a);
   if (R.winner === 'b') return won(R.b, G.b);
@@ -154,46 +215,14 @@ function groupVerdict(R, G) {
 }
 const groupSlots = list => list.reduce((n, g) => n + g.n * (g.c.gs || 0), 0);
 // ---------- tournaments: 4 to 16 dinosaurs, single elimination, exactly like the site's tournament page ----------
-// Every match is adult against adult, one on one, all attacks. When the field isn't 4, 8 or 16, the first picks get
-// byes into the second round and the rest play an opening round. A draw goes to more health left, then the heavier
-// dinosaur, then the earlier pick.
-function fightMatch(a, b) {
-  const ua = Fight.unit(a), ub = Fight.unit(b);
-  const r = Fight.sim(ua, 1, ub, 1);
-  let w = r.winner === 'a' ? a : r.winner === 'b' ? b : null, tie = false;
-  if (!w) {
-    tie = true;
-    const fa = r.a.left / ua.hp, fb = r.b.left / ub.hp;
-    w = Math.abs(fa - fb) > 1e-9 ? (fa > fb ? a : b) : ua.cw !== ub.cw ? (ua.cw > ub.cw ? a : b) : a;
-  }
-  return { a, b, w, r, tie, left: w === a ? r.a.left / ua.hp : r.b.left / ub.hp, meet: Fight.meet(a, b).ok };
-}
-function playBracket(F) {
-  const n = F.length;
-  let size = 1; while (size < n) size *= 2;
-  const byes = size - n;
-  const rounds = [];
-  let cur = F.slice();
-  if (byes) {
-    const sat = F.slice(0, byes), rest = F.slice(byes), ms = [];
-    for (let i = 0; i < rest.length; i += 2) ms.push(fightMatch(rest[i], rest[i + 1]));
-    rounds.push({ name: 'Opening round', ms, byes: sat });
-    const wins = ms.map(m => m.w);
-    cur = [];
-    for (let i = 0; i < Math.max(sat.length, wins.length); i++) { if (i < sat.length) cur.push(sat[i]); if (i < wins.length) cur.push(wins[i]); }
-  }
-  while (cur.length > 1) {
-    const ms = [];
-    for (let i = 0; i < cur.length; i += 2) ms.push(fightMatch(cur[i], cur[i + 1]));
-    const k = cur.length;
-    rounds.push({ name: k === 2 ? 'Final' : k === 4 ? 'Semifinals' : k === 8 ? 'Quarterfinals' : `Round of ${k}`, ms });
-    cur = ms.map(m => m.w);
-  }
-  const champ = cur[0];
-  const wins = rounds.reduce((t, R) => t + R.ms.filter(m => m.w === champ).length, 0);
-  return { rounds, champ, wins };
-}
-const bracket = F => playBracket(F).champ;
+// (v35) the matches themselves are Fight.match and Fight.bracket (dx/fight.js), shared with the page. o.skill: how
+// many attacks every dinosaur lands; o.wounds: winners keep their wounds into the next round.
+const fightMatch = (a, b, o) => Fight.match(a, b, o);
+const playBracket = (F, o) => Fight.bracket(F, o);
+const bracket = (F, o) => playBracket(F, o).champ;
+// a tournament address's settings (k=75&w=1), as the page reads them, and back
+const tourOpts = q => ({ skill: SKILL_K[q.get('k')] || 1, wounds: q.get('w') === '1' });
+const tourQuery = o => { const q = []; if (o.skill < 1) q.push('k=' + skillCode(o.skill)); if (o.wounds) q.push('w=1'); return q.length ? '?' + q.join('&') : ''; };
 // the site's random field: official dinosaurs that can fight on land (v30: or the pool given, such as the official
 // dinosaurs plus a server's own mods)
 function randomField(n, taken, from) {
@@ -325,4 +354,4 @@ function teleportText(w) {
 
 module.exports = { Fight, NAME, ORIGIN, mem, selfBase, getText, getJSON, site, byH, modSlug, mods, abilities, full, icons, curves, esc, fmtNum, pct, secs, HAB, dietName, STAGES, and, topSpeed, gameSpeed, abilityCount, dinoDesc, fighter, who, verdict, groups, sideWho, groupVerdict, groupSlots,
   fightMatch, playBracket, bracket, randomField, modKey, modPacks, packAuthors, history, MAP_IDS, MAP_NAMES, mapData, mapMetres, regionAt, worldText, teleportText,
-  CTX, ctx, speedUnit, speedVal, speedTxt, picture };
+  CTX, ctx, speedUnit, speedVal, speedTxt, picture, rankRows, statTxt, conds, condQuery, condOn, condText, oddsText, SKILL_K, skillCode, tourOpts, tourQuery };
