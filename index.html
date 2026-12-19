@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JM2qbuERNHv1qn0NIg02XjfyLXBnIkOjzaFRGGuAu/U=' 'sha256-2lOMhCbP/puD5ns4JGzlUy/TG43ZWJMDSb3J98h6lww='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JM2qbuERNHv1qn0NIg02XjfyLXBnIkOjzaFRGGuAu/U=' 'sha256-2PojT6hVU8psS9Q/OGoG4eq3jwCinOCCbxlqI9j/ejA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaurs, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -1451,10 +1451,12 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
 .tm-row .mono { width: 30px; height: 30px; border-radius: 8px; font-size: 12px; grid-row: span 2; }
 .tm-row .mono .hab { display: none; }
 .tm-n { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tm-res { grid-column: 2; font-size: 11.5px; color: var(--herb); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tm-res { grid-column: 2; font-size: 11.5px; color: color-mix(in srgb, var(--herb) 82%, var(--ink)); font-weight: 600; font-variant-numeric: tabular-nums; }
 .tm-row.won { background: color-mix(in srgb, var(--herb) 10%, transparent); }
 .tm-row.won .tm-n { font-weight: 800; }
-.tm-row.lost { opacity: .5; }
+/* (v35) the loser is muted by color, not opacity, so its name stays readable */
+.tm-row.lost { color: var(--ink-2); }
+.tm-row.lost .mono { opacity: .5; }
 .tm-note { display: block; padding: 4px 10px 7px; font-size: 11px; color: var(--ink-2); }
 .t-match.done { animation: t-in .45s var(--ease-out) both; animation-delay: calc(var(--d, 0) * 90ms); }
 @keyframes t-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
@@ -2101,6 +2103,76 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
 .ntf-body .btn { display: inline-flex; align-items: center; gap: 8px; }
 .ntf-opt { display: flex; align-items: baseline; gap: 8px; font-size: 14.5px; }
 .ntf-opt input { accent-color: var(--accent); width: 17px; height: 17px; flex: none; transform: translateY(2px); }
+
+/* (v35) Stat rankings: every stat on a dinosaur page opens its ranking */
+a.tile.tile-link { display: block; color: inherit; text-decoration: none; transition: border-color .2s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease); }
+a.tile.tile-link .tile-rank::after { content: " ›"; color: var(--accent); font-weight: 700; }
+@media (hover: hover) { a.tile.tile-link:hover { border-color: var(--accent); box-shadow: var(--shadow); } }
+a.tile.tile-link:focus-visible, a.stat-row:focus-visible, .rk-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a.stat-row { color: inherit; text-decoration: none; border-radius: 6px; }
+a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
+@media (hover: hover) { a.stat-row:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); } a.stat-row:hover .stat-name { color: var(--accent); } }
+.st-link { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); text-underline-offset: 3px; }
+@media (hover: hover) { .st-link:hover { color: var(--accent); } }
+.rk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 0 0 18px; }
+.rk-card { display: grid; gap: 3px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: inherit; text-decoration: none; transition: border-color .2s var(--ease), box-shadow .2s var(--ease); }
+@media (hover: hover) { .rk-card:hover { border-color: var(--accent); box-shadow: var(--shadow); } }
+.rk-card-t { font-weight: 700; font-size: 15px; }
+.rk-card-s { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.rk-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.rk-tools .btn { display: inline-flex; align-items: center; gap: 8px; }
+.rk-unit { margin-top: 10px; }
+.rk-mine { margin: 8px 0 0; font-size: 15px; }
+.rk-list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 6px; max-width: 760px; }
+.rk-row { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 7px 12px 11px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); scroll-margin: 90px; }
+.rk-row.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.rk-n { text-align: right; font-family: var(--font-display); font-weight: 800; font-size: 20px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.rk-n.top, .rk-row.on .rk-n { color: var(--accent); }
+.rk-who { display: flex; align-items: center; gap: 10px; min-width: 0; color: inherit; text-decoration: none; font-weight: 600; }
+.rk-who .mono { width: 30px; height: 30px; border-radius: 8px; font-size: 12px; flex: none; }
+.rk-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) { .rk-who:hover .rk-name { color: var(--accent); text-decoration: underline; } }
+.rk-mod { flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--mod); color: var(--mod); }
+.rk-v { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.rk-row .bar { position: absolute; left: 52px; right: 12px; bottom: 5px; height: 3px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.rk-row .bar i { display: block; height: 100%; background: var(--tone, var(--accent)); border-radius: inherit; }
+.rec-acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.rec-acts .chipbtn { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; text-decoration: none; color: inherit; }
+.rec-acts .chipbtn svg { width: 14px; height: 14px; }
+
+/* (v35) Fight conditions on the fight matchup, and the tournament's settings */
+.mu-cond { margin: 4px 0 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.mu-cond > summary { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 16px; cursor: pointer; border-radius: 14px; }
+.mu-cond > summary::-webkit-details-marker { display: none; }
+.mu-cond > summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(-45deg); transition: transform .25s var(--ease); margin: 0 2px; flex: none; }
+.mu-cond[open] > summary::before { transform: rotate(45deg); }
+.mu-cond > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mu-cond-t { font-weight: 700; font-size: 15px; }
+.mu-cond-s { font-size: 13px; color: var(--ink-2); }
+.mu-cond-b { display: grid; gap: 12px; padding: 0 16px 16px; }
+.mu-cond-b .note { margin: 0; }
+.cond-rows { display: grid; gap: 8px; }
+.cond-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, auto) minmax(140px, auto); align-items: end; gap: 8px 12px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border-left: 3px solid var(--tone, var(--line)); }
+.cond-n { display: flex; align-items: center; gap: 10px; min-width: 0; align-self: center; font-weight: 600; }
+.cond-n > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cond-n .mono { width: 30px; height: 30px; border-radius: 8px; font-size: 12px; flex: none; }
+.cond-row label, .cond-amb { display: grid; gap: 4px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); min-width: 0; }
+.cond-row .sel, .cond-amb .sel { width: 100%; font-size: 14px; }
+.cond-amb { max-width: 520px; }
+.mu-cond-b [data-cond-reset] { justify-self: start; }
+@media (max-width: 600px) {
+  .cond-row { grid-template-columns: 1fr 1fr; }
+  .cond-n { grid-column: 1 / -1; }
+}
+.u-miss { color: var(--ink-2); font-weight: 600; }
+.mu-log li.miss .lg-x, .rp-feed li.miss .lg-x { color: var(--ink-2); }
+.lg-amb { display: inline-block; padding: 0 6px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); vertical-align: 1px; }
+.cond-x { color: var(--ink); }
+.t-cond { margin-top: 10px; align-items: center; }
+.t-skill { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); }
+.t-skill .sel { font-size: 13px; padding-top: 6px; padding-bottom: 6px; }
+.tm-from { font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.mu-log ol:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 </style>
 <script defer src="/_vercel/insights/script.js" data-sdkn="@vercel/analytics" data-sdkv="2.0.1" data-disable-auto-track="1"></script>
 <script defer src="/_vercel/speed-insights/script.js" data-sdkn="@vercel/speed-insights" data-sdkv="2.1.1" data-route="/"></script>
@@ -2762,7 +2834,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         const key = d[0];
         const r = rankOf(c, key);
         const lowNote = d[4] === -1 ? '<em>lower is better</em>' : '';
-        return `<div class="stat-row"><span class="stat-name">${esc(d[1])}${lowNote}</span><span class="stat-val">${fmtStat(c, key)}</span><span class="stat-rank${r && r.rank <= 3 ? ' top' : ''}">${r ? `#${r.rank}/${r.of}` : ''}</span><span class="bar"><i style="width:${barPct(c, key).toFixed(1)}%"></i></span></div>`;
+        return `<a class="stat-row" href="${rankLink(key, [c.h])}"><span class="stat-name">${esc(d[1])}${lowNote}</span><span class="stat-val">${fmtStat(c, key)}</span><span class="stat-rank${r && r.rank <= 3 ? ' top' : ''}">${r ? `#${r.rank}/${r.of}` : ''}</span><span class="bar"><i style="width:${barPct(c, key).toFixed(1)}%"></i></span></a>`;
       }).join('');
       return rows ? `<div class="stat-group"><h4>${esc(g)}</h4>${rows}</div>` : '';
     }).join('');
@@ -2778,7 +2850,8 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       const r = rankOf(c, key);
       const v = statValue(c, key);
       const u = unitOverride != null ? unitOverride : statUnit(key);
-      return `<div class="tile"><div class="tile-label">${esc(label)}</div><div class="tile-value">${v == null ? '–' : fmtNum(v)}${u ? `<small>${esc(u)}</small>` : ''}</div><div class="tile-rank">${r ? `Rank ${r.rank} of ${r.of}` : '&nbsp;'}</div></div>`;
+      const inner = `<div class="tile-label">${esc(label)}</div><div class="tile-value">${v == null ? '–' : fmtNum(v)}${u ? `<small>${esc(u)}</small>` : ''}</div><div class="tile-rank">${r ? `Rank ${r.rank} of ${r.of}` : '&nbsp;'}</div>`;
+      return v != null && RANK_META[key] ? `<a class="tile tile-link" href="${rankLink(key, [c.h])}">${inner}</a>` : `<div class="tile">${inner}</div>`;
     };
     const abCount = allAbilities(c).length;
     const hot = (pendingHotfixNotice(c) || (c.hot && c.hot.rows.length ? `<div class="notice"><strong>Live hotfix on official servers</strong>Alderon changed these on its official servers without a full patch: ${esc(c.hot.rows.map(hotLabel).join(', '))} (seen ${fmtDate(c.hot.at)}). The numbers on this page already include the change.</div>` : '')) + dataNotesNotice(c);
@@ -2832,7 +2905,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       ${hot}
       <div class="sheet-body">
         <div>
-          <div class="panel"><h3>Stats</h3>${statLedgerHTML(c)}<p class="note">Adult values. Ranks compare against ${state.modded ? 'all official and modded dinosaurs' : 'all official dinosaurs'}.</p></div>
+          <div class="panel"><h3>Stats</h3>${statLedgerHTML(c)}<p class="note">Adult values. Ranks compare against ${state.modded ? 'all official and modded dinosaurs' : 'all official dinosaurs'}. Tap a stat to see every dinosaur's.</p></div>
           ${subs}
           ${otherFacts}
           ${modInfo}
@@ -6020,6 +6093,8 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     }
 
     // ---------- a fighter at a growth stage, in game numbers (speeds in m/s) ----------
+    // (v35) o.skill: the share of its attacks that land (1, the default, is every one); o.zone: where its hits land,
+    // 'body' (the default) or 'head'
     function unit(c, o) {
       o = o || {};
       const sc = o.scaler || null;
@@ -6053,9 +6128,14 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         fly: st.fly_speed ? st.fly_speed * KMH : 0,
         bleedHeal: (st.bleed_heal_rate || 0) * r('Bleeding heal rate'),
         atk, zones: zonesOf(c), gs: (c && c.gs) || 1,
+        skill: o.skill > 0 && o.skill < 1 ? o.skill : 1, zone: o.zone === 'head' ? 'head' : 'body',
       };
     }
-    const hitOn = (a, A, D) => ((a.dmg || 0) / (D.armor || 1) + (a.pierce || 0)) * (A.cw || 1) / (D.cw || 1);
+    // (v35) where a hit lands, as the Stats guide lists it: head ×1.2, body ×1; the armored ceratopsians take no
+    // extra damage to the head
+    const HEAD = 1.2, NO_HEAD = { albertaceratops: 1, eotriceratops: 1, styracosaurus: 1 };
+    const zoneMul = (A, D) => (A.zone === 'head' && !NO_HEAD[D.h] ? HEAD : 1);
+    const hitOn = (a, A, D) => ((a.dmg || 0) / (D.armor || 1) + (a.pierce || 0)) * (A.cw || 1) / (D.cw || 1) * zoneMul(A, D);
     // bleed a hit leaves (the official wiki: attacker weight ÷ victim weight × the bleed number; it ignores armor)
     const bleedOn = (a, A, D) => (a.bleed || 0) * (A.cw || 1) / (D.cw || 1);
 
@@ -6067,15 +6147,21 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     // (v34) Groups of different dinosaurs: GA and GB list { U, n } (n of the dinosaur U, at its stage), in the order
     // they were added. Each side still hits one enemy at a time, the first one standing in that order. sim(A, nA, B,
     // nB) below is this fight with one kind of dinosaur on each side, exactly as before.
+    // (v35) A dinosaur with a skill under 1 misses some attacks: each attack lands if a random number (opt.rng, or a
+    // fixed seed, so the same fight always plays out the same way) is under its skill. A miss still takes the
+    // attack's time, cooldown and stamina. opt.ambush { side: 'a' or 'b', pose: 1, 2 or 4 }: that side's dinosaurs
+    // open with their biggest hit before the others react, on a target standing (×1), sitting (×2) or sleeping (×4);
+    // the opening hits always land, and after them the fight goes on as usual.
     function simGroups(GA, GB, opt) {
       opt = opt || {};
       const LIMIT = opt.limit || 600, wantLog = !!opt.log;
+      const rng = opt.rng || ((GA || []).concat(GB || []).some(g => g.U.skill < 1) ? seeded(1) : null);
       const mk = (G, side) => {
         const out = [];
         (G || []).forEach((g, k) => {
           const U = g.U, n = Math.max(1, g.n | 0);
           const pace = Math.min.apply(null, U.atk.map(a => (a.cd > 0 ? a.cd : Infinity)).concat([Infinity]));
-          for (let j = 0; j < n; j++) out.push({ U, side, i: out.length, k, hp: U.hp, stam: U.stam, last: 0, ready: U.atk.map(() => 0), next: 0, pace, alive: U.hp > 0, hits: {}, bleed: 0 });
+          for (let j = 0; j < n; j++) out.push({ U, side, i: out.length, k, hp: U.hp, stam: U.stam, last: 0, ready: U.atk.map(() => 0), next: 0, pace, alive: U.hp > 0, hits: {}, bleed: 0, missed: 0 });
         });
         return out;
       };
@@ -6104,6 +6190,28 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       };
       const pend = [], log = [];
       let t = 0, guard = 0, timedOut = false;
+      // (v35) the ambush: each ambusher's biggest hit on the first enemy standing, all at the very start
+      const am = opt.ambush;
+      if (am && (am.side === 'a' || am.side === 'b')) {
+        const pose = am.pose === 2 || am.pose === 4 ? am.pose : 1, dmgTo = new Map(), batch = [];
+        for (const x of S[am.side]) {
+          const y = foe(x);
+          if (!x.alive || !y) continue;
+          let best = -1, bv = 0;
+          x.U.atk.forEach((a, k) => { if ((a.stam || 0) > x.stam + 1e-9) return; const v = hitOn(a, x.U, y.U); if (v > bv) { bv = v; best = k; } });
+          if (best < 0) continue;
+          const a = x.U.atk[best], d = bv * pose, bl = bleedOn(a, x.U, y.U);
+          x.stam -= a.stam || 0;
+          x.ready[best] = a.cd;
+          x.next = x.pace;
+          dmgTo.set(y, (dmgTo.get(y) || 0) + d);
+          y.bleed += bl;
+          x.hits[a.id] = (x.hits[a.id] || 0) + 1;
+          if (wantLog) batch.push({ side: x.side, i: x.i, a: a.name, ab: a.ab, abName: a.abName, d, bl, y });
+        }
+        for (const [y, d] of dmgTo) { y.hp -= d; if (y.hp <= 1e-9) { y.hp = 0; y.alive = false; } }
+        if (wantLog) for (const e of batch) log.push({ t: 0, side: e.side, i: e.i, a: e.a, ab: e.ab, abName: e.abName, d: e.d, bl: e.bl, to: e.y.i, left: e.y.hp, dead: !e.y.alive, amb: pose });
+      }
       while (anyAlive('a') && anyAlive('b')) {
         if (++guard > 100000) { timedOut = true; break; }
         let tn = Infinity;
@@ -6131,6 +6239,12 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         for (const h of hits) {
           const y = foe(h.x);
           if (!y) continue;
+          // (v35) a miss
+          if (rng && h.x.U.skill < 1 && rng() >= h.x.U.skill) {
+            h.x.missed++;
+            if (wantLog) batch.push({ t, side: h.x.side, i: h.x.i, a: h.x.U.atk[h.k].name, ab: h.x.U.atk[h.k].ab, abName: h.x.U.atk[h.k].abName, d: 0, bl: 0, y, miss: true });
+            continue;
+          }
           const a = h.x.U.atk[h.k], d = hitOn(a, h.x.U, y.U), bl = bleedOn(a, h.x.U, y.U);
           dmgTo.set(y, (dmgTo.get(y) || 0) + d);
           y.bleed += bl;
@@ -6138,7 +6252,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
           if (wantLog) batch.push({ t, side: h.x.side, i: h.x.i, a: a.name, ab: a.ab, abName: a.abName, d, bl, y });
         }
         for (const [y, d] of dmgTo) { y.hp -= d; if (y.hp <= 1e-9) { y.hp = 0; y.alive = false; } }
-        if (wantLog) for (const e of batch) { log.push({ t: e.t, side: e.side, i: e.i, a: e.a, ab: e.ab, abName: e.abName, d: e.d, bl: e.bl, to: e.y.i, left: e.y.hp, dead: !e.y.alive }); }
+        if (wantLog) for (const e of batch) { const x = { t: e.t, side: e.side, i: e.i, a: e.a, ab: e.ab, abName: e.abName, d: e.d, bl: e.bl, to: e.y.i, left: e.y.hp, dead: !e.y.alive && !e.miss }; if (e.miss) x.miss = true; log.push(x); }
       }
       const aA = anyAlive('a'), aB = anyAlive('b');
       const winner = aA && !aB ? 'a' : aB && !aA ? 'b' : !aA && !aB ? 'even' : null;
@@ -6151,10 +6265,10 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         const kinds = (G || []).map((g, k) => {
           const mine = L.filter(x => x.k === k), u = {};
           for (const x of mine) for (const id in x.hits) u[id] = (u[id] || 0) + x.hits[id];
-          return { n: mine.length, hp: g.U.hp, left: mine.reduce((n, x) => n + x.hp, 0), alive: mine.filter(x => x.alive).length, uses: u };
+          return { n: mine.length, hp: g.U.hp, left: mine.reduce((n, x) => n + x.hp, 0), alive: mine.filter(x => x.alive).length, uses: u, missed: mine.reduce((n, x) => n + x.missed, 0) };
         });
         const full = L.reduce((n, x) => n + x.U.hp, 0);
-        return { n: L.length, hp: L.length ? full / L.length : 0, full, left: sum(s), alive: L.filter(x => x.alive).length, uses: uses(s), each: L.map(x => x.hp), who: L.map(x => x.k), kinds };
+        return { n: L.length, hp: L.length ? full / L.length : 0, full, left: sum(s), alive: L.filter(x => x.alive).length, uses: uses(s), each: L.map(x => x.hp), who: L.map(x => x.k), kinds, missed: L.reduce((n, x) => n + x.missed, 0) };
       };
       return { winner, end: t, timedOut: timedOut && !winner, a: side('a', GA), b: side('b', GB), log };
     }
@@ -6165,10 +6279,129 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       return r;
     }
 
-    // smallest group of A that beats one B (up to max), or null
-    function packNeeded(A, B, max) {
-      for (let n = 1; n <= (max || 10); n++) { const r = sim(A, n, B, 1); if (r.winner === 'a') return { n, r }; }
+    // ---------- (v35) misses: the same fight replayed with different misses ----------
+    // a small seeded random number generator (mulberry32): the same seed, the same numbers, on every device
+    function seeded(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    const chancy = G => (G || []).some(g => g.U.skill < 1);
+    const REPLAYS = 200;
+    // a share of the replays as the site writes it: never 100% or 0% unless it's all or none of them
+    const oddsPct = (k, n) => (k >= n ? '100%' : k <= 0 ? '0%' : Math.min(99, Math.max(1, Math.round(k / n * 100))) + '%');
+    // "all 200 replays" or "64% of 200 replays"
+    const ofReplays = (k, n) => (k >= n ? `all ${n} replays` : `${oddsPct(k, n)} of ${n} replays`);
+    // n replays (seeds 1 to n): how often each side wins, and typical(w), the replay with outcome w ('a', 'b', 'even'
+    // or 'none') that ends nearest the middle of those fights, with its fight log
+    function odds(GA, GB, opt, n) {
+      opt = opt || {};
+      n = n || REPLAYS;
+      const tally = { n, a: 0, b: 0, even: 0, none: 0 }, runs = [];
+      for (let k = 1; k <= n; k++) {
+        const r = simGroups(GA, GB, Object.assign({}, opt, { log: false, rng: seeded(k) }));
+        const w = r.winner || 'none';
+        tally[w]++;
+        runs.push({ k, w, end: r.end });
+      }
+      // the most common outcome; a tie goes to a win over a draw, and to your side over theirs
+      tally.top = ['a', 'b', 'even', 'none'].reduce((m, w) => (tally[w] > tally[m] ? w : m), 'a');
+      const typical = w => {
+        const pool = runs.filter(x => x.w === w).sort((p, q) => p.end - q.end || p.k - q.k);
+        if (!pool.length) return null;
+        const R = simGroups(GA, GB, Object.assign({}, opt, { rng: seeded(pool[(pool.length - 1) >> 1].k) }));
+        R.odds = tally;
+        return R;
+      };
+      return { tally, typical };
+    }
+    // the fight as the site shows it: when every attack lands, the one fight; with misses, the typical fight of the
+    // most common outcome out of 200 replays, with R.odds (how often each side won)
+    function play(GA, GB, opt, n) {
+      if (!chancy(GA) && !chancy(GB)) return simGroups(GA, GB, opt);
+      const O = odds(GA, GB, opt, n);
+      return O.typical(O.tally.top);
+    }
+    function playPair(A, nA, B, nB, opt, n) {
+      const r = play([{ U: A, n: nA }], [{ U: B, n: nB }], opt, n);
+      r.a.hp = A.hp; r.b.hp = B.hp;
+      return r;
+    }
+    // smallest group of A that beats one B (up to max), or null; (v35) with misses, that wins at least half of 100
+    // replays
+    function packNeeded(A, B, max, opt) {
+      const ch = A.skill < 1 || B.skill < 1;
+      for (let n = 1; n <= (max || 10); n++) {
+        if (!ch) { const r = sim(A, n, B, 1, opt); if (r.winner === 'a') return { n, r }; continue; }
+        const O = odds([{ U: A, n }], [{ U: B, n: 1 }], opt, 100);
+        if (O.tally.a * 2 >= O.tally.n) { const r = O.typical('a'); r.a.hp = A.hp; r.b.hp = B.hp; return { n, r }; }
+      }
       return null;
+    }
+
+    // ---------- (v35) tournaments: shared by the tournament page, its link previews and the bot ----------
+    // Single elimination, adult against adult, one on one, all attacks; when the field isn't 4, 8 or 16, the first
+    // picks get byes into the second round and the rest play an opening round. o.skill: the share of attacks every
+    // dinosaur lands (under 1: 200 replays per match, which goes to whoever wins more of them); o.wounds: winners
+    // start their next match with the health they had left (stamina refills). A drawn match goes to more health
+    // left, then the heavier dinosaur, then the earlier pick.
+    function match(a, b, o, start) {
+      o = o || {};
+      const ua = unit(a, { skill: o.skill }), ub = unit(b, { skill: o.skill });
+      const fa = start && start.get(a) != null ? start.get(a) : 1, fb = start && start.get(b) != null ? start.get(b) : 1;
+      const A = fa < 1 ? Object.assign({}, ua, { hp: ua.hp * fa }) : ua, B = fb < 1 ? Object.assign({}, ub, { hp: ub.hp * fb }) : ub;
+      let r, w = null, tie = false;
+      if (ua.skill < 1 || ub.skill < 1) {
+        const O = odds([{ U: A, n: 1 }], [{ U: B, n: 1 }], {});
+        const t = O.tally;
+        if (t.a !== t.b) w = t.a > t.b ? a : b;
+        else { tie = true; w = ua.cw !== ub.cw ? (ua.cw > ub.cw ? a : b) : a; }
+        r = O.typical(w === a ? 'a' : 'b') || O.typical(t.top);
+      } else {
+        r = simGroups([{ U: A, n: 1 }], [{ U: B, n: 1 }], {});
+        w = r.winner === 'a' ? a : r.winner === 'b' ? b : null;
+        if (!w) {
+          tie = true;
+          const la = r.a.left / ua.hp, lb = r.b.left / ub.hp;
+          w = Math.abs(la - lb) > 1e-9 ? (la > lb ? a : b) : ua.cw !== ub.cw ? (ua.cw > ub.cw ? a : b) : a;
+        }
+      }
+      r.a.hp = A.hp; r.b.hp = B.hp;
+      // health left as a share of full health
+      const left = w === a ? r.a.left / ua.hp : r.b.left / ub.hp;
+      return { a, b, w, r, tie, left, start: [fa, fb], odds: r.odds || null, meet: meet(a, b).ok };
+    }
+    function bracket(F, o) {
+      o = o || {};
+      const n = F.length, health = o.wounds ? new Map() : null;
+      const fight = (a, b) => { const m = match(a, b, o, health); if (health) health.set(m.w, Math.max(0, m.left)); return m; };
+      let size = 1; while (size < n) size *= 2;
+      const byes = size - n;
+      const rounds = [];
+      let cur = F.slice();
+      if (byes) {
+        const sat = F.slice(0, byes), rest = F.slice(byes), ms = [];
+        for (let i = 0; i < rest.length; i += 2) ms.push(fight(rest[i], rest[i + 1]));
+        rounds.push({ name: 'Opening round', ms, byes: sat });
+        const wins = ms.map(m => m.w);
+        cur = [];
+        for (let i = 0; i < Math.max(sat.length, wins.length); i++) { if (i < sat.length) cur.push(sat[i]); if (i < wins.length) cur.push(wins[i]); }
+      }
+      while (cur.length > 1) {
+        const ms = [];
+        for (let i = 0; i < cur.length; i += 2) ms.push(fight(cur[i], cur[i + 1]));
+        const k = cur.length;
+        rounds.push({ name: k === 2 ? 'Final' : k === 4 ? 'Semifinals' : k === 8 ? 'Quarterfinals' : `Round of ${k}`, ms });
+        cur = ms.map(m => m.w);
+      }
+      const champ = cur[0];
+      const wins = rounds.reduce((t, R) => t + R.ms.filter(m => m.w === champ).length, 0);
+      return { rounds, champ, wins, o };
     }
 
     // ---------- run or fight ----------
@@ -6202,14 +6435,16 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       return { caught: caught != null, t: caught, gap60: g(60), R: pr, C: pc, where };
     }
 
-    return { STAGES, attacksOf, loadout, perHit, dpsOf, cycleOf, stageScaler, zonesOf, meet, unit, hitOn, bleedOn, sim, simGroups, packNeeded, chase, runPlan, norm };
+    return { STAGES, attacksOf, loadout, perHit, dpsOf, cycleOf, stageScaler, zonesOf, meet, unit, hitOn, bleedOn, sim, simGroups, packNeeded, chase, runPlan, norm,
+      seeded, odds, play, playPair, match, bracket, REPLAYS, HEAD, NO_HEAD, oddsPct, ofReplays };
   })();
 
   // ================= Fight matchup: pick 2 to 4 dinosaurs and see how they stack up for a fight =================
   const MU_MAX = 4;
   const FIGHT_IC = '<svg class="fight-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M11.5 16.5l5-5M15 15l4.5 4.5M20 4L10 14M7.5 11.5l5 5M9 15l-4.5 4.5"/></svg>';
   // chosen attacks, growth stages, group sizes and growth curves per dinosaur (kept for this visit), and the matchup on screen
-  const MU = { atk: {}, build: {}, stage: {}, count: {}, curves: {}, memo: {}, res: [], F: [], wired: false, gap: 25, team: {}, grp: false, speed: 2 };
+  const MU = { atk: {}, build: {}, stage: {}, count: {}, curves: {}, memo: {}, res: [], F: [], wired: false, gap: 25, team: {}, grp: false, speed: 2,
+    skill: {}, zone: {}, amb: '', condOpen: false };
   state.pick = { on: false, list: [] };
 
   // Short names for narrow phone columns only; full names are used everywhere else.
@@ -6433,6 +6668,17 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   };
   const stageOf = c => MU.stage[c.h] || 5;
   const countOf = c => MU.count[c.h] || 1;
+  // (v35) Fight conditions: how many of a dinosaur's attacks land, where its hits land, and an ambush.
+  // k=100,75 (one number per dinosaur: 100, 75, 67 or 50 percent), z=hb (h head, b body), am=a4 (a your side or
+  // b theirs strikes first; the target 1 standing, 2 sitting, 4 sleeping)
+  const SKILLS = [[1, '100', 'All'], [0.75, '75', '3 of 4'], [2 / 3, '67', '2 of 3'], [0.5, '50', 'Half']];
+  const skillOf = c => MU.skill[c.h] || 1;
+  const zoneOf = c => (MU.zone[c.h] === 'head' ? 'head' : 'body');
+  const skillCode = v => (SKILLS.find(x => Math.abs(x[0] - v) < 1e-9) || SKILLS[0])[1];
+  const skillName = v => (SKILLS.find(x => Math.abs(x[0] - v) < 1e-9) || SKILLS[0])[2];
+  const POSES = { 1: 'standing', 2: 'sitting', 4: 'sleeping' };
+  const ambOf = () => (/^[ab][124]$/.test(MU.amb) ? { side: MU.amb[0], pose: +MU.amb[1] } : null);
+  const condOn = F => F.some(c => skillOf(c) < 1 || zoneOf(c) === 'head') || !!ambOf();
   function muList(hs) {
     const out = [];
     for (const h of hs) { const c = state.byHash[h]; if (c && !out.includes(c)) out.push(c); }
@@ -6449,6 +6695,10 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       if (!list.some((c, i) => teamOf(c, i) === 2)) MU.team[list[list.length - 1].h] = 2;
       q.push('t=' + list.map((c, i) => teamOf(c, i)).join(''));
     }
+    // (v35) Fight conditions
+    if (list.some(c => skillOf(c) < 1)) q.push('k=' + list.map(c => skillCode(skillOf(c))).join(','));
+    if (list.some(c => zoneOf(c) === 'head')) q.push('z=' + list.map(c => (zoneOf(c) === 'head' ? 'h' : 'b')).join(''));
+    if (ambOf()) q.push('am=' + MU.amb);
     return q.length ? '?' + q.join('&') : '';
   }
   function muPath(list) { return '/matchup/' + list.map(c => c.h).join('/') + muQuery(list); }
@@ -6471,6 +6721,15 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     const t = p.get('t') || '';
     MU.grp = list.length >= 3 && t.length === list.length && /^1[12]+$/.test(t) && t.includes('2');
     if (MU.grp) list.forEach((c, i) => { if (i) MU.team[c.h] = +t[i]; });
+    // (v35) Fight conditions
+    const k = (p.get('k') || '').split(','), z = p.get('z') || '';
+    list.forEach((c, i) => {
+      const sk = SKILLS.find(x => x[1] === k[i]);
+      MU.skill[c.h] = sk ? sk[0] : 1;
+      MU.zone[c.h] = z.length === list.length && z[i] === 'h' ? 'head' : 'body';
+    });
+    const am = p.get('am') || '';
+    MU.amb = /^[ab][124]$/.test(am) ? am : '';
   }
   // growth curves for younger stages come from Potservers, like the growth table on dinosaur pages
   function curvesFor(c) {
@@ -6482,7 +6741,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   }
   // a dinosaur as it fights: its growth stage and its attacks (memoised for one drawing of the page)
   function unitOf(c) {
-    const key = c.h + '|' + stageOf(c) + '|' + modeOf(c) + '|' + (typeof MU.curves[c.h] === 'string' ? MU.curves[c.h] : 'ok');
+    const key = c.h + '|' + stageOf(c) + '|' + modeOf(c) + '|' + (typeof MU.curves[c.h] === 'string' ? MU.curves[c.h] : 'ok') + '|' + skillOf(c) + '|' + zoneOf(c);
     if (MU.memo[key]) return MU.memo[key];
     const g = stageOf(c);
     let sc = null, why = '';
@@ -6491,7 +6750,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       if (cv === 'loading' || cv === 'error') why = cv;
       else { sc = Fight.stageScaler(cv, g); if (!sc) why = 'none'; }
     }
-    const u = Fight.unit(c, { mode: modeOf(c), scaler: sc, stage: g });
+    const u = Fight.unit(c, { mode: modeOf(c), scaler: sc, stage: g, skill: skillOf(c), zone: zoneOf(c) });
     u.want = g; u.why = why;
     return (MU.memo[key] = u);
   }
@@ -6572,7 +6831,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       lastView = 'matchup';
       const names = fulls.map(c => c.n), sd = grpOn(fulls) ? sidesOf(fulls) : null;
       setMeta(`${sd ? `${sd.A.map(c => c.n).join(' + ')} vs ${sd.B.map(c => c.n).join(' + ')}` : names.join(' vs ')} · Fight matchup · ${SITE}`,
-        `Path of Titans fight matchup: ${names.join(', ')} side by side, with every attack, growth stages, group fights, who wins, and who gets away if one runs.`, path.split('?')[0], true);
+        `Path of Titans fight matchup: ${names.join(', ')} side by side, with every attack, growth stages, group fights, fight conditions, who wins, and who gets away if one runs.`, path.split('?')[0], true);
     };
     if (list.every(c => state.full[c.h])) { go(list.map(c => state.full[c.h])); return; }
     const holding = () => {
@@ -6597,6 +6856,66 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   const DICE_IC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>';
   const CUP_IC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>';
   const GAPS = [10, 25, 50, 100];
+  // ---------- (v35) Fight conditions ----------
+  const AMB_TXT = (grp, side, pose) => {
+    const t = pose === 4 ? 'asleep (×4 damage)' : pose === 2 ? 'sitting (×2 damage)' : 'standing';
+    if (side === 'a') return grp ? `Your side strikes first: their first dinosaur is ${t}` : `You strike first: they're ${t}`;
+    return grp ? `Their side strikes first: your first dinosaur is ${t}` : `They strike first: you're ${t}`;
+  };
+  function condSummary(F) {
+    const bits = [];
+    if (F.some(c => skillOf(c) < 1)) bits.push('misses');
+    if (F.some(c => zoneOf(c) === 'head')) bits.push('head hits');
+    if (ambOf()) bits.push('an ambush');
+    return bits.length ? `With ${andList(bits)}` : 'Every attack lands, on the body';
+  }
+  function condHTML(F) {
+    const grp = grpOn(F), open = MU.condOpen || condOn(F);
+    const rows = F.map((c, i) => `<div class="cond-row" style="--tone:${toneFor(c)}">
+        <span class="cond-n">${monoSpan(c)}<span>${i === 0 && !grp ? 'You' : nameHTML(c)}</span></span>
+        <label><span>Hits that land</span><select class="sel" data-skill="${esc(c.h)}" aria-label="${esc(c.n)}: hits that land">${SKILLS.map(([v, , l]) => `<option value="${v}"${Math.abs(v - skillOf(c)) < 1e-9 ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label><span>Hits land on</span><select class="sel" data-zone="${esc(c.h)}" aria-label="${esc(c.n)}: hits land on"><option value="body"${zoneOf(c) === 'body' ? ' selected' : ''}>Body (×1)</option><option value="head"${zoneOf(c) === 'head' ? ' selected' : ''}>Head (×1.2)</option></select></label>
+      </div>`).join('');
+    const ambs = [['', 'Nobody: both sides start together']].concat(['a', 'b'].flatMap(sd => [1, 2, 4].map(p => [sd + p, AMB_TXT(grp, sd, p)])));
+    return `<details class="mu-cond" id="mu-cond"${open ? ' open' : ''}>
+      <summary><span class="mu-cond-t">Fight conditions</span><span class="mu-cond-s">${esc(condSummary(F))}</span></summary>
+      <div class="mu-cond-b">
+        <p class="note">Real fights aren't all clean hits. Set how many of each dinosaur's attacks land and where they land, or open with an ambush. With misses, each fight is replayed ${Fight.REPLAYS} times with misses falling differently, and the result says how often each side wins; the fight shown is a typical one.</p>
+        <div class="cond-rows">${rows}</div>
+        <label class="cond-amb"><span>Ambush</span><select class="sel" data-amb aria-label="Ambush">${ambs.map(([v, l]) => `<option value="${v}"${v === MU.amb ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+        <p class="note">Head hits deal ×1.2, except on Albertaceratops, Eotriceratops and Styracosaurus, which take no extra damage to the head (<a href="/guides/stats">Stats guide</a>). An ambush is each ambusher's biggest hit before the other side reacts, and it always lands; a sitting dinosaur takes ×2 damage and a sleeping one ×4. Misses still cost the attack's time, cooldown and stamina.</p>
+        <button class="chipbtn" type="button" data-cond-reset${condOn(F) ? '' : ' disabled'}>Reset conditions</button>
+      </div>
+    </details>`;
+  }
+  // "you land 3 of 4 attacks, on the head; Allosaurus lands every attack, on the body"
+  function condLine(list, grp) {
+    if (!condOn(MU.F)) return '';
+    const one = (c, i) => {
+      const me = i === 0 && !grp, sk = skillOf(c), z = zoneOf(c) === 'head' ? 'on the head' : 'on the body';
+      const how = sk >= 1 ? 'every attack' : Math.abs(sk - 0.5) < 1e-9 ? (me ? 'half your attacks' : 'half its attacks') : `${skillName(sk)} attacks`;
+      return `${me ? 'you land' : `${esc(c.n)} lands`} ${how}, ${z}`;
+    };
+    const am = ambOf();
+    const parts = list.map(c => one(c, MU.F.indexOf(c)));
+    if (am) parts.push(AMB_TXT(grp, am.side, am.pose).replace(/^./, ch => ch.toLowerCase()));
+    const noHead = list.filter(c => Fight.NO_HEAD[c.h] && list.some(x => x !== c && zoneOf(x) === 'head'));
+    return `<p class="h2h-x cond-x">Fight conditions: ${parts.join('; ')}.${noHead.length ? ` ${esc(andList(noHead.map(c => c.n)))} take${noHead.length === 1 ? 's' : ''} no extra damage to the head.` : ''}</p>`;
+  }
+  // (v35) with misses: how often each side won the replays, then the typical fight shown on the card
+  function oddsVerdict(R, sA, sB) {
+    const O = R.odds, n = O.n, p = x => Fight.oddsPct(x, n);
+    const typ = R.winner === 'a' || R.winner === 'b' ? ` · typical win: ${secTxt(R.end)}, ${pctTxt(R[R.winner].left / R[R.winner].full)} health left` : R.winner === 'even' ? ` · typical: both down at ${secTxt(R.end)}` : '';
+    const low = t => (/^(You|Your|Their)\b/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+    const rest = skip => [['a', `${low(sA[0])} ${sA[1]} ${p(O.a)}`], ['b', `${low(sB[0])} ${sB[1]} ${p(O.b)}`], ['even', `both go down in ${p(O.even)}`], ['none', `nobody wins within 10 minutes in ${p(O.none)}`]]
+      .filter(([w]) => w !== skip && O[w]).map(x => x[1]);
+    if (O.top === 'a' || O.top === 'b') {
+      const S = O.top === 'a' ? sA : sB, k = O[O.top], o = rest(O.top);
+      return [`<b>${S[0]} ${S[1]}</b> ${Fight.ofReplays(k, n)}${o.length ? ` (${o.join(', ')})` : ''}${typ}`, O.top === 'a' ? 'win' : 'lose'];
+    }
+    const o = rest(O.top);
+    return [`<b>${O.top === 'even' ? 'Both go down' : 'Nobody wins within 10 minutes'}</b> in ${Fight.ofReplays(O[O.top], n)}${o.length ? ` (${o.join(', ')})` : ''}${typ}`, 'even'];
+  }
   function renderMatchup(F) {
     const view = $('#matchup-view');
     MU.F = F; MU.memo = {}; MU.res = [];
@@ -6619,6 +6938,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       ${F.length >= 3 ? modeSwitchHTML() : ''}
       <section class="mu-fighters" aria-label="Dinosaurs in this matchup">${fightersHTML(F)}</section>
       ${pendingListNotice(F)}
+      ${solo ? '' : condHTML(F)}
       ${solo ? `<div class="empty mu-solo">Add at least one more dinosaur to see how ${esc(Y.n)} stacks up.</div>` : `
       <section class="mu-sec" aria-labelledby="mu-h2h">
         <div class="mu-sec-h"><h3 id="mu-h2h">Head-to-head</h3>
@@ -6631,7 +6951,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         <p class="mu-legend"><span class="you-key">Your column</span> is highlighted and the best value in each row is in bold. Under each opponent, <b class="dl ahead">▼▲ green</b> means you're ahead and <b class="dl behind">▼▲ red</b> means they're ahead; the arrow shows whether their number is lower or higher than yours.</p>
         <div id="mu-stats">${statsHTML(F)}</div>
       </section>
-      <p class="note mu-fine">On paper only. Damage per hit is base damage × attacker combat weight ÷ defender combat weight ÷ defender armor (armor-piercing damage skips armor), the formula the community wiki documents, with every hit on the body. All attacks means every Generic move plus the strongest ability from each other slot; a charged attack takes its charge time, and stamina costs come out of the stamina bar. Younger growth stages use the Potservers growth curves. Bleed damage, venom, head and tail hits, knockback, buffs, debuffs, subspecies and passives aren't counted, and community servers can change any number. See the <a href="/guides/combat">combat guide</a> for tips.</p>`}`;
+      <p class="note mu-fine">On paper only. Damage per hit is base damage × attacker combat weight ÷ defender combat weight ÷ defender armor (armor-piercing damage skips armor), the formula the community wiki documents, with every hit landing on the body unless Fight conditions say otherwise. All attacks means every Generic move plus the strongest ability from each other slot; a charged attack takes its charge time, and stamina costs come out of the stamina bar. Younger growth stages use the Potservers growth curves. With misses, every fight is replayed ${Fight.REPLAYS} times with the same ${Fight.REPLAYS} sets of misses, so a link always shows the same result. Bleed damage, venom, tail hits, knockback, buffs, debuffs, subspecies and passives aren't counted, and community servers can change any number. See the <a href="/guides/combat">combat guide</a> for tips.</p>`}`;
     applyIcons(view);
     wireMatchup(view, F);
     paintAbilityIcons(view, F);
@@ -6698,11 +7018,12 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   const andList = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '';
   const metres = m => `${fmtNum(Math.round(m))} m`;
   // attacks a side used, strongest first: "Bite 59 ×13 · Bone Snap 82 ×1"
-  function usedHTML(U, V, uses) {
+  function usedHTML(U, V, uses, missed) {
     const list = U.atk.filter(a => uses[a.id]).sort((a, b) => uses[b.id] - uses[a.id]);
     if (!U.atk.length) return 'No damaging attack listed';
-    if (!list.length) return 'No hits landed';
-    return list.map(a => `<span class="atk-ico" data-owner="${esc(U.h)}" data-ab="${esc(a.ab)}" data-abname="${esc(a.abName)}"></span>${esc(a.name)} <b>${fmtNum(Math.round(Fight.hitOn(a, U, V) * 10) / 10)}</b> ×${uses[a.id]}`).join(' · ');
+    const miss = missed ? ` · <span class="u-miss">${missed} missed</span>` : '';
+    if (!list.length) return 'No hits landed' + miss;
+    return list.map(a => `<span class="atk-ico" data-owner="${esc(U.h)}" data-ab="${esc(a.ab)}" data-abname="${esc(a.abName)}"></span>${esc(a.name)} <b>${fmtNum(Math.round(Fight.hitOn(a, U, V) * 10) / 10)}</b> ×${uses[a.id]}`).join(' · ') + miss;
   }
   function runTxt(R, youRun, O) {
     if (!R) return null;
@@ -6710,6 +7031,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     return R.caught ? `You catch them in <b>${secTxt(R.t)}</b>` : `<b>They get away</b>: ${metres(R.gap60)} ahead after a minute`;
   }
   function verdictOf(R, Y, O, nY, nO) {
+    if (R.odds) return oddsVerdict(R, nY > 1 ? [`Your ${nY}`, 'win'] : ['You', 'win'], nO > 1 ? [`Their ${nO}`, 'win'] : [esc(O.n), 'wins']);
     const pY = R.a.left / (R.a.n * R.a.hp), pO = R.b.left / (R.b.n * R.b.hp);
     if (R.winner === 'a') return [nY > 1 ? `<b>Your ${nY} win</b> in ${secTxt(R.end)}, ${R.a.alive} still standing (${pctTxt(pY)} of your group's health left)` : `<b>You win</b> in ${secTxt(R.end)} with ${pctTxt(pY)} health left`, 'win'];
     if (R.winner === 'b') return [nO > 1 ? `<b>Their ${nO} win</b> in ${secTxt(R.end)}, ${R.b.alive} still standing (${pctTxt(pO)} of their health left)` : `<b>${esc(O.n)} wins</b> in ${secTxt(R.end)} with ${pctTxt(pO)} health left`, 'lose'];
@@ -6723,7 +7045,8 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   function h2hHTML(Y, O, idx) {
     const uY = unitOf(Y), uO = unitOf(O), nY = countOf(Y), nO = countOf(O);
     const M = Fight.meet(Y, O);
-    const R = Fight.sim(uY, nY, uO, nO, { log: true });
+    const am = ambOf(), opt = { log: true, ambush: am };
+    const R = Fight.playPair(uY, nY, uO, nO, opt);
     MU.res[idx] = { R, uY, uO, nY, nO, who: { a: [{ c: Y, n: nY }], b: [{ c: O, n: nO }] } };
     const [verdict, vcls] = verdictOf(R, Y, O, nY, nO);
     const r = uY.cw / uO.cw;
@@ -6733,8 +7056,8 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         <div class="hp-foot"><span class="hp-time">${R.winner === 'even' ? 'Both fall' : R.winner ? 'Over' : 'Stopped'} at ${secTxt(R.end)}</span><button class="chipbtn" type="button" data-watch="${idx}" aria-expanded="false">${PLAY_IC}Watch</button></div>
       </div>` : '';
     const rows = [];
-    rows.push(['Your attacks', usedHTML(uY, uO, R.a.uses)]);
-    rows.push(['Their attacks', usedHTML(uO, uY, R.b.uses)]);
+    rows.push(['Your attacks', usedHTML(uY, uO, R.a.uses, R.a.missed)]);
+    rows.push(['Their attacks', usedHTML(uO, uY, R.b.uses, R.b.missed)]);
     rows.push(['Combat weight', `${fmtNum(Math.round(uY.cw))} vs ${fmtNum(Math.round(uO.cw))} · your hits ×${ratioTxt(r)}, theirs ×${ratioTxt(1 / r)}`]);
     if (uY.armor !== 1 || uO.armor !== 1) rows.push(['Armor', `${fmtNum(Math.round(uY.armor * 100) / 100)} vs ${fmtNum(Math.round(uO.armor * 100) / 100)}`]);
     rows.push(['Health', `${fmtNum(Math.round(uY.hp))} vs ${fmtNum(Math.round(uO.hp))}${nY > 1 || nO > 1 ? ' each' : ''}`]);
@@ -6744,13 +7067,16 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       rows.push(['Group slots', `${grp(nY, sY, Y.gs)} vs ${grp(nO, sO, O.gs)}${stageOf(Y) < 5 || stageOf(O) < 5 ? '; younger dinosaurs take fewer slots' : ''}`]);
     }
     if (nY === 1 && nO === 1 && R.winner && R.winner !== 'even') {
+      // (v35) with misses: the smallest group that wins at least half of 100 replays
+      const ch = uY.skill < 1 || uO.skill < 1, half = ch ? ' at least half the time' : '';
+      const swap = am ? { side: am.side === 'a' ? 'b' : 'a', pose: am.pose } : null;
       if (R.winner === 'b') {
-        const P = Fight.packNeeded(uY, uO, 10);
+        const P = Fight.packNeeded(uY, uO, 10, { ambush: am });
         const slots = stageOf(Y) < 5 ? '' : ` (${P ? P.n * Y.gs : 0} group slot${P && P.n * Y.gs === 1 ? '' : 's'}${P && P.n * Y.gs > 10 ? ', more than one group' : ''})`;
-        rows.push(['How many does it take?', P ? `<b>${P.n} of you</b> beat one ${esc(O.n)}${slots} <button class="chipbtn" type="button" data-pack="${esc(Y.h)}:${P.n}">Show ${P.n} vs 1</button>` : `Even 10 of you lose to one ${esc(O.n)}`]);
+        rows.push(['How many does it take?', P ? `<b>${P.n} of you</b> beat one ${esc(O.n)}${half}${slots} <button class="chipbtn" type="button" data-pack="${esc(Y.h)}:${P.n}">Show ${P.n} vs 1</button>` : `Even 10 of you lose to one ${esc(O.n)}${ch ? ' more often than not' : ''}`]);
       } else {
-        const P = Fight.packNeeded(uO, uY, 10);
-        rows.push(['How many does it take?', P ? `It takes <b>${P.n} ${esc(O.n)}</b> to beat you <button class="chipbtn" type="button" data-pack="${esc(O.h)}:${P.n}">Show 1 vs ${P.n}</button>` : `Even 10 ${esc(O.n)} lose to you`]);
+        const P = Fight.packNeeded(uO, uY, 10, { ambush: swap });
+        rows.push(['How many does it take?', P ? `It takes <b>${P.n} ${esc(O.n)}</b> to beat you${half} <button class="chipbtn" type="button" data-pack="${esc(O.h)}:${P.n}">Show 1 vs ${P.n}</button>` : `Even 10 ${esc(O.n)} lose to you${ch ? ' more often than not' : ''}`]);
       }
     }
     const sY = topSpeedOf(shownC(Y)), sO = topSpeedOf(shownC(O)), u = speedUnit();
@@ -6789,12 +7115,13 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     }
     if (bleedBits.length) notes.push(`<p class="h2h-x">Bleed, not counted above: ${bleedBits.join('; ')}. How much health a point of bleed drains isn't published.</p>`);
     if (uY.atk.some(a => a.venom > 0) || uO.atk.some(a => a.venom > 0)) notes.push('<p class="h2h-x">Venom drains stamina, not health, so it isn\'t counted in the damage.</p>');
-    const logHTML = R.log.length ? `<details class="mu-log"><summary>Fight log <span class="g-n">${R.log.length} hit${R.log.length === 1 ? '' : 's'}</span></summary><ol>${R.log.slice(0, 120).map(e => {
+    const logHTML = R.log.length ? `<details class="mu-log"><summary>Fight log <span class="g-n">${logCount(R)}</span></summary><ol tabindex="0" aria-label="Fight log, hit by hit">${R.log.slice(0, 120).map(e => {
       const mine = e.side === 'a', n = mine ? nY : nO, m = mine ? nO : nY;
       const by = mine ? (n > 1 ? `You #${e.i + 1}` : 'You') : (n > 1 ? `${esc(shortName(O))} #${e.i + 1}` : esc(shortName(O)));
       const to = mine ? (m > 1 ? `${esc(shortName(O))} #${e.to + 1}` : esc(shortName(O))) : (m > 1 ? `you #${e.to + 1}` : 'you');
-      return `<li class="${mine ? 'me' : 'them'}"><span class="lg-t">${fmtNum(Math.round(e.t * 10) / 10)} s</span><span class="lg-x">${by}: ${esc(e.a)} <b>−${fmtNum(Math.round(e.d * 10) / 10)}</b> on ${to}${e.dead ? ' · <b>down</b>' : ` · ${fmtNum(Math.round(e.left))} left`}</span></li>`;
+      return logLine(e, by, to);
     }).join('')}${R.log.length > 120 ? `<li class="more">…and ${R.log.length - 120} more</li>` : ''}</ol></details>` : '';
+    notes.push(condLine([Y, O], false));
     return `<article class="h2h" data-opp="${esc(O.h)}" style="--tone:${toneFor(O)}">
       <header class="h2h-h">${monoHTML(Y)}<span class="h2h-vs">VS</span>${monoHTML(O)}
         <div class="h2h-t"><span class="h2h-n">${esc(whoTxt(Y, nY))} vs ${esc(whoTxt(O, nO))}</span><span class="h2h-v ${vcls}">${verdict}</span></div></header>
@@ -6804,8 +7131,17 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       <details class="h2h-more"><summary>More numbers</summary><dl class="h2h-kv">${rows.filter(r => !PRIMARY_ROW.test(r[0])).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></details>
       ${notes.filter(x => !x.includes('h2h-warn')).join('')}
       ${logHTML}
-      <p class="h2h-x">Not counted: bleed damage, venom, head and tail hits, knockback, buffs, debuffs, subspecies and passives.</p>
+      <p class="h2h-x">${NOT_COUNTED}</p>
     </article>`;
+  }
+  // (v35) a fight log line: a hit, a miss, or an ambush's opening hit
+  const NOT_COUNTED = 'Not counted: bleed damage, venom, tail hits, knockback, buffs, debuffs, subspecies and passives. Misses, head hits and ambushes count only when Fight conditions set them.';
+  const logCount = R => { const m = R.log.filter(e => e.miss).length, h = R.log.length - m; return `${h} hit${h === 1 ? '' : 's'}${m ? `, ${m} missed` : ''}`; };
+  function logLine(e, by, to) {
+    const t = `<span class="lg-t">${fmtNum(Math.round(e.t * 10) / 10)} s</span>`, cls = (e.side === 'a' ? 'me' : 'them') + (e.miss ? ' miss' : '');
+    if (e.miss) return `<li class="${cls}">${t}<span class="lg-x">${by}: ${esc(e.a)} <i>misses</i></span></li>`;
+    const amb = e.amb ? ` <span class="lg-amb">ambush${e.amb > 1 ? `, ×${e.amb}` : ''}</span>` : '';
+    return `<li class="${cls}">${t}<span class="lg-x">${by}: ${esc(e.a)}${amb} <b>−${fmtNum(Math.round(e.d * 10) / 10)}</b> on ${to}${e.dead ? ' · <b>down</b>' : ` · ${fmtNum(Math.round(e.left))} left`}</span></li>`;
   }
 
   // (v34) Two groups: the whole fight on one card
@@ -6813,13 +7149,15 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     const { A, B } = sidesOf(F);
     const kinds = list => list.map(c => ({ c, U: unitOf(c), n: countOf(c) }));
     const GA = kinds(A), GB = kinds(B);
-    const R = Fight.simGroups(GA, GB, { log: true });
+    const R = Fight.play(GA, GB, { log: true, ambush: ambOf() });
     MU.res = [{ R, G: true, who: { a: GA, b: GB } }];
     const one = (S, list) => S.n === 1 ? list[0] : null;
     const youWho = one(R.a, A) ? 'You win' : 'Your side wins', themWho = one(R.b, B) ? `${esc(one(R.b, B).n)} wins` : 'Their side wins';
     const how = S => S.n === 1 ? `with ${pctTxt(S.left / S.full)} health left` : `, ${S.alive} of ${S.n} still standing (${pctTxt(S.left / S.full)} of the side's health left)`;
     const none = !R.log.length && R.a.left === R.a.full && R.b.left === R.b.full;
-    const [verdict, vcls] = R.winner === 'a' ? [`<b>${youWho}</b> in ${secTxt(R.end)}${R.a.n === 1 ? ' ' : ''}${how(R.a)}`, 'win']
+    const subj = (S, list, mine) => (S.n === 1 ? [mine ? 'You' : esc(list[0].n), mine ? 'win' : 'wins'] : [mine ? 'Your side' : 'Their side', 'wins']);
+    const [verdict, vcls] = R.odds ? oddsVerdict(R, subj(R.a, A, true), subj(R.b, B, false))
+      : R.winner === 'a' ? [`<b>${youWho}</b> in ${secTxt(R.end)}${R.a.n === 1 ? ' ' : ''}${how(R.a)}`, 'win']
       : R.winner === 'b' ? [`<b>${themWho}</b> in ${secTxt(R.end)}${R.b.n === 1 ? ' ' : ''}${how(R.b)}`, 'lose']
       : R.winner === 'even' ? [`<b>Dead even:</b> both sides go down at ${secTxt(R.end)}`, 'even']
       : [none ? 'Neither side has a damaging attack listed' : 'Nobody wins within 10 minutes', 'even'];
@@ -6832,9 +7170,11 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     const did = (sd, G) => G.map((g, k) => {
       const hits = {};
       let dmg = 0;
-      for (const e of R.log) if (e.side === sd && R[sd].who[e.i] === k) { hits[e.a] = (hits[e.a] || 0) + 1; dmg += e.d; }
+      let miss = 0;
+      for (const e of R.log) if (e.side === sd && R[sd].who[e.i] === k) { if (e.miss) { miss++; continue; } hits[e.a] = (hits[e.a] || 0) + 1; dmg += e.d; }
       const list = Object.keys(hits).sort((x, y) => hits[y] - hits[x]).map(a => `${esc(a)} ×${hits[a]}`);
-      return `<b>${esc(whoTxt(g.c, g.n))}</b>: ${!g.U.atk.length ? 'no damaging attack listed' : list.length ? `${list.join(' · ')} · ${fmtNum(Math.round(dmg))} damage in all` : 'no hits landed'}`;
+      const m = miss ? ` · <span class="u-miss">${miss} missed</span>` : '';
+      return `<b>${esc(whoTxt(g.c, g.n))}</b>: ${!g.U.atk.length ? 'no damaging attack listed' : list.length ? `${list.join(' · ')} · ${fmtNum(Math.round(dmg))} damage in all${m}` : 'no hits landed' + m}`;
     }).join('<br>');
     const rows = [['Your attacks', did('a', GA)], ['Their attacks', did('b', GB)]];
     const all = GA.concat(GB);
@@ -6860,10 +7200,11 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       const G = sd === 'a' ? GA : GB, seen = {};
       labs[sd] = R[sd].who.map(k => { seen[k] = (seen[k] || 0) + 1; return esc(shortName(G[k].c)) + (G[k].n > 1 ? ` #${seen[k]}` : ''); });
     }
-    const logHTML = R.log.length ? `<details class="mu-log"><summary>Fight log <span class="g-n">${R.log.length} hit${R.log.length === 1 ? '' : 's'}</span></summary><ol>${R.log.slice(0, 120).map(e => {
+    const logHTML = R.log.length ? `<details class="mu-log"><summary>Fight log <span class="g-n">${logCount(R)}</span></summary><ol tabindex="0" aria-label="Fight log, hit by hit">${R.log.slice(0, 120).map(e => {
       const mine = e.side === 'a';
-      return `<li class="${mine ? 'me' : 'them'}"><span class="lg-t">${fmtNum(Math.round(e.t * 10) / 10)} s</span><span class="lg-x">${labs[e.side][e.i]}: ${esc(e.a)} <b>−${fmtNum(Math.round(e.d * 10) / 10)}</b> on ${labs[mine ? 'b' : 'a'][e.to]}${e.dead ? ' · <b>down</b>' : ` · ${fmtNum(Math.round(e.left))} left`}</span></li>`;
+      return logLine(e, labs[e.side][e.i], labs[mine ? 'b' : 'a'][e.to]);
     }).join('')}${R.log.length > 120 ? `<li class="more">…and ${R.log.length - 120} more</li>` : ''}</ol></details>` : '';
+    notes.push(condLine(A.concat(B), true));
     return `<article class="h2h grp" style="--tone:${toneFor(B[0])}">
       <header class="h2h-h"><span class="h2h-side">${A.map(c => monoHTML(c)).join('')}</span><span class="h2h-vs">VS</span><span class="h2h-side">${B.map(c => monoHTML(c)).join('')}</span>
         <div class="h2h-t"><span class="h2h-n">${esc(sideNames(A))} vs ${esc(sideNames(B))}</span><span class="h2h-v ${vcls}">${verdict}</span></div></header>
@@ -6873,7 +7214,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       <details class="h2h-more"><summary>More numbers</summary><dl class="h2h-kv">${rows.filter(r => !PRIMARY_ROW.test(r[0])).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></details>
       ${notes.filter(x => !x.includes('h2h-warn')).join('')}
       ${logHTML}
-      <p class="h2h-x">Not counted: bleed damage, venom, head and tail hits, knockback, buffs, debuffs, subspecies and passives.</p>
+      <p class="h2h-x">${NOT_COUNTED}</p>
     </article>`;
   }
 
@@ -6925,7 +7266,9 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
           return `<td${cls ? ` class="${cls}"` : ''}><span class="v">${shown}</span>${i > 0 && !text ? deltaHTML(vals[0], v, better) : ''}</td>`;
         }).join('');
         const lowNote = better === -1 ? '<em>lower is better</em>' : '';
-        return `<tr><th scope="row">${esc(label)}${unit ? ` <span class="u">(${esc(unit)})</span>` : ''}${lowNote}</th>${cells}</tr>`;
+        // (v35) a stat's name opens its ranking with these dinosaurs picked out
+        const nm = RANK_META[key] ? `<a class="st-link" href="${rankLink(key, F.map(c => c.h))}">${esc(label)}</a>` : esc(label);
+        return `<tr><th scope="row">${nm}${unit ? ` <span class="u">(${esc(unit)})</span>` : ''}${lowNote}</th>${cells}</tr>`;
       }).join('');
       const open = gi < 4 ? ' open' : '';
       return `<details class="mu-grp"${open}><summary>${esc(g === 'Status Healing' ? 'Status healing' : g)}<span class="g-n">${rows.length} stat${rows.length === 1 ? '' : 's'}</span></summary>
@@ -6966,6 +7309,8 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       const [a, b] = randomFight();
       if (!a || !b) return;
       MU.stage[a.h] = MU.stage[b.h] = 5; MU.count[a.h] = MU.count[b.h] = 1;
+      // (v35) a random fight starts with every attack landing, on the body, no ambush
+      MU.skill[a.h] = MU.skill[b.h] = 1; MU.zone[a.h] = MU.zone[b.h] = 'body'; MU.amb = '';
       refocusAfter('#matchup-view', '[data-mu="random"]');
       navigate(muPath([a, b]));
     });
@@ -7058,7 +7403,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     if (add) add.addEventListener('change', () => {
       const c = add.value && state.byHash[add.value];
       if (!c) return;
-      MU.pop = c.h; MU.stage[c.h] = 5; MU.count[c.h] = 1;
+      MU.pop = c.h; MU.stage[c.h] = 5; MU.count[c.h] = 1; MU.skill[c.h] = 1; MU.zone[c.h] = 'body';
       refocusAfter('#matchup-view', F.length + 1 < MU_MAX && INPUT_KB() ? '[data-add]' : `[data-you="${c.h}"]`);
       navigate(muPath([...F, c]), true);
     });
@@ -7089,6 +7434,32 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       history.replaceState(history.state, '', muPath(F));
       refreshMatchup(F);
     }));
+    // (v35) Fight conditions
+    const cond = view.querySelector('#mu-cond');
+    if (cond) {
+      const changed = () => {
+        history.replaceState(history.state, '', muPath(F));
+        refreshMatchup(F);
+        const sm = cond.querySelector('.mu-cond-s'); if (sm) sm.textContent = condSummary(F);
+        const rs = cond.querySelector('[data-cond-reset]'); if (rs) rs.disabled = !condOn(F);
+      };
+      cond.addEventListener('toggle', () => { MU.condOpen = cond.open; });
+      cond.querySelectorAll('[data-skill]').forEach(sel => sel.addEventListener('change', () => { MU.skill[sel.getAttribute('data-skill')] = +sel.value || 1; changed(); }));
+      cond.querySelectorAll('[data-zone]').forEach(sel => sel.addEventListener('change', () => { MU.zone[sel.getAttribute('data-zone')] = sel.value === 'head' ? 'head' : 'body'; changed(); }));
+      const amb = cond.querySelector('[data-amb]');
+      if (amb) amb.addEventListener('change', () => { MU.amb = /^[ab][124]$/.test(amb.value) ? amb.value : ''; changed(); });
+      const rs = cond.querySelector('[data-cond-reset]');
+      if (rs) rs.addEventListener('click', () => {
+        for (const c of F) { MU.skill[c.h] = 1; MU.zone[c.h] = 'body'; }
+        MU.amb = '';
+        cond.querySelectorAll('[data-skill]').forEach(x => { x.value = '1'; });
+        cond.querySelectorAll('[data-zone]').forEach(x => { x.value = 'body'; });
+        if (amb) amb.value = '';
+        changed();
+        // the button turns off: focus the first menu instead
+        const first = cond.querySelector('[data-skill]'); if (first) first.focus({ preventScroll: true });
+      });
+    }
     view.querySelectorAll('.mu-fighters [data-cnt]').forEach(b => b.addEventListener('click', () => {
       const h = b.getAttribute('data-cnt'), d = b.getAttribute('data-d');
       MU.count[h] = Math.max(1, Math.min(10, countOf(state.byHash[h]) + (+d)));
@@ -7209,6 +7580,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       row.classList.toggle('down', !up);
     });
     if (!REDUCED) for (const e of now) {
+      if (e.miss) continue;
       const row = box.querySelector(`[data-rp-f="${e.side === 'a' ? 'b' : 'a'}${e.to}"]`);
       if (row) { row.classList.remove('hit'); void row.offsetWidth; row.classList.add('hit'); }
     }
@@ -7216,7 +7588,9 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       RP.fp = RP.p;
       box.querySelector('[data-rp-feed]').innerHTML = R.log.slice(Math.max(0, RP.p - 5), RP.p).reverse().map(e => {
         const by = RP.labels[e.side][e.i], to = RP.labels[e.side === 'a' ? 'b' : 'a'][e.to];
-        return `<li class="${e.side === 'a' ? 'me' : 'them'}"><span class="lg-t">${fmtNum(Math.round(e.t * 10) / 10)} s</span><span class="lg-x">${esc(by)}: ${esc(e.a)} <b>−${fmtNum(Math.round(e.d * 10) / 10)}</b> on ${esc(to)}${e.dead ? ' · <b>down</b>' : ''}</span></li>`;
+        const t = `<span class="lg-t">${fmtNum(Math.round(e.t * 10) / 10)} s</span>`;
+        if (e.miss) return `<li class="${e.side === 'a' ? 'me' : 'them'} miss">${t}<span class="lg-x">${esc(by)}: ${esc(e.a)} <i>misses</i></span></li>`;
+        return `<li class="${e.side === 'a' ? 'me' : 'them'}">${t}<span class="lg-x">${esc(by)}: ${esc(e.a)}${e.amb ? ` <span class="lg-amb">ambush${e.amb > 1 ? `, ×${e.amb}` : ''}</span>` : ''} <b>−${fmtNum(Math.round(e.d * 10) / 10)}</b> on ${esc(to)}${e.dead ? ' · <b>down</b>' : ''}</span></li>`;
       }).join('');
     }
     const tl = box.querySelector('[data-rp-t]');
@@ -7253,14 +7627,22 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   // ---------- tournament: 4 to 16 dinosaurs, single elimination ----------
   // URL: /tournament/<h1>/.../<hN>. Every match is adult against adult, one on one, all attacks. When the field isn't
   // 4, 8 or 16, the first picks get byes into the second round and the rest play an opening round.
+  // (v35) ?k=75 (Hits that land for every dinosaur: 100, 75, 67 or 50) and ?w=1 (Wounds carry over); the matches
+  // themselves are Fight.match and Fight.bracket, shared with link previews and the bot
   const TOUR_MIN = 4, TOUR_MAX = 16;
-  const TOUR = { reveal: 0, keep: '', size: 8 };
+  const TOUR = { reveal: 0, keep: '', size: 8, skill: 1, wounds: false, memo: null };
   function tourList(hs) {
     const out = [];
     for (const h of hs) { const c = state.byHash[h]; if (c && !out.includes(c)) out.push(c); }
     return out.slice(0, TOUR_MAX);
   }
-  function tourPath(list) { return '/tournament' + (list.length ? '/' + list.map(c => c.h).join('/') : ''); }
+  function tourQuery() {
+    const q = [];
+    if (TOUR.skill < 1) q.push('k=' + skillCode(TOUR.skill));
+    if (TOUR.wounds) q.push('w=1');
+    return q.length ? '?' + q.join('&') : '';
+  }
+  function tourPath(list) { return '/tournament' + (list.length ? '/' + list.map(c => c.h).join('/') : '') + tourQuery(); }
   function randomField(n) {
     const pool = state.all.filter(c => !c.mod && Fight.zonesOf(c).includes('ground'));
     const out = [];
@@ -7269,8 +7651,11 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   }
   function routeTournament(hs) {
     const list = tourList(hs);
+    const q = new URLSearchParams(location.search), sk = SKILLS.find(x => x[1] === q.get('k'));
+    TOUR.skill = sk ? sk[0] : 1;
+    TOUR.wounds = q.get('w') === '1';
     const path = tourPath(list);
-    if (curPath() !== path) history.replaceState(history.state, '', path);
+    if (location.pathname + location.search !== path) history.replaceState(history.state, '', path);
     leaving();
     const token = ++state.navToken;
     const view = $('#tourney-view');
@@ -7285,7 +7670,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       if (first) { enter(view); scrollTop(); }
       lastView = 'tourney';
       setMeta(list.length ? `Tournament: ${list.map(c => c.n).join(', ')} · ${SITE}` : `Dinosaur tournament · ${SITE}`,
-        'Pick 4 to 16 Path of Titans dinosaurs and see who wins a single-elimination tournament, with every match worked out from current game stats.', '/tournament', true);
+        'Pick 4 to 16 Path of Titans dinosaurs and see who wins a single-elimination tournament, with every match worked out from current game stats, and misses and wounds if you like.', '/tournament', true);
     };
     if (list.every(c => state.full[c.h])) { go(list.map(c => state.full[c.h])); return; }
     Promise.all(list.map(loadFull)).then(go, err => {
@@ -7295,47 +7680,25 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       show('tourney'); lastView = 'tourney';
     });
   }
-  function fightMatch(a, b) {
-    const ua = Fight.unit(a), ub = Fight.unit(b);
-    const r = Fight.sim(ua, 1, ub, 1);
-    let w = r.winner === 'a' ? a : r.winner === 'b' ? b : null, tie = false;
-    if (!w) {   // a draw: more health left wins, then the heavier dinosaur, then the earlier pick
-      tie = true;
-      const fa = r.a.left / ua.hp, fb = r.b.left / ub.hp;
-      w = Math.abs(fa - fb) > 1e-9 ? (fa > fb ? a : b) : ua.cw !== ub.cw ? (ua.cw > ub.cw ? a : b) : a;
-    }
-    return { a, b, w, r, tie, left: w === a ? r.a.left / ua.hp : r.b.left / ub.hp, meet: Fight.meet(a, b).ok };
-  }
+  // the bracket for this field and these settings (worked out once: with misses it's 200 replays a match)
   function playBracket(F) {
-    const n = F.length;
-    let size = 1; while (size < n) size *= 2;
-    const byes = size - n;
-    const rounds = [];
-    let cur = F.slice();
-    if (byes) {   // opening round: the picks after the byes pair off; the winners meet the bye holders
-      const sat = F.slice(0, byes), rest = F.slice(byes), ms = [];
-      for (let i = 0; i < rest.length; i += 2) ms.push(fightMatch(rest[i], rest[i + 1]));
-      rounds.push({ name: 'Opening round', ms, byes: sat });
-      const wins = ms.map(m => m.w);
-      cur = [];
-      for (let i = 0; i < Math.max(sat.length, wins.length); i++) { if (i < sat.length) cur.push(sat[i]); if (i < wins.length) cur.push(wins[i]); }
-    }
-    while (cur.length > 1) {
-      const ms = [];
-      for (let i = 0; i < cur.length; i += 2) ms.push(fightMatch(cur[i], cur[i + 1]));
-      const k = cur.length;
-      rounds.push({ name: k === 2 ? 'Final' : k === 4 ? 'Semifinals' : k === 8 ? 'Quarterfinals' : `Round of ${k}`, ms });
-      cur = ms.map(m => m.w);
-    }
-    const champ = cur[0];
-    const wins = rounds.reduce((t, R) => t + R.ms.filter(m => m.w === champ).length, 0);
-    return { rounds, champ, wins };
+    const key = F.map(c => c.h).join('/') + '|' + TOUR.skill + '|' + TOUR.wounds;
+    if (TOUR.memo && TOUR.memo.key === key) return TOUR.memo.B;
+    const B = Fight.bracket(F, { skill: TOUR.skill, wounds: TOUR.wounds });
+    TOUR.memo = { key, B };
+    return B;
   }
   function matchHTML(m, mi, shown) {
-    const row = (c, won) => `<div class="tm-row${shown ? (won ? ' won' : ' lost') : ''}" style="--tone:${toneFor(c)}">${monoSpan(c)}<span class="tm-n">${nameHTML(c)}</span>${shown && won ? `<span class="tm-res">${pctTxt(m.left)} left · ${secTxt(m.r.end)}</span>` : ''}</div>`;
-    return `<a class="t-match${shown ? ' done' : ''}" href="/matchup/${esc(m.a.h)}/${esc(m.b.h)}" style="--d:${mi}">
-      <span class="sr-only">${esc(m.a.n)} against ${esc(m.b.n)}${shown ? `, ${esc(m.w.n)} wins:` : ':'} </span>${row(m.a, m.w === m.a)}${row(m.b, m.w === m.b)}
-      ${shown && (m.tie || !m.meet) ? `<span class="tm-note">${m.tie ? 'Draw, decided on health left' : ''}${m.tie && !m.meet ? ' · ' : ''}${!m.meet ? 'Shoreline fight' : ''}</span>` : ''}
+    // (v35) with misses: how often the winner won; with wounds: the health each one started with
+    const wk = m.odds ? m.odds[m.w === m.a ? 'a' : 'b'] : 0;
+    const odds = m.odds ? ` · ${wk === m.odds.n ? `all ${m.odds.n} replays` : `${Fight.oddsPct(wk, m.odds.n)} of replays`}` : '';
+    const from = (c, i) => (TOUR.wounds && m.start[i] < 0.9995 ? `<span class="tm-from">from ${pctTxt(m.start[i])}</span>` : '');
+    const row = (c, won, i) => `<div class="tm-row${shown ? (won ? ' won' : ' lost') : ''}" style="--tone:${toneFor(c)}">${monoSpan(c)}<span class="tm-n">${nameHTML(c)}</span>${shown ? from(c, i) : ''}${shown && won ? `<span class="tm-res">${pctTxt(m.left)} left · ${secTxt(m.r.end)}${odds}</span>` : ''}</div>`;
+    const tieTxt = m.odds ? 'Even odds, decided on combat weight' : 'Draw, decided on health left';
+    const k = TOUR.skill < 1 ? `?k=${skillCode(TOUR.skill)},${skillCode(TOUR.skill)}` : '';
+    return `<a class="t-match${shown ? ' done' : ''}" href="/matchup/${esc(m.a.h)}/${esc(m.b.h)}${k}" style="--d:${mi}">
+      <span class="sr-only">${esc(m.a.n)} against ${esc(m.b.n)}${shown ? `, ${esc(m.w.n)} wins:` : ':'} </span>${row(m.a, m.w === m.a, 0)}${row(m.b, m.w === m.b, 1)}
+      ${shown && (m.tie || !m.meet) ? `<span class="tm-note">${m.tie ? tieTxt : ''}${m.tie && !m.meet ? ' · ' : ''}${!m.meet ? 'Shoreline fight' : ''}</span>` : ''}
     </a>`;
   }
   function renderTournament(F) {
@@ -7362,10 +7725,14 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
           <button class="btn" type="button" data-t="shuffle"${ready ? '' : ' disabled'}>Shuffle</button>
           <button class="btn" type="button" data-t="copy"${n ? '' : ' disabled'}>Copy link</button>
           <button class="btn" type="button" data-t="image"${ready ? '' : ' disabled'}>${IMG_IC}Save image</button>
+        </div>
+        <div class="mu-tools t-cond">
+          <label class="t-skill"><span>Hits that land</span><select class="sel" data-t="skill" aria-label="Hits that land, for every dinosaur">${SKILLS.map(([v, , l]) => `<option value="${v}"${Math.abs(v - TOUR.skill) < 1e-9 ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+          <label class="switch"><input type="checkbox" role="switch" data-t="wounds"${TOUR.wounds ? ' checked' : ''}><span>Wounds carry over</span></label>
         </div></div>
       <div class="t-slots">${slots}</div>
       ${ready ? `<div class="t-play">${reveal > total ? '<button class="btn" type="button" data-t="replay">Play it again</button>' : `<button class="btn primary" type="button" data-t="play">${reveal ? 'Next round' : 'Play the tournament'}</button><button class="btn" type="button" data-t="all">Show all results</button>`}</div>${bracket}` : `<div class="empty">Pick ${TOUR_MIN - n} more dinosaur${TOUR_MIN - n === 1 ? '' : 's'} to start, or tap Random.</div>`}
-      <p class="note">On paper only, like the fight matchup: bleed damage, venom, head hits, buffs and skill aren't counted. Dinosaurs that can't normally meet (water against land) fight at the water's edge. Tap any match for the full breakdown.</p>`;
+      <p class="note">On paper only, like the fight matchup: bleed damage, venom, head hits and buffs aren't counted. With fewer hits landing, every match is replayed ${Fight.REPLAYS} times with misses falling differently, and it goes to whoever wins more of them. With Wounds carry over, winners start their next match with the health they had left, since fighting stops natural healing; stamina refills. Dinosaurs that can't normally meet (water against land) fight at the water's edge. Tap any match for the full breakdown.</p>`;
     applyIcons(view);
     view.querySelectorAll('[data-slot]').forEach(s => s.addEventListener('change', () => {
       const L = F.map(c => c.h);
@@ -7395,6 +7762,9 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       shareTournament(F, B);
     });
     on('replay', () => { TOUR.reveal = 0; renderTournament(F); const b = view.querySelector('[data-t="play"]'); if (b) b.click(); });
+    // (v35) the settings: the bracket is worked out again and its results show again from the start
+    on('skill', e => { TOUR.skill = +e.target.value || 1; TOUR.reveal = 0; refocusAfter('#tourney-view', '[data-t="skill"]'); navigate(tourPath(F), true); }, 'change');
+    on('wounds', e => { TOUR.wounds = e.target.checked; TOUR.reveal = 0; refocusAfter('#tourney-view', '[data-t="wounds"]'); navigate(tourPath(F), true); }, 'change');
     on('play', () => {
       TOUR.reveal = Math.min(total + 1, TOUR.reveal + 1);
       if (TOUR.reveal === total) TOUR.reveal = total + 1;   // the final and the champion show together
@@ -7573,7 +7943,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         let top = null;
         if (d[4] && nums.length > 1 && new Set(nums).size > 1) top = d[4] === 1 ? Math.max(...nums) : Math.min(...nums);
         if (top != null) vals.forEach((v, i) => { if (v === top) best[i]++; });
-        return `<tr><th scope="row">${esc(d[1])}${d[4] === -1 ? '<em>lower is better</em>' : ''}</th>${F.map((c, i) => `<td class="v${top != null && vals[i] === top ? ' win' : ''}">${fmtStat(c, d[0])}</td>`).join('')}</tr>`;
+        return `<tr><th scope="row">${RANK_META[d[0]] ? `<a class="st-link" href="${rankLink(d[0], F.map(c => c.h))}">${esc(d[1])}</a>` : esc(d[1])}${d[4] === -1 ? '<em>lower is better</em>' : ''}</th>${F.map((c, i) => `<td class="v${top != null && vals[i] === top ? ' win' : ''}">${fmtStat(c, d[0])}</td>`).join('')}</tr>`;
       }).join('');
     }).join('');
     const kit = c => {
@@ -7616,7 +7986,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     takeRefocus('#compare-view');
   }
   // ================= Tools: hub, patch history, build planner, records, ability finder, "which dinosaur" quiz, mod packs =================
-  const TOOL_PAGES = { tools: 1, 'patch-history': 1, build: 1, records: 1, abilities: 1, quiz: 1, mods: 1, discord: 1, 'server-mods': 1, updates: 1, upcoming: 1, matchups: 1 };
+  const TOOL_PAGES = { tools: 1, 'patch-history': 1, build: 1, records: 1, abilities: 1, quiz: 1, mods: 1, discord: 1, 'server-mods': 1, updates: 1, upcoming: 1, matchups: 1, rankings: 1 };
   const TOOLS_DATA = {};
   // derived data files, fetched once per visit: history.json, abilities.json (official), abilities-mods.json
   function getJSON(name) {
@@ -7633,7 +8003,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     const view = $('#page-view');
     // the mod pack list and each pack are pages of their own: opening one starts at its top (or, on Back, where you
     // left it), not at the list's scroll position (fixed in v26); other tools keep their place while they re-draw
-    const sub = top === 'mods' ? String(rest[0] || '') : '';
+    const sub = top === 'mods' || top === 'rankings' ? String(rest[0] || '') : '';
     const first = lastView !== 'page' || view.dataset.page !== top || (view.dataset.sub || '') !== sub;
     view.dataset.page = top;
     view.dataset.sub = sub;
@@ -7643,7 +8013,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       lastView = 'page';
       setMeta(`${title} · ${SITE}`, desc, path, noindex);
     };
-    ({ tools: renderToolsHub, matchups: renderChart, 'patch-history': renderPatchHistory, build: renderBuild, records: renderRecords, abilities: renderFinder, quiz: renderQuiz, mods: renderMods, discord: renderDiscord, 'server-mods': renderServerMods, updates: renderUpdates, upcoming: renderUpcoming })[top](view, rest, token, done);
+    ({ tools: renderToolsHub, matchups: renderChart, rankings: renderRankings, 'patch-history': renderPatchHistory, build: renderBuild, records: renderRecords, abilities: renderFinder, quiz: renderQuiz, mods: renderMods, discord: renderDiscord, 'server-mods': renderServerMods, updates: renderUpdates, upcoming: renderUpcoming })[top](view, rest, token, done);
   }
   const TI = {
     fight: FIGHT_IC,
@@ -7657,6 +8027,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     ruler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5L16.5 4 20 7.5 7.5 20z"/><path d="M8 12.5l1.8 1.8M10.8 9.7l1.8 1.8M13.6 6.9l1.8 1.8"/></svg>',
     user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>',
     bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>',
+    rank: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5.5l1.2-.8V8M3.8 8h2.6M3.8 13.2c.2-.9 2.4-1 2.4.2 0 .9-2.4 1.6-2.4 2.6h2.6M3.8 18.2c.4-.7 2.4-.7 2.4.4 0 .6-.6.9-1.2.9.7 0 1.3.3 1.3 1 0 1.1-2.1 1.1-2.6.4"/></svg>',
     grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>',
     chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-5 4v-4H4z"/><path d="M8.5 10.75h.01M12 10.75h.01M15.5 10.75h.01"/></svg>',
     mods: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4.5a2 2 0 1 1 4 0V6h4v4h-1.5a2 2 0 1 0 0 4H18v4h-4v-1.5a2 2 0 1 0-4 0V18H6v-4h1.5a2 2 0 1 0 0-4H6V6h4z"/></svg>',
@@ -7689,6 +8060,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       <div class="tool-grid">
         ${card('/build', TI.build, 'Build planner', 'Choose an ability for each slot and a subspecies, see the Marks it costs, and share it.')}
         ${card('/records', TI.records, 'Records', 'Fastest, toughest, hardest-hitting and more: the top 10 in every category.')}
+        ${card('/rankings', TI.rank, 'Stat rankings', 'Any stat, every dinosaur in order: health, combat weight, speeds, stamina, healing and more.')}
         ${card('/abilities', TI.find, 'Ability finder', 'Every ability in the game, searchable by name or effect: bone break, bleed, pounce, clamp…')}
         ${card('/patch-history', TI.hist, 'Patch history', 'Every number that changed in each update, before and after.')}
         ${card('/mods', TI.mods, 'Mod packs', 'Every modded dinosaur by mod pack: who made it, what it adds and the mod version.')}
@@ -7712,7 +8084,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       if (a && b) { MU.stage[a.h] = MU.stage[b.h] = 5; MU.count[a.h] = MU.count[b.h] = 1; navigate(muPath([a, b])); }
     });
     view.querySelector('[data-tool="install"]').addEventListener('click', () => openInstall());
-    done('Tools', "Path of Titans tools: game updates, notifications and what's coming, fight matchups, a matchup chart, tournaments, a build planner, records, an ability finder, patch history, mod packs, a server mod list, travel times, a quiz and a Discord bot.", '/tools');
+    done('Tools', "Path of Titans tools: game updates, notifications and what's coming, fight matchups, a matchup chart, tournaments, a build planner, records, stat rankings, an ability finder, patch history, mod packs, a server mod list, travel times, a quiz and a Discord bot.", '/tools');
   }
 
   // ---------- the Discord bot: what it does and how to add it ----------
@@ -7730,11 +8102,11 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       ['/ability', 'What an ability does, its slot, cost and numbers, and every dinosaur that has it', '/ability name: Bone Snap'],
     ]],
     ['Fights', [
-      ['/fight', 'Who wins, how fast and with how much health left: growth stages, groups of up to 10, one chosen attack each, or up to 3 opponents one on one. Add an ally, or set together, for two groups of different dinosaurs', '/fight you: allo how_many_of_you: 2 ally: cerato them: rex'],
+      ['/fight', 'Who wins, how fast and with how much health left: growth stages, groups of up to 10, one chosen attack each, or up to 3 opponents one on one. Add an ally, or set together, for two groups of different dinosaurs. Fight conditions: how many attacks land (with a win chance from 200 replays), head hits and an ambush', '/fight you: allo them: rex your_hits: 3 of 4 your_aim: head'],
       ['/hit', 'The damage calculator: damage per hit after combat weight and armor, and hits to kill, by attack, where it lands and what the target is doing', '/hit attacker: rex target: stego where: Head'],
       ['/counters', 'Who a dinosaur beats, loses to and has close fights with, one on one. Leave the name out for your main', '/counters name: titan'],
       ['/random', 'A surprise fight between two dinosaurs that can meet', '/random'],
-      ['/tournament', 'A 4 to 16 dinosaur bracket with every match; name some or let it pick', '/tournament size: 8 first: rex'],
+      ['/tournament', 'A 4 to 16 dinosaur bracket with every match; name some or let it pick. Set how many attacks land, and whether winners keep their wounds', '/tournament size: 8 first: rex hits: 3 of 4 wounds: True'],
       ['/vote', 'A poll in the channel: who wins? The Dinodex verdict waits under a spoiler until someone taps it', '/vote first: rex second: spino'],
     ]],
     ['Maps and the world', [
@@ -8226,6 +8598,155 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     const ab = rows.filter(r => r[0] === c.h).map(r => [r[1], r[2], r[3], r[4], !!r[5], r[6], r[7], []]);
     return { h: c.h, n: c.n, id: c.id, d: c.d, hab: c.hab, aq: c.aq, gs: c.gs, st: c.st, ab };
   }
+  // ---------- (v35) Stat rankings: every dinosaur in order for one stat ----------
+  // Ranked exactly like dinosaur pages (rankOf): official dinosaurs, or official and modded ones when "Show modded
+  // dinosaurs" is on (a modded dinosaur is always ranked against everyone); dinosaurs that share a value share a rank;
+  // lower is better where the stat says so. ?d=<dinosaur>[,<dinosaur>…] highlights them (from a dinosaur page or a
+  // comparison). Names and addresses for every stat on dinosaur pages (build.py reads this table for the sitemap,
+  // link previews and the bot; keep RANK_META start/end on their own lines).
+  // RANK_META start
+  const RANK_META = {
+    health: ['health', 'Health', 'hp hit points'],
+    combat_weight: ['combat-weight', 'Combat weight', 'cw weight heaviest'],
+    armor: ['armor', 'Armor', 'armour defense toughest'],
+    heal_rate: ['heal-rate', 'Heal rate', 'healing health regen regeneration'],
+    group_carry_weight: ['group-carry-weight', 'Group carry weight', 'carry carrying carriers'],
+    walk_speed: ['walk-speed', 'Walk speed', 'walking'],
+    trot_speed: ['trot-speed', 'Trot speed', 'trotting'],
+    sprint_speed: ['sprint-speed', 'Sprint speed', 'speed running run fastest'],
+    crouch_speed: ['crouch-speed', 'Crouch speed', 'sneak sneaking crouching'],
+    normal_swim_speed: ['swim-speed', 'Swim speed', 'swimming'],
+    swim_speed: ['sprint-swim-speed', 'Sprint swim speed', 'fast swim swimming'],
+    fly_speed: ['flight-speed', 'Flight speed', 'fly flying'],
+    turn_radius: ['turn-radius', 'Turn radius', 'turning agility'],
+    jump_height: ['jump-height', 'Jump height', 'jumping'],
+    stamina: ['stamina', 'Stamina', 'endurance'],
+    stamina_recovery: ['stamina-recovery', 'Stamina recovery', 'stamina regen'],
+    sprint_stamina_cost: ['sprint-cost', 'Sprint stamina cost', 'sprint drain'],
+    swim_stamina_cost: ['swim-cost', 'Swim stamina cost', 'swim drain'],
+    fast_swim_stamina_cost: ['sprint-swim-cost', 'Sprint swim stamina cost', 'fast swim drain'],
+    dive_stamina_cost: ['underwater-cost', 'Underwater stamina cost', 'dive diving'],
+    fast_dive_stamina_cost: ['underwater-sprint-cost', 'Underwater sprint stamina cost', 'fast dive diving'],
+    jump_stamina_cost: ['jump-cost', 'Jump stamina cost', 'jump drain'],
+    food_duration: ['food', 'How long food lasts', 'hunger food lasts duration'],
+    water_duration: ['water', 'How long water lasts', 'thirst water lasts duration'],
+    oxygen: ['oxygen', 'Oxygen', 'breath air underwater'],
+    oxygen_recovery: ['oxygen-recovery', 'Oxygen recovery', 'breath recovery'],
+    oxygen_drain: ['oxygen-drain', 'Oxygen drain', 'breath drain'],
+    fall_death_speed: ['fall-death-speed', 'Fall death speed', 'fall damage falling'],
+    corpse_food: ['corpse-food', 'Corpse food', 'carcass meat'],
+    leg_heal_rate: ['fracture-heal', 'Fracture heal', 'fracture broken leg bone break'],
+    bleed_heal_rate: ['bleed-heal', 'Bleed heal', 'bleed bleeding'],
+    poison_heal_rate: ['poison-heal', 'Poison heal', 'poison'],
+    venom_heal_rate: ['venom-heal', 'Venom heal', 'venom'],
+    toxin_heal_rate: ['toxin-heal', 'Toxin heal', 'toxin'],
+    paralysis_heal_rate: ['paralysis-heal', 'Paralysis heal', 'paralysis'],
+  };
+  // RANK_META end
+  const rankLink = (key, hs) => RANK_META[key] ? `/rankings/${RANK_META[key][0]}${hs && hs.length ? '?d=' + hs.map(encodeURIComponent).join(',') : ''}` : '/rankings';
+  const rankKeyOf = slug => Object.keys(RANK_META).find(k => RANK_META[k][0] === slug) || null;
+  // every dinosaur with a value for this stat, best first, with its rank (ties share one)
+  function rankRows(key, all) {
+    const dir = DEF[key] ? DEF[key][4] : 1;
+    const list = state.all.filter(c => (all || !c.mod) && c.st[key] != null);
+    const vals = list.map(c => c.st[key]);
+    return list.map(c => {
+      const v = c.st[key];
+      return { c, v, rank: 1 + (dir === -1 ? vals.filter(x => x < v).length : vals.filter(x => x > v).length) };
+    }).sort((a, b) => a.rank - b.rank || a.c.n.localeCompare(b.c.n));
+  }
+  // the status healing numbers and Patch 55687, as Game updates says it
+  const RANK_NOTE = { bleed_heal_rate: 1, poison_heal_rate: 1, venom_heal_rate: 1, toxin_heal_rate: 1, paralysis_heal_rate: 1, leg_heal_rate: 1 };
+  // redraw: set by the page's own switches, so the page keeps its place and focus instead of jumping to the dinosaur
+  const RKS = { redraw: false };
+  function renderRankings(view, rest, token, done) {
+    const key = rankKeyOf(String(rest[0] || '').toLowerCase());
+    const hs = (new URLSearchParams(location.search).get('d') || '').split(',').map(h => state.byHash[h]).filter(Boolean).slice(0, 5);
+    const modSwitch = forced => `<div class="mu-tools"><label class="switch rec-mods"><input type="checkbox" role="switch" id="rk-mods"${state.modded || forced ? ' checked' : ''}${forced ? ' disabled' : ''}><span>Include modded dinosaurs</span></label></div>`;
+    const wireMods = () => {
+      const t = $('#rk-mods', view);
+      if (t && !t.disabled) t.addEventListener('change', () => {
+        // the same setting as "Show modded dinosaurs" on the Dinosaurs tab, so ranks match the dinosaur pages
+        state.modded = t.checked; store.set('modded', state.modded);
+        const mt = $('#mod-toggle'); if (mt) mt.checked = state.modded;
+        renderRoster(); updateCounts();
+        refocusAfter('#page-view', '#rk-mods'); RKS.redraw = true;
+        navigate(location.pathname + location.search, true);
+      });
+    };
+    if (!key) {
+      // the list of every stat, with who leads it now
+      const all = !!state.modded;
+      const lead = k => {
+        const R = rankRows(k, all), top = R.filter(x => x.rank === 1);
+        if (!top.length) return 'No dinosaur has this';
+        return top.length === 1 ? `#1 ${esc(top[0].c.n)} · ${fmtStat(top[0].c, k)}` : `#1: ${top.length} dinosaurs tie at ${fmtStat(top[0].c, k)}`;
+      };
+      view.innerHTML = `<a class="back" href="/tools">← Tools</a>
+        <div class="page-head"><span class="eyebrow">Stat rankings</span><h2>Stat rankings</h2>
+          <p>Every stat on the dinosaur pages, with every ${all ? 'official and modded' : 'official'} dinosaur in order: tap a stat to see the full list. On a dinosaur's page, tap any stat to land on its place in that list. For the top 10s, see <a href="/records">Records</a>.</p>
+          ${modSwitch(false)}</div>
+        ${STAT_GROUPS.map(g => `<h3 class="tool-h">${esc(g === 'Status Healing' ? 'Status healing' : g)}</h3><div class="rk-cards">${STAT_DEFS.filter(d => d[2] === g && RANK_META[d[0]]).map(d =>
+          `<a class="rk-card" href="${rankLink(d[0])}"><span class="rk-card-t">${esc(RANK_META[d[0]][1])}</span><span class="rk-card-s">${lead(d[0])}</span></a>`).join('')}</div>`).join('')}`;
+      wireMods();
+      done('Stat rankings', 'Every Path of Titans stat, with every dinosaur in order: health, combat weight, armor, speeds, stamina, survival and status healing.', '/rankings');
+      if (RKS.redraw) { RKS.redraw = false; takeRefocus('#page-view'); }
+      return;
+    }
+    const [slug, name] = RANK_META[key], dir = DEF[key][4];
+    // a modded dinosaur is ranked against everyone, as on its own page
+    const forced = !state.modded && hs.some(c => c.mod);
+    const all = state.modded || forced;
+    const R = rankRows(key, all), of = R.length;
+    const pool = state.all.filter(c => all || !c.mod);
+    const missing = pool.length - of;
+    const top = R.length ? Math.max(...R.map(x => x.v)) : 0;
+    const one = hs.length === 1 ? hs[0] : null;
+    const lower = name.charAt(0).toLowerCase() + name.slice(1);
+    const order = dir === -1 ? 'lowest first, because lower is better' : dir === 0 ? 'most first (more isn\'t better or worse for this one)' : 'highest first';
+    const spd = DEF[key][3] === 'spd';
+    const mine = hs.map(c => { const x = R.find(r => r.c === c); return x ? `<b>${esc(c.n)}</b>: ${dir === 0 ? '' : `${x.rank === 1 ? 'top' : `#${x.rank}`} of ${of}, `}${fmtStat(c, key)}` : `<b>${esc(c.n)}</b> has no ${esc(lower)}`; });
+    view.innerHTML = `<a class="back" href="${one ? `/dinosaurs/${esc(one.h)}` : '/rankings'}">← ${one ? `Back to ${esc(one.n)}` : 'Stat rankings'}</a>
+      <div class="page-head"><span class="eyebrow">Stat ranking</span><h2>${esc(name)}</h2>
+        <p>Every ${all ? 'official and modded' : 'official'} dinosaur by ${esc(lower)}, ${order}. Adult values from the current game data; dinosaurs that share a value share a rank.${missing > 0 ? ` ${missing} ${missing === 1 ? "doesn't have" : "don't have"} this stat and ${missing === 1 ? "isn't" : "aren't"} listed.` : ''}</p>
+        ${forced ? `<p class="note">Modded dinosaurs are included because ${esc(hs.find(c => c.mod).n)} is one, as on its own page.</p>` : ''}
+        ${mine.length ? `<p class="rk-mine">${mine.join(' · ')}</p>` : ''}
+        <div class="mu-tools rk-tools"><button class="btn" type="button" data-rk-img>${IMG_IC}Save image</button>${modSwitch(forced).replace(/^<div class="mu-tools">|<\/div>$/g, '')}</div>
+        ${spd ? `<div class="seg rk-unit" role="group" aria-label="Speed units">${[['game', 'Game'], ['kmh', 'km/h'], ['mph', 'mph']].map(([u, l]) => `<button type="button" data-unit="${u}" aria-pressed="${state.unit === u}">${l}</button>`).join('')}</div>` : ''}
+      </div>
+      ${RANK_NOTE[key] ? '<p class="note">These are the published numbers. Alderon\'s Patch 55687 changes to bleed and status recovery don\'t show in them.</p>' : ''}
+      <ol class="rk-list" aria-label="${esc(name)}, ${order}">${R.map(x => {
+        const on = hs.includes(x.c);
+        return `<li class="rk-row${on ? ' on' : ''}" id="rk-${esc(x.c.h)}" style="--tone:${toneFor(x.c)}"><span class="rk-n${x.rank <= 3 && dir !== 0 ? ' top' : ''}">${x.rank}</span>
+          <a class="rk-who" href="/dinosaurs/${esc(x.c.h)}">${monoSpan(x.c)}<span class="rk-name">${nameHTML(x.c)}</span>${x.c.mod ? '<span class="rk-mod">Mod</span>' : ''}</a>
+          <span class="rk-v">${fmtStat(x.c, key)}</span><span class="bar" aria-hidden="true"><i style="width:${(top > 0 ? Math.max(2, x.v / top * 100) : 0).toFixed(1)}%"></i></span></li>`;
+      }).join('')}</ol>
+      <p class="note">Ranks match the ones on each dinosaur's page. What the stats mean: <a href="/guides/stats">Stats guide</a>. Every stat: <a href="/rankings">Stat rankings</a>.</p>`;
+    applyIcons(view);
+    wireMods();
+    // (v35) the ranking as a picture to share: the top 10, and the highlighted dinosaur's place when it's further down
+    $('[data-rk-img]', view).addEventListener('click', e => {
+      SH.back = e.currentTarget;
+      shareRanking({ title: name, kind: 'Stat ranking', file: slug + (one ? '-' + one.h : ''), link: '/rankings/' + slug + (hs.length ? '?d=' + hs.map(c => c.h).join(',') : ''),
+        sub: rankPicSub(all, dir, of),
+        rows: rankPicRows(R.map(x => ({ c: x.c, rank: x.rank, t: fmtStat(x.c, key), p: top > 0 ? x.v / top : 0 })), hs) });
+    });
+    const us = $('.rk-unit', view);
+    if (us) us.addEventListener('click', e => {
+      const b = e.target.closest('button[data-unit]'); if (!b) return;
+      state.unit = b.dataset.unit; store.set('speed', state.unit);
+      setPressed($('#unit-seg'), 'data-unit', state.unit); renderRosterSoon();
+      refocusAfter('#page-view', `.rk-unit [data-unit="${state.unit}"]`); RKS.redraw = true;
+      navigate(location.pathname + location.search, true);
+    });
+    const leaders = R.filter(x => x.rank === 1).map(x => x.c.n);
+    done(`${name} rankings`, `Every ${all ? 'official and modded' : 'official'} Path of Titans dinosaur ranked by ${lower}${leaders.length === 1 ? `: ${leaders[0]} is first with ${fmtStat(R[0].c, key)}` : ''}.`, '/rankings/' + slug);
+    // land on the dinosaur you came from (not when one of the page's own switches redrew it)
+    if (RKS.redraw) { RKS.redraw = false; takeRefocus('#page-view'); return; }
+    const first = hs.length && document.getElementById('rk-' + hs[0].h);
+    if (first) requestAnimationFrame(() => scrollToEl(first, false));
+  }
+
   function renderRecords(view, rest, token, done) {
     view.innerHTML = `<a class="back" href="/tools">← Tools</a>
       <div class="page-head"><span class="eyebrow">Records</span><h2>Records</h2>
@@ -8235,27 +8756,34 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     done('Records', 'Path of Titans records: the fastest, toughest, heaviest and hardest-hitting dinosaurs, top 10 in every category.', '/records');
     const draw = () => {
       const pool = state.all.filter(c => REC.mods || !c.mod);
+      // (v35) the fifth item: the stat whose full ranking a category links to
       const cats = [
-        ['Fastest on land', c => c.st.sprint_speed, 'spd', c => c.hab !== 'aquatic'],
-        ['Fastest swimmers', c => c.st.swim_speed, 'spd', c => c.hab === 'aquatic' || c.hab === 'semi' || c.aq],
-        ['Fastest flyers', c => c.st.fly_speed, 'spd'],
-        ['Most health', c => c.st.health, ''],
-        ['Heaviest (combat weight)', c => c.st.combat_weight, ''],
-        ['Toughest armor', c => c.st.armor, ''],
+        ['Fastest on land', c => c.st.sprint_speed, 'spd', c => c.hab !== 'aquatic', 'sprint_speed'],
+        ['Fastest swimmers', c => c.st.swim_speed, 'spd', c => c.hab === 'aquatic' || c.hab === 'semi' || c.aq, 'swim_speed'],
+        ['Fastest flyers', c => c.st.fly_speed, 'spd', null, 'fly_speed'],
+        ['Most health', c => c.st.health, '', null, 'health'],
+        ['Heaviest (combat weight)', c => c.st.combat_weight, '', null, 'combat_weight'],
+        ['Toughest armor', c => c.st.armor, '', null, 'armor'],
         ['Longest sprint', c => c.st.stamina && c.st.sprint_stamina_cost ? c.st.stamina / c.st.sprint_stamina_cost : null, 's', c => c.hab !== 'aquatic'],
-        ['Fastest stamina recovery', c => c.st.stamina_recovery, '/s'],
-        ['Fastest healers', c => c.st.heal_rate, '/s'],
+        ['Fastest stamina recovery', c => c.st.stamina_recovery, '/s', null, 'stamina_recovery'],
+        ['Fastest healers', c => c.st.heal_rate, '/s', null, 'heal_rate'],
         ['Longest breath underwater', c => c.st.oxygen && c.st.oxygen_drain ? c.st.oxygen / c.st.oxygen_drain : null, 's'],
-        ['Strongest carriers', c => c.st.group_carry_weight, ''],
+        ['Strongest carriers', c => c.st.group_carry_weight, '', null, 'group_carry_weight'],
       ];
-      const list = (title, get, unit, keep, note) => {
+      // (v35) each category's rows, for its Save image button
+      REC.pics = [];
+      const list = (title, get, unit, keep, note, key) => {
         const rows = pool.filter(c => (!keep || keep(c))).map(c => ({ c, v: get(c) })).filter(x => x.v != null && x.v > 0).sort((a, b) => b.v - a.v).slice(0, 10);
         if (!rows.length) return '';
+        // (v35) dinosaurs with the same value share a rank, as in the stat rankings
+        for (const x of rows) x.rank = 1 + rows.filter(y => y.v > x.v).length;
         const top = rows[0].v;
         const fmt = v => unit === 'spd' ? `${fmtNum(speedVal(v))} ${speedUnit()}` : unit === 's' ? secTxt(v) : fmtNum(Math.round(v * 1000) / 1000) + (unit === '/s' ? '/s' : '');
-        return `<section class="rec"><h3>${esc(title)}</h3>${note ? `<p class="note">${note}</p>` : ''}<ol>${rows.map((x, i) => `<li${i >= 5 ? ' class="extra"' : ''}><a href="/dinosaurs/${esc(x.c.h)}" style="--tone:${toneFor(x.c)}"><span class="rk">${i + 1}</span>${monoSpan(x.c)}<span class="rn">${nameHTML(x.c)}</span><span class="rv">${esc(fmt(x.v))}</span><span class="rb"><i style="width:${(x.v / top * 100).toFixed(1)}%"></i></span></a></li>`).join('')}</ol>${rows.length > 5 ? `<button class="chipbtn rec-more" type="button" aria-expanded="false">Show all ${rows.length}</button>` : ''}</section>`;
+        const pi = REC.pics.push({ title, rows: rows.map(x => ({ c: x.c, rank: x.rank, t: fmt(x.v), p: x.v / top })), key }) - 1;
+        const acts = `<p class="rec-acts"><button class="chipbtn rec-img" type="button" data-rec-img="${pi}">${IMG_IC}Save image</button>${key && RANK_META[key] ? `<a class="chipbtn" href="${rankLink(key)}">Full ranking</a>` : ''}</p>`;
+        return `<section class="rec"><h3>${esc(title)}</h3>${note ? `<p class="note">${note}</p>` : ''}${acts}<ol>${rows.map((x, i) => `<li${i >= 5 ? ' class="extra"' : ''}><a href="/dinosaurs/${esc(x.c.h)}" style="--tone:${toneFor(x.c)}"><span class="rk">${x.rank}</span>${monoSpan(x.c)}<span class="rn">${nameHTML(x.c)}</span><span class="rv">${esc(fmt(x.v))}</span><span class="rb"><i style="width:${(x.v / top * 100).toFixed(1)}%"></i></span></a></li>`).join('')}</ol>${rows.length > 5 ? `<button class="chipbtn rec-more" type="button" aria-expanded="false">Show all ${rows.length}</button>` : ''}</section>`;
       };
-      let html = cats.map(([t, g, u, k]) => list(t, g, u, k)).join('');
+      let html = cats.map(([t, g, u, k, key]) => list(t, g, u, k, '', key)).join('');
       $('.rec-grid', view).innerHTML = html + '<p class="note rec-wait">Working out hardest hits and damage per second…</p>';
       applyIcons(view);
       const seq = REC.seq = (REC.seq || 0) + 1;
@@ -8283,6 +8811,16 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     // on the grid, which is new with each visit: a listener on the page itself piled up with every visit,
     // and two or more of them toggled "Show all" back and forth on one tap
     $('.rec-grid', view).addEventListener('click', e => {
+      // (v35) a category as a picture
+      const ib = e.target.closest('[data-rec-img]');
+      if (ib) {
+        const P = REC.pics[+ib.getAttribute('data-rec-img')];
+        if (!P) return;
+        SH.back = ib;
+        shareRanking({ title: P.title, kind: 'Records', file: 'record-' + P.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), link: P.key && RANK_META[P.key] ? rankLink(P.key) : '/records',
+          sub: `Top ${P.rows.length} of the ${REC.mods ? 'official and modded' : 'official'} dinosaurs · adult stats from the current game data`, rows: P.rows.map(x => Object.assign({ on: false }, x)) });
+        return;
+      }
       const b = e.target.closest('.rec-more'); if (!b) return;
       const sec = b.closest('.rec'), all = sec.classList.toggle('all');
       b.setAttribute('aria-expanded', String(all));
@@ -8824,6 +9362,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     ['Tournament', '/tournament', TI.cup, '4 to 16 dinosaurs in a bracket', 'bracket elimination'],
     ['Build planner', '/build', TI.build, 'Abilities for each slot, subspecies and Marks', 'build loadout marks slots subspecies'],
     ['Records', '/records', TI.records, 'The top 10 in every category', 'fastest biggest strongest heaviest top 10 best'],
+    ['Stat rankings', '/rankings', TI.rank, 'Any stat, every dinosaur in order', 'rank ranking rankings ranked stats statistics list order best worst highest lowest'],
     ['Ability finder', '/abilities', TI.find, 'Search every ability by name or effect', 'abilities bleed venom bone break pounce clamp'],
     ['Patch history', '/patch-history', TI.hist, 'Every number that changed in each update', 'hotfix patch notes changes nerf buff update changelog'],
     ['Mod packs', '/mods', TI.mods, 'Every modded dinosaur by mod pack', 'mods modded workshop ugc pack'],
@@ -8924,6 +9463,31 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       sc: x.sc, t: x.c.n, href: '/dinosaurs/' + x.c.h, tone: toneFor(x.c), ic: monoSpan(x.c),
       s: `${dietName(x.c.d)} · ${HAB_LABEL[x.c.hab] || ''}${x.c.mod ? ` · Mod: ${x.c.mod.pack || x.c.mod.name}` : ''}`,
     })).sort(by), q.length < 2 ? 8 : 6);
+    // (v35) stat rankings: "combat weight", "cw", "health ranking"…
+    if (q.length >= 2) {
+      const rk = [];
+      const rankWord = w => /^(rank|ranks|ranking|rankings|ranked|list|top|stat|stats)$/.test(w);
+      const plain = words.filter(w => !rankWord(w)), pq = plain.join(' ');
+      for (const key of Object.keys(RANK_META)) {
+        const [slug, name, aka] = RANK_META[key];
+        if (!DEF[key] || !pq) continue;
+        // the name, or one of its other words ("cw", "speed", "food") a little behind an exact name
+        let sc = qsScore(name, pq, plain);
+        for (const a of aka.split(' ')) { const x = qsScore(a, pq, plain); if (x >= 0 && (sc < 0 || x + 1.5 < sc)) sc = x + 1.5; }
+        if (sc < 0 && plain.length > 1 && plain.every(w => qsNorm(name + ' ' + aka).includes(w))) sc = 4.5;
+        if (sc < 0) continue;
+        // asking for a ranking by name puts it first
+        if (plain.length < words.length) sc = Math.max(0, sc - 1);
+        rk.push({ sc, t: name, key, href: '/rankings/' + slug, ic: `<span class="qs-ic">${TI.rank}</span>` });
+      }
+      // who leads each ranking shown (worked out only for the four that show)
+      const shown = rk.sort(by).slice(0, 4);
+      for (const it of shown) {
+        const R = rankRows(it.key, !!state.modded), lead = R.filter(x => x.rank === 1);
+        it.s = `Stat ranking · ${lead.length === 1 ? `#1 ${lead[0].c.n}, ${fmtStat(lead[0].c, it.key)}` : lead.length ? `${lead.length} share #1 at ${fmtStat(lead[0].c, it.key)}` : 'every dinosaur in order'}`;
+      }
+      group('Stat rankings', shown, 4);
+    }
     if (q.length >= 2) {
       // abilities, by name, opening the ability finder
       const ab = [];
@@ -8985,7 +9549,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       }
       group('Map places', pl.sort(by), 6);
     }
-    const order = ['Dinosaurs', 'Abilities', 'Mod packs', 'Guides', 'Tools and pages', 'Map places'];
+    const order = ['Dinosaurs', 'Stat rankings', 'Abilities', 'Mod packs', 'Guides', 'Tools and pages', 'Map places'];
     return G.sort((a, b) => a.best - b.best || order.indexOf(a.name) - order.indexOf(b.name));
   }
   // nothing typed yet: favorites, then a few places to jump to
@@ -9270,7 +9834,29 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   // ---------- the pictures ----------
   const shPct = (left, n, hp) => pctTxt(Math.max(0, left / (n * hp)));
   const anA = n => (n === 8 || n === 11 || n === 18 ? 'an ' : 'a ') + n;   // an 8-dinosaur tournament
+  // (v35) with misses: "Allosaurus wins 64% of 200 replays"
+  function shOdds(R, sA, sB) {
+    const O = R.odds, p = Fight.ofReplays(O[O.top], O.n);
+    if (O.top === 'a') return [`${sA} ${p}`, SHC.herb];
+    if (O.top === 'b') return [`${sB} ${p}`, SHC.carn];
+    return [`${O.top === 'even' ? 'Both go down' : 'Nobody wins within 10 minutes'} in ${p}`, SHC.even];
+  }
+  // (v35) the Fight conditions, for the picture: "Allosaurus lands 3 of 4, on the head · Tyrannosaurus strikes first"
+  function shCond(F, grp) {
+    const bits = [];
+    F.forEach((c, i) => {
+      const sk = skillOf(c), hd = zoneOf(c) === 'head';
+      if (sk < 1 || hd) bits.push(`${c.n}: ${sk >= 1 ? 'every hit lands' : Math.abs(sk - 0.5) < 1e-9 ? 'half its hits land' : skillName(sk) + ' hits land'}${hd ? ', on the head' : ''}`);
+    });
+    const am = ambOf();
+    if (am) {
+      const who = am.side === 'a' ? (grp ? 'Your side' : F[0].n) : grp ? 'Their side' : F.length === 2 ? F[1].n : 'They';
+      bits.push(`${who} strike${who === 'They' ? '' : 's'} first${am.pose === 4 ? ' on a sleeping target (×4)' : am.pose === 2 ? ' on a sitting target (×2)' : ''}`);
+    }
+    return bits.join('  ·  ');
+  }
   function shVerdict(R, A, B, nA, nB) {
+    if (R.odds) return shOdds(R, `${whoTxt(A, nA)} win${nA > 1 ? '' : 's'}`, `${whoTxt(B, nB)} win${nB > 1 ? '' : 's'}`);
     const pA = R.a.left / (R.a.n * R.a.hp), pB = R.b.left / (R.b.n * R.b.hp);
     if (R.winner === 'a') return [`${whoTxt(A, nA)} win${nA > 1 ? '' : 's'} in ${secTxt(R.end)} with ${pctTxt(pA)} ${nA > 1 ? "of the group's " : ''}health left`, SHC.herb];
     if (R.winner === 'b') return [`${whoTxt(B, nB)} win${nB > 1 ? '' : 's'} in ${secTxt(R.end)} with ${pctTxt(pB)} ${nB > 1 ? "of the group's " : ''}health left`, SHC.carn];
@@ -9281,6 +9867,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   // (v34) Two groups: "2 × Allosaurus + Ceratosaurus win in 15 s with 47% of the group's health left"
   function shGroupVerdict(R, who) {
     const names = list => list.map(g => (g.n > 1 ? g.n + ' × ' : '') + g.c.n).join(' + ');
+    if (R.odds) return shOdds(R, `${names(who.a)} win${R.a.n === 1 ? 's' : ''}`, `${names(who.b)} win${R.b.n === 1 ? 's' : ''}`);
     const won = (S, list) => `${names(list)} win${S.n === 1 ? 's' : ''} in ${secTxt(R.end)} with ${pctTxt(Math.max(0, S.left / S.full))} ${S.n === 1 ? '' : "of the group's "}health left`;
     if (R.winner === 'a') return [won(R.a, who.a), SHC.herb];
     if (R.winner === 'b') return [won(R.b, who.b), SHC.carn];
@@ -9313,8 +9900,9 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       ctx.save(); shRound(ctx, 48, 424, W - 96, 70, 16); ctx.fillStyle = 'rgba(229, 236, 231, .06)'; ctx.fill();
       ctx.fillStyle = col; shRound(ctx, 48, 424, 8, 70, 4); ctx.fill(); ctx.restore();
       shText(ctx, txt, W / 2, 471, { font: 'd', weight: 800, size: 34, upper: true, align: 'center', max: W - 150, min: 18 });
-      shText(ctx, `Two groups  ·  Health ${fmtNum(Math.round(R.a.full))} vs ${fmtNum(Math.round(R.b.full))} in all  ·  Each side hits the first enemy still standing`,
-        W / 2, 530, { size: 17, color: SHC.ink2, align: 'center', max: W - 96, min: 13 });
+      const cd = shCond(F, true);
+      shText(ctx, cd ? `Two groups  ·  ${cd}` : `Two groups  ·  Health ${fmtNum(Math.round(R.a.full))} vs ${fmtNum(Math.round(R.b.full))} in all  ·  Each side hits the first enemy still standing`,
+        W / 2, 530, { size: 17, color: SHC.ink2, align: 'center', max: W - 96, min: 12 });
       return;
     }
     if (F.length === 2 && MU.res[0]) {
@@ -9334,8 +9922,10 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       ctx.fillStyle = col; shRound(ctx, 48, 424, 8, 70, 4); ctx.fill(); ctx.restore();
       shText(ctx, txt, W / 2, 471, { font: 'd', weight: 800, size: 36, upper: true, align: 'center', max: W - 150, min: 22 });
       const sp = c => { const s = topSpeedOf(shownC(c)); return s.v == null ? '–' : fmtNum(speedVal(s.v)); };
-      shText(ctx, `Health ${fmtNum(Math.round(uY.hp))} vs ${fmtNum(Math.round(uO.hp))}  ·  Combat weight ${fmtNum(Math.round(uY.cw))} vs ${fmtNum(Math.round(uO.cw))}  ·  Top speed ${sp(Y)} vs ${sp(O)} ${speedUnit()}`,
-        W / 2, 530, { size: 17, color: SHC.ink2, align: 'center', max: W - 96, min: 13 });
+      // (v35) with Fight conditions, they take this line: the picture has to say the fight wasn't all clean hits
+      const cd = shCond(F, false);
+      shText(ctx, cd || `Health ${fmtNum(Math.round(uY.hp))} vs ${fmtNum(Math.round(uO.hp))}  ·  Combat weight ${fmtNum(Math.round(uY.cw))} vs ${fmtNum(Math.round(uO.cw))}  ·  Top speed ${sp(Y)} vs ${sp(O)} ${speedUnit()}`,
+        W / 2, 530, { size: 17, color: SHC.ink2, align: 'center', max: W - 96, min: 12 });
       return;
     }
     // one dinosaur against two or three others
@@ -9343,6 +9933,9 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     shText(ctx, Y.n, 192, 336, { font: 'd', weight: 800, size: 46, upper: true, max: 300, min: 26, align: 'center' });
     shText(ctx, shSub(Y, countOf(Y)), 192, 368, { size: 17, color: SHC.ink2, align: 'center', max: 300 });
     shText(ctx, `against ${F.length - 1} dinosaurs`, 192, 396, { size: 17, color: SHC.ink2, align: 'center', max: 300 });
+    // (v35) Fight conditions, in short
+    const cb = [F.some(c => skillOf(c) < 1) ? 'misses' : '', F.some(c => zoneOf(c) === 'head') ? 'head hits' : '', ambOf() ? 'an ambush' : ''].filter(Boolean);
+    if (cb.length) shText(ctx, `With ${cb.length > 1 ? cb.slice(0, -1).join(', ') + ' and ' + cb[cb.length - 1] : cb[0]}`, 192, 424, { size: 16, weight: 600, color: SHC.accent, align: 'center', max: 300, min: 11 });
     const rows = F.slice(1), top = 104, gap = 10, rh = Math.min(132, (440 - gap * (rows.length - 1)) / rows.length);
     rows.forEach((O, i) => {
       const res = MU.res[i];
@@ -9392,6 +9985,32 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     });
     shText(ctx, 'Adult values · gold is the best in its row', 64, y0 + rows.length * rh + 2, { size: 15, color: SHC.ink2 });
   }
+  // (v35) a ranking (one stat, or a Records category): up to 10 rows in two columns of 5, the highlighted dinosaur
+  // in gold, and when it's further down, its own row last after a gap. P: { title, sub, rows: [{ c, rank, t (the
+  // value as shown), p (0 to 1, the bar), on, gap }] }; ims: the icons in the same order as P.rows.
+  function shDrawRanking(ctx, P, ims) {
+    const { W } = SH;
+    shText(ctx, P.title, 48, 150, { font: 'd', weight: 800, size: 58, upper: true, max: W - 96, min: 28 });
+    shText(ctx, P.sub, 50, 186, { size: 19, color: SHC.ink2, max: W - 100, min: 12 });
+    const colW = (W - 96 - 24) / 2, rh = 58, gap = 9, y0 = 206;
+    P.rows.slice(0, 10).forEach((x, i) => {
+      const col = i < 5 ? 0 : 1, r = i % 5, x0 = 48 + col * (colW + 24), y = y0 + r * (rh + gap);
+      ctx.save(); shRound(ctx, x0, y, colW, rh, 12);
+      ctx.fillStyle = x.on ? 'rgba(240, 176, 74, .2)' : 'rgba(229, 236, 231, .05)'; ctx.fill();
+      if (x.on) { ctx.lineWidth = 2; ctx.strokeStyle = SHC.accent; ctx.stroke(); }
+      ctx.restore();
+      // rows left out before the picked-out dinosaur: a dotted line in the gap above it
+      if (x.gap) { ctx.save(); ctx.fillStyle = SHC.ink2; for (let dx = 14; dx < colW - 10; dx += 9) { ctx.beginPath(); ctx.arc(x0 + dx, y - gap / 2, 1.3, 0, Math.PI * 2); ctx.fill(); } ctx.restore(); }
+      shText(ctx, String(x.rank), x0 + 46, y + 40, { font: 'd', weight: 800, size: 30, align: 'right', color: x.on || x.rank <= 3 ? SHC.accent : SHC.ink2 });
+      shTile(ctx, x.c, ims[i], x0 + 58, y + 9, 40);
+      const nx = x0 + 110, vw = 150, mw = x.c.mod ? 50 : 0;
+      const nw = shText(ctx, x.c.n, nx, y + 38, { font: 'd', weight: 800, size: 26, upper: true, max: colW - (nx - x0) - vw - 14 - mw, min: 14 });
+      // a modded dinosaur says so, like the Mod tag on the page
+      if (mw) { ctx.save(); shRound(ctx, nx + nw + 8, y + 18, 42, 20, 10); ctx.lineWidth = 1.5; ctx.strokeStyle = '#c4a0ff'; ctx.stroke(); ctx.restore(); shText(ctx, 'MOD', nx + nw + 29, y + 33, { size: 12, weight: 700, align: 'center', color: '#c4a0ff', spacing: 1 }); }
+      shText(ctx, x.t, x0 + colW - 14, y + 37, { size: 21, weight: 700, align: 'right', max: vw, min: 12 });
+      shBar(ctx, nx, y + rh - 9, colW - (nx - x0) - 14, 4, Math.max(0.02, Math.min(1, x.p || 0)), x.on ? SHC.accent : x.c.d === 'carnivore' ? SHC.carn : SHC.herb);
+    });
+  }
   function shDrawTournament(ctx, F, B, ims) {
     const { W } = SH;
     const champ = B.champ, ci = F.indexOf(champ);
@@ -9400,8 +10019,12 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     shTile(ctx, champ, ims[ci], 48, 104, 196);
     shText(ctx, 'Champion', 276, 142, { weight: 700, size: 17, color: SHC.accent, upper: true, spacing: 2.6 });
     shText(ctx, champ.n, 274, 214, { font: 'd', weight: 800, size: 70, upper: true, max: W - 322, min: 34 });
-    shText(ctx, `Wins ${B.wins} fight${B.wins === 1 ? '' : 's'} in ${anA(F.length)}-dinosaur tournament`, 276, 254, { size: 21, color: SHC.ink2, max: W - 324 });
-    shText(ctx, `Final: beat ${ru.n} with ${pctTxt(fin.left)} health left in ${secTxt(fin.r.end)}${fin.tie ? ' (a draw, decided on health left)' : ''}`, 276, 290, { size: 19, weight: 600, max: W - 324, min: 14 });
+    // (v35) the settings: Hits that land, Wounds carry over
+    const o = B.o || {}, set = [o.skill < 1 ? `hits that land: ${skillName(o.skill).toLowerCase()}` : '', o.wounds ? 'wounds carry over' : ''].filter(Boolean).join(' · ');
+    shText(ctx, `Wins ${B.wins} fight${B.wins === 1 ? '' : 's'} in ${anA(F.length)}-dinosaur tournament${set ? ' · ' + set : ''}`, 276, 254, { size: 21, color: SHC.ink2, max: W - 324, min: 14 });
+    const fo = fin.odds, fk = fo ? fo[fin.w === fin.a ? 'a' : 'b'] : 0;
+    shText(ctx, fo ? `Final: beat ${ru.n} in ${Fight.ofReplays(fk, fo.n)} (typical: ${pctTxt(fin.left)} health left in ${secTxt(fin.r.end)})${fin.tie ? ', decided on weight' : ''}`
+      : `Final: beat ${ru.n} with ${pctTxt(fin.left)} health left in ${secTxt(fin.r.end)}${fin.tie ? ' (a draw, decided on health left)' : ''}`, 276, 290, { size: 19, weight: 600, max: W - 324, min: 13 });
     shText(ctx, 'The field', 48, 352, { weight: 700, size: 15, color: SHC.ink2, upper: true, spacing: 2.4 });
     const per = 8, rows = Math.ceil(F.length / per), ts = rows > 1 ? 52 : 70, cw = (W - 96) / per;
     F.forEach((c, i) => {
@@ -9532,6 +10155,23 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     SH.alt = R0 && R0.G ? shGroupVerdict(R0.R, R0.who)[0] : F.length === 2 && R0 ? shVerdict(R0.R, F[0], F[1], R0.nY, R0.nO)[0] : `${F[0].n} against ${F.slice(1).map(c => c.n).join(', ')}`;
     shOpen('Fight matchup', `dinodex-${F.map(c => c.h).join('-vs-')}.png`.slice(0, 120), muPath(F), ctx =>
       Promise.all(F.map(shIcon)).then(ims => { shFrame(ctx, 'Fight matchup', muPath(F)); shDrawMatchup(ctx, F, ims); }));
+  }
+  // (v35) a ranking's picture: the stat rankings pages and each Records category
+  function shareRanking(P) {
+    SH.alt = `${P.title}: ${P.rows.filter(x => !x.gap).slice(0, 3).map(x => `${x.rank}. ${x.c.n} ${x.t}`).join(', ')}`;
+    shOpen(P.kind || 'Stat ranking', `dinodex-${P.file}.png`.slice(0, 120), P.link, ctx =>
+      Promise.all(P.rows.map(x => shIcon(x.c))).then(ims => { shFrame(ctx, P.kind || 'Stat ranking', P.link); shDrawRanking(ctx, P, ims); }));
+  }
+  // the line under a stat ranking picture's title (the same on the page and in link previews)
+  function rankPicSub(all, dir, of) {
+    return `Every ${all ? 'official and modded' : 'official'} dinosaur, ${dir === -1 ? 'lowest first (lower is better)' : dir === 0 ? 'most first' : 'highest first'} · ${of} ranked · adult stats`;
+  }
+  // the rows a ranking picture shows: the top 10, or the top 9 and the highlighted dinosaur after a gap
+  function rankPicRows(rows, on) {
+    const top = rows.slice(0, 10), out = top.map(x => Object.assign({}, x, { on: on && on.includes(x.c) }));
+    const far = on && on.length ? rows.find(x => on.includes(x.c) && !top.includes(x)) : null;
+    if (far) { out.splice(9, 1, Object.assign({}, far, { on: true, gap: true })); }
+    return out;
   }
   // (v34) comparisons, dinosaur pages and mod packs
   function shareCompare(F) {
