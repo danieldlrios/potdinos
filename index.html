@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JM2qbuERNHv1qn0NIg02XjfyLXBnIkOjzaFRGGuAu/U=' 'sha256-Gslq7YarMqQYvVVzhgok56HfSa6GZzsnFzUPgI254i8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JM2qbuERNHv1qn0NIg02XjfyLXBnIkOjzaFRGGuAu/U=' 'sha256-2lOMhCbP/puD5ns4JGzlUy/TG43ZWJMDSb3J98h6lww='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaurs, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -21,6 +21,7 @@
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Path of Titans Dinodex: game updates" href="/feed.xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -743,7 +744,7 @@ details.cat .kinds { padding: 0 0 6px 16px; }
 @media (hover: hover) { .quest-list button:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); } }
 .quest-list .qt { font-size: 11px; color: var(--ink-2); text-transform: capitalize; }
 .quest-card { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 13.5px; }
-.quest-card h5 { margin: 0 0 4px; font-size: 15px; }
+.quest-card h3 { margin: 0 0 4px; font-size: 15px; font-family: var(--font-body); font-weight: 700; text-transform: none; letter-spacing: 0; line-height: 1.3; }
 .quest-card .meta { font-size: 12px; color: var(--ink-2); margin-bottom: 8px; }
 .quest-card ul { margin: 6px 0 10px; padding-left: 18px; }
 .map-shell.full { position: fixed; inset: 0; z-index: 70; height: auto; border-radius: 0; margin: 0; border: 0; }
@@ -2028,6 +2029,78 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
 /* long file paths in guide text wrap on phones instead of widening the page */
 .article .a-body code { overflow-wrap: anywhere; }
+
+/* (v34) Fight matchup: Two groups (each dinosaur with you or against you) */
+.mu-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.mu-mode .seg button { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.f-side { display: flex; width: 100%; }
+.f-side button { flex: 1; font-size: 12.5px; padding: 6px 8px; }
+.h2h.grp .h2h-h { grid-template-columns: auto auto auto minmax(0, 1fr); }
+.h2h-side { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.h2h.grp .h2h-h .mono { width: 34px; height: 34px; border-radius: 9px; font-size: 15px; }
+.h2h.grp .h2h-t { grid-column: 1 / -1; margin-left: 0; }
+/* (v34) Watch the fight */
+.rp { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.rp-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rp-ctl .chipbtn { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.rp-speed button { min-width: 40px; }
+.rp-tl { width: 100%; margin: 0; accent-color: var(--accent); }
+.rp-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.rp-col { display: grid; gap: 7px; align-content: start; min-width: 0; }
+.rp-h { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-f { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; align-items: center; font-size: 12.5px; }
+.rp-f .hp-bar { grid-column: 1 / -1; grid-row: 2; height: 7px; }
+.rp-f .rp-v { grid-column: 2; grid-row: 1; }
+.rp .hp-bar i, .h2h:has(.rp) .hp .hp-bar i { transition: width .12s linear; }
+.rp-n { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-v { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.rp-f.down { opacity: .55; }
+.rp-f.down .rp-v { color: var(--carn); font-weight: 600; }
+.rp-f.hit .hp-bar { animation: rp-hit .4s var(--ease); }
+@keyframes rp-hit { from { box-shadow: 0 0 0 2px color-mix(in srgb, var(--carn) 80%, transparent); } to { box-shadow: 0 0 0 2px transparent; } }
+.rp-feed { list-style: none; margin: 0; padding: 0; min-height: 9.6em; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.rp-feed li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; padding: 3px 0; border-top: 1px dotted var(--line); }
+.rp-feed li:first-child { font-weight: 600; }
+.rp-feed .lg-t { color: var(--ink-2); text-align: right; }
+.rp-feed li.them .lg-x { color: color-mix(in srgb, var(--ink) 78%, var(--carn)); }
+@media (prefers-reduced-motion: reduce) { .rp .hp-bar i, .h2h:has(.rp) .hp .hp-bar i { transition: none; } .rp-f.hit .hp-bar { animation: none; } }
+
+/* (v34) Matchup chart */
+.mc-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 12px; }
+.mc-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 12.5px; color: var(--ink-2); }
+.mc-k { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-left: 6px; }
+.mc-k:first-child { margin-left: 0; }
+.mc-k.win, .mc-x.win { background: color-mix(in srgb, var(--herb) 78%, var(--surface)); }
+.mc-k.close, .mc-x.close { background: color-mix(in srgb, var(--accent) 62%, var(--surface)); }
+.mc-k.lose, .mc-x.lose { background: color-mix(in srgb, var(--carn) 78%, var(--surface)); }
+.mc-k.away, .mc-x.away { background: repeating-linear-gradient(135deg, var(--surface-2) 0 3px, transparent 3px 6px); }
+.mc-wrap { position: relative; overflow: auto; max-height: 76vh; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); margin: 0 0 14px; overscroll-behavior: contain; }
+.mc-wrap > .note { padding: 14px; }
+.mc-t { border-collapse: separate; border-spacing: 2px; }
+.mc-t thead th { position: sticky; top: 0; z-index: 2; background: var(--surface); padding: 4px 0; }
+.mc-t thead th .mono { width: 22px; height: 22px; border-radius: 6px; font-size: 9px; margin: 0 auto; }
+.mc-t th.mc-c { position: sticky; left: 0; z-index: 1; background: var(--surface); text-align: left; padding: 1px 6px 1px 4px; }
+.mc-t thead th.mc-c { z-index: 3; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); vertical-align: bottom; padding-bottom: 6px; }
+.mc-t tbody th.mc-c a { display: flex; align-items: center; gap: 6px; width: 156px; color: inherit; text-decoration: none; }
+.mc-t tbody th.mc-c .mono { width: 20px; height: 20px; border-radius: 6px; font-size: 8px; flex: none; }
+.mc-n, .mc-n * { font: 600 12.5px/1.2 var(--font-body); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.mc-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-w { font: 600 11.5px/1 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mc-x { width: 22px; height: 22px; min-width: 22px; padding: 0; border-radius: 5px; }
+.mc-x a { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.mc-x.self { background: var(--ink); opacity: .12; }
+@media (max-width: 560px) { .mc-t tbody th.mc-c a { width: 118px; } }
+@media (hover: hover) { .mc-x a:hover { box-shadow: 0 0 0 2px var(--ink); } .mc-t tbody tr:hover .mc-n, .mc-t tbody tr:hover .mc-n * { color: var(--accent); } }
+.mc-x a:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+/* (v34) Notifications on Game updates */
+.ntf { display: grid; gap: 8px; justify-items: start; margin: 0 0 22px; padding: 14px 16px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 14px; background: var(--surface); max-width: 760px; }
+.ntf h3 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 22px; text-transform: uppercase; letter-spacing: .01em; line-height: 1; }
+.ntf-body { display: grid; gap: 8px; justify-items: start; }
+.ntf-body p { margin: 0; }
+.ntf-body .btn { display: inline-flex; align-items: center; gap: 8px; }
+.ntf-opt { display: flex; align-items: baseline; gap: 8px; font-size: 14.5px; }
+.ntf-opt input { accent-color: var(--accent); width: 17px; height: 17px; flex: none; transform: translateY(2px); }
 </style>
 <script defer src="/_vercel/insights/script.js" data-sdkn="@vercel/analytics" data-sdkv="2.0.1" data-disable-auto-track="1"></script>
 <script defer src="/_vercel/speed-insights/script.js" data-sdkn="@vercel/speed-insights" data-sdkv="2.1.1" data-route="/"></script>
@@ -2746,6 +2819,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
           <button class="btn" type="button" data-fight="${esc(c.h)}">${FIGHT_IC}Fight matchup</button>
           <a class="btn" href="/build/${esc(c.h)}">${BUILD_IC}Plan a build</a>
           ${favButtonHTML(c)}
+          <button class="btn" type="button" data-dino-img="${esc(c.h)}">${IMG_IC}Save image</button>
           <a class="btn" href="/contact" data-contact>${PEN_IC}Suggest a correction</a>
         </div>
       </div>
@@ -3466,7 +3540,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         <section class="legal-card"><h3>Accuracy</h3>
           <p>Numbers come from game data and can change with patches, live hotfixes and server settings. The home page shows the latest game update, and each guide says when it was last checked. Everything here is provided as is, without warranty of any kind.</p></section>
         <section class="legal-card"><h3>Privacy</h3>
-          <p>There are no accounts. Your favorites, map marks, server mod list and settings stay in your own browser. To count visits and see how fast pages load, the site uses Vercel Web Analytics and Speed Insights, which use no cookies and don't identify you. Game data and pictures load from Potservers. The Discord bot only sees the commands people send it, and keeps only what people ask it to save: a main dinosaur from /main, stored with that person's Discord user ID, and a server's /settings and /servermods choices, stored with the server's ID. /main clear and /settings reset delete them.</p></section>
+          <p>There are no accounts. Your favorites, map marks, server mod list and settings stay in your own browser. To count visits and see how fast pages load, the site uses Vercel Web Analytics and Speed Insights, which use no cookies and don't identify you. Game data and pictures load from Potservers. If you turn on notifications (on Game updates), the site keeps your browser's push address with your choices, and your favorites list if you want notifications about them, until you turn notifications off. The Discord bot only sees the commands people send it, and keeps only what people ask it to save: a main dinosaur from /main, stored with that person's Discord user ID, and a server's /settings and /servermods choices, stored with the server's ID. /main clear and /settings reset delete them. If a server turns scores on, the bot also keeps each /trivia and /guess winner's Discord user ID there with their number of wins, and for update posts (/alerts) it keeps the webhook Discord made in the chosen channel until it's removed.</p></section>
         <section class="legal-card"><h3>Corrections and removals</h3>
           <p>If you own something shown here and want it credited differently or taken down, or you spot a mistake, message <b>uzzislayerz</b> on Discord (in game: Uzzi) and it will be fixed quickly.</p>
           <button class="btn primary" type="button" data-copy-discord>Copy Discord username</button></section>
@@ -4391,6 +4465,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     const on = !isFav(h);
     FAV.list = on ? [h].concat(FAV.list.filter(x => x !== h)) : FAV.list.filter(x => x !== h);
     store.set('favs', FAV.list);
+    ntfFavsChanged();
     return on;
   }
   function favButtonHTML(c) {
@@ -4543,7 +4618,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     let sel = null, hover = null, hlRegion = null, labelBoxes = [];
     const meas = { on: false, a: null, b: null };   // the ruler: distance and travel time between two spots
     let raf = 0, anim = null, inertia = null, pending = null, active = false;
-    let allQuests = null, questsTok = 0, loadState = 'idle';
+    let allQuests = null, questsTok = 0, loadState = 'idle', pendingQuest = null;
     const COARSE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 
     // ----- geometry -----
@@ -5001,6 +5076,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       const html = [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, list]) => block(cap(k), list)).join('')
         + (any.length ? block('Can appear on any map', any) : '');
       $('#quest-box').innerHTML = `<div id="quest-card-slot"></div>` + (html || '<p class="note" style="margin:0">No quests listed for this map.</p>');
+      if (pendingQuest) { const id = pendingQuest; pendingQuest = null; openQuest(id); }
     }
     function openQuest(id) {
       const slot = $('#quest-card-slot');
@@ -5019,7 +5095,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         const onMap = [...kinds].filter(k => kindById.has(k));
         const region = q.location && q.location.region_id && data && data.regions.find(r => r.id === String(q.location.region_id));
         const meta = [q.type && cap0(q.type), q.share && (SHARE_LABEL[q.share] || q.share), q.location && q.location.name, q.mod && 'Mod quest'].filter(Boolean).map(esc).join(' · ');
-        slot.innerHTML = `<div class="quest-card"><h5>${esc(q.name)}</h5><div class="meta">${meta}</div>${q.description ? `<p>${esc(q.description)}</p>` : ''}${tasks ? `<ul>${tasks}</ul>` : ''}
+        slot.innerHTML = `<div class="quest-card"><h3>${esc(q.name)}</h3><div class="meta">${meta}</div>${q.description ? `<p>${esc(q.description)}</p>` : ''}${tasks ? `<ul>${tasks}</ul>` : ''}
           <div class="pa">${onMap.length ? `<button class="btn primary" type="button" data-qa="items" data-kinds="${esc(onMap.join(','))}">Show items on map</button>` : ''}${region ? `<button class="btn" type="button" data-qa="region" data-id="${esc(region.id)}">Go to ${esc(region.name)}</button>` : ''}<button class="btn" type="button" data-qa="close">Close</button></div></div>`;
       }).catch(() => { slot.innerHTML = '<div class="quest-card"><p class="note" style="margin:0">This quest could not load. Try again in a moment.</p></div>'; });
     }
@@ -5388,6 +5464,9 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         layers.landmarks = true; keep(); syncChecks();
         flyTo(l.p, Math.max(V.s, fit * 4));
         openPop({ type: 'landmark', id: l.id });
+      } else if (t.type === 'quest') {
+        // the quest list may still be loading: the quest opens as soon as it has
+        if ($('#quest-card-slot')) openQuest(t.id); else pendingQuest = t.id;
       } else if (t.type === 'kinds') {
         const ms = t.ids.map(id => kindById.get(id)).filter(Boolean);
         if (!ms.length) { toast(`None of those items are listed on ${MAP_INFO[curId].name}`); return; }
@@ -5606,6 +5685,8 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       if (p[0] === 'item' && p[1]) return { type: 'item', kind: p[1], i: Math.max(0, parseInt(p[2], 10) || 0) };
       if ((p[0] === 'region' || p[0] === 'landmark') && p[1]) return { type: p[0], id: p.slice(1).join('/') };
       if (p[0] === 'kinds' && p[1]) return { type: 'kinds', ids: p[1].split(',').filter(Boolean) };
+      // (v34) a quest, from the Discord bot's /quest
+      if (p[0] === 'quest' && p[1]) { try { return { type: 'quest', id: decodeURIComponent(p.slice(1).join('/')) }; } catch (e) { return null; } }
       return null;
     }
     function route(parts) {
@@ -5983,16 +6064,22 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     // pace of its fastest attack, and each time uses the ready attack that deals the most damage for the time it
     // takes (a charged attack takes its charge time and lands at the end of it). Stamina costs come out of the
     // stamina bar, which refills at the stamina recovery rate. Hits that land at the same moment land together.
-    function sim(A, nA, B, nB, opt) {
+    // (v34) Groups of different dinosaurs: GA and GB list { U, n } (n of the dinosaur U, at its stage), in the order
+    // they were added. Each side still hits one enemy at a time, the first one standing in that order. sim(A, nA, B,
+    // nB) below is this fight with one kind of dinosaur on each side, exactly as before.
+    function simGroups(GA, GB, opt) {
       opt = opt || {};
       const LIMIT = opt.limit || 600, wantLog = !!opt.log;
-      const mk = (U, n, side) => {
-        const pace = Math.min.apply(null, U.atk.map(a => (a.cd > 0 ? a.cd : Infinity)).concat([Infinity]));
+      const mk = (G, side) => {
         const out = [];
-        for (let i = 0; i < n; i++) out.push({ U, side, i, hp: U.hp, stam: U.stam, last: 0, ready: U.atk.map(() => 0), next: 0, pace, alive: U.hp > 0, hits: {}, bleed: 0 });
+        (G || []).forEach((g, k) => {
+          const U = g.U, n = Math.max(1, g.n | 0);
+          const pace = Math.min.apply(null, U.atk.map(a => (a.cd > 0 ? a.cd : Infinity)).concat([Infinity]));
+          for (let j = 0; j < n; j++) out.push({ U, side, i: out.length, k, hp: U.hp, stam: U.stam, last: 0, ready: U.atk.map(() => 0), next: 0, pace, alive: U.hp > 0, hits: {}, bleed: 0 });
+        });
         return out;
       };
-      const S = { a: mk(A, Math.max(1, nA | 0), 'a'), b: mk(B, Math.max(1, nB | 0), 'b') };
+      const S = { a: mk(GA, 'a'), b: mk(GB, 'b') };
       const foe = x => S[x.side === 'a' ? 'b' : 'a'].find(y => y.alive);
       const anyAlive = s => S[s].some(x => x.alive);
       const regen = (x, t) => { if (x.U.rec > 0) x.stam = Math.min(x.U.stam, x.stam + x.U.rec * (t - x.last)); x.last = t; };
@@ -6057,12 +6144,25 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       const winner = aA && !aB ? 'a' : aB && !aA ? 'b' : !aA && !aB ? 'even' : null;
       const sum = s => S[s].reduce((n, x) => n + x.hp, 0);
       const uses = s => { const u = {}; for (const x of S[s]) for (const k in x.hits) u[k] = (u[k] || 0) + x.hits[k]; return u; };
-      return {
-        winner, end: t, timedOut: timedOut && !winner,
-        a: { n: S.a.length, hp: A.hp, left: sum('a'), alive: S.a.filter(x => x.alive).length, uses: uses('a'), each: S.a.map(x => x.hp) },
-        b: { n: S.b.length, hp: B.hp, left: sum('b'), alive: S.b.filter(x => x.alive).length, uses: uses('b'), each: S.b.map(x => x.hp) },
-        log,
+      // (v34) full: the side's starting health; who: each fighter's place in the list (GA/GB); kinds: per dinosaur
+      // in the list, how many, each one's health, the health left and how many still stand; uses per kind too
+      const side = (s, G) => {
+        const L = S[s];
+        const kinds = (G || []).map((g, k) => {
+          const mine = L.filter(x => x.k === k), u = {};
+          for (const x of mine) for (const id in x.hits) u[id] = (u[id] || 0) + x.hits[id];
+          return { n: mine.length, hp: g.U.hp, left: mine.reduce((n, x) => n + x.hp, 0), alive: mine.filter(x => x.alive).length, uses: u };
+        });
+        const full = L.reduce((n, x) => n + x.U.hp, 0);
+        return { n: L.length, hp: L.length ? full / L.length : 0, full, left: sum(s), alive: L.filter(x => x.alive).length, uses: uses(s), each: L.map(x => x.hp), who: L.map(x => x.k), kinds };
       };
+      return { winner, end: t, timedOut: timedOut && !winner, a: side('a', GA), b: side('b', GB), log };
+    }
+    // nA of A against nB of B (the matchup, counters, tournaments, records and the Discord bot)
+    function sim(A, nA, B, nB, opt) {
+      const r = simGroups([{ U: A, n: nA }], [{ U: B, n: nB }], opt);
+      r.a.hp = A.hp; r.b.hp = B.hp;
+      return r;
     }
 
     // smallest group of A that beats one B (up to max), or null
@@ -6102,14 +6202,14 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       return { caught: caught != null, t: caught, gap60: g(60), R: pr, C: pc, where };
     }
 
-    return { STAGES, attacksOf, loadout, perHit, dpsOf, cycleOf, stageScaler, zonesOf, meet, unit, hitOn, bleedOn, sim, packNeeded, chase, runPlan, norm };
+    return { STAGES, attacksOf, loadout, perHit, dpsOf, cycleOf, stageScaler, zonesOf, meet, unit, hitOn, bleedOn, sim, simGroups, packNeeded, chase, runPlan, norm };
   })();
 
   // ================= Fight matchup: pick 2 to 4 dinosaurs and see how they stack up for a fight =================
   const MU_MAX = 4;
   const FIGHT_IC = '<svg class="fight-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M11.5 16.5l5-5M15 15l4.5 4.5M20 4L10 14M7.5 11.5l5 5M9 15l-4.5 4.5"/></svg>';
   // chosen attacks, growth stages, group sizes and growth curves per dinosaur (kept for this visit), and the matchup on screen
-  const MU = { atk: {}, build: {}, stage: {}, count: {}, curves: {}, memo: {}, res: [], F: [], wired: false, gap: 25 };
+  const MU = { atk: {}, build: {}, stage: {}, count: {}, curves: {}, memo: {}, res: [], F: [], wired: false, gap: 25, team: {}, grp: false, speed: 2 };
   state.pick = { on: false, list: [] };
 
   // Short names for narrow phone columns only; full names are used everywhere else.
@@ -6344,6 +6444,11 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     if (n.some(x => x !== 1)) q.push('n=' + n.join(','));
     const bf = list.find(c => Array.isArray(modeOf(c)));
     if (bf) q.push('b=' + bf.h + ':' + MU.build[bf.h].map(encodeURIComponent).join(','));
+    if (grpOn(list)) {
+      // (v34) at least one dinosaur stays against you
+      if (!list.some((c, i) => teamOf(c, i) === 2)) MU.team[list[list.length - 1].h] = 2;
+      q.push('t=' + list.map((c, i) => teamOf(c, i)).join(''));
+    }
     return q.length ? '?' + q.join('&') : '';
   }
   function muPath(list) { return '/matchup/' + list.map(c => c.h).join('/') + muQuery(list); }
@@ -6362,6 +6467,10 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       MU.stage[c.h] = gi >= 1 && gi <= 5 ? gi : 5;
       MU.count[c.h] = ni >= 1 && ni <= 10 ? ni : 1;
     });
+    // (v34) two groups: t=1 or 2 for each dinosaur in order, the first always 1, someone on each side
+    const t = p.get('t') || '';
+    MU.grp = list.length >= 3 && t.length === list.length && /^1[12]+$/.test(t) && t.includes('2');
+    if (MU.grp) list.forEach((c, i) => { if (i) MU.team[c.h] = +t[i]; });
   }
   // growth curves for younger stages come from Potservers, like the growth table on dinosaur pages
   function curvesFor(c) {
@@ -6404,6 +6513,36 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   }
   const stageWord = c => (stageOf(c) < 5 ? STAGE_SHORT[stageOf(c) - 1] + ' ' : '');
   const whoTxt = (c, n) => (n > 1 ? `${n} × ` : '') + stageWord(c) + c.n;
+  // (v34) Two groups: with 3 or 4 dinosaurs, each one after the first is with you (side 1) or against you (side 2),
+  // and the two sides fight as groups. t=1212 in the address: one digit for each dinosaur, the first always 1.
+  const grpOn = F => MU.grp && F.length >= 3;
+  const teamOf = (c, i) => (i === 0 ? 1 : MU.team[c.h] === 1 ? 1 : 2);
+  function sidesOf(F) {
+    const A = [], B = [];
+    F.forEach((c, i) => (teamOf(c, i) === 1 ? A : B).push(c));
+    return { A, B };
+  }
+  // "2 × Allosaurus + Ceratosaurus"
+  const sideNames = list => list.map(c => whoTxt(c, countOf(c))).join(' + ');
+  // the adult group slots a side takes: "2 × 3 + 3 = 9 slots"
+  function slotTxt(list) {
+    const parts = list.map(c => (countOf(c) > 1 ? `${countOf(c)} × ${c.gs}` : String(c.gs)));
+    const n = list.reduce((m, c) => m + countOf(c) * c.gs, 0);
+    return `${parts.length > 1 || countOf(list[0]) > 1 ? parts.join(' + ') + ' = ' : ''}${n} slot${n === 1 ? '' : 's'}${n > 10 ? ' (more than one group of 10)' : ''}`;
+  }
+  function muTitleHTML(F) {
+    if (!grpOn(F)) return F.map(c => esc(c.n)).join(' <span class="mu-vs">vs</span> ');
+    const { A, B } = sidesOf(F);
+    return `${A.map(c => esc(c.n)).join(' + ')} <span class="mu-vs">vs</span> ${B.map(c => esc(c.n)).join(' + ')}`;
+  }
+  function modeSwitchHTML() {
+    return `<div class="mu-mode"><span id="mu-mode-l">How they fight</span><div class="seg" role="group" aria-labelledby="mu-mode-l">
+      <button type="button" data-grp="0" aria-pressed="${!MU.grp}">You against each</button><button type="button" data-grp="1" aria-pressed="${MU.grp}">Two groups</button></div></div>`;
+  }
+  function sideSwitchHTML(c) {
+    const t = MU.team[c.h] === 1 ? 1 : 2;
+    return `<div class="seg f-side" role="group" aria-label="${esc(c.n)}'s side"><button type="button" data-side="${esc(c.h)}" data-v="2" aria-pressed="${t === 2}">Against you</button><button type="button" data-side="${esc(c.h)}" data-v="1" aria-pressed="${t === 1}">With you</button></div>`;
+  }
 
   function routeMatchup(hs) {
     const list = muList(hs);
@@ -6431,8 +6570,8 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         if (!ae || ae === document.body || !ae.offsetParent) { const hd = $('#mu-h'); if (hd) { hd.setAttribute('tabindex', '-1'); hd.focus({ preventScroll: true }); } }
       }
       lastView = 'matchup';
-      const names = fulls.map(c => c.n);
-      setMeta(`${names.join(' vs ')} · Fight matchup · ${SITE}`,
+      const names = fulls.map(c => c.n), sd = grpOn(fulls) ? sidesOf(fulls) : null;
+      setMeta(`${sd ? `${sd.A.map(c => c.n).join(' + ')} vs ${sd.B.map(c => c.n).join(' + ')}` : names.join(' vs ')} · Fight matchup · ${SITE}`,
         `Path of Titans fight matchup: ${names.join(', ')} side by side, with every attack, growth stages, group fights, who wins, and who gets away if one runs.`, path.split('?')[0], true);
     };
     if (list.every(c => state.full[c.h])) { go(list.map(c => state.full[c.h])); return; }
@@ -6467,7 +6606,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       <a class="back" href="/" data-back>← All dinosaurs</a>
       <div class="page-head mu-head">
         <span class="eyebrow">Fight matchup</span>
-        <h2 id="mu-h">${F.map(c => esc(c.n)).join(' <span class="mu-vs">vs</span> ')}</h2>
+        <h2 id="mu-h">${muTitleHTML(F)}</h2>
         <p>Tap the dinosaur you play: everything below then compares the others with you. Set a growth stage or a group size for any of them.</p>
         <div class="mu-tools">
           <button class="btn" type="button" data-mu="copy"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy link</button>
@@ -6477,14 +6616,15 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
           <div class="seg mu-unit" role="group" aria-label="Speed units">${[['game', 'Game'], ['kmh', 'km/h'], ['mph', 'mph']].map(([u, l]) => `<button type="button" data-unit="${u}" aria-pressed="${state.unit === u}">${l}</button>`).join('')}</div>
         </div>
       </div>
+      ${F.length >= 3 ? modeSwitchHTML() : ''}
       <section class="mu-fighters" aria-label="Dinosaurs in this matchup">${fightersHTML(F)}</section>
       ${pendingListNotice(F)}
       ${solo ? `<div class="empty mu-solo">Add at least one more dinosaur to see how ${esc(Y.n)} stacks up.</div>` : `
       <section class="mu-sec" aria-labelledby="mu-h2h">
         <div class="mu-sec-h"><h3 id="mu-h2h">Head-to-head</h3>
           <label class="mu-gap"><span>Head start when running</span><select class="sel" data-gap aria-label="Head start when running">${GAPS.map(g => `<option value="${g}"${g === MU.gap ? ' selected' : ''}>${g} m</option>`).join('')}</select></label></div>
-        <p class="mu-intro">Both sides attack at once and keep going until one side falls. Each dinosaur makes one attack at a time, at the pace of its fastest attack, and uses whichever ready attack does the most damage for the time it takes. Groups hit one enemy at a time.</p>
-        <div class="h2h-grid" id="mu-h2h-grid" data-n="${F.length - 1}">${F.slice(1).map((O, i) => h2hHTML(Y, O, i)).join('')}</div>
+        <p class="mu-intro">Both sides attack at once and keep going until one side falls. Each dinosaur makes one attack at a time, at the pace of its fastest attack, and uses whichever ready attack does the most damage for the time it takes. Groups hit one enemy at a time.${grpOn(F) ? ' In Two groups, each side hits the first enemy still standing, in the order the dinosaurs are listed above.' : ''}</p>
+        <div class="h2h-grid" id="mu-h2h-grid" data-n="${grpOn(F) ? 1 : F.length - 1}">${grpOn(F) ? groupH2H(F) : F.slice(1).map((O, i) => h2hHTML(Y, O, i)).join('')}</div>
       </section>
       <section class="mu-sec" aria-labelledby="mu-st">
         <h3 id="mu-st">Every stat</h3>
@@ -6524,6 +6664,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
           </div>
         </div>
         ${stNote}
+        ${grpOn(F) && i > 0 ? sideSwitchHTML(c) : ''}
         <label class="f-atk"><span>Attacks</span>${sel}</label>
         ${F.length > 1 ? `<button type="button" class="f-x" data-rm="${esc(c.h)}" aria-label="Remove ${esc(c.n)}" title="Remove">×</button>` : ''}
       </div>`;
@@ -6583,13 +6724,13 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     const uY = unitOf(Y), uO = unitOf(O), nY = countOf(Y), nO = countOf(O);
     const M = Fight.meet(Y, O);
     const R = Fight.sim(uY, nY, uO, nO, { log: true });
-    MU.res[idx] = { R, uY, uO, nY, nO };
+    MU.res[idx] = { R, uY, uO, nY, nO, who: { a: [{ c: Y, n: nY }], b: [{ c: O, n: nO }] } };
     const [verdict, vcls] = verdictOf(R, Y, O, nY, nO);
     const r = uY.cw / uO.cw;
     const bars = R.log.length ? `<div class="hp" data-hp>
         <div class="hp-row"><span class="hp-who">${nY > 1 ? `You ×${nY}` : 'You'}</span><span class="hp-bar" style="--c:var(--accent)"><i style="width:${(R.a.left / (R.a.n * R.a.hp) * 100).toFixed(1)}%"></i></span><span class="hp-val">${pctTxt(R.a.left / (R.a.n * R.a.hp))}</span></div>
         <div class="hp-row"><span class="hp-who" title="${esc(O.n)}">${esc(shortName(O))}${nO > 1 ? ` ×${nO}` : ''}</span><span class="hp-bar" style="--c:${toneFor(O)}"><i style="width:${(R.b.left / (R.b.n * R.b.hp) * 100).toFixed(1)}%"></i></span><span class="hp-val">${pctTxt(R.b.left / (R.b.n * R.b.hp))}</span></div>
-        <div class="hp-foot"><span class="hp-time">${R.winner === 'even' ? 'Both fall' : R.winner ? 'Over' : 'Stopped'} at ${secTxt(R.end)}</span><button class="chipbtn" type="button" data-play="${idx}"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Play it out</button></div>
+        <div class="hp-foot"><span class="hp-time">${R.winner === 'even' ? 'Both fall' : R.winner ? 'Over' : 'Stopped'} at ${secTxt(R.end)}</span><button class="chipbtn" type="button" data-watch="${idx}" aria-expanded="false">${PLAY_IC}Watch</button></div>
       </div>` : '';
     const rows = [];
     rows.push(['Your attacks', usedHTML(uY, uO, R.a.uses)]);
@@ -6657,6 +6798,75 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     return `<article class="h2h" data-opp="${esc(O.h)}" style="--tone:${toneFor(O)}">
       <header class="h2h-h">${monoHTML(Y)}<span class="h2h-vs">VS</span>${monoHTML(O)}
         <div class="h2h-t"><span class="h2h-n">${esc(whoTxt(Y, nY))} vs ${esc(whoTxt(O, nO))}</span><span class="h2h-v ${vcls}">${verdict}</span></div></header>
+      ${notes.filter(x => x.includes('h2h-warn')).join('')}
+      ${bars}
+      <dl class="h2h-kv">${rows.filter(r => PRIMARY_ROW.test(r[0])).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      <details class="h2h-more"><summary>More numbers</summary><dl class="h2h-kv">${rows.filter(r => !PRIMARY_ROW.test(r[0])).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></details>
+      ${notes.filter(x => !x.includes('h2h-warn')).join('')}
+      ${logHTML}
+      <p class="h2h-x">Not counted: bleed damage, venom, head and tail hits, knockback, buffs, debuffs, subspecies and passives.</p>
+    </article>`;
+  }
+
+  // (v34) Two groups: the whole fight on one card
+  function groupH2H(F) {
+    const { A, B } = sidesOf(F);
+    const kinds = list => list.map(c => ({ c, U: unitOf(c), n: countOf(c) }));
+    const GA = kinds(A), GB = kinds(B);
+    const R = Fight.simGroups(GA, GB, { log: true });
+    MU.res = [{ R, G: true, who: { a: GA, b: GB } }];
+    const one = (S, list) => S.n === 1 ? list[0] : null;
+    const youWho = one(R.a, A) ? 'You win' : 'Your side wins', themWho = one(R.b, B) ? `${esc(one(R.b, B).n)} wins` : 'Their side wins';
+    const how = S => S.n === 1 ? `with ${pctTxt(S.left / S.full)} health left` : `, ${S.alive} of ${S.n} still standing (${pctTxt(S.left / S.full)} of the side's health left)`;
+    const none = !R.log.length && R.a.left === R.a.full && R.b.left === R.b.full;
+    const [verdict, vcls] = R.winner === 'a' ? [`<b>${youWho}</b> in ${secTxt(R.end)}${R.a.n === 1 ? ' ' : ''}${how(R.a)}`, 'win']
+      : R.winner === 'b' ? [`<b>${themWho}</b> in ${secTxt(R.end)}${R.b.n === 1 ? ' ' : ''}${how(R.b)}`, 'lose']
+      : R.winner === 'even' ? [`<b>Dead even:</b> both sides go down at ${secTxt(R.end)}`, 'even']
+      : [none ? 'Neither side has a damaging attack listed' : 'Nobody wins within 10 minutes', 'even'];
+    const bars = R.log.length ? `<div class="hp" data-hp>
+        <div class="hp-row"><span class="hp-who">${R.a.n === 1 ? 'You' : 'Your side'}</span><span class="hp-bar" style="--c:var(--accent)"><i style="width:${(R.a.left / R.a.full * 100).toFixed(1)}%"></i></span><span class="hp-val">${pctTxt(R.a.left / R.a.full)}</span></div>
+        <div class="hp-row"><span class="hp-who">${R.b.n === 1 ? esc(shortName(B[0])) : 'Their side'}</span><span class="hp-bar" style="--c:${toneFor(B[0])}"><i style="width:${(R.b.left / R.b.full * 100).toFixed(1)}%"></i></span><span class="hp-val">${pctTxt(R.b.left / R.b.full)}</span></div>
+        <div class="hp-foot"><span class="hp-time">${endTxt(R)}</span><button class="chipbtn" type="button" data-watch="0" aria-expanded="false">${PLAY_IC}Watch</button></div>
+      </div>` : '';
+    // what each dinosaur did, from the fight log
+    const did = (sd, G) => G.map((g, k) => {
+      const hits = {};
+      let dmg = 0;
+      for (const e of R.log) if (e.side === sd && R[sd].who[e.i] === k) { hits[e.a] = (hits[e.a] || 0) + 1; dmg += e.d; }
+      const list = Object.keys(hits).sort((x, y) => hits[y] - hits[x]).map(a => `${esc(a)} ×${hits[a]}`);
+      return `<b>${esc(whoTxt(g.c, g.n))}</b>: ${!g.U.atk.length ? 'no damaging attack listed' : list.length ? `${list.join(' · ')} · ${fmtNum(Math.round(dmg))} damage in all` : 'no hits landed'}`;
+    }).join('<br>');
+    const rows = [['Your attacks', did('a', GA)], ['Their attacks', did('b', GB)]];
+    const all = GA.concat(GB);
+    rows.push(['Group slots', `Your side ${slotTxt(A)} · their side ${slotTxt(B)}${all.some(g => stageOf(g.c) < 5) ? '; younger dinosaurs take fewer slots' : ''}`]);
+    rows.push(['Health', `${fmtNum(Math.round(R.a.full))} vs ${fmtNum(Math.round(R.b.full))} in all · ${all.map(g => `${esc(shortName(g.c))} ${fmtNum(Math.round(g.U.hp))}${g.n > 1 ? ' each' : ''}`).join(' · ')}`]);
+    rows.push(['Combat weight', all.map(g => `${esc(shortName(g.c))} ${fmtNum(Math.round(g.U.cw))}`).join(' · ')]);
+    if (all.some(g => g.U.armor !== 1)) rows.push(['Armor', all.map(g => `${esc(shortName(g.c))} ${fmtNum(Math.round(g.U.armor * 100) / 100)}`).join(' · ')]);
+    const notes = [];
+    const apart = [];
+    for (const a of A) for (const b of B) if (!Fight.meet(a, b).ok) apart.push(`${a.n} and ${b.n}`);
+    if (apart.length) notes.push(`<p class="h2h-warn">Some of these can't normally meet (${esc(andList(apart))}): one lives only in the water and the other can't follow it there. The numbers assume a fight at the water's edge.</p>`);
+    for (const g of all) {
+      const U = g.U, c = g.c;
+      if (U.want < 5 && U.why === 'loading') notes.push(`<p class="h2h-x">Loading growth numbers for ${esc(c.n)}…</p>`);
+      else if (U.want < 5 && U.why) notes.push(`<p class="h2h-x">Growth numbers for ${esc(c.n)} couldn't load, so adult numbers are shown.</p>`);
+      else if (U.missing.length) notes.push(`<p class="h2h-x">${esc(c.n)}'s ${esc(andList([...new Set(U.missing)]))} ha${U.missing.length === 1 ? 's' : 've'} no growth numbers, so adult damage is used.</p>`);
+    }
+    notes.push('<p class="h2h-x">Each side hits the first enemy still standing, in the order the dinosaurs are listed above.</p>');
+    if (all.some(g => g.U.atk.some(a => a.venom > 0))) notes.push('<p class="h2h-x">Venom drains stamina, not health, so it isn\'t counted in the damage.</p>');
+    // the log, with each dinosaur numbered when there are several of a kind
+    const labs = {};
+    for (const sd of ['a', 'b']) {
+      const G = sd === 'a' ? GA : GB, seen = {};
+      labs[sd] = R[sd].who.map(k => { seen[k] = (seen[k] || 0) + 1; return esc(shortName(G[k].c)) + (G[k].n > 1 ? ` #${seen[k]}` : ''); });
+    }
+    const logHTML = R.log.length ? `<details class="mu-log"><summary>Fight log <span class="g-n">${R.log.length} hit${R.log.length === 1 ? '' : 's'}</span></summary><ol>${R.log.slice(0, 120).map(e => {
+      const mine = e.side === 'a';
+      return `<li class="${mine ? 'me' : 'them'}"><span class="lg-t">${fmtNum(Math.round(e.t * 10) / 10)} s</span><span class="lg-x">${labs[e.side][e.i]}: ${esc(e.a)} <b>−${fmtNum(Math.round(e.d * 10) / 10)}</b> on ${labs[mine ? 'b' : 'a'][e.to]}${e.dead ? ' · <b>down</b>' : ` · ${fmtNum(Math.round(e.left))} left`}</span></li>`;
+    }).join('')}${R.log.length > 120 ? `<li class="more">…and ${R.log.length - 120} more</li>` : ''}</ol></details>` : '';
+    return `<article class="h2h grp" style="--tone:${toneFor(B[0])}">
+      <header class="h2h-h"><span class="h2h-side">${A.map(c => monoHTML(c)).join('')}</span><span class="h2h-vs">VS</span><span class="h2h-side">${B.map(c => monoHTML(c)).join('')}</span>
+        <div class="h2h-t"><span class="h2h-n">${esc(sideNames(A))} vs ${esc(sideNames(B))}</span><span class="h2h-v ${vcls}">${verdict}</span></div></header>
       ${notes.filter(x => x.includes('h2h-warn')).join('')}
       ${bars}
       <dl class="h2h-kv">${rows.filter(r => PRIMARY_ROW.test(r[0])).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
@@ -6761,9 +6971,19 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     });
     if (!MU.wired) {
       MU.wired = true;
+      view.addEventListener('input', e => {
+        const tl = e.target.closest('[data-rp-t]');
+        if (!tl || !RP.S || !RP.card || !RP.card.contains(tl)) return;
+        rpStop(); rpSeek(Math.min(RP.S.R.end, (+tl.value || 0) / 10)); rpBtn();
+      });
       view.addEventListener('click', e => {
-        const b = e.target.closest('[data-play]');
-        if (b) { playFight(b.closest('.h2h'), +b.getAttribute('data-play')); return; }
+        // (v34) Watch the fight and its controls
+        const w = e.target.closest('[data-watch]');
+        if (w) { toggleReplay(w.closest('.h2h'), +w.getAttribute('data-watch')); return; }
+        if (e.target.closest('[data-rp-play]')) { if (RP.playing) rpStop(); else rpPlay(); return; }
+        const sp = e.target.closest('[data-rp-sp]');
+        if (sp) { MU.speed = +sp.getAttribute('data-rp-sp') || 2; setPressed(sp.parentNode, 'data-rp-sp', String(MU.speed)); return; }
+        if (e.target.closest('[data-rp-end]') && RP.S) { rpStop(); rpSeek(RP.S.R.end); rpBtn(); return; }
         const p = e.target.closest('[data-pack]');
         if (p) {
           const [h, n] = p.getAttribute('data-pack').split(':');
@@ -6774,7 +6994,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
           refreshMatchup(MU.F);
           // the button is redrawn with its card: give focus to the same card's verdict, or the group stepper
           const card = view.querySelectorAll('.h2h')[idx];
-          const back = (card && card.querySelector('[data-play]')) || view.querySelector(`[data-cnt="${CSS.escape(h)}"]:not([disabled])`);
+          const back = (card && card.querySelector('[data-watch]')) || view.querySelector(`[data-cnt="${CSS.escape(h)}"]:not([disabled])`);
           if (back) back.focus({ preventScroll: true });
         }
       });
@@ -6787,7 +7007,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     MU.memo = {}; MU.res = [];
     const grid = $('#mu-h2h-grid'), st = $('#mu-stats'), view = $('#matchup-view');
     syncFighterCards(F);
-    if (grid) grid.innerHTML = F.slice(1).map((O, i) => h2hHTML(F[0], O, i)).join('');
+    if (grid) { grid.innerHTML = grpOn(F) ? groupH2H(F) : F.slice(1).map((O, i) => h2hHTML(F[0], O, i)).join(''); grid.setAttribute('data-n', grpOn(F) ? '1' : String(F.length - 1)); }
     if (st) st.innerHTML = statsHTML(F);
     applyIcons(view);
     paintAbilityIcons(view, F);
@@ -6820,6 +7040,10 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     view.querySelectorAll('.mu-fighters [data-you]').forEach(b => b.addEventListener('click', () => {
       const h = b.getAttribute('data-you');
       if (h === list[0]) return;
+      if (grpOn(F)) {
+        const cur = F.map((c, i) => teamOf(c, i)), flip = cur[list.indexOf(h)] === 2;
+        F.forEach((c, i) => { MU.team[c.h] = flip ? 3 - cur[i] : cur[i]; });
+      }
       MU.pop = h;
       refocusAfter('#matchup-view', `[data-you="${h}"]`);
       navigate(muPath([state.byHash[h], ...F.filter(c => c.h !== h)]), true);
@@ -6838,6 +7062,23 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       refocusAfter('#matchup-view', F.length + 1 < MU_MAX && INPUT_KB() ? '[data-add]' : `[data-you="${c.h}"]`);
       navigate(muPath([...F, c]), true);
     });
+    // (v34) You against each / Two groups, and each dinosaur's side
+    view.querySelectorAll('.mu-mode [data-grp]').forEach(b => b.addEventListener('click', () => {
+      const on = b.getAttribute('data-grp') === '1';
+      if (on === MU.grp) return;
+      MU.grp = on;
+      refocusAfter('#matchup-view', `[data-grp="${on ? 1 : 0}"]`);
+      navigate(muPath(F), true);
+    }));
+    view.querySelectorAll('.mu-fighters [data-side]').forEach(b => b.addEventListener('click', () => {
+      const h = b.getAttribute('data-side'), v = +b.getAttribute('data-v');
+      const c = state.byHash[h];
+      if (!c || teamOf(c, F.indexOf(c)) === v) return;
+      if (v === 1 && F.filter((x, i) => teamOf(x, i) === 2).length < 2) { toast('At least one dinosaur has to be against you.'); return; }
+      MU.team[h] = v;
+      refocusAfter('#matchup-view', `[data-side="${h}"][data-v="${v}"]`);
+      navigate(muPath(F), true);
+    }));
     view.querySelectorAll('.mu-fighters [data-atk]').forEach(s => s.addEventListener('change', () => {
       MU.atk[s.getAttribute('data-atk')] = s.value;
       history.replaceState(history.state, '', muPath(F));
@@ -6876,41 +7117,137 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       }).catch(() => { /* icons are extras */ });
     });
   }
-  // "Play it out": replays the fight on the health bars, a few seconds long.
-  function playFight(card, idx) {
+  // ---------- (v34) Watch the fight: the fight replayed hit by hit ----------
+  // Every dinosaur gets its own health bar and the hits land at their real times, at 1×, 2×, 4× or 8× speed, with the
+  // latest ones listed underneath. The slider jumps to any moment. It's the same fight as the card above, step by step.
+  const PLAY_IC = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>';
+  const PAUSE_IC = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>';
+  const REPLAY_IC = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>';
+  const RP = { card: null, S: null, labels: null, t: 0, at: 0, raf: 0, playing: false, hp: null, p: 0, fp: -1 };
+  const RP_SPEEDS = [1, 2, 4, 8];
+  const endTxt = R => `${R.winner === 'even' ? 'Both fall' : R.winner ? 'Over' : 'Stopped'} at ${secTxt(R.end)}`;
+  // each fighter's name in the replay: "You", "Allosaurus #2"…
+  function rpLabels(S) {
+    const out = {};
+    for (const sd of ['a', 'b']) {
+      const G = S.who[sd], seen = {};
+      out[sd] = S.R[sd].who.map(k => {
+        seen[k] = (seen[k] || 0) + 1;
+        const g = G[k], base = sd === 'a' && !S.G ? 'You' : shortName(g.c);
+        return base + (g.n > 1 ? ` #${seen[k]}` : '');
+      });
+    }
+    return out;
+  }
+  function replayHTML(S, labels) {
+    const R = S.R;
+    const col = (sd, title) => `<div class="rp-col"><span class="rp-h">${title}</span>${R[sd].who.map((k, i) => {
+      const g = S.who[sd][k];
+      return `<div class="rp-f" data-rp-f="${sd}${i}"><span class="rp-n" title="${esc(labels[sd][i])}">${esc(labels[sd][i])}</span><span class="hp-bar" style="--c:${sd === 'a' ? 'var(--accent)' : toneFor(g.c)}"><i style="width:100%"></i></span><span class="rp-v">${fmtNum(Math.round(R[sd].kinds[k].hp))}</span></div>`;
+    }).join('')}</div>`;
+    return `<div class="rp" data-rp>
+      <div class="rp-ctl">
+        <button type="button" class="chipbtn" data-rp-play>${PAUSE_IC}Pause</button>
+        <div class="seg rp-speed" role="group" aria-label="Replay speed">${RP_SPEEDS.map(v => `<button type="button" data-rp-sp="${v}" aria-pressed="${MU.speed === v}">${v}×</button>`).join('')}</div>
+        <button type="button" class="chipbtn" data-rp-end>Skip to end</button>
+      </div>
+      <input class="rp-tl" type="range" min="0" max="${Math.max(1, Math.round(R.end * 10))}" step="1" value="0" data-rp-t aria-label="Fight time">
+      <div class="rp-sides">${col('a', S.G ? 'Your side' : 'You')}${col('b', S.G ? 'Their side' : esc(shortName(S.who.b[0].c)))}</div>
+      <ol class="rp-feed" data-rp-feed aria-label="Latest hits"></ol>
+    </div>`;
+  }
+  // the card's two side bars: during the replay, or (hp null) the end of the fight
+  function rpTotals(card, S, hp) {
+    const R = S.R, bars = card.querySelectorAll('.hp .hp-bar i'), vals = card.querySelectorAll('.hp .hp-val'), time = card.querySelector('.hp-time');
+    if (bars.length < 2) return;
+    const sum = l => l.reduce((n, x) => n + Math.max(0, x), 0);
+    const la = hp ? sum(hp.a) : R.a.left, lb = hp ? sum(hp.b) : R.b.left;
+    bars[0].style.width = (la / R.a.full * 100).toFixed(1) + '%';
+    bars[1].style.width = (lb / R.b.full * 100).toFixed(1) + '%';
+    vals[0].textContent = pctTxt(la / R.a.full); vals[1].textContent = pctTxt(lb / R.b.full);
+    if (time) time.textContent = hp ? `${fmtNum(Math.round(RP.t * 10) / 10)} s` : endTxt(R);
+  }
+  function toggleReplay(card, idx) {
     const S = MU.res[idx];
     if (!card || !S || !S.R.log.length) return;
-    const R = S.R, log = R.log;
-    const bars = card.querySelectorAll('.hp-bar i'), vals = card.querySelectorAll('.hp-val'), time = card.querySelector('.hp-time'), btn = card.querySelector('[data-play]');
-    const totA = R.a.n * R.a.hp, totB = R.b.n * R.b.hp;
-    const at = t => {
-      const a = new Array(R.a.n).fill(R.a.hp), b = new Array(R.b.n).fill(R.b.hp);
-      for (const e of log) { if (e.t > t + 1e-9) break; (e.side === 'a' ? b : a)[e.to] = e.left; }
-      return [a.reduce((s, x) => s + x, 0), b.reduce((s, x) => s + x, 0)];
-    };
-    const draw = (t, done) => {
-      const [ha, hb] = done ? [R.a.left, R.b.left] : at(t);
-      bars[0].style.width = (ha / totA * 100).toFixed(1) + '%';
-      bars[1].style.width = (hb / totB * 100).toFixed(1) + '%';
-      vals[0].textContent = pctTxt(ha / totA); vals[1].textContent = pctTxt(hb / totB);
-      time.textContent = done ? `${R.winner === 'even' ? 'Both fall' : R.winner ? 'Over' : 'Stopped'} at ${secTxt(R.end)}` : `${fmtNum(Math.round(t * 10) / 10)} s`;
-    };
-    if (REDUCED || R.end <= 0) { draw(R.end, true); return; }
-    card.classList.add('playing');
-    btn.disabled = true;
-    const dur = Math.min(5200, Math.max(1800, R.end * 160));
-    const t0 = performance.now();
-    bars.forEach(b => { b.style.transition = 'none'; b.style.width = '100%'; });
-    void card.offsetWidth;
-    bars.forEach(b => { b.style.transition = ''; });
+    const btn = card.querySelector('[data-watch]'), open = card.querySelector('[data-rp]');
+    const close = c => { const o = c.querySelector('[data-rp]'); if (o) o.remove(); const b = c.querySelector('[data-watch]'); if (b) { b.setAttribute('aria-expanded', 'false'); b.innerHTML = `${PLAY_IC}Watch`; } };
+    rpStop();
+    if (open) { close(card); rpTotals(card, S, null); RP.card = null; RP.S = null; return; }
+    // one replay at a time
+    if (RP.card && RP.card !== card && RP.card.isConnected) { close(RP.card); rpTotals(RP.card, RP.S, null); }
+    card.querySelector('[data-hp]').insertAdjacentHTML('afterend', replayHTML(S, rpLabels(S)));
+    btn.setAttribute('aria-expanded', 'true'); btn.innerHTML = 'Close replay';
+    Object.assign(RP, { card, S, labels: rpLabels(S), t: 0, p: 0, hp: null, fp: -1, playing: false });
+    rpSeek(REDUCED ? S.R.end : 0);
+    if (REDUCED) rpBtn(); else rpPlay();
+  }
+  function rpReset() {
+    const R = RP.S.R;
+    RP.hp = { a: R.a.who.map(k => R.a.kinds[k].hp), b: R.b.who.map(k => R.b.kinds[k].hp) };
+    RP.p = 0;
+  }
+  // every hit up to time t (from the start again when going back)
+  function rpSeek(t) {
+    const log = RP.S.R.log, now = [];
+    if (!RP.hp || t < RP.t) rpReset();
+    // at 0 the fight hasn't started (the first hits land just after); at the end every hit has landed
+    const all = t >= RP.S.R.end - 1e-9;
+    while (RP.p < log.length && (all || (t > 1e-9 && log[RP.p].t <= t + 1e-9))) { const e = log[RP.p++]; RP.hp[e.side === 'a' ? 'b' : 'a'][e.to] = e.left; now.push(e); }
+    RP.t = t;
+    rpDraw(now);
+  }
+  function rpDraw(now) {
+    const card = RP.card, S = RP.S, R = S.R, box = card && card.querySelector('[data-rp]');
+    if (!box) return;
+    for (const sd of ['a', 'b']) RP.hp[sd].forEach((h, i) => {
+      const row = box.querySelector(`[data-rp-f="${sd}${i}"]`);
+      if (!row) return;
+      const full = R[sd].kinds[R[sd].who[i]].hp, up = h > 1e-9;
+      row.querySelector('i').style.width = (up ? h / full * 100 : 0).toFixed(1) + '%';
+      row.querySelector('.rp-v').textContent = up ? fmtNum(Math.round(h)) : 'Down';
+      row.classList.toggle('down', !up);
+    });
+    if (!REDUCED) for (const e of now) {
+      const row = box.querySelector(`[data-rp-f="${e.side === 'a' ? 'b' : 'a'}${e.to}"]`);
+      if (row) { row.classList.remove('hit'); void row.offsetWidth; row.classList.add('hit'); }
+    }
+    if (RP.fp !== RP.p) {
+      RP.fp = RP.p;
+      box.querySelector('[data-rp-feed]').innerHTML = R.log.slice(Math.max(0, RP.p - 5), RP.p).reverse().map(e => {
+        const by = RP.labels[e.side][e.i], to = RP.labels[e.side === 'a' ? 'b' : 'a'][e.to];
+        return `<li class="${e.side === 'a' ? 'me' : 'them'}"><span class="lg-t">${fmtNum(Math.round(e.t * 10) / 10)} s</span><span class="lg-x">${esc(by)}: ${esc(e.a)} <b>−${fmtNum(Math.round(e.d * 10) / 10)}</b> on ${esc(to)}${e.dead ? ' · <b>down</b>' : ''}</span></li>`;
+      }).join('');
+    }
+    const tl = box.querySelector('[data-rp-t]');
+    tl.value = String(Math.round(RP.t * 10));
+    tl.setAttribute('aria-valuetext', `${fmtNum(Math.round(RP.t * 10) / 10)} seconds of ${fmtNum(Math.round(R.end * 10) / 10)}`);
+    rpTotals(card, S, RP.t >= R.end - 1e-9 ? null : RP.hp);
+  }
+  function rpPlay() {
+    if (!RP.S) return;
+    const R = RP.S.R;
+    if (RP.t >= R.end - 1e-9) rpSeek(0);
+    RP.playing = true; RP.at = performance.now();
+    rpBtn();
+    cancelAnimationFrame(RP.raf);
     const step = now => {
-      if (!card.isConnected) return;
-      const k = Math.min(1, (now - t0) / dur);
-      if (k >= 1) { draw(R.end, true); card.classList.remove('playing'); btn.disabled = false; return; }
-      draw(k * R.end, false);
-      requestAnimationFrame(step);
+      if (!RP.playing) return;
+      if (!RP.card || !RP.card.isConnected || !RP.card.querySelector('[data-rp]')) { RP.playing = false; return; }
+      const dt = Math.min(0.25, Math.max(0, (now - RP.at) / 1000));
+      RP.at = now;
+      const t = Math.min(R.end, RP.t + dt * MU.speed);
+      rpSeek(t);
+      if (t >= R.end - 1e-9) { RP.playing = false; rpBtn(); return; }
+      RP.raf = requestAnimationFrame(step);
     };
-    requestAnimationFrame(step);
+    RP.raf = requestAnimationFrame(step);
+  }
+  function rpStop() { RP.playing = false; cancelAnimationFrame(RP.raf); if (RP.card && RP.card.isConnected) rpBtn(); }
+  function rpBtn() {
+    const b = RP.card && RP.card.querySelector('[data-rp-play]');
+    if (!b) return;
+    b.innerHTML = RP.playing ? `${PAUSE_IC}Pause` : RP.t >= RP.S.R.end - 1e-9 ? `${REPLAY_IC}Watch again` : `${PLAY_IC}Play`;
   }
 
   // ---------- tournament: 4 to 16 dinosaurs, single elimination ----------
@@ -7068,6 +7405,63 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     takeRefocus('#tourney-view');
   }
 
+  // ---------- (v34) the matchup chart: every official dinosaur against every other ----------
+  // Adult against adult, one on one, all attacks: the same fights and the same three outcomes as the matchups on
+  // dinosaur pages (a win or loss with at least 15% health left, otherwise close). A fight and its mirror always
+  // end the same way, so each pair is fought once. Read across a row.
+  const MC = { sort: 'wins' };
+  function renderChart(view, rest, token, done) {
+    view.innerHTML = `<a class="back" href="/tools">← Tools</a>
+      <div class="page-head"><span class="eyebrow">Fights</span><h2>Matchup chart</h2>
+        <p>Every official dinosaur against every other: adult against adult, one on one, all attacks, worked out like the fight matchup. Read across a row to see how that dinosaur does. Tap a square for the full fight, with growth stages and group fights.</p></div>
+      <div class="mc-bar"><div class="mc-key" aria-hidden="true"><span class="mc-k win"></span>Beats<span class="mc-k close"></span>Close<span class="mc-k lose"></span>Loses to<span class="mc-k away"></span>Can't meet</div>
+        <div class="seg" role="group" aria-label="Sort the rows"><button type="button" data-mc-sort="wins" aria-pressed="${MC.sort === 'wins'}">Most wins</button><button type="button" data-mc-sort="name" aria-pressed="${MC.sort === 'name'}">A to Z</button></div></div>
+      <div class="mc-wrap"><p class="note" style="margin:0">Working out the fights…</p></div>
+      <p class="note">Close means the winner has less than 15% of its health left. Not counted: bleed damage, venom, head and tail hits, knockback, buffs, debuffs, subspecies and passives. Grey squares are pairs that can't normally meet (one lives only in the water).</p>`;
+    done('Matchup chart', 'Every official Path of Titans dinosaur against every other on one chart: adult against adult, one on one, all attacks, who wins and how close it is.', '/matchups');
+    const all = state.all.filter(o => !o.mod);
+    Promise.all(all.map(o => loadFull(o).catch(() => null))).then(fulls => new Promise(r => setTimeout(() => r(fulls), 30))).then(fulls => {
+      if (token !== state.navToken) return;
+      const F = fulls.filter(Boolean), n = F.length, U = F.map(c => Fight.unit(c));
+      const cell = F.map(() => new Array(n).fill(null));
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        if (!Fight.meet(F[i], F[j]).ok) { cell[i][j] = cell[j][i] = { k: 'away' }; continue; }
+        const r = Fight.sim(U[i], 1, U[j], 1), pa = r.a.left / U[i].hp, pb = r.b.left / U[j].hp;
+        const k = r.winner === 'a' && pa >= 0.15 ? 'win' : r.winner === 'b' && pb >= 0.15 ? 'lose' : 'close';
+        cell[i][j] = { k, w: r.winner, end: r.end, me: pa, them: pb };
+        cell[j][i] = { k: k === 'win' ? 'lose' : k === 'lose' ? 'win' : 'close', w: r.winner === 'a' ? 'b' : r.winner === 'b' ? 'a' : r.winner, end: r.end, me: pb, them: pa };
+      }
+      const wins = F.map((c, i) => cell[i].filter(x => x && x.k === 'win').length);
+      const loss = F.map((c, i) => cell[i].filter(x => x && x.k === 'lose').length);
+      const draw = () => {
+        const order = F.map((c, i) => i).sort((a, b) => MC.sort === 'name' ? F[a].n.localeCompare(F[b].n) : (wins[b] - wins[a]) || (loss[a] - loss[b]) || F[a].n.localeCompare(F[b].n));
+        const say = (i, j) => {
+          const x = cell[i][j], A = F[i], B = F[j];
+          if (x.k === 'away') return `${A.n} and ${B.n} can't normally meet`;
+          if (x.w === 'a') return `${A.n} beats ${B.n} in ${secTxt(x.end)} with ${pctTxt(x.me)} health left${x.k === 'close' ? ' (close)' : ''}`;
+          if (x.w === 'b') return `${B.n} beats ${A.n} in ${secTxt(x.end)} with ${pctTxt(x.them)} health left${x.k === 'close' ? ' (close)' : ''}`;
+          if (x.w === 'even') return `${A.n} and ${B.n}: both go down at ${secTxt(x.end)}`;
+          return `${A.n} and ${B.n}: nobody wins within 10 minutes`;
+        };
+        $('.mc-wrap', view).innerHTML = `<table class="mc-t"><caption class="sr-only">Matchup chart: each row is a dinosaur, each column the one it fights</caption>
+          <thead><tr><th scope="col" class="mc-c">Dinosaur · wins</th>${order.map(j => `<th scope="col" title="${esc(F[j].n)}"><a href="/dinosaurs/${esc(F[j].h)}" aria-label="${esc(F[j].n)}">${monoSpan(F[j])}</a></th>`).join('')}</tr></thead>
+          <tbody>${order.map(i => `<tr><th scope="row" class="mc-c"><a href="/dinosaurs/${esc(F[i].h)}">${monoSpan(F[i])}<span class="mc-n">${nameHTML(F[i])}</span><span class="mc-w" aria-hidden="true">${wins[i]}</span><span class="sr-only">, ${wins[i]} win${wins[i] === 1 ? '' : 's'}</span></a></th>${order.map(j => {
+            if (i === j) return '<td class="mc-x self" aria-hidden="true"></td>';
+            const x = cell[i][j], t = say(i, j);
+            return x.k === 'away' ? `<td class="mc-x away" title="${esc(t)}"><span class="sr-only">${esc(t)}</span></td>`
+              : `<td class="mc-x ${x.k}"><a href="/matchup/${esc(F[i].h)}/${esc(F[j].h)}" title="${esc(t)}" aria-label="${esc(t)}"></a></td>`;
+          }).join('')}</tr>`).join('')}</tbody></table>`;
+        applyIcons($('.mc-wrap', view));
+      };
+      draw();
+      view.querySelectorAll('[data-mc-sort]').forEach(b => b.addEventListener('click', () => {
+        MC.sort = b.getAttribute('data-mc-sort');
+        setPressed(b.parentNode, 'data-mc-sort', MC.sort);
+        draw();
+      }));
+    }, () => { if (token === state.navToken) $('.mc-wrap', view).innerHTML = '<p class="note">The fights could not be worked out. Check your connection, then reload to try again.</p>'; });
+  }
+
   // ---------- matchups on dinosaur pages: who it beats one on one ----------
   // Adult against adult, all attacks, against every official dinosaur it can meet. The data files load only when
   // this part of the page scrolls into view.
@@ -7202,6 +7596,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         <div class="cmpn-kits">${F.map(c => `<div class="panel"><h3>${esc(c.n)} kit</h3><div class="kit-list">${kit(c)}</div></div>`).join('')}</div>
         <p class="note">Highlighted values are the best in their row. Best values counts the rows where a dinosaur has the top number, so it ignores how much each stat matters in a real fight.</p>
         <p class="note"><a class="mat-link" href="/matchup/${fightLink}">See who wins and how many hits it takes in a fight matchup${n > MU_MAX ? ` (the first ${MU_MAX})` : ''} →</a></p>
+        <p class="cmpn-img"><button class="btn" type="button" data-cmp-img>${IMG_IC}Save image</button></p>
       </div>`;
     const go = (L, sel) => { refocusAfter('#compare-view', sel); navigate('/compare/' + L.join('/'), true); };
     view.querySelectorAll('[data-cmp]').forEach(s => s.addEventListener('change', () => {
@@ -7215,12 +7610,13 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       const L = F.map(c => c.h), i = +b.getAttribute('data-cmp-rm'); L.splice(i, 1);
       go(L, L.length > 2 ? `[data-cmp-rm="${Math.min(i, L.length - 1)}"]` : `[data-cmp="${Math.min(i, L.length - 1)}"]`);
     }));
+    view.querySelector('[data-cmp-img]').addEventListener('click', e => { SH.back = e.currentTarget; shareCompare(F); });
     const ad = view.querySelector('[data-cmp-add]');
     if (ad) ad.addEventListener('change', () => { if (ad.value) go(F.map(c => c.h).concat(ad.value), F.length + 1 < CMP_MAX ? '[data-cmp-add]' : `[data-cmp="${F.length}"]`); });
     takeRefocus('#compare-view');
   }
   // ================= Tools: hub, patch history, build planner, records, ability finder, "which dinosaur" quiz, mod packs =================
-  const TOOL_PAGES = { tools: 1, 'patch-history': 1, build: 1, records: 1, abilities: 1, quiz: 1, mods: 1, discord: 1, 'server-mods': 1, updates: 1, upcoming: 1 };
+  const TOOL_PAGES = { tools: 1, 'patch-history': 1, build: 1, records: 1, abilities: 1, quiz: 1, mods: 1, discord: 1, 'server-mods': 1, updates: 1, upcoming: 1, matchups: 1 };
   const TOOLS_DATA = {};
   // derived data files, fetched once per visit: history.json, abilities.json (official), abilities-mods.json
   function getJSON(name) {
@@ -7247,7 +7643,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       lastView = 'page';
       setMeta(`${title} · ${SITE}`, desc, path, noindex);
     };
-    ({ tools: renderToolsHub, 'patch-history': renderPatchHistory, build: renderBuild, records: renderRecords, abilities: renderFinder, quiz: renderQuiz, mods: renderMods, discord: renderDiscord, 'server-mods': renderServerMods, updates: renderUpdates, upcoming: renderUpcoming })[top](view, rest, token, done);
+    ({ tools: renderToolsHub, matchups: renderChart, 'patch-history': renderPatchHistory, build: renderBuild, records: renderRecords, abilities: renderFinder, quiz: renderQuiz, mods: renderMods, discord: renderDiscord, 'server-mods': renderServerMods, updates: renderUpdates, upcoming: renderUpcoming })[top](view, rest, token, done);
   }
   const TI = {
     fight: FIGHT_IC,
@@ -7260,6 +7656,8 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     quiz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.6 2.3-2.6 4"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>',
     ruler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5L16.5 4 20 7.5 7.5 20z"/><path d="M8 12.5l1.8 1.8M10.8 9.7l1.8 1.8M13.6 6.9l1.8 1.8"/></svg>',
     user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>',
+    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>',
     chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-5 4v-4H4z"/><path d="M8.5 10.75h.01M12 10.75h.01M15.5 10.75h.01"/></svg>',
     mods: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4.5a2 2 0 1 1 4 0V6h4v4h-1.5a2 2 0 1 0 0 4H18v4h-4v-1.5a2 2 0 1 0-4 0V18H6v-4h1.5a2 2 0 1 0 0-4H6V6h4z"/></svg>',
     soon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 13v3l2 1.5"/></svg>',
@@ -7277,6 +7675,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       <div class="tool-grid">
         ${card('/updates', TI.hist, 'Game updates', "Every patch and hotfix since the Microraptor Update: what Alderon's notes say and which numbers changed.")}
         ${card('/upcoming', TI.soon, "What's coming", 'What Alderon has announced and not released yet, in its own words: the early 2027 roadmap, matchmaking, Store Nest and more.')}
+        ${card('/updates#notify', TI.bell, 'Notifications', 'A notification on your phone or computer when the site has an update, or one of your favorite dinosaurs changes.')}
         ${card('/guides/start-here', TI.start, 'Start here', 'New to Path of Titans? How the game works in seven short steps.')}
       </div>
       <h3 class="tool-h">Fights</h3>
@@ -7284,6 +7683,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         ${card('/matchup', TI.fight, 'Fight matchup', 'Pick 2 to 4 dinosaurs: every attack, growth stages, group fights, and who gets away if one runs.')}
         ${card('/tournament', TI.cup, 'Tournament', 'Put 4 to 16 dinosaurs in a bracket and see who comes out on top.')}
         ${card('', TI.dice, 'Random fight', 'Two random official dinosaurs that can meet, head to head.', 'data-tool="random"')}
+        ${card('/matchups', TI.grid, 'Matchup chart', 'Every official dinosaur against every other on one chart: who wins, adult against adult.')}
       </div>
       <h3 class="tool-h">Plan and look up</h3>
       <div class="tool-grid">
@@ -7312,7 +7712,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       if (a && b) { MU.stage[a.h] = MU.stage[b.h] = 5; MU.count[a.h] = MU.count[b.h] = 1; navigate(muPath([a, b])); }
     });
     view.querySelector('[data-tool="install"]').addEventListener('click', () => openInstall());
-    done('Tools', "Path of Titans tools: game updates and what's coming, fight matchups, tournaments, a build planner, records, an ability finder, patch history, mod packs, a server mod list, travel times, a quiz and a Discord bot.", '/tools');
+    done('Tools', "Path of Titans tools: game updates, notifications and what's coming, fight matchups, a matchup chart, tournaments, a build planner, records, an ability finder, patch history, mod packs, a server mod list, travel times, a quiz and a Discord bot.", '/tools');
   }
 
   // ---------- the Discord bot: what it does and how to add it ----------
@@ -7330,7 +7730,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       ['/ability', 'What an ability does, its slot, cost and numbers, and every dinosaur that has it', '/ability name: Bone Snap'],
     ]],
     ['Fights', [
-      ['/fight', 'Who wins, how fast and with how much health left: growth stages, groups of up to 10, one chosen attack each, or up to 3 opponents one on one', '/fight you: dasp them: rex your_attack: Bite'],
+      ['/fight', 'Who wins, how fast and with how much health left: growth stages, groups of up to 10, one chosen attack each, or up to 3 opponents one on one. Add an ally, or set together, for two groups of different dinosaurs', '/fight you: allo how_many_of_you: 2 ally: cerato them: rex'],
       ['/hit', 'The damage calculator: damage per hit after combat weight and armor, and hits to kill, by attack, where it lands and what the target is doing', '/hit attacker: rex target: stego where: Head'],
       ['/counters', 'Who a dinosaur beats, loses to and has close fights with, one on one. Leave the name out for your main', '/counters name: titan'],
       ['/random', 'A surprise fight between two dinosaurs that can meet', '/random'],
@@ -7339,6 +7739,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     ]],
     ['Maps and the world', [
       ['/where', 'A region, landmark or resource on Gondwa, Panjura or Riparia: where it is, coordinates and a map link', '/where place: Hoodoo Hills'],
+      ['/quest', 'A quest on Gondwa, Panjura or Riparia: what to do, where it is, solo or group, and a link that opens it on the map', '/quest name: Algae map: Riparia'],
       ['/travel', 'How long a trip takes for your dinosaur: walking, trotting, sprinting, swimming or flying', '/travel map: Gondwa from: … to: … dino: rex'],
       ['/nest', 'A dinosaur\'s nest materials on a map: how many spots of each and the region with the most', '/nest dino: rex map: Gondwa'],
       ['/ai', 'The AI dinosaurs spotted on the official servers and the maps they roam', '/ai'],
@@ -7353,14 +7754,17 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     ]],
     ['Games and more', [
       ['/guess', 'Guess the dinosaur: one hint at a time, anyone in the channel can guess, and the first right answer wins', '/guess'],
+      ['/trivia', 'A quick question made from the game data, with answer buttons: one try each, and the first right answer wins', '/trivia'],
+      ['/scores', 'This server\'s /trivia and /guess winners, this month and all time, once a moderator turns scores on in /settings', '/scores'],
       ['/whichdino', 'The "Which dinosaur should I play?" quiz: five quick picks, three dinosaurs that fit', '/whichdino diet: Meat where: On land …'],
       ['/modpack', 'A mod pack\'s dinosaurs, author, version and Mod IDs, with the server config lines a button away', '/modpack name: Absentia'],
       ['/help', 'Everything the bot can do, with the links to add it', '/help'],
     ]],
     ['Saved choices', [
       ['/main', 'Save your main dinosaur and its growth stage. "Your main" then tops the dinosaur list in /fight, /hit, /dino and more', '/main set dino: dasp stage: Adult'],
-      ['/settings', 'This server\'s speed units (cm/s, km/h or mph) and whether modded dinosaurs are in by default. Changing them needs Manage Server', '/settings units: km/h'],
+      ['/settings', 'This server\'s speed units (cm/s, km/h or mph), whether modded dinosaurs are in by default, and whether /trivia and /guess wins are counted. Changing them needs Manage Server', '/settings scores: True'],
       ['/servermods', 'Your server\'s own mods, pasted as a Server mod list link or your EnabledMods line. Random fights, tournaments and name suggestions then include them, and so do /records, /whichdino and /guess with mods on', '/servermods set'],
+      ['/alerts', 'Update posts: pick a channel and every potdinos.com update shows up there. Picking one needs Manage Webhooks', '/alerts'],
     ]],
   ];
   const btnIc = svg => svg.replace('<svg ', '<svg class="fight-ic" width="16" height="16" ');
@@ -7382,19 +7786,24 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       <h3 class="tool-h">Cards and buttons</h3>
       <div class="dc-box"><p>Answers come as cards. A dinosaur's card is red for a carnivore and green for a herbivore, with its in-game icon beside the name and this site's picture card under it.</p>
         <p>/dino answers have <b>Growth</b>, <b>Counters</b> and <b>Build</b> buttons; fight answers have <b>Swap sides</b> and a menu to <b>rematch at another growth stage</b>; /modpack answers have <b>Server config</b>, the lines a community server needs. What a button opens shows just for the person who tapped it, so the channel stays tidy, and comes with a <b>Post in channel</b> button for when it's worth sharing.</p>
-        <p>A /guess game has <b>Guess</b>, <b>Next hint</b> and <b>Give up</b> buttons that anyone in the channel can use, and <b>Play again</b> when it's over.</p></div>
+        <p>A /guess game has <b>Guess</b>, <b>Next hint</b> and <b>Give up</b> buttons that anyone in the channel can use, and <b>Play again</b> when it's over. A /trivia question has four answer buttons for everyone (one try each) and <b>Show the answer</b>, then <b>Next question</b>.</p></div>
+      <h3 class="tool-h">Update posts in your server</h3>
+      <div class="dc-box"><p>Get a short post in a channel of your server each time potdinos.com has an update. Pick the channel on Discord's own screen; it needs the Manage Webhooks permission there. This works even if the bot isn't in your server.</p>
+        <p><a class="btn" href="/api/discord?alerts=1" rel="nofollow">${btnIc(TI.bell)}Get update posts in a channel</a></p>
+        <p>To stop them, use <b>/alerts off: True</b>, or delete the Dinodex webhook in that channel's settings (Integrations). Prefer a feed? Follow the <a href="/feed.xml">RSS feed</a>.</p></div>
       <h3 class="tool-h">For server owners</h3>
       <div class="dc-box"><ul>
         <li>The bot answers its commands and nothing else. It doesn't join your member list or read your channels; it only sees what you send it, like a message you right-click for a lookup.</li>
         <li>Choose which channels and roles can use it in <b>Server Settings → Integrations → Dinodex</b>.</li>
         <li>With the Manage Server permission you can set this server's speed units and mods with <b>/settings</b> and <b>/servermods</b>. <b>/settings reset</b> forgets everything saved for the server.</li>
         <li>It keeps only what people ask it to save: a main dinosaur from /main, stored with that person's Discord user ID, and a server's /settings and /servermods choices, stored with the server's ID. <b>/main clear</b> and <b>/settings reset</b> delete them.</li>
+        <li>If a server turns scores on, it keeps the Discord user ID of each /trivia and /guess winner there with their number of wins. <b>/settings scores: False</b> or <b>/settings reset</b> deletes them. For update posts, it keeps the webhook Discord made in the channel you picked, with the server and channel IDs, until <b>/alerts off</b> or the webhook is deleted.</li>
         <li>Answers are posted in the channel with a link to the full page here. Nothing the bot says ever pings anyone, and it slows down when one person or one channel asks too fast.</li>
         <li>No commands when you type <code>/</code>? Close and reopen Discord (on a computer, Ctrl+R or Cmd+R).</li>
         <li>Questions or ideas? Message <b>uzzislayerz</b> on Discord.</li>
       </ul></div>
       <p class="note">Dinodex is an unofficial fan project, not made or endorsed by Alderon Games or Discord.</p>`;
-    done('Discord bot', 'Path of Titans in Discord: dinosaur stats, fights, counters, tournaments, growth stages, builds, records, a damage calculator, nests, map lookups and travel times, game updates, polls, a guessing game, mod pack IDs and more, from potdinos.com.', '/discord');
+    done('Discord bot', 'Path of Titans in Discord: dinosaur stats, fights and group fights, counters, tournaments, growth stages, builds, records, a damage calculator, quests, nests, map lookups and travel times, game updates and update posts, polls, trivia, a guessing game, mod pack IDs and more, from potdinos.com.', '/discord');
   }
 
   // ---------- patch history ----------
@@ -7435,7 +7844,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   function renderPatchHistory(view, rest, token, done) {
     view.innerHTML = `<a class="back" href="/tools">← Tools</a>
       <div class="page-head"><span class="eyebrow">Patch history</span><h2>Patch history</h2>
-        <p>Every published number that changed in each update, before and after, starting November 2026. Alderon posts hotfix notes on its Discord only, so this page keeps the record. Newest first.</p></div>
+        <p>Every published number that changed in each update, before and after, starting November 2026. Alderon posts hotfix notes on its Discord only, so this page keeps the record. Newest first. Follow along with the <a href="/feed.xml">RSS feed</a>.</p></div>
       <div class="ph-list"><p class="note">Loading…</p></div>`;
     done('Patch history', 'Every Path of Titans stat and ability number that changed in each patch and hotfix, before and after, for official and modded dinosaurs.', '/patch-history');
     getJSON('history').then(H => {
@@ -7573,11 +7982,92 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   ];
   const updLinks = t => esc(t).replace(/\[\[([^\]]+)\]\]/g, (m, n) => dinoLink(n));
   const updSrc = src => (src || []).map(([l, u]) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>` : esc(l)).join(' · ');
+  // (v34) the id of a Game updates card, which feed.xml links to (make_feed in build.py makes the same one)
+  const updSlug = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const updId = u => `upd-${u.day || updSlug(u.when)}-${updSlug(u.t)}`;
+  // ---------- (v34) Notify me: a notification when the site has an update, or a favorite dinosaur changes ----------
+  // The browser's push address goes to /api/push with the two choices (and the favorites list, for the second one);
+  // the owner's /postupdate in the Discord bot sends. On iPhone and iPad, only a site added to the Home Screen can.
+  const NTF = { busy: false, t: 0 };
+  const ntfOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const ntfIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const ntfApp = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const ntfPrefs = () => { const v = store.get('notify', null); return v && typeof v === 'object' ? { patch: v.patch !== false, favs: v.favs !== false } : null; };
+  function ntfKey(b64) {
+    const pad = '='.repeat((4 - b64.length % 4) % 4), raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(raw, ch => ch.charCodeAt(0));
+  }
+  const ntfReg = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error('no worker')), 8000))]);
+  function ntfSave(sub, prefs, off) {
+    return fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(off ? { sub: sub.toJSON(), off: true } : { sub: sub.toJSON(), patch: prefs.patch, favsOn: prefs.favs, favs: FAV.list }) })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+  // favorites changed: tell the site, if this browser gets notifications about them
+  function ntfFavsChanged() {
+    const pr = ntfPrefs();
+    if (!pr || !pr.favs || !ntfOK()) return;
+    clearTimeout(NTF.t);
+    NTF.t = setTimeout(() => ntfReg().then(reg => reg.pushManager.getSubscription()).then(sub => sub && ntfSave(sub, pr)).catch(() => { /* next change tries again */ }), 1500);
+  }
+  function renderNotify(box) {
+    if (!box) return;
+    const favN = FAV.list.length;
+    const say = html => { if (box.isConnected) box.innerHTML = html; };
+    if (ntfIOS() && !ntfApp()) {
+      say(`<p>Get a notification when potdinos.com has a new update, or when one of your favorite dinosaurs changes.</p><p class="note">On iPhone and iPad, notifications work once the site is on your Home Screen: tap Share, then Add to Home Screen, and open potdinos.com from there.</p><button class="btn" type="button" data-ntf="install">How to add it</button>`);
+      $('[data-ntf="install"]', box).addEventListener('click', () => openInstall());
+      return;
+    }
+    if (!ntfOK()) { say('<p class="note" style="margin:0">This browser can\'t get notifications from websites.</p>'); return; }
+    if (Notification.permission === 'denied') { say('<p class="note" style="margin:0">Notifications are blocked for potdinos.com in this browser. Allow them in the site settings, then reload this page.</p>'); return; }
+    const offHTML = `<p>Get a notification when potdinos.com has a new update, or when one of your favorite dinosaurs changes.</p>
+      <button class="btn primary" type="button" data-ntf="on">${BELL_IC}Turn on notifications</button>
+      <p class="note">The site keeps this browser's push address and your choices until you turn them off. Nothing else.</p>`;
+    const onHTML = pr => `<p><b>Notifications are on</b> in this browser.</p>
+      <label class="ntf-opt"><input type="checkbox" data-ntf-opt="patch"${pr.patch ? ' checked' : ''}> New updates on potdinos.com</label>
+      <label class="ntf-opt"><input type="checkbox" data-ntf-opt="favs"${pr.favs ? ' checked' : ''}> Changes to my favorite dinosaurs <span class="note">(${favN ? `${favN} favorite${favN === 1 ? '' : 's'}` : 'none yet: tap Favorite on a dinosaur\'s page'})</span></label>
+      <button class="btn" type="button" data-ntf="off">Turn off</button>`;
+    const wire = () => {
+      const on = $('[data-ntf="on"]', box), off = $('[data-ntf="off"]', box);
+      if (on) on.addEventListener('click', () => {
+        if (NTF.busy) return;
+        NTF.busy = true; on.disabled = true;
+        // the permission prompt has to come straight from the tap
+        Notification.requestPermission().then(p => {
+          if (p !== 'granted') throw Object.assign(new Error('denied'), { msg: p === 'denied' ? 'Notifications are blocked for potdinos.com in this browser.' : 'No notifications were turned on.' });
+          return Promise.all([ntfReg(), fetch('/api/push').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })]);
+        }).then(([reg, j]) => reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: ntfKey(j.key) }))
+          .then(sub => { const pr = { patch: true, favs: true }; return ntfSave(sub, pr).then(() => { store.set('notify', pr); toast('Notifications are on.'); }); })
+          .catch(err => { toast((err && err.msg) || 'Notifications couldn\'t be turned on here. Try again in a moment.'); })
+          .then(() => { NTF.busy = false; renderNotify(box); });
+      });
+      if (off) off.addEventListener('click', () => {
+        if (NTF.busy) return;
+        NTF.busy = true; off.disabled = true;
+        ntfReg().then(reg => reg.pushManager.getSubscription()).then(sub => sub ? ntfSave(sub, null, true).catch(() => null).then(() => sub.unsubscribe()) : null)
+          .then(() => { store.set('notify', null); toast('Notifications are off.'); }, () => toast('Couldn\'t turn notifications off. Try again in a moment.'))
+          .then(() => { NTF.busy = false; renderNotify(box); });
+      });
+      box.querySelectorAll('[data-ntf-opt]').forEach(cb => cb.addEventListener('change', () => {
+        const pr = Object.assign({}, ntfPrefs() || { patch: true, favs: true }, { [cb.getAttribute('data-ntf-opt')]: cb.checked });
+        store.set('notify', pr);
+        ntfReg().then(reg => reg.pushManager.getSubscription()).then(sub => sub && ntfSave(sub, pr)).then(() => toast('Saved.'), () => toast('Couldn\'t save that. Try again in a moment.'));
+      }));
+    };
+    ntfReg().then(reg => reg.pushManager.getSubscription()).then(sub => {
+      const pr = ntfPrefs();
+      if (sub && pr && Notification.permission === 'granted') say(onHTML(pr));
+      else { if (pr) store.set('notify', null); say(offHTML); }
+      wire();
+    }, () => { say(offHTML); wire(); });
+  }
+  const BELL_IC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
   function renderUpdates(view, rest, token, done) {
     view.innerHTML = `<a class="back" href="/tools">← Tools</a>
       <div class="page-head"><span class="eyebrow">News</span><h2>Game updates</h2>
-        <p>Every Path of Titans update from the Microraptor patch on, newest first: what Alderon's notes say, and where to see the exact numbers that changed. Alderon posts hotfix notes only on its official Discord, so this page keeps a record. For what's announced but not out yet, see <a href="/upcoming">What's coming</a>.</p></div>
-      <ol class="upd-list">${GAME_UPDATES.map(u => `<li class="upd"><div class="upd-when">${u.day ? `<time datetime="${u.day}">${esc(fmtDate(u.day))}</time>` : esc(u.when)}</div>
+        <p>Every Path of Titans update from the Microraptor patch on, newest first: what Alderon's notes say, and where to see the exact numbers that changed. Alderon posts hotfix notes only on its official Discord, so this page keeps a record. For what's announced but not out yet, see <a href="/upcoming">What's coming</a>. Follow along with the <a href="/feed.xml">RSS feed</a>.</p></div>
+      <section class="ntf" id="notify" aria-labelledby="ntf-h"><h3 id="ntf-h">Notifications</h3><div class="ntf-body"><p class="note" style="margin:0">Checking this browser…</p></div></section>
+      <ol class="upd-list">${GAME_UPDATES.map(u => `<li class="upd" id="${esc(updId(u))}"><div class="upd-when">${u.day ? `<time datetime="${u.day}">${esc(fmtDate(u.day))}</time>` : esc(u.when)}</div>
         <article class="upd-card"><h3>${esc(u.t)}${u.sub ? ` <span class="upd-sub">${esc(u.sub)}</span>` : ''}</h3>
           ${u.plat ? `<p class="upd-plat">${esc(u.plat)}</p>` : ''}
           <ul>${u.pts.map(x => `<li>${updLinks(x)}</li>`).join('')}</ul>
@@ -7586,6 +8076,10 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
           <p class="src">Source: ${updSrc(u.src)}</p></article></li>`).join('')}</ol>`;
     applyIcons(view);
     done('Game updates', "Every Path of Titans patch and hotfix since the Microraptor Update, newest first: what Alderon's notes say and which dinosaurs' numbers changed.", '/updates');
+    renderNotify($('#notify .ntf-body', view));
+    // (v34) a link from the feed lands on its card (/updates#upd-2026-12-18-patch-55687)
+    const at = /^#(upd-[a-z0-9-]+|notify)$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+    if (at) requestAnimationFrame(() => scrollToEl(at, false));
   }
   function renderUpcoming(view, rest, token, done) {
     view.innerHTML = `<a class="back" href="/tools">← Tools</a>
@@ -8083,7 +8577,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     const acts = [];
     if (p.d.length >= 2 && p.d.length <= 4) acts.push(`<a class="btn primary" href="/matchup/${p.d.map(c => esc(c.h)).join('/')}">${FIGHT_IC}Fight matchup</a>`);
     if (ground.length >= 4) acts.push(`<a class="btn${acts.length ? '' : ' primary'}" href="/tournament/${ground.slice(0, 16).map(c => esc(c.h)).join('/')}">${TI.cup}Pack tournament</a>`);
-    acts.push('<button class="btn" type="button" data-mp="ids">Copy mod IDs</button>', '<button class="btn" type="button" data-mp="link">Copy link</button>');
+    acts.push('<button class="btn" type="button" data-mp="ids">Copy mod IDs</button>', '<button class="btn" type="button" data-mp="link">Copy link</button>', `<button class="btn" type="button" data-mp="img">${IMG_IC}Save image</button>`);
     // "5 dinosaurs: 4 carnivores and 1 herbivore", "4 dinosaurs, all carnivores", "1 dinosaur, a herbivore"
     const diet = p.carn && p.herb ? `${plural(p.d.length, 'dinosaur')}: ${plural(p.carn, 'carnivore')} and ${plural(p.herb, 'herbivore')}`
       : `${plural(p.d.length, 'dinosaur')}, ${p.d.length === 1 ? 'a ' + (p.carn ? 'carnivore' : 'herbivore') : 'all ' + (p.carn ? 'carnivores' : 'herbivores')}`;
@@ -8120,6 +8614,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     const onAct = e => {
       const b = e.target.closest('[data-mp]'); if (!b) return;
       if (b.getAttribute('data-mp') === 'link') { copyText(ORIGIN + '/mods/' + p.s).then(ok => toast(ok ? 'Link copied.' : 'Could not copy. Copy the address bar instead.')); return; }
+      if (b.getAttribute('data-mp') === 'img') { SH.back = b; sharePack(p); return; }
       const ids = M ? p.d.map(c => M[c.h] && M[c.h][1]).filter(Boolean) : [];
       if (!ids.length) { toast(M ? 'No mod IDs are listed for this pack.' : 'Still loading the mod IDs. Try again in a moment.'); return; }
       if (b.getAttribute('data-mp') === 'cfg') {
@@ -8783,11 +9278,45 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     const none = !R.log.length && R.a.left === R.a.n * R.a.hp && R.b.left === R.b.n * R.b.hp;
     return [none ? 'Neither side has a damaging attack listed' : 'Nobody wins within 10 minutes', SHC.even];
   }
+  // (v34) Two groups: "2 × Allosaurus + Ceratosaurus win in 15 s with 47% of the group's health left"
+  function shGroupVerdict(R, who) {
+    const names = list => list.map(g => (g.n > 1 ? g.n + ' × ' : '') + g.c.n).join(' + ');
+    const won = (S, list) => `${names(list)} win${S.n === 1 ? 's' : ''} in ${secTxt(R.end)} with ${pctTxt(Math.max(0, S.left / S.full))} ${S.n === 1 ? '' : "of the group's "}health left`;
+    if (R.winner === 'a') return [won(R.a, who.a), SHC.herb];
+    if (R.winner === 'b') return [won(R.b, who.b), SHC.carn];
+    if (R.winner === 'even') return [`Dead even: both sides go down at ${secTxt(R.end)}`, SHC.even];
+    return [!R.log.length ? 'Neither side has a damaging attack listed' : 'Nobody wins within 10 minutes', SHC.even];
+  }
   const shMode = c => { const m = modeOf(c); return m === 'all' ? 'all attacks' : Array.isArray(m) ? 'their build' : 'only ' + ((attackOptions(c).find(o => o.id === m) || {}).name || 'one attack'); };
   const shSub = (c, n) => `${n > 1 ? n + ' × ' : ''}${STAGE_SHORT[stageOf(c) - 1]} · ${shMode(c)}`;
   function shDrawMatchup(ctx, F, ims) {
     const { W } = SH;
     const Y = F[0];
+    // (v34) Two groups: each side's dinosaurs, the health it has left, and who wins
+    const G0 = MU.res[0];
+    if (G0 && G0.G) {
+      const { R, who } = G0;
+      const slots = list => list.reduce((n, g) => n + g.n * (g.c.gs || 0), 0);
+      const side = (list, S, cx, col) => {
+        const k = list.length, ts = k === 1 ? 156 : k === 2 ? 124 : 100, gap = 12, w = k * ts + (k - 1) * gap;
+        list.forEach((g, j) => shTile(ctx, g.c, ims[F.indexOf(g.c)], cx - w / 2 + j * (ts + gap), 104 + (156 - ts), ts));
+        shText(ctx, list.map(g => (g.n > 1 ? g.n + ' × ' : '') + g.c.n).join(' + '), cx, 310, { font: 'd', weight: 800, size: 44, upper: true, max: 500, min: 18, align: 'center' });
+        const st = [...new Set(list.map(g => STAGE_SHORT[(g.U.want || 5) - 1]))].join(', '), n = slots(list);
+        shText(ctx, `${S.n} dinosaur${S.n === 1 ? '' : 's'} · ${st} · ${n} adult group slot${n === 1 ? '' : 's'}`, cx, 342, { size: 18, color: SHC.ink2, align: 'center', max: 500, min: 13 });
+        shBar(ctx, cx - 180, 362, 360, 12, Math.max(0, S.left / S.full), col);
+        shText(ctx, `${pctTxt(Math.max(0, S.left / S.full))} health left`, cx, 400, { size: 18, weight: 600, align: 'center' });
+      };
+      side(who.a, R.a, 300, SHC.accent);
+      side(who.b, R.b, 900, who.b[0].c.d === 'carnivore' ? SHC.carn : SHC.herb);
+      shText(ctx, 'vs', W / 2, 210, { font: 'd', weight: 800, size: 72, upper: true, color: SHC.accent, align: 'center' });
+      const [txt, col] = shGroupVerdict(R, who);
+      ctx.save(); shRound(ctx, 48, 424, W - 96, 70, 16); ctx.fillStyle = 'rgba(229, 236, 231, .06)'; ctx.fill();
+      ctx.fillStyle = col; shRound(ctx, 48, 424, 8, 70, 4); ctx.fill(); ctx.restore();
+      shText(ctx, txt, W / 2, 471, { font: 'd', weight: 800, size: 34, upper: true, align: 'center', max: W - 150, min: 18 });
+      shText(ctx, `Two groups  ·  Health ${fmtNum(Math.round(R.a.full))} vs ${fmtNum(Math.round(R.b.full))} in all  ·  Each side hits the first enemy still standing`,
+        W / 2, 530, { size: 17, color: SHC.ink2, align: 'center', max: W - 96, min: 13 });
+      return;
+    }
     if (F.length === 2 && MU.res[0]) {
       const { R, uY, uO, nY, nO } = MU.res[0], O = F[1];
       const side = (c, im, n, left, hp, cx, col) => {
@@ -8829,6 +9358,39 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       shText(ctx, (res.nO > 1 ? res.nO + ' × ' : '') + STAGE_SHORT[stageOf(O) - 1] + ' · ' + shMode(O), tx, y + rh / 2 + 10, { size: 15, color: SHC.ink2, max: mw });
       shText(ctx, txt, tx, y + rh / 2 + 38, { size: 19, weight: 600, color: col, max: mw, min: 14 });
     });
+  }
+  // (v34) a comparison: each dinosaur with its key stats, the best value in each row in gold
+  function shDrawCompare(ctx, F, ims) {
+    const { W } = SH;
+    const n = F.length, x0 = 250, cw = (W - 48 - x0) / n, ts = n <= 3 ? 104 : 86;
+    F.forEach((c, i) => {
+      const cx = x0 + cw * i + cw / 2;
+      shTile(ctx, c, ims[i], cx - ts / 2, 100 + (104 - ts), ts);
+      shText(ctx, c.n, cx, 246, { font: 'd', weight: 800, size: n <= 3 ? 34 : 28, upper: true, max: cw - 16, min: 15, align: 'center' });
+    });
+    const sp = c => topSpeedOf(c);
+    const sameSpeed = new Set(F.map(c => sp(c).k)).size === 1;
+    const rows = [
+      ['Health', c => c.st.health, 1],
+      ['Combat weight', c => c.st.combat_weight, 1],
+      ['Armor', c => c.st.armor, 1],
+      [`Top speed (${speedUnit()})`, c => { const t = sp(c); return t.v == null ? null : speedVal(t.v); }, sameSpeed ? 1 : 0, c => { const t = sp(c); return t.k === 'swim_speed' ? ' swim' : t.k === 'fly_speed' ? ' fly' : ''; }],
+      ['Stamina', c => c.st.stamina, 1],
+      ['Group slots', c => c.gs, 0],
+    ];
+    const y0 = 292, rh = 40;
+    rows.forEach(([label, get, better, tag], r) => {
+      const y = y0 + r * rh;
+      if (r % 2 === 0) { ctx.save(); ctx.fillStyle = 'rgba(229, 236, 231, .045)'; shRound(ctx, 48, y - 26, W - 96, rh - 4, 8); ctx.fill(); ctx.restore(); }
+      shText(ctx, label, 64, y, { size: 18, color: SHC.ink2, max: x0 - 72, min: 12 });
+      const vals = F.map(get), nums = vals.filter(v => v != null);
+      const top = better && nums.length > 1 && new Set(nums).size > 1 ? Math.max(...nums) : null;
+      F.forEach((c, i) => {
+        const v = vals[i], cx = x0 + cw * i + cw / 2;
+        shText(ctx, v == null ? '–' : fmtNum(Math.round(v * 100) / 100) + (tag ? tag(c) : ''), cx, y, { size: 20, weight: v === top ? 800 : 500, color: v === top ? SHC.accent : SHC.ink, align: 'center', max: cw - 12, min: 12 });
+      });
+    });
+    shText(ctx, 'Adult values · gold is the best in its row', 64, y0 + rows.length * rh + 2, { size: 15, color: SHC.ink2 });
   }
   function shDrawTournament(ctx, F, B, ims) {
     const { W } = SH;
@@ -8958,8 +9520,8 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       (share.hidden ? (copy.hidden ? dl : copy) : share).focus({ preventScroll: true });
     }).catch(err => {
       if (seq !== SH.seq) return;
-      console.error(err);
-      wait.textContent = 'The picture could not be made in this browser. Copy the link instead.';
+      if (!err || !err.userMsg) console.error(err);
+      wait.textContent = (err && err.userMsg) || 'The picture could not be made in this browser. Copy the link instead.';
     });
   }
 
@@ -8967,10 +9529,39 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   function shareMatchup(F) {
     if (F.length < 2) return;
     const R0 = MU.res[0];
-    SH.alt = F.length === 2 && R0 ? shVerdict(R0.R, F[0], F[1], R0.nY, R0.nO)[0] : `${F[0].n} against ${F.slice(1).map(c => c.n).join(', ')}`;
+    SH.alt = R0 && R0.G ? shGroupVerdict(R0.R, R0.who)[0] : F.length === 2 && R0 ? shVerdict(R0.R, F[0], F[1], R0.nY, R0.nO)[0] : `${F[0].n} against ${F.slice(1).map(c => c.n).join(', ')}`;
     shOpen('Fight matchup', `dinodex-${F.map(c => c.h).join('-vs-')}.png`.slice(0, 120), muPath(F), ctx =>
       Promise.all(F.map(shIcon)).then(ims => { shFrame(ctx, 'Fight matchup', muPath(F)); shDrawMatchup(ctx, F, ims); }));
   }
+  // (v34) comparisons, dinosaur pages and mod packs
+  function shareCompare(F) {
+    const path = '/compare/' + F.map(c => c.h).join('/');
+    SH.alt = `${F.map(c => c.n).join(' vs ')}: health, combat weight, armor, top speed, stamina and group slots`;
+    shOpen('Compare dinosaurs', `dinodex-compare-${F.map(c => c.h).join('-')}.png`.slice(0, 120), path, ctx =>
+      Promise.all(F.map(shIcon)).then(ims => { shFrame(ctx, 'Compare', path); shDrawCompare(ctx, F, ims); }));
+  }
+  // the dinosaur and mod pack pictures are the ones link previews show, drawn by the site's picture function
+  function shServerPic(path) {
+    const v = String((state.version && (state.version.source_updated || state.version.updated)) || '').replace(/[^0-9]/g, '').slice(0, 14);
+    return ctx => fetch(`/api/og?path=${encodeURIComponent(path)}${v ? '&v=' + v : ''}`).then(r => {
+      if (!r.ok || r.redirected || !/^image\//.test(r.headers.get('content-type') || '')) throw Object.assign(new Error('no picture'), { userMsg: 'The picture could not be made right now. Try again in a minute, or copy the link instead.' });
+      return r.blob();
+    }).then(b => createImageBitmap(b)).then(im => { ctx.drawImage(im, 0, 0, SH.W, SH.H); });
+  }
+  function shareDino(c) {
+    SH.alt = `${c.n} in Path of Titans: in-game icon and key stats`;
+    shOpen(c.mod ? 'Modded dinosaur' : 'Dinosaur', `dinodex-${c.h}.png`, '/dinosaurs/' + c.h, shServerPic('/dinosaurs/' + c.h));
+  }
+  function sharePack(p) {
+    SH.alt = `${p.n}: the dinosaurs in this ${p.one ? 'mod' : 'mod pack'}`;
+    shOpen(p.one ? 'Mod' : 'Mod pack', `dinodex-mod-${p.s}.png`.slice(0, 120), '/mods/' + p.s, shServerPic('/mods/' + p.s));
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-dino-img]');
+    if (!b) return;
+    const c = state.byHash[b.getAttribute('data-dino-img')];
+    if (c) { SH.back = b; shareDino(c); }
+  });
   function shareTournament(F, B) {
     SH.alt = `${B.champ.n} wins ${anA(F.length)}-dinosaur tournament`;
     shOpen('Tournament', `dinodex-tournament-${B.champ.h}.png`, tourPath(F), ctx =>

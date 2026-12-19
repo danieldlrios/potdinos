@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Path of Titans Dinodex: game updates</title>
+    <link>https://potdinos.com/updates</link>
+    <atom:link href="https://potdinos.com/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Path of Titans patches and hotfixes, and every number that changed, from potdinos.com (unofficial fan site).</description>
+    <language>en-us</language>
+    <lastBuildDate>Sat, 19 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Patch 55687: Allosaurus TLC</title>
+      <link>https://potdinos.com/updates#upd-2026-12-18-patch-55687</link>
+      <guid isPermaLink="false">potdinos-upd-2026-12-18-patch-55687</guid>
+      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Allosaurus TLC: a new model, textures and sounds, with ability and stat changes. It brings Grapple, a new mechanic only Allosaurus has: lunge forward and grab onto larger prey to slow it down. Alderon calls Grapple a first version and will update it based on feedback. Alderon's blog post describes the new Allosaurus as a well-rounded generalist with bleed, a swift trot and good maneuverability that can take on larger dinosaurs, in a slightly smaller body. Grapple, Strong Grip, Meat Hooks, Disengage and Strong Armed are built for grappling big prey. Against targets too light to grapple, Grapple rips at them for high damage instead, and Rend, Claw Attack and Bloodcrazed build on bleed. AI dinosaurs now sleep, crouch and stalk, and some react to aggressive vocal calls. Fixes for AI locking up and being unable to move or attack, and for AI sliding as it gets up from resting or sleeping, plus AI performance improvements. Alderon says the AI is still a work in progress and not ready for community servers yet. Resting: every dinosaur now has to stay seated for a short time before sitting or sleeping starts restoring health and stamina, so resting in the middle of a fight is riskier. Bleed now heals faster and deals its damage faster, for about the same total damage, so bleed-focused dinosaurs have to engage more often. Recovery from venom, toxin, wetness and paralysis improved too. Bucking costs less stamina per attempt and can be done more often, reverting a change from last year. Along with it, Mob Rally's damage boost for smaller raptors dropped to 12.5% (from 20%), Raptor Strikes deals 20% more damage while pounced (from 50%), and Sarcosuchus' Death Roll damage dropped to 30 (from 50). Deinocheirus: base combat weight 5,250 (from 4,500), base armor 1.05 (from 1.1), bleeding heal rate 0.032 (from 0.024), Waterlogged weight buff removed, Water Spout water drain 5% (from 15%), and Murder Goose a 30% damage boost (from 50%) that lasts 60 seconds (from 30). Barsboldia: base health 900 (from 950), base armor 1.15 (from 1.1), health recovery 1.67 (from 1.75), Tail Slam stamina cost 2 (from 4), Tail Smash stamina cost 4 (from 8), and Sweep base damage 80 (from 110) with no stamina cost. Miragaia: paralysis reflect 0.4 (from 0.2). Daspletosaurus: the health recovery bonus from its hides is 10% (from 25%). Fall resistance: adult Albertaceratops, Allosaurus, Anodontosaurus, Daspletosaurus, Iguanodon, Lambeosaurus, Miragaia, Pycnonemosaurus, Stegosaurus and Suchomimus now have a fall death speed of 2,500, so falls hurt them less. Fixes for server performance, several ability descriptions, duplicated nest decorations, Riparia map bugs, Microraptor quest, emote and pounce soft-lock bugs, Alioramus' pickup animation, group member deaths not updating, modded abilities showing in the upgrade store, and cut-off invite calls breaking abilities, plus a possible fix for attacks visually skipping their cooldowns. The Crag Bluffs quests were updated, including the Amanita mushroom group quest rewards. Not out on iOS and Switch yet. Mods and community servers need to update for the patch, and it may take several hours to show up. The new numbers reached the published game data on Dec 18, 2026. Alderon's changes to bleed, status recovery and resting don't show in the published numbers.</description>
+    </item>
+    <item>
+      <title>Patch 55687: Allosaurus TLC and balance changes · every number that changed</title>
+      <link>https://potdinos.com/patch-history#ph-2026-12-18</link>
+      <guid isPermaLink="false">potdinos-ph-2026-12-18</guid>
+      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Patch 55687 came out on Dec 18, 2026 (not yet on iOS and Switch), and its numbers reached the published game data the same day. Allosaurus got its TLC: new base stats and a new kit of 20 abilities built around Grapple. Barsboldia and Deinocheirus were rebalanced, ten dinosaurs gained fall resistance, the Daspletosaurus hides heal less, Miragaia's paralysis reflect doubled, Mob Rally and Raptor Strikes were toned down for small raptors, and the Sarcosuchus Death Roll hits softer. Hatzegopteryx and Thalassodromeus fly slower, and several ability texts were corrected. Alderon's global changes to bleed, status recovery and resting don't show in the published numbers. Changed: Achillobator, Albertaceratops, Alioramus, Allosaurus, Amargasaurus, Anodontosaurus, Barsboldia, Camptosaurus, Ceratosaurus, Concavenator, Daspletosaurus, Deinocheirus, Deinonychus, Hatzegopteryx, Iguanodon, Kentrosaurus, Lambeosaurus, Latenivenatrix, Megalania, Microraptor, Miragaia, Pycnonemosaurus, Sarcosuchus, Spinosaurus, Stegosaurus, Struthiomimus, Suchomimus, Thalassodromeus, Tylosaurus.</description>
+    </item>
+    <item>
+      <title>Mid-December mod updates · every number that changed</title>
+      <link>https://potdinos.com/patch-history#ph-2026-12-18-2</link>
+      <guid isPermaLink="false">potdinos-ph-2026-12-18-2</guid>
+      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Ten mods were updated and reached the published game data on Dec 18, 2026, among them Pandora's Megalodon (a harder Bite and Thrash Bite, a Clamp that carries more, and six new abilities, with Tail Attack removed) and Prehistoric Expanse's Paraceratherium. Two new modded dinosaurs arrived as well: Prehistoric Expanse's Mammuthus and UQM Daltus, a Dryosaurus. Five other mods only got a new version number. Changed: Aerosteon, Asylum Kitty, Asylum Wolf, Dankanaptera, Daspletosaurus (SG), Deltadromeus, Dryosaurus (UQM), Enigmosaurus, Madrehorn, Mammuthus, Megalodon, Mehytkeiser, Moraquile, Paraceratherium, Poposaurus, Saurophaganax, Torvosaurus (JFD).</description>
+    </item>
+    <item>
+      <title>Official servers back to 150 players: End of 200-player testing</title>
+      <link>https://potdinos.com/updates#upd-2026-12-16-official-servers-back-to-150-players</link>
+      <guid isPermaLink="false">potdinos-upd-2026-12-16-official-servers-back-to-150-players</guid>
+      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Alderon moved every official map from 200 player slots back to 150. Some maps were only designed for 100 players, others can feel empty at 200, and players said the high player count made it hard to grow, with too many players and groups around. Alderon is happy to revisit 200-player servers or more after the Matchmaking Update ships, which is meant to create a more balanced ecosystem. It also still has performance optimizations to do. The AI dinosaurs stay on for now, and the next patch, coming soon, brings improvements to them. No published stat or ability numbers changed.</description>
+    </item>
+    <item>
+      <title>Early-December mod updates · every number that changed</title>
+      <link>https://potdinos.com/patch-history#ph-2026-12-06</link>
+      <guid isPermaLink="false">potdinos-ph-2026-12-06</guid>
+      <pubDate>Sun, 06 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Three mods were updated and reached the published game data: El Reptileano's Carcharodontosaurus on Dec 3, 2026 (higher combat weight), then Primordial Tyrants' Yutyrannus (calls reworked, weaker bite, Lone Survivor removed) and Utahraptor (Heavyweight adds a knockback traction debuff, and Springboard knocks back harder) on Dec 6. Changed: Carcharodontosaurus (ER), Utahraptor, Yutyrannus.</description>
+    </item>
+    <item>
+      <title>AI dinosaurs on the official servers: Arrived without patch notes</title>
+      <link>https://potdinos.com/updates#upd-since-early-december-2026-ai-dinosaurs-on-the-official-servers</link>
+      <guid isPermaLink="false">potdinos-upd-since-early-december-2026-ai-dinosaurs-on-the-official-servers</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
+      <description>AI-controlled dinosaurs now roam the official servers on Gondwa, Panjura and Riparia. Spotted so far: the herbivores Camptosaurus and Struthiomimus, and the carnivores Ceratosaurus, Concavenator, Deinonychus, Latenivenatrix and Tyrannosaurus. Alderon's dev blogs described the AI while it was being built: dinosaurs that run from danger and use the same abilities and calls as players, and a combat system that picks abilities to fit the moment. Seen in game. On Dec 16 Alderon said they stay on for now, and Patch 55687 (Dec 18) taught them to sleep, crouch and stalk, and to react to aggressive calls.</description>
+    </item>
+    <item>
+      <title>Hotfix 27: Patch 53835</title>
+      <link>https://potdinos.com/updates#upd-2026-12-01-hotfix-27</link>
+      <guid isPermaLink="false">potdinos-upd-2026-12-01-hotfix-27</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Crash fixes. More server performance optimizations. Fixes for name tags. No published stat or ability numbers changed.</description>
+    </item>
+    <item>
+      <title>Hotfix 25: Patch 53835</title>
+      <link>https://potdinos.com/updates#upd-between-nov-29-and-dec-1-2026-hotfix-25</link>
+      <guid isPermaLink="false">potdinos-upd-between-nov-29-and-dec-1-2026-hotfix-25</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
+      <description>A server performance optimization. Name tags in the matchmaking lobby. A button that copies an invite code.</description>
+    </item>
+    <item>
+      <title>Hotfix 23: Patch 53835</title>
+      <link>https://potdinos.com/updates#upd-between-nov-29-and-dec-1-2026-hotfix-23</link>
+      <guid isPermaLink="false">potdinos-upd-between-nov-29-and-dec-1-2026-hotfix-23</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Fixed group name tags going missing after you die. We know of no notes for Hotfixes 24 and 26.</description>
+    </item>
+    <item>
+      <title>Matchmaking Update test: North America only</title>
+      <link>https://potdinos.com/updates#upd-between-nov-29-and-dec-1-2026-matchmaking-update-test</link>
+      <guid isPermaLink="false">potdinos-upd-between-nov-29-and-dec-1-2026-matchmaking-update-test</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
+      <description>An early, unfinished test. You can only group with the players you grouped with in the lobby, other players don't show on the player list, chat is off, and group markers show from any distance. Not on Nintendo Switch yet.</description>
+    </item>
+    <item>
+      <title>Balance changes: Rolled out to each server as it restarted, after Hotfix 22</title>
+      <link>https://potdinos.com/updates#upd-2026-11-30-balance-changes</link>
+      <guid isPermaLink="false">potdinos-upd-2026-11-30-balance-changes</guid>
+      <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Changes for Amargasaurus, Anodontosaurus, Deinonychus, Latenivenatrix, Microraptor, Sarcosuchus and Suchomimus. The Suchomimus wetness change also affects Deinocheirus. Microraptor uses 50% less stamina while latched on. The game data has no number for this, so it isn't in the Patch history. The new numbers reached the published game data on Nov 30, 2026.</description>
+    </item>
+    <item>
+      <title>Late-November balance changes and mod updates · every number that changed</title>
+      <link>https://potdinos.com/patch-history#ph-2026-11-30</link>
+      <guid isPermaLink="false">potdinos-ph-2026-11-30</guid>
+      <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Alderon's balance changes for Amargasaurus, Anodontosaurus, Deinonychus, Latenivenatrix, Microraptor, Sarcosuchus and Suchomimus rolled out as servers restarted, after Hotfix 22. They reached the published game data on Nov 30, 2026, along with mod updates and the new Pandora Megalodon. Microraptor's change (50% less stamina drain while latched) isn't among the published numbers, so it isn't listed below. Changed: Amargasaurus, Anodontosaurus, Deinonychus, Latenivenatrix, Sarcosuchus, Suchomimus, Aerosteon, Brachiosaurus (Bayou), Carcharodontosaurus (ER), Ceratosaurus (PW), Citipati, Deltadromeus, Dimetrodon grandis, Dimetrodon milleri, Ichtyovenator, Megalodon, Nasutoceratops, Pandoraptor, Poposaurus, Saurophaganax, Torvosaurus (JFD), Tropeognathus.</description>
+    </item>
+    <item>
+      <title>Hotfix 22: Patch 53835</title>
+      <link>https://potdinos.com/updates#upd-2026-11-29-hotfix-22</link>
+      <guid isPermaLink="false">potdinos-upd-2026-11-29-hotfix-22</guid>
+      <pubDate>Sun, 29 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Over 100 optimizations for client and server performance. Used for the stress test on Panjura and for limited tests of early versions of a matchmaking lobby system. No published stat or ability numbers changed.</description>
+    </item>
+    <item>
+      <title>Hotfix 16 numbers and mod updates · every number that changed</title>
+      <link>https://potdinos.com/patch-history#ph-2026-11-24</link>
+      <guid isPermaLink="false">potdinos-ph-2026-11-24</guid>
+      <pubDate>Tue, 24 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Hotfix 16 was posted on Discord on Nov 21, 2026. Its Thalassodromeus and Hatzegopteryx numbers reached the published game data on Nov 24, along with updates to 17 Primordial Tyrants mods and a few others. Changed: Hatzegopteryx, Thalassodromeus, Argentinosaurus, Austroraptor, Brachiosaurus (Dinosauria), Carnotaurus, Cerataspida, Dilophosaurus, Giganotosaurus (PT), Kelenken, Lurdusaurus, Maip, Parasaurolophus, Peloroplites, Psittacosaurus, Quetzalcoatlus, Sachicasaurus, Tenontosaurus, Therizinosaurus, Utahraptor, Yunnanosaurus, Yutyrannus.</description>
+    </item>
+    <item>
+      <title>Hotfix 16: Patch 53835</title>
+      <link>https://potdinos.com/updates#upd-2026-11-21-hotfix-16</link>
+      <guid isPermaLink="false">potdinos-upd-2026-11-21-hotfix-16</guid>
+      <pubDate>Sat, 21 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Bug fixes, and optimizations for 200-player servers. Cooldowns on several quests, such as point-of-interest and scenic view quests. The notes don't give the new wait times. Thalassodromeus and Hatzegopteryx: flight and ability changes. They hold glides better before falling, Thalassodromeus climbs better and turns better in the air with precise movement, and base speeds were adjusted so crossing the map takes longer. The clamp and friendly carry changes were both reverted. Fixed the extra air control some dinosaurs got in the Microraptor patch, among them Alioramus, Allosaurus and Ceratosaurus. The Thalassodromeus and Hatzegopteryx numbers reached the published game data on Nov 24.</description>
+    </item>
+    <item>
+      <title>Ability number changes: No notes posted</title>
+      <link>https://potdinos.com/updates#upd-2026-11-19-ability-number-changes</link>
+      <guid isPermaLink="false">potdinos-upd-2026-11-19-ability-number-changes</guid>
+      <pubDate>Thu, 19 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Ability numbers changed for Spinosaurus, Megalania, Concavenator, Lambeosaurus and Deinocheirus. Carry capacity changed for Hatzegopteryx and Thalassodromeus. Hotfix 16 reverted it. Seen in the published game data on Nov 19 (UTC). The dinosaur pages already show these numbers.</description>
+    </item>
+    <item>
+      <title>First changes after the patch: No notes posted</title>
+      <link>https://potdinos.com/updates#upd-nov-14-and-15-2026-first-changes-after-the-patch</link>
+      <guid isPermaLink="false">potdinos-upd-nov-14-and-15-2026-first-changes-after-the-patch</guid>
+      <pubDate>Sun, 15 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Microraptor: sprint speed, the stamina cost of climbing, and charged jump speeds while climbing. Ability numbers for Kentrosaurus and Miragaia (Nov 14) and Stegosaurus (Nov 15). Seen in the published game data. The dinosaur pages already show these numbers.</description>
+    </item>
+    <item>
+      <title>Microraptor Update: Patch 53835</title>
+      <link>https://potdinos.com/updates#upd-2026-11-12-microraptor-update</link>
+      <guid isPermaLink="false">potdinos-upd-2026-11-12-microraptor-update</guid>
+      <pubDate>Thu, 12 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Microraptor is playable: one of the smallest non-avian dinosaurs, a four-winged glider that drops from the trees to help its pack hunt, with vocal abilities and healing calls.</description>
+    </item>
+  </channel>
+</rss>
