@@ -73,7 +73,7 @@ function bodyCandidates(req) {
     req.on('error', () => finish(null));
   });
 }
-const VERSION = 'v30';
+const VERSION = 'v34';
 // The app as Discord describes it, looked up with the bot token: its public key settles which key signs the
 // requests, even if DISCORD_PUBLIC_KEY in Vercel was copied from somewhere else.
 const APP = { at: 0, info: null, err: '' };
@@ -160,6 +160,50 @@ ${sections.map(([t, note, lines]) => `<h2>${e(t)}</h2>${note ? `<p class="note">
 <p class="foot">Reload this page after pressing Save Changes in Discord. Nothing secret is shown here.</p>
 </main></body></html>`;
 }
+// (v34) the page a moderator lands on after picking a channel for update posts (or the reason it didn't work)
+function smallPage(title, text, tone) {
+  const e = L.esc;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>${e(title)} · Dinodex</title><style>
+:root{--bg:#eef1ec;--surface:#fbfcfa;--ink:#17201b;--ink-2:#4b5952;--line:#ccd6ce;--accent:#9a5b0c;--good:#2c7a4b;--bad:#b3381f;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1411;--surface:#141d19;--ink:#e5ece7;--ink-2:#9db0a6;--line:#2a3832;--accent:#f0b04a;--good:#6ccf93;--bad:#ff7f63}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:28px 16px}
+main{max-width:560px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--${tone === 'good' ? 'good' : tone === 'bad' ? 'bad' : 'accent'});border-radius:14px;padding:18px 20px}
+h1{font-size:1.3rem;margin:0 0 8px}p{margin:0 0 10px;overflow-wrap:anywhere}a{color:var(--accent)}
+</style></head><body><main><h1>${e(title)}</h1>${text.map(t => `<p>${e(t)}</p>`).join('')}<p><a href="${ORIGIN}/discord">Back to Dinodex in Discord</a></p></main></body></html>`;
+}
+// the moderator picked a channel: swap the code for the webhook Discord made there, keep it, and say hello in it
+async function alertsReturn(u) {
+  if (u.searchParams.get('error')) return ['Nothing was changed', ['You left the channel picker, so no update posts were set up. Use /alerts in your server to try again.'], ''];
+  if (!B.alertsStateOk(u.searchParams.get('state'))) return ['This link has expired', ['Use /alerts in your server, or the button on potdinos.com/discord, to get a fresh one.'], 'bad'];
+  if (!B.alertsOn()) return ["Update posts aren't switched on", ["Dinodex can't keep update channels right now."], 'bad'];
+  const code = String(u.searchParams.get('code') || '');
+  if (!/^[\w-]{10,100}$/.test(code)) return ['Something went wrong', ['Discord sent back an unexpected answer. Try again from /alerts.'], 'bad'];
+  let j = null;
+  try {
+    const r = await fetch('https://discord.com/api/v10/oauth2/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'DiscordBot (https://potdinos.com, 1)' },
+      body: new URLSearchParams({ client_id: ENV('DISCORD_APP_ID'), client_secret: ENV('DISCORD_CLIENT_SECRET'), grant_type: 'authorization_code', code, redirect_uri: B.ALERTS_REDIRECT }).toString(), signal: AbortSignal.timeout(8000) });
+    j = await r.json().catch(() => null);
+    if (!r.ok) j = null;
+  } catch (e) { j = null; }
+  const w = j && j.webhook;
+  if (!w || !/^\d{15,22}$/.test(String(w.id)) || !/^[\w-]{30,100}$/.test(String(w.token))) return ["Discord didn't finish setting it up", ['Try again from /alerts in your server. If it keeps happening, the Dinodex owner may need to check the bot settings.'], 'bad'];
+  const hook = { id: String(w.id), token: String(w.token), g: String(w.guild_id || u.searchParams.get('guild_id') || ''), c: String(w.channel_id || ''), at: new Date().toISOString().slice(0, 10) };
+  const drop = () => fetch(`https://discord.com/api/v10/webhooks/${hook.id}/${hook.token}`, { method: 'DELETE', signal: AbortSignal.timeout(5000) }).catch(() => null);
+  let all;
+  try { all = await B.alertTargets(); } catch (e) { await drop(); return ["Dinodex couldn't save it", ['Its database didn\'t answer. Try again in a minute.'], 'bad']; }
+  const here = all.filter(x => x.g === hook.g && x.c !== hook.c);
+  if (here.length >= 3) { await drop(); return ['This server already has 3 update channels', ['Use /alerts off: True in your server first, then pick the channel again.'], 'bad']; }
+  if (all.length >= 2000) { await drop(); return ['Dinodex has too many update channels', ['It can\'t add more right now.'], 'bad']; }
+  // the same channel picked again: the new webhook replaces the old one
+  const old = all.filter(x => x.g === hook.g && x.c === hook.c);
+  try {
+    await STORE.raw(['HSET', B.ALERTS_KEY, hook.id, JSON.stringify(hook)]);
+    for (const x of old) { await B.alertDrop(x.id); await fetch(`https://discord.com/api/v10/webhooks/${x.id}/${x.token}`, { method: 'DELETE', signal: AbortSignal.timeout(5000) }).catch(() => null); }
+  } catch (e) { await drop(); return ["Dinodex couldn't save it", ['Its database didn\'t answer. Try again in a minute.'], 'bad']; }
+  await discordCall(`https://discord.com/api/v10/webhooks/${hook.id}/${hook.token}`, 'POST', { content: `This channel now gets potdinos.com update posts from Dinodex. To stop them, someone with Manage Webhooks can use /alerts off: True, or delete the Dinodex webhook in this channel's settings (Integrations).`, allowed_mentions: NO_PINGS });
+  return ['Update posts are on', ['The channel you picked will get a short post each time potdinos.com has an update. A welcome message is already there.', 'To stop them, use /alerts off: True in your server, or delete the Dinodex webhook in the channel\'s settings (Integrations).'], 'good'];
+}
 const isPong = r => r && r.status === 200 && /application\/json/i.test(r.type) && r.text.replace(/\s/g, '') === '{"type":1}';
 function describe(r, want) {
   if (!r) return 'skipped (no bot token)';
@@ -195,6 +239,7 @@ function slowDown(it) {
 }
 
 const B = require('./_bot.js');   // what each command answers
+const PUSH = require('./_push.js');   // (v34) potdinos.com notifications
 const { COMMANDS, MESSAGE_COMMANDS, COMMAND_LIST, LOOKUP } = B;
 
 // ---------- answering: at once when the answer is quick, in two steps when it isn't ----------
@@ -230,7 +275,7 @@ async function ctxFor(it) {
   if (!STORE.on()) return {};
   const gid = it.guild_id, uid = userOf(it);
   const [g, u] = await Promise.all([gid ? STORE.get('guild', gid, 700) : null, uid ? STORE.get('user', uid, 700) : null]);
-  return { units: g && g.units, modsDefault: !!(g && g.mods), serverMods: g && Array.isArray(g.list) ? g.list : null, main: u && u.main ? { h: u.main, stage: u.stage } : null };
+  return { units: g && g.units, modsDefault: !!(g && g.mods), serverMods: g && Array.isArray(g.list) ? g.list : null, main: u && u.main ? { h: u.main, stage: u.stage } : null, scores: !!(g && g.scores) };
 }
 const inCtx = (it, fn) => ctxFor(it).catch(() => ({})).then(c => L.CTX.run(c || {}, fn));
 // an answer as Discord's interaction response: a window (9), the game message changed (7), or a message (4)
@@ -287,8 +332,14 @@ async function isOwner(it) {
 async function postUpdateStart(it, base) {
   if (!(await isOwner(it))) return { private: 'Only the person who runs Dinodex can post updates with this.' };
   const draft = await B.postDraft(base);
+  // (v34) where it goes: your updates channel and the channels servers picked with /alerts
+  let n = 0;
+  try { n = B.alertsOn() ? (await B.alertTargets()).length : 0; } catch (e) { n = 0; }
+  const browsers = STORE.on() ? await PUSH.count() : 0;
+  const to = [WEBHOOK_OK.test(ENV('DINODEX_UPDATES_WEBHOOK')) ? 'your updates channel' : '', n ? `${n} server channel${n === 1 ? '' : 's'}` : '', browsers ? `${browsers} browser${browsers === 1 ? '' : 's'} with notifications on` : ''].filter(Boolean);
+  const toTxt = to.length > 1 ? to.slice(0, -1).join(', ') + ' and ' + to[to.length - 1] : to[0];
   return { modal: { custom_id: 'dx:pu', title: 'Post an update', components: [{ type: 18, label: 'The post (edit it as you like)',
-    description: ENV('DINODEX_UPDATES_WEBHOOK') ? 'It goes to your updates channel' : 'No updates channel is set up yet: you get the text to copy',
+    description: to.length ? `It goes to ${toTxt}`.slice(0, 100) : 'No updates channel is set up yet: you get the text to copy',
     component: { type: 4, custom_id: 'post', style: 2, required: true, max_length: 2000, value: draft } }] } };
 }
 async function postUpdateSend(it, text) {
@@ -296,21 +347,117 @@ async function postUpdateSend(it, text) {
   const t = String(text || '').trim().slice(0, 2000);
   if (!t) return { private: 'The post was empty, so nothing was posted.' };
   const url = ENV('DINODEX_UPDATES_WEBHOOK');
-  if (!WEBHOOK_OK.test(url)) {
-    const copy = t.replace(/```/g, "'''");
-    return { private: `No updates channel is set up (DINODEX_UPDATES_WEBHOOK in Vercel), so here's the text to copy:\n\`\`\`\n${copy.slice(0, 1850)}\n\`\`\`` };
+  // (v34) the channels servers picked with /alerts
+  let subs = [];
+  try { subs = B.alertsOn() ? await B.alertTargets() : []; } catch (e) { subs = []; }
+  let discord;
+  if (subs.length) discord = (await fanOut(t, WEBHOOK_OK.test(url) ? url : '', subs)).private;
+  else if (WEBHOOK_OK.test(url)) {
+    const ok = await discordCall(url + '?wait=true', 'POST', { content: t, allowed_mentions: NO_PINGS });
+    discord = ok ? "Posted to your updates channel. If it's an announcement channel, tap Publish on the post so servers that follow it get it too." : "Discord didn't take the post. Check DINODEX_UPDATES_WEBHOOK in Vercel (the webhook may have been deleted) and try again.";
   }
-  const ok = await discordCall(url + '?wait=true', 'POST', { content: t, allowed_mentions: NO_PINGS });
-  return { private: ok ? "Posted to your updates channel. If it's an announcement channel, tap Publish on the post so servers that follow it get it too." : "Discord didn't take the post. Check DINODEX_UPDATES_WEBHOOK in Vercel (the webhook may have been deleted) and try again." };
+  // (v34) and everyone who turned on notifications on potdinos.com
+  const note = await notifyAll(t);
+  if (!discord) {
+    const copy = t.replace(/```/g, "'''");
+    return { private: `${note ? note + ' ' : ''}No updates channel is set up (DINODEX_UPDATES_WEBHOOK in Vercel), so here's the text to copy:\n\`\`\`\n${copy.slice(0, 1700)}\n\`\`\`` };
+  }
+  return { private: [discord, note].filter(Boolean).join(' ') };
+}
+// (v34) the notification each browser gets for this post: its favorites, when the newest Patch history entry (from
+// the last ten days) changed any of them, otherwise the update itself if it asked for those. "" when nobody asked.
+function postSummary(t) {
+  const pts = t.split('\n').map(l => /^\s*-\s+\*\*([^*]+?):\*\*\s*(.+)$/.exec(l)).filter(Boolean).map(m => `${m[1]}: ${m[2]}`);
+  const plain = x => x.replace(/<(https?:\/\/[^>]+)>/g, '$1').replace(/[*_`~>]/g, '').replace(/\s+/g, ' ').trim();
+  const s = plain(pts.slice(0, 2).join(' ')) || plain(t.split('\n').slice(1).join(' '));
+  return s.length > 180 ? s.slice(0, 179).trimEnd() + '…' : s;
+}
+async function notifyAll(t) {
+  if (!STORE.on()) return '';
+  let H = null;
+  try { H = (await L.history(L.selfBase()))[0] || null; } catch (e) { H = null; }
+  const fresh = H && Date.now() - Date.parse(H.date + 'T12:00:00Z') < 10 * 86400e3;
+  const changed = fresh ? new Map((H.dinos || []).map(d => [d.h, d.n])) : new Map();
+  const body = postSummary(t) || 'See what changed on potdinos.com.';
+  let r;
+  try {
+    r = await PUSH.sendAll(require('crypto').createHash('sha1').update(t).digest('hex').slice(0, 16), sub => {
+      const mine = sub.f.filter(h => changed.has(h)).map(h => changed.get(h));
+      if (mine.length) return { t: 'Your favorites changed', b: `${L.and(mine.slice(0, 6))}${mine.length > 6 ? ` and ${mine.length - 6} more` : ''} changed in ${H.title}.`.slice(0, 240), u: `/patch-history#ph-${H.date}`, tag: 'favs-' + H.date };
+      return sub.n ? { t: 'potdinos.com has been updated', b: body, u: '/updates', tag: 'update' } : null;
+    });
+  } catch (e) { return "Notifications couldn't be sent (the database didn't answer)."; }
+  if (!r.sent && !r.gone && !r.failed && !r.skipped) return '';
+  const parts = [`Sent ${r.sent} notification${r.sent === 1 ? '' : 's'}${r.skipped ? ` (${r.skipped} already had it)` : ''}.`];
+  if (r.gone) parts.push(`${r.gone} browser${r.gone === 1 ? '' : 's'} removed (notifications turned off there).`);
+  if (r.failed) parts.push(`${r.failed} didn't go through; run /postupdate again with the same text to retry just those.`);
+  return parts.join(' ');
 }
 // the commands as registered: with "Add to my account" switched on in the Developer Portal, everywhere the person
 // is (servers without the bot, DMs, group DMs); otherwise Discord's defaults, as before
 const registered = userInstall => COMMANDS.concat(MESSAGE_COMMANDS).map(c => Object.assign({}, c, userInstall ? { integration_types: [0, 1], contexts: [0, 1, 2] } : {}));
 
+// (v34) one post to your updates channel and every /alerts channel. Running /postupdate again with the same text
+// skips the channels that already have it (kept for a day), so a post cut short can be finished without repeats.
+async function hookPost(url, body) {
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'DiscordBot (https://potdinos.com, 1)' }, body: JSON.stringify(body), signal: AbortSignal.timeout(8000) });
+      if (r.status === 429 && i === 0) { const j = await r.json().catch(() => ({})); await new Promise(z => setTimeout(z, Math.min(5000, (+j.retry_after || 1) * 1000))); continue; }
+      return r.status;
+    } catch (e) { if (i === 0) await new Promise(z => setTimeout(z, 500)); }
+  }
+  return 0;
+}
+async function fanOut(text, own, subs) {
+  const body = { content: text, allowed_mentions: NO_PINGS };
+  const sentKey = STORE.key('sent', require('crypto').createHash('sha1').update(text).digest('hex').slice(0, 16));
+  let done = [];
+  try { done = (await STORE.raw(['SMEMBERS', sentKey])) || []; } catch (e) { done = []; }
+  const todo = (own ? [{ id: 'own', url: own }] : []).concat(subs.map(x => ({ id: x.id, url: `https://discord.com/api/v10/webhooks/${x.id}/${x.token}` }))).filter(x => !done.includes(x.id));
+  const res = { ok: [], gone: 0, failed: 0, ownOk: own ? done.includes('own') : null, skipped: done.length };
+  const t0 = Date.now();
+  for (let i = 0; i < todo.length; i += 5) {
+    if (Date.now() - t0 > 40e3) { res.failed += todo.length - i; break; }
+    await Promise.all(todo.slice(i, i + 5).map(async x => {
+      const st = await hookPost(x.url, body);
+      if (st >= 200 && st < 300) { res.ok.push(x.id); if (x.id === 'own') res.ownOk = true; }
+      else if ((st === 404 || st === 401) && x.id !== 'own') { res.gone++; await B.alertDrop(x.id); }
+      else { res.failed++; if (x.id === 'own') res.ownOk = false; }
+    }));
+  }
+  if (res.ok.length) { try { await STORE.raw(['SADD', sentKey, ...res.ok]); await STORE.raw(['EXPIRE', sentKey, '86400']); } catch (e) { /* a repeat would post again */ } }
+  const servers = res.ok.filter(id => id !== 'own').length;
+  const parts = [];
+  if (own) parts.push(res.ownOk ? 'Posted to your updates channel.' : "Your updates channel didn't take the post (check DINODEX_UPDATES_WEBHOOK in Vercel).");
+  parts.push(`Sent to ${servers} server channel${servers === 1 ? '' : 's'}${res.skipped ? ` (${res.skipped} already had it)` : ''}.`);
+  if (res.gone) parts.push(`${res.gone} channel${res.gone === 1 ? '' : 's'} removed because the server deleted the webhook.`);
+  if (res.failed) parts.push(`${res.failed} didn't go through; run /postupdate again with the same text to retry just those.`);
+  return { private: parts.join(' ') };
+}
+
 const handler = async (req, res) => {
   const base = L.selfBase(req), cold = served++ === 0, t0 = Date.now();
   if (req.method === 'GET') {
     const u = new URL(req.url, 'http://x');
+    // (v34) update posts: potdinos.com/discord's button goes to Discord's channel picker; the picker comes back here
+    if (u.searchParams.get('alerts') === '1') {
+      const app = ENV('DISCORD_APP_ID');
+      res.setHeader('Cache-Control', 'no-store');
+      if (!B.alertsOn() || !/^\d{15,22}$/.test(app)) {
+        res.statusCode = 200; res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'");
+        return res.end(smallPage("Update posts aren't switched on yet", ["Dinodex can't set up update channels right now. Try again later."], 'bad'));
+      }
+      res.statusCode = 302; res.setHeader('Location', B.ALERTS_URL(app, /^\d{15,22}$/.test(u.searchParams.get('guild') || '') ? u.searchParams.get('guild') : ''));
+      return res.end();
+    }
+    if (u.searchParams.has('state') && (u.searchParams.has('code') || u.searchParams.has('error'))) {
+      const [title, text, tone] = await alertsReturn(u);
+      res.statusCode = 200; res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'");
+      res.setHeader('Referrer-Policy', 'no-referrer');
+      return res.end(smallPage(title, text, tone));
+    }
     if (u.searchParams.get('setup') === '1') {
       const app = ENV('DISCORD_APP_ID'), token = ENV('DISCORD_BOT_TOKEN');
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
@@ -380,11 +527,17 @@ const handler = async (req, res) => {
     // (v30) the optional extras
     const store = await STORE.check();
     const hookUrl = ENV('DINODEX_UPDATES_WEBHOOK');
+    let alertCount = 0;
+    if (store === 'ok' && ENV('DISCORD_CLIENT_SECRET')) { try { alertCount = (await B.alertTargets()).length; } catch (e) { alertCount = 0; } }
+    const pushCount = store === 'ok' ? await PUSH.count() : null;
     const extras = [
       store === 'ok' ? 'Saving (/main, /settings, /servermods): on, the database answers: OK'
         : store === 'off' ? 'Saving (/main, /settings, /servermods): off (optional: Vercel > Storage > Upstash for Redis, connect it to this project, redeploy)'
         : `Saving: PROBLEM, the database didn't answer (${store.replace(/^error: /, '')})`,
       !hookUrl ? 'Updates channel (/postupdate): not set (optional: DINODEX_UPDATES_WEBHOOK)' : WEBHOOK_OK.test(hookUrl) ? 'Updates channel (/postupdate): set' : "Updates channel: PROBLEM, DINODEX_UPDATES_WEBHOOK doesn't look like a Discord webhook URL",
+      !ENV('DISCORD_CLIENT_SECRET') ? 'Update posts in other servers (/alerts): off (optional: DISCORD_CLIENT_SECRET, and the redirect in the Developer Portal)'
+        : store !== 'ok' ? 'Update posts in other servers (/alerts): needs saving to work' : `Update posts in other servers (/alerts): on, ${alertCount} channel${alertCount === 1 ? '' : 's'}`,
+      store === 'ok' ? `Notifications (Notify me on potdinos.com): on, ${pushCount == null ? '?' : pushCount} browser${pushCount === 1 ? '' : 's'}; /postupdate sends them` : 'Notifications (Notify me on potdinos.com): need saving to work',
       cardsOn() ? 'Answers: cards' : 'Answers: classic embeds (DINODEX_CLASSIC=1)',
       info && info.owner ? `Who can use /postupdate: the app's owner (Discord user ${info.owner})` : 'Who can use /postupdate: unknown until Discord answers'];
     const sections = [
@@ -450,8 +603,8 @@ const handler = async (req, res) => {
       { t0, budget: 2300, kind: data.name === 'servermods' && ((data.options || [])[0] || {}).name === 'set' ? 'modal' : '' });
     // a button's answer is just for the person who pressed it, except Post in channel, which is for everyone;
     // (v30) the guessing game's buttons change the game (Next hint, Give up), open the guess window or start a new game
-    const g = /^dx:gx:([a-z])/.exec(id), op = g && g[1];
-    const kind = op === 'q' ? 'modal' : op === 'h' || op === 'a' ? 'update' : '';
+    const g = /^dx:(gx|tv):([a-z])/.exec(id), game = g && g[1], op = g && g[2];
+    const kind = game === 'gx' && op === 'q' ? 'modal' : (game === 'gx' && (op === 'h' || op === 'a')) || (game === 'tv' && (op === 'a' || op === 'r')) ? 'update' : '';
     return answer(res, it, work(() => B.component(it, base)), { t0, budget: 2300, kind, priv: !B.isPost(it) && op !== 'n' && !kind });
   }
   return privately(res, 'Unknown command.');

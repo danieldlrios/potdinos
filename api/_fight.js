@@ -181,16 +181,22 @@
     // pace of its fastest attack, and each time uses the ready attack that deals the most damage for the time it
     // takes (a charged attack takes its charge time and lands at the end of it). Stamina costs come out of the
     // stamina bar, which refills at the stamina recovery rate. Hits that land at the same moment land together.
-    function sim(A, nA, B, nB, opt) {
+    // (v34) Groups of different dinosaurs: GA and GB list { U, n } (n of the dinosaur U, at its stage), in the order
+    // they were added. Each side still hits one enemy at a time, the first one standing in that order. sim(A, nA, B,
+    // nB) below is this fight with one kind of dinosaur on each side, exactly as before.
+    function simGroups(GA, GB, opt) {
       opt = opt || {};
       const LIMIT = opt.limit || 600, wantLog = !!opt.log;
-      const mk = (U, n, side) => {
-        const pace = Math.min.apply(null, U.atk.map(a => (a.cd > 0 ? a.cd : Infinity)).concat([Infinity]));
+      const mk = (G, side) => {
         const out = [];
-        for (let i = 0; i < n; i++) out.push({ U, side, i, hp: U.hp, stam: U.stam, last: 0, ready: U.atk.map(() => 0), next: 0, pace, alive: U.hp > 0, hits: {}, bleed: 0 });
+        (G || []).forEach((g, k) => {
+          const U = g.U, n = Math.max(1, g.n | 0);
+          const pace = Math.min.apply(null, U.atk.map(a => (a.cd > 0 ? a.cd : Infinity)).concat([Infinity]));
+          for (let j = 0; j < n; j++) out.push({ U, side, i: out.length, k, hp: U.hp, stam: U.stam, last: 0, ready: U.atk.map(() => 0), next: 0, pace, alive: U.hp > 0, hits: {}, bleed: 0 });
+        });
         return out;
       };
-      const S = { a: mk(A, Math.max(1, nA | 0), 'a'), b: mk(B, Math.max(1, nB | 0), 'b') };
+      const S = { a: mk(GA, 'a'), b: mk(GB, 'b') };
       const foe = x => S[x.side === 'a' ? 'b' : 'a'].find(y => y.alive);
       const anyAlive = s => S[s].some(x => x.alive);
       const regen = (x, t) => { if (x.U.rec > 0) x.stam = Math.min(x.U.stam, x.stam + x.U.rec * (t - x.last)); x.last = t; };
@@ -255,12 +261,25 @@
       const winner = aA && !aB ? 'a' : aB && !aA ? 'b' : !aA && !aB ? 'even' : null;
       const sum = s => S[s].reduce((n, x) => n + x.hp, 0);
       const uses = s => { const u = {}; for (const x of S[s]) for (const k in x.hits) u[k] = (u[k] || 0) + x.hits[k]; return u; };
-      return {
-        winner, end: t, timedOut: timedOut && !winner,
-        a: { n: S.a.length, hp: A.hp, left: sum('a'), alive: S.a.filter(x => x.alive).length, uses: uses('a'), each: S.a.map(x => x.hp) },
-        b: { n: S.b.length, hp: B.hp, left: sum('b'), alive: S.b.filter(x => x.alive).length, uses: uses('b'), each: S.b.map(x => x.hp) },
-        log,
+      // (v34) full: the side's starting health; who: each fighter's place in the list (GA/GB); kinds: per dinosaur
+      // in the list, how many, each one's health, the health left and how many still stand; uses per kind too
+      const side = (s, G) => {
+        const L = S[s];
+        const kinds = (G || []).map((g, k) => {
+          const mine = L.filter(x => x.k === k), u = {};
+          for (const x of mine) for (const id in x.hits) u[id] = (u[id] || 0) + x.hits[id];
+          return { n: mine.length, hp: g.U.hp, left: mine.reduce((n, x) => n + x.hp, 0), alive: mine.filter(x => x.alive).length, uses: u };
+        });
+        const full = L.reduce((n, x) => n + x.U.hp, 0);
+        return { n: L.length, hp: L.length ? full / L.length : 0, full, left: sum(s), alive: L.filter(x => x.alive).length, uses: uses(s), each: L.map(x => x.hp), who: L.map(x => x.k), kinds };
       };
+      return { winner, end: t, timedOut: timedOut && !winner, a: side('a', GA), b: side('b', GB), log };
+    }
+    // nA of A against nB of B (the matchup, counters, tournaments, records and the Discord bot)
+    function sim(A, nA, B, nB, opt) {
+      const r = simGroups([{ U: A, n: nA }], [{ U: B, n: nB }], opt);
+      r.a.hp = A.hp; r.b.hp = B.hp;
+      return r;
     }
 
     // smallest group of A that beats one B (up to max), or null
@@ -300,7 +319,7 @@
       return { caught: caught != null, t: caught, gap60: g(60), R: pr, C: pc, where };
     }
 
-    return { STAGES, attacksOf, loadout, perHit, dpsOf, cycleOf, stageScaler, zonesOf, meet, unit, hitOn, bleedOn, sim, packNeeded, chase, runPlan, norm };
+    return { STAGES, attacksOf, loadout, perHit, dpsOf, cycleOf, stageScaler, zonesOf, meet, unit, hitOn, bleedOn, sim, simGroups, packNeeded, chase, runPlan, norm };
   })();
 
 module.exports = Fight;

@@ -135,6 +135,24 @@ function verdict(R, A, B) {
   if (R.winner === 'even') return `Dead even: both go down at ${secs(R.end)}`;
   return 'Nobody wins within 10 minutes';
 }
+// (v34) Two groups on a matchup address (t=1212: one digit per dinosaur, the first always 1, someone on each side),
+// as the site's fight matchup reads it (readQuery in dx/matchup.js): { a: [{ c, U, n }], b: [...] }, or null
+function groups(F, U, t) {
+  t = String(t || '');
+  if (F.length < 3 || t.length !== F.length || !/^1[12]+$/.test(t) || !t.includes('2')) return null;
+  const G = { a: [], b: [] };
+  F.forEach((c, i) => G[t[i] === '1' ? 'a' : 'b'].push({ c, U: U[i], n: U[i].count }));
+  return G;
+}
+const sideWho = list => list.map(g => who(g.U)).join(' + ');
+function groupVerdict(R, G) {
+  const won = (S, list) => `${sideWho(list)} win${S.n === 1 ? 's' : ''} in ${secs(R.end)} with ${pct(S.left / S.full)} ${S.n === 1 ? '' : "of the group's "}health left`;
+  if (R.winner === 'a') return won(R.a, G.a);
+  if (R.winner === 'b') return won(R.b, G.b);
+  if (R.winner === 'even') return `Dead even: both sides go down at ${secs(R.end)}`;
+  return 'Nobody wins within 10 minutes';
+}
+const groupSlots = list => list.reduce((n, g) => n + g.n * (g.c.gs || 0), 0);
 // ---------- tournaments: 4 to 16 dinosaurs, single elimination, exactly like the site's tournament page ----------
 // Every match is adult against adult, one on one, all attacks. When the field isn't 4, 8 or 16, the first picks get
 // byes into the second round and the rest play an opening round. A draw goes to more health left, then the heavier
@@ -305,6 +323,6 @@ function teleportText(w) {
   return `(X=${r(w[0])},Y=${r(w[1])}${w.length > 2 && w[2] != null ? `,Z=${r(w[2])}` : ''})`;
 }
 
-module.exports = { Fight, NAME, ORIGIN, mem, selfBase, getText, getJSON, site, byH, modSlug, mods, abilities, full, icons, curves, esc, fmtNum, pct, secs, HAB, dietName, STAGES, and, topSpeed, gameSpeed, abilityCount, dinoDesc, fighter, who, verdict,
+module.exports = { Fight, NAME, ORIGIN, mem, selfBase, getText, getJSON, site, byH, modSlug, mods, abilities, full, icons, curves, esc, fmtNum, pct, secs, HAB, dietName, STAGES, and, topSpeed, gameSpeed, abilityCount, dinoDesc, fighter, who, verdict, groups, sideWho, groupVerdict, groupSlots,
   fightMatch, playBracket, bracket, randomField, modKey, modPacks, packAuthors, history, MAP_IDS, MAP_NAMES, mapData, mapMetres, regionAt, worldText, teleportText,
   CTX, ctx, speedUnit, speedVal, speedTxt, picture };

@@ -62,7 +62,11 @@ const COMMANDS = [
     DINO_OPT('you', 'The dinosaur you play'), DINO_OPT('them', 'The dinosaur you fight'),
     STAGE_OPT('your_stage'), STAGE_OPT('their_stage'), COUNT_OPT('how_many_of_you'), COUNT_OPT('how_many_of_them'),
     ATTACK_OPT('your_attack', 'Only this attack for you (default: all attacks)'), ATTACK_OPT('their_attack', 'Only this attack for the dinosaur you fight (default: all attacks)'),
-    DINO_OPT('them2', 'Another dinosaur you fight, one on one (optional)', false), DINO_OPT('them3', 'One more, one on one (optional)', false)] },
+    DINO_OPT('them2', 'Another dinosaur you fight, one on one (optional)', false), DINO_OPT('them3', 'One more, one on one (optional)', false),
+    // (v34) group fights, like the site's Two groups
+    DINO_OPT('ally', 'A different dinosaur on your side, which makes it a group fight (optional)', false),
+    { type: 4, name: 'how_many_allies', description: 'How many of that dinosaur on your side (1 to 10, default 1)', required: false, min_value: 1, max_value: 10 },
+    { type: 5, name: 'together', description: 'Them, them2 and them3 fight you together as one group, not one at a time', required: false }] },
   { name: 'counters', description: 'Who a dinosaur beats and loses to, one on one (potdinos.com fight matchups)', options: [DINO_OPT('name', 'Dinosaur name (default: your saved main)', false)] },
   { name: 'compare', description: '2 to 5 dinosaurs\' stats side by side (potdinos.com)', options: [DINO_OPT('first', 'First dinosaur'), DINO_OPT('second', 'Second dinosaur'),
     DINO_OPT('third', 'Third dinosaur (optional)', false), DINO_OPT('fourth', 'Fourth dinosaur (optional)', false), DINO_OPT('fifth', 'Fifth dinosaur (optional)', false)] },
@@ -121,11 +125,19 @@ const COMMANDS = [
   { name: 'settings', description: "This server's speed units and modded dinosaurs (changing them needs Manage Server)", options: [
     { type: 3, name: 'units', description: 'Speed units in this server', required: false, choices: [['game', 'Game units (cm/s), like the site'], ['kmh', 'km/h'], ['mph', 'mph']].map(([value, name]) => ({ name, value })) },
     { type: 5, name: 'mods', description: 'Modded dinosaurs on by default in /records, /whichdino, /guess, and /random without server mods', required: false },
-    { type: 5, name: 'reset', description: "Forget everything saved for this server, its mods too", required: false }] },
+    { type: 5, name: 'reset', description: "Forget everything saved for this server, its mods too", required: false },
+    { type: 5, name: 'scores', description: 'Count /trivia and /guess wins in this server, shown with /scores', required: false }] },
   { name: 'servermods', description: "This server's own mods, for random fights, tournaments, name suggestions and answers with mods on", options: [
     { type: 1, name: 'set', description: 'Paste your server mod list link or EnabledMods lines (needs Manage Server)' },
     { type: 1, name: 'show', description: "Show this server's mods" },
     { type: 1, name: 'clear', description: "Forget this server's mods (needs Manage Server)" }] },
+  // (v34)
+  { name: 'alerts', description: 'Get potdinos.com update posts in a channel of this server (needs Manage Webhooks)', options: [
+    { type: 5, name: 'off', description: 'Stop the update posts in this server', required: false }] },
+  { name: 'trivia', description: 'A quick Path of Titans question with answer buttons: the first right answer wins' },
+  { name: 'scores', description: "This server's /trivia and /guess winners (a moderator turns scores on in /settings)" },
+  { name: 'quest', description: 'A quest on Gondwa, Panjura or Riparia: what to do, where, and a map link (potdinos.com maps)', options: [
+    { type: 3, name: 'name', description: 'Quest name', required: true, autocomplete: true, max_length: 100 }, MAP_OPT(false, 'Which map (optional)')] },
   { name: 'postupdate', description: 'Post the latest potdinos.com update to your updates channel (Dinodex owner only)', default_member_permissions: '0' },
   { name: 'help', description: 'Everything Dinodex can do, and how to add it' },
 ];
@@ -359,6 +371,42 @@ async function fightAnswer(base, ea, eb, o, more) {
   return { data: { embeds: [{ title: clip(`${L.who(uA)} vs ${L.and(fights.map(f => L.who(f.uB)))}`, 250), url, color: wins === fights.length ? COLORS.herbivore : wins === 0 ? COLORS.carnivore : COLORS.amber,
     description: `One on one against each of them, like the site's fight matchup.${notes.length ? ' ' + notes.join(' ') : ''}\n\n[Full breakdown, growth stages and fight logs](${url})`,
     fields: fights.map(f => ({ name: clip(`vs ${plain(L.who(f.uB))}`, 250), value: clip(f.lines.join('\n'), 1000) })), footer: FIGHT_FOOT, image }], components } };
+}
+// (v34) Two groups: es lists the dinosaurs (your side first), counts how many of each, t the side of each (1 you,
+// 2 them), as the site's fight matchup takes them (/matchup/...?n=...&t=...); ga and gb are the sides' growth stages
+async function groupFight(base, es, counts, t, ga, gb, aa, ab) {
+  const F = await Promise.all(es.map(e => L.full(base, e.h)));
+  const ib = t.indexOf('2');
+  const xa = attackOf(F[0], aa), xb = attackOf(F[ib], ab);
+  const missed = [aa && !xa ? F[0].n : '', ab && !xb ? F[ib].n : ''].filter(Boolean);
+  const U = await Promise.all(F.map((c, i) => L.fighter(c, { stage: t[i] === '1' ? ga : gb, count: counts[i], mode: i === 0 && xa ? xa.id : i === ib && xb ? xb.id : 'all' })));
+  const G = L.groups(F, U, t);
+  if (!G) return { private: 'Something went wrong setting up that group fight. Try again.' };
+  const R = Fight.simGroups(G.a, G.b);
+  const uses = (Uu, u) => Uu.atk.filter(a => u[a.id]).sort((p, q) => u[q.id] - u[p.id]).map(a => `${a.name} ×${u[a.id]}`).join(', ') || 'no hits landed';
+  const did = (S, list) => list.map((g, k) => `${plain(L.who(g.U))}: ${g.U.atk.length ? uses(g.U, S.kinds[k].uses) : 'no damaging attack listed'}`).join('\n');
+  const sa = L.groupSlots(G.a), sb = L.groupSlots(G.b);
+  const lines = [`**${plain(L.groupVerdict(R, G))}.**`, '', '**Your side**', did(R.a, G.a), '**Their side**', did(R.b, G.b), '',
+    `Group slots (adult): your side ${sa}, their side ${sb}${sa > 10 || sb > 10 ? ' (a group has 10 by default)' : ''}.`,
+    'Each side hits the first enemy still standing, in the order you listed them.'];
+  const apart = [];
+  for (const a of G.a) for (const b of G.b) if (!Fight.meet(a.c, b.c).ok) apart.push(`${a.c.n} and ${b.c.n}`);
+  if (apart.length) lines.push(`Some can't normally meet (${plain(L.and(apart))}); this assumes a fight at the water's edge.`);
+  if (xa) lines.push(`${plain(F[0].n)} uses only ${plain(attackLabel(xa))}.`);
+  if (xb) lines.push(`${plain(F[ib].n)} uses only ${plain(attackLabel(xb))}.`);
+  if (missed.length) lines.push(`That attack isn't in ${plain(L.and(missed))}'s kit, so all attacks are used.`);
+  const g = U.map(u => u.want), n = U.map(u => u.count), q = [];
+  if (g.some(x => x !== 5)) q.push('g=' + g.join(','));
+  if (n.some(x => x !== 1)) q.push('n=' + n.join(','));
+  q.push('t=' + t);
+  const path = `/matchup/${F.map(c => c.h).join('/')}?${q.join('&')}`;
+  const url = ORIGIN + path;
+  const components = [];
+  const gs = `dx:gs:${F.map(c => c.h).join(',')}:${n.join(',')}:${t}`;
+  if (gs.length <= 100) components.push({ type: 1, components: [{ type: 3, custom_id: gs, placeholder: 'Rematch at another growth stage', options: L.STAGES.map((s, i) => ({ label: `Everyone ${s}`, value: String(i + 1) })) }] });
+  return { data: { embeds: [{ title: clip(`${L.sideWho(G.a)} vs ${L.sideWho(G.b)}`, 250), url, color: R.winner === 'a' ? COLORS.herbivore : R.winner === 'b' ? COLORS.carnivore : COLORS.amber,
+    description: clip(lines.join('\n'), 3800) + `\n\n[Full breakdown, fight log and Watch the fight](${url})`, footer: FIGHT_FOOT,
+    image: !xa && !xb ? { url: L.picture(path) } : undefined }], components } };
 }
 function randomPair() {
   const pool = randomPool();
@@ -888,13 +936,13 @@ function guideAnswer(g) {
 function helpAnswer(appId) {
   const groups = [
     ['Dinosaurs', '/dino stats · /compare 2 to 5 side by side · /growth every stage · /build abilities and Marks · /changes what the latest update changed · /records top 10s · /ability who has it'],
-    ['Fights', '/fight who wins (stages, groups, one attack, up to 3 opponents) · /hit damage per hit and hits to kill · /counters who it beats and loses to · /random a surprise matchup · /tournament a 4 to 16 bracket · /vote a poll with the verdict hidden'],
-    ['Maps and the world', '/where a region, landmark or resource · /travel trip times · /nest where your nest materials are · /ai the AI dinosaurs · /fish what eating each fish does'],
+    ['Fights', '/fight who wins (stages, groups, one attack, up to 3 opponents; ally and together make two groups) · /hit damage per hit and hits to kill · /counters who it beats and loses to · /random a surprise matchup · /tournament a 4 to 16 bracket · /vote a poll with the verdict hidden'],
+    ['Maps and the world', '/where a region, landmark or resource · /quest a quest: what to do and where · /travel trip times · /nest where your nest materials are · /ai the AI dinosaurs · /fish what eating each fish does'],
     ['News and guides', '/update the latest patch and news · /upcoming what Alderon has announced · /howto ask a question, get the guide part that answers it · /guide any guide · /search anything on the site'],
-    ['More', '/whichdino the "Which dinosaur should I play?" quiz · /guess guess the dinosaur · /modpack Mod IDs and server config'],
-    ['Saved choices', '/main your main dinosaur, first in the lists · /settings this server\'s speed units and modded dinosaurs · /servermods this server\'s own mods'],
+    ['More', '/whichdino the "Which dinosaur should I play?" quiz · /guess guess the dinosaur · /trivia a quick question · /scores this server\'s winners · /modpack Mod IDs and server config'],
+    ['Saved choices', '/main your main dinosaur, first in the lists · /settings this server\'s speed units, modded dinosaurs and scores · /servermods this server\'s own mods · /alerts update posts in a channel'],
     ['Right-click a message', `Apps → ${LOOKUP}: finds the dinosaurs named in it and answers with stats, the fight or a comparison.`],
-    ['Tips', 'Start typing a name and pick it from the list; nicknames like rex, titan, ano and dasp work. Buttons under answers show the result just to you, with a Post in channel button to share it; a /guess game\'s buttons are for everyone. Nothing the bot says ever pings anyone.'],
+    ['Tips', 'Start typing a name and pick it from the list; nicknames like rex, titan, ano and dasp work. Buttons under answers show the result just to you, with a Post in channel button to share it; a /guess game\'s and a /trivia question\'s buttons are for everyone. Nothing the bot says ever pings anyone.'],
   ];
   const add = appId ? `[Add to a server](${ADD_SERVER(appId)}) · [Add to my account](${ADD_ACCOUNT(appId)}) · ` : '';
   return { data: { embeds: [{ title: 'Dinodex: Path of Titans in Discord', url: `${ORIGIN}/discord`, color: COLORS.amber,
@@ -1284,27 +1332,30 @@ const UNIT_NAME = { game: 'game units (cm/s), like the site', kmh: 'km/h', mph: 
 function settingsText(c) {
   const n = Array.isArray(c.list) ? c.list.length : 0, on = !!c.mods;
   const rand = n ? `official dinosaurs and this server's ${n} modded dinosaur${n === 1 ? '' : 's'}` : on ? 'official and modded dinosaurs' : 'official dinosaurs only';
-  return `Speeds: ${UNIT_NAME[c.units] || UNIT_NAME.game}. Modded dinosaurs in /records, /whichdino and /guess: ${on ? 'on' : 'off'} unless someone picks otherwise${n && on ? " (this server's mods)" : ''}. /random and /tournament: ${rand}. Server mods: ${n ? `${n} saved (/servermods show)` : 'none saved'}.`;
+  return `Speeds: ${UNIT_NAME[c.units] || UNIT_NAME.game}. Modded dinosaurs in /records, /whichdino and /guess: ${on ? 'on' : 'off'} unless someone picks otherwise${n && on ? " (this server's mods)" : ''}. /random and /tournament: ${rand}. Server mods: ${n ? `${n} saved (/servermods show)` : 'none saved'}. Scores for /trivia and /guess: ${c.scores ? 'on (see /scores)' : 'off'}.`;
 }
 // a server's saved choices, keeping only what differs from the defaults; nothing left means nothing is kept
 function tidyGuild(o) {
   const x = Object.assign({}, o);
   if (!UNIT_NAME[x.units] || x.units === 'game') delete x.units;
   if (!x.mods) delete x.mods;
+  if (!x.scores) delete x.scores;
   if (!Array.isArray(x.list) || !x.list.length) delete x.list;
   return Object.keys(x).length ? x : null;
 }
 async function settingsAnswer(it) {
   if (!it.guild_id) return { private: 'Server settings only work in a server.' };
   if (!STORE.on()) return { private: SAVE_OFF };
-  const data = it.data || {}, units = opt(data, 'units'), mods = opt(data, 'mods'), reset = opt(data, 'reset') === true;
+  const data = it.data || {}, units = opt(data, 'units'), mods = opt(data, 'mods'), reset = opt(data, 'reset') === true, scores = opt(data, 'scores');
   const cur = (await STORE.get('guild', it.guild_id)) || {};
-  if (units == null && mods == null && !reset) return { private: `This server's Dinodex settings. ${settingsText(cur)}` };
+  if (units == null && mods == null && scores == null && !reset) return { private: `This server's Dinodex settings. ${settingsText(cur)}` };
   if (!canManage(it)) return { private: 'Changing these needs the Manage Server permission.' };
-  if (reset) return { private: (await STORE.put('guild', it.guild_id, null)) ? `Done: everything saved for this server is forgotten. ${settingsText({})}` : SAVE_FAIL };
+  if (reset) { await clearScores(it.guild_id); return { private: (await STORE.put('guild', it.guild_id, null)) ? `Done: everything saved for this server is forgotten, scores too. ${settingsText({})}` : SAVE_FAIL }; }
   const next = Object.assign({}, cur);
   if (UNIT_NAME[units]) next.units = units;
   if (mods != null) next.mods = !!mods;
+  // (v34) turning scores off forgets them
+  if (scores != null) { next.scores = !!scores; if (!scores) await clearScores(it.guild_id); }
   const keep = tidyGuild(next);
   return { private: (await STORE.put('guild', it.guild_id, keep)) ? `Saved for this server. ${settingsText(keep || {})}` : SAVE_FAIL };
 }
@@ -1448,7 +1499,256 @@ async function guessSubmit(base, it, p, text) {
   const e = find(text);
   if (!e) return { private: `I don't know a dinosaur called ${shown(text)}. Try its full name or a nickname.` };
   if (e.h !== g.e.h && baseName(e.n).toLowerCase() !== baseName(g.e.n).toLowerCase()) return { private: `Not ${plain(e.n)}. Keep guessing, or press Next hint.` };
+  // (v34) a win counts once per game, when this server has scores on
+  if (userIdOf(it)) await addWin(it, 'gx:' + g.nonce);
   return { update: await guessReveal(base, g, userIdOf(it) || null) };
+}
+
+// ---------- (v34) scores: /trivia and /guess wins, per server, when a moderator turned them on ----------
+// Kept as two sorted lists per server (this month and all time) with each winner's Discord user ID; the month's list
+// expires after about ten weeks. /settings scores:False or reset deletes them.
+const scoresOn = () => !!L.ctx().scores;
+const monthKey = () => new Date().toISOString().slice(0, 7);
+async function addWin(it, game) {
+  const gid = it && it.guild_id, uid = userIdOf(it);
+  if (!gid || !uid || !scoresOn() || !STORE.on()) return false;
+  try {
+    // the first right answer only, even when two arrive at once
+    if ((await STORE.raw(['SET', STORE.key('won', game), uid, 'NX', 'EX', '86400'])) !== 'OK') return false;
+    const m = STORE.key('score', gid, monthKey());
+    await Promise.all([STORE.raw(['ZINCRBY', STORE.key('score', gid, 'all'), '1', uid]), STORE.raw(['ZINCRBY', m, '1', uid])]);
+    await STORE.raw(['EXPIRE', m, String(70 * 86400)]);
+    return true;
+  } catch (e) { return false; }
+}
+async function clearScores(gid) {
+  if (!gid || !STORE.on()) return;
+  const d = new Date(), prev = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString().slice(0, 7), prev2 = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 2, 1)).toISOString().slice(0, 7);
+  try { await STORE.raw(['DEL', STORE.key('score', gid, 'all'), STORE.key('score', gid, monthKey()), STORE.key('score', gid, prev), STORE.key('score', gid, prev2)]); } catch (e) { /* nothing more to do */ }
+}
+async function scoresAnswer(it) {
+  if (!it.guild_id) return { private: 'Scores are kept per server. Use /scores in a server.' };
+  if (!STORE.on()) return { private: SAVE_OFF };
+  if (!scoresOn()) return { private: 'Scores are off in this server. Someone with Manage Server can turn them on with /settings scores: True. Then every /trivia and /guess win counts.' };
+  let all, month;
+  try { [all, month] = await Promise.all([STORE.raw(['ZREVRANGE', STORE.key('score', it.guild_id, 'all'), '0', '9', 'WITHSCORES']), STORE.raw(['ZREVRANGE', STORE.key('score', it.guild_id, monthKey()), '0', '9', 'WITHSCORES'])]); }
+  catch (e) { return { private: SAVE_FAIL }; }
+  const rows = l => { const out = []; for (let i = 0; i + 1 < (l || []).length; i += 2) if (/^\d{15,22}$/.test(l[i])) out.push(`${out.length + 1}. <@${l[i]}> · ${l[i + 1]} win${l[i + 1] === '1' ? '' : 's'}`); return out.join('\n') || 'No wins yet.'; };
+  const mname = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return { data: { embeds: [{ title: 'Scores in this server', color: COLORS.amber, description: 'Wins from /trivia and /guess. The first right answer wins each game.',
+    fields: [{ name: `This month (${mname})`, value: rows(month) }, { name: 'All time', value: rows(all) }], footer: FOOT }] } };
+}
+
+// ---------- (v34) /trivia: a question made from the site's numbers, with answer buttons ----------
+// The question comes from a random code: the buttons carry the code, and the same code always makes the same
+// question, so nothing needs to be stored to check an answer. The code is mixed with a secret first, so the answer
+// can't be worked out from the buttons. One try each (when saving is on); the first right answer wins.
+function triviaRng(nonce) {
+  const sec = process.env.DISCORD_BOT_TOKEN || 'dinodex-local';
+  let a = crypto.createHmac('sha256', sec).update('trivia:' + nonce).digest().readUInt32LE(0);
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const TRIVIA_STATS = [
+  ['has the most health', c => c.st.health, v => fmtNum(v)],
+  ['has the highest combat weight', c => c.st.combat_weight, v => fmtNum(v)],
+  ['has the most armor', c => c.st.armor, v => fmtNum(v)],
+  ['is the fastest on land', c => (c.hab !== 'aquatic' && c.st.sprint_speed ? c.st.sprint_speed : null), v => cms(v)],
+  ['takes the most group slots', c => c.gs, v => `${v} slot${v === 1 ? '' : 's'}`],
+  ['recovers stamina the fastest', c => c.st.stamina_recovery, v => `${fmtNum(v)} a second`],
+];
+function triviaQuestion(nonce) {
+  const rnd = triviaRng(nonce), pool = (L.mem.index || []).filter(c => !c.mod);
+  if (pool.length < 8) return null;
+  const pick = (list, n) => { const a = list.slice(), out = []; while (out.length < n && a.length) out.push(a.splice(Math.floor(rnd() * a.length), 1)[0]); return out; };
+  const shuffle = list => pick(list, list.length);
+  for (let tries = 0; tries < 60; tries++) {
+    const kind = Math.floor(rnd() * 5);
+    if (kind === 0) {
+      const [q, get, fmt] = TRIVIA_STATS[Math.floor(rnd() * TRIVIA_STATS.length)];
+      const opts = pick(pool.filter(c => get(c) != null), 4);
+      if (opts.length < 4) continue;
+      const top = Math.max(...opts.map(get));
+      if (opts.filter(c => get(c) === top).length !== 1) continue;
+      const win = opts.find(c => get(c) === top);
+      return { q: `Which of these ${q}?`, opts: opts.map(c => c.n), ans: opts.indexOf(win),
+        why: `**${win.n}** ${q}: ${fmt(top)}. The others: ${opts.filter(c => c !== win).map(c => `${c.n} ${fmt(get(c))}`).join(', ')}.` };
+    }
+    if (kind === 1) {
+      const c = pool[Math.floor(rnd() * pool.length)];
+      const owners = a => pool.filter(x => (x.an || []).includes(a));
+      const rare = (c.an || []).filter(a => owners(a).length <= 2);
+      if (!rare.length) continue;
+      const a = rare[Math.floor(rnd() * rare.length)];
+      const others = pick(pool.filter(x => !(x.an || []).includes(a)), 3);
+      if (others.length < 3) continue;
+      const opts = shuffle([c, ...others]), also = owners(a).filter(x => x !== c);
+      return { q: `Which of these dinosaurs has the ability ${a}?`, opts: opts.map(x => x.n), ans: opts.indexOf(c),
+        why: `**${c.n}** has ${a}.${also.length ? ` So does ${L.and(also.map(x => x.n))}.` : ''}` };
+    }
+    if (kind === 2) {
+      const want = rnd() < 0.5 ? 'herbivore' : 'carnivore', other = want === 'herbivore' ? 'carnivore' : 'herbivore';
+      const [c] = pick(pool.filter(x => x.d === want), 1), others = pick(pool.filter(x => x.d === other), 3);
+      if (!c || others.length < 3) continue;
+      const opts = shuffle([c, ...others]);
+      return { q: `Which of these is a ${want}?`, opts: opts.map(x => x.n), ans: opts.indexOf(c), why: `**${c.n}** is the ${want}. ${L.and(others.map(x => x.n))} ${others.length === 1 ? 'is a' : 'are'} ${other}${others.length === 1 ? '' : 's'}.` };
+    }
+    if (kind === 3) {
+      const c = pool[Math.floor(rnd() * pool.length)], n = c.gs;
+      if (!(n >= 1 && n <= 5)) continue;
+      const nums = shuffle([n, ...pick([1, 2, 3, 4, 5].filter(x => x !== n), 3)]);
+      return { q: `How many group slots does an adult ${c.n} take?`, opts: nums.map(String), ans: nums.indexOf(n), why: `An adult **${c.n}** takes **${n}** group slot${n === 1 ? '' : 's'}. Younger ones take fewer.` };
+    }
+    const [hab, phrase] = rnd() < 0.5 ? ['flyer', 'can fly'] : ['aquatic', 'lives only in the water'];
+    const [c] = pick(pool.filter(x => x.hab === hab), 1), others = pick(pool.filter(x => x.hab === 'land'), 3);
+    if (!c || others.length < 3) continue;
+    const opts = shuffle([c, ...others]);
+    return { q: `Which of these ${phrase}?`, opts: opts.map(x => x.n), ans: opts.indexOf(c), why: `**${c.n}** ${phrase}. The others live on land.` };
+  }
+  return null;
+}
+const TRIVIA_FOOT = { text: `${NAME} · from current game data` };
+function triviaStart() {
+  const nonce = crypto.randomBytes(6).toString('base64url'), Q = triviaQuestion(nonce);
+  if (!Q) return { private: 'No question to ask right now. Try again in a moment.' };
+  return { data: { embeds: [{ title: 'Trivia', color: COLORS.amber, description: `**${plain(Q.q)}**\n\nTap your answer. ${STORE.on() ? 'One try each; the' : 'The'} first right answer wins.`, footer: TRIVIA_FOOT }],
+    components: [{ type: 1, components: Q.opts.map((o, i) => ({ type: 2, style: 2, label: clip(o, 80), custom_id: `dx:tv:a:${nonce}:${i}` })) },
+      { type: 1, components: [{ type: 2, style: 2, label: 'Show the answer', custom_id: `dx:tv:r:${nonce}` }] }] } };
+}
+function triviaDone(Q, by) {
+  return { embeds: [{ title: by ? 'Trivia: got it!' : 'Trivia: the answer', color: by ? COLORS.herbivore : COLORS.amber,
+    description: `**${plain(Q.q)}**\n\n${Q.why}\n\n${by ? `<@${by}> got it first.` : 'Nobody got it this time.'}`, footer: TRIVIA_FOOT }],
+    components: [{ type: 1, components: [{ type: 2, style: 1, label: 'Next question', custom_id: 'dx:tv:n' }] }] };
+}
+async function triviaComponent(it, p) {
+  if (p[0] === 'n') return triviaStart();
+  const nonce = String(p[1] || ''), Q = /^[\w-]{6,16}$/.test(nonce) ? triviaQuestion(nonce) : null;
+  if (!Q) return { private: 'This question is from an older version of Dinodex. Start a new one with /trivia.' };
+  if (p[0] === 'r') return { update: triviaDone(Q, null) };
+  const pick = num(p[2], 0, 3, -1), uid = userIdOf(it);
+  if (pick < 0) return { private: 'Start a new question with /trivia.' };
+  // one try each (when saving is on)
+  if (STORE.on() && uid) {
+    try { if ((await STORE.raw(['SET', STORE.key('try', nonce, uid), '1', 'NX', 'EX', '86400'])) !== 'OK') return { private: "You've already answered this one. Wait for the next question." }; }
+    catch (e) { /* without the database, any number of tries */ }
+  }
+  if (pick !== Q.ans) return { private: `Not quite: it isn't ${plain(Q.opts[pick])}.${STORE.on() ? ' That was your one try for this question.' : ''}` };
+  // the first right answer: counted once, even when two arrive together
+  if (STORE.on() && uid) {
+    let first = true;
+    try { first = (await STORE.raw(['SET', STORE.key('first', nonce), uid, 'NX', 'EX', '86400'])) === 'OK'; } catch (e) { first = true; }
+    if (!first) return { private: 'Right, but someone got there first.' };
+    await addWin(it, 'tv:' + nonce);
+  }
+  return { update: triviaDone(Q, uid || null) };
+}
+
+// ---------- (v34) /alerts: potdinos.com update posts in a server's channel ----------
+// A moderator picks the channel on Discord's own screen (the webhook.incoming sign-in); Discord makes a webhook there
+// for Dinodex and api/discord.js keeps it. /postupdate then posts to every one. /alerts off deletes them.
+const ALERTS_KEY = 'dinodex:alerts';
+const ALERTS_REDIRECT = `${ORIGIN}/api/discord`;
+const alertsOn = () => STORE.on() && !!String(process.env.DISCORD_CLIENT_SECRET || '').trim();
+function alertsSig(t) { return crypto.createHmac('sha256', process.env.DISCORD_BOT_TOKEN || 'dinodex-local').update('alerts:' + t).digest('base64url').slice(0, 22); }
+function alertsState() { const t = Date.now().toString(36) + '.' + crypto.randomBytes(6).toString('base64url'); return t + '.' + alertsSig(t); }
+function alertsStateOk(st) {
+  const m = /^([0-9a-z]{6,12})\.([\w-]{6,12})\.([\w-]{22})$/.exec(String(st || ''));
+  if (!m || Date.now() - parseInt(m[1], 36) > 60 * 60e3) return false;
+  const want = alertsSig(m[1] + '.' + m[2]);
+  return crypto.timingSafeEqual(Buffer.from(want), Buffer.from(m[3]));
+}
+const ALERTS_URL = (appId, gid) => `https://discord.com/oauth2/authorize?client_id=${encodeURIComponent(appId)}&response_type=code&scope=webhook.incoming&redirect_uri=${encodeURIComponent(ALERTS_REDIRECT)}&state=${alertsState()}${gid ? '&guild_id=' + encodeURIComponent(gid) : ''}`;
+// every channel that signed up: [{ id, token, g, c, at }]
+async function alertTargets() {
+  if (!STORE.on()) return [];
+  const raw = await STORE.raw(['HGETALL', ALERTS_KEY], 3000);
+  const out = [];
+  for (let i = 0; i + 1 < (raw || []).length; i += 2) { try { const v = JSON.parse(raw[i + 1]); if (v && /^\d{15,22}$/.test(v.id) && /^[\w-]{30,100}$/.test(v.token)) out.push(v); } catch (e) { /* skip */ } }
+  return out;
+}
+const alertDrop = id => STORE.raw(['HDEL', ALERTS_KEY, String(id)]).catch(() => null);
+const canWebhooks = it => { try { const p = BigInt((it && it.member && it.member.permissions) || '0'); return (p & 0x20000000n) !== 0n || (p & 0x20n) !== 0n || (p & 0x8n) !== 0n; } catch (e) { return false; } };
+async function alertsAnswer(it, appId) {
+  if (!it.guild_id) return { private: 'Update posts go to a channel in a server. Use /alerts in the server that should get them.' };
+  if (!alertsOn()) return { private: "Update posts aren't switched on for Dinodex yet." };
+  let mine;
+  try { mine = (await alertTargets()).filter(x => x.g === it.guild_id); } catch (e) { return { private: SAVE_FAIL }; }
+  if (opt(it.data, 'off') === true) {
+    if (!canWebhooks(it)) return { private: 'Stopping update posts needs the Manage Webhooks or Manage Server permission.' };
+    if (!mine.length) return { private: "This server doesn't get update posts." };
+    await Promise.all(mine.map(x => fetch(`https://discord.com/api/v10/webhooks/${x.id}/${x.token}`, { method: 'DELETE', signal: AbortSignal.timeout(5000) }).catch(() => null).then(() => alertDrop(x.id))));
+    return { private: `Done: no more update posts here (${mine.length} channel${mine.length === 1 ? '' : 's'} removed).` };
+  }
+  const where = mine.length ? `Update posts go to ${mine.map(x => `<#${x.c}>`).join(', ')}.` : "This server doesn't get update posts yet.";
+  return { privateData: { content: `${where} Choose a channel and Discord adds a Dinodex webhook there; every time potdinos.com posts an update, it shows up in that channel. Picking a channel needs the Manage Webhooks permission. To stop them, use /alerts off: True.`,
+    components: [{ type: 1, components: [{ type: 2, style: 5, label: mine.length ? 'Add another channel' : 'Choose a channel', url: ALERTS_URL(appId, it.guild_id) }] }] } };
+}
+
+// ---------- (v34) /quest: the quests on the official maps, from Potservers (the same data as the map pages) ----------
+// The list has every quest's id, name, type and map; one quest's details (what to do, where, solo or group) load when
+// it's asked for. Quest ids can be longer than Discord allows in a suggestion, so suggestions carry a short key.
+const QUESTS = { list: null, at: 0, byKey: new Map(), detail: new Map() };
+const PS_API = 'https://potservers.net/api/v1';
+const QUEST_SHARE = { personal: 'Personal', group: 'Group', local_world: 'Local world', survival: 'Survival' };
+const questKey = id => crypto.createHash('sha1').update(String(id)).digest('base64url').slice(0, 12);
+const capWords = t => String(t || '').replace(/_/g, ' ').replace(/^\w/, ch => ch.toUpperCase());
+async function questList(ms) {
+  if (QUESTS.list && Date.now() - QUESTS.at < 60 * 60e3) return QUESTS.list;
+  const j = await L.getJSON(PS_API + '/quests', ms || 2500);
+  const raw = (Array.isArray(j) ? j : j && j.data) || [];
+  const list = raw.filter(q => q && q.id && q.name).map(q => ({ id: String(q.id), n: String(q.name), type: String(q.type || ''), map: L.MAP_IDS.includes(q.map) ? q.map : '', k: questKey(q.id) }));
+  // the same name, map and type more than once: numbered in Potservers' order (#1, #2…)
+  const seen = {}, total = {};
+  for (const q of list) { const t = q.n.toLowerCase() + '|' + q.map + '|' + q.type; total[t] = (total[t] || 0) + 1; }
+  for (const q of list) { const t = q.n.toLowerCase() + '|' + q.map + '|' + q.type; seen[t] = (seen[t] || 0) + 1; q.of = total[t]; q.nth = seen[t]; }
+  Object.assign(QUESTS, { list, at: Date.now(), byKey: new Map(list.map(q => [q.k, q])) });
+  return list;
+}
+async function questDetail(id) {
+  const hit = QUESTS.detail.get(id);
+  if (hit && Date.now() - hit.at < 60 * 60e3) return hit.v;
+  const j = await L.getJSON(PS_API + '/quests/' + encodeURIComponent(id), 2500);
+  const v = (j && j.data) || j || null;
+  if (QUESTS.detail.size > 300) QUESTS.detail.clear();
+  QUESTS.detail.set(id, { at: Date.now(), v });
+  return v;
+}
+const questLabel = q => `${q.n} · ${q.map ? L.MAP_NAMES[q.map] : 'any map'} · ${capWords(q.type) || 'quest'}${q.of > 1 ? ` · #${q.nth}` : ''}`;
+function findQuests(list, q, mapId) {
+  const t = String(q || '').trim().toLowerCase();
+  const pool = list.filter(x => !mapId || x.map === mapId || !x.map);
+  if (!t) return pool.slice().sort((a, b) => a.n.localeCompare(b.n));
+  const score = x => { const n = x.n.toLowerCase(); return n === t ? 0 : n.startsWith(t) ? 1 : n.split(/\s+/).some(w => w.startsWith(t)) ? 2 : n.includes(t) ? 3 : 9; };
+  return pool.map(x => [score(x), x]).filter(a => a[0] < 9).sort((a, b) => a[0] - b[0] || a[1].n.localeCompare(b[1].n) || (a[1].map || '~').localeCompare(b[1].map || '~') || a[1].nth - b[1].nth).map(a => a[1]);
+}
+async function suggestQuests(q, mapId) {
+  let list;
+  try { list = await questList(2000); } catch (e) { return []; }
+  return findQuests(list, q, L.MAP_IDS.includes(mapId) ? mapId : '').slice(0, 25).map(x => ({ name: clip(questLabel(x), 100), value: 'q:' + x.k }));
+}
+async function questAnswer(q, mapId) {
+  let list;
+  try { list = await questList(2500); } catch (e) { return { private: "Dinodex couldn't reach Potservers for the quest list just now. Try again in a minute." }; }
+  const s = String(q || '').trim();
+  const hit = (s.startsWith('q:') && QUESTS.byKey.get(s.slice(2))) || findQuests(list, s, L.MAP_IDS.includes(mapId) ? mapId : '')[0];
+  if (!hit || !s) return { private: `I couldn't find a quest called ${shown(s)}. Start typing its name and pick one from the list.` };
+  let d = null;
+  try { d = await questDetail(hit.id); } catch (e) { d = null; }
+  const mapName = hit.map ? L.MAP_NAMES[hit.map] : 'Any map';
+  const url = `${ORIGIN}/maps/${hit.map || 'gondwa'}/quest/${encodeURIComponent(hit.id)}`;
+  const meta = [capWords(hit.type), d && d.share && (QUEST_SHARE[d.share] || capWords(d.share)), d && d.location && d.location.name, mapName, d && d.mod && 'Mod quest'].filter(Boolean).map(x => plain(String(x)));
+  const lines = [`**${meta.join(' · ')}**`];
+  if (d && d.description) lines.push(plain(clip(d.description, 400)));
+  const tasks = d && Array.isArray(d.tasks) ? d.tasks : [];
+  if (tasks.length) {
+    lines.push('', '**To do**');
+    for (const t of tasks.slice(0, 12)) {
+      const items = (t.items || []).map(it => `${it.count ? it.count + ' × ' : ''}${plain(it.name || '')}${it.diet ? ` (${plain(it.diet)})` : ''}`).join(', ');
+      lines.push(`- ${plain(clip(t.description || t.name || capWords(t.type), 200))}${t.count && !items ? ` (${t.count})` : ''}${items ? `: ${items}` : ''}`);
+    }
+  } else if (!d) lines.push('', "The quest's details couldn't load from Potservers just now; the map page has them.");
+  if (hit.of > 1) lines.push('', `${mapName} has ${hit.of} ${capWords(hit.type).toLowerCase() || ''} quests called ${plain(hit.n)}; this is #${hit.nth}. The others are in the list when you type the name.`.replace('  ', ' '));
+  lines.push('', `[See it on the ${mapName === 'Any map' ? 'Gondwa' : mapName} map](${url})`);
+  return { data: { embeds: [{ title: clip(hit.n, 250), url, color: COLORS.amber, description: clip(lines.join('\n'), 3800), footer: { text: `${NAME} · quest data via Potservers` } }] } };
 }
 
 // ---------- (v30) /postupdate: the draft the owner edits before it's posted ----------
@@ -1495,7 +1795,7 @@ async function lookupAnswer(base, data) {
 }
 
 // ---------- routing ----------
-const DINO_FIELDS = new Set(['name', 'you', 'them', 'them2', 'them3', 'dino', 'attacker', 'target', ...ORD]);
+const DINO_FIELDS = new Set(['name', 'you', 'them', 'them2', 'them3', 'ally', 'dino', 'attacker', 'target', ...ORD]);
 const MAIN_FIELDS = new Set(['name', 'you', 'attacker', 'dino', 'first']);
 // a command's options, also when they sit under a subcommand (/main set)
 const optsOf = data => { const o = (data && data.options) || []; return o[0] && (o[0].type === 1 || o[0].type === 2) ? (o[0].options || []) : o; };
@@ -1512,6 +1812,7 @@ async function autocomplete(it, base) {
   if (cmd === 'upcoming') return suggestUpcoming(q);
   if (cmd === 'search') return suggestAll(q);
   if (cmd === 'howto') return suggestHowto(q);
+  if (cmd === 'quest' && field === 'name') return suggestQuests(q, opt(flat, 'map'));
   if (cmd === 'where' || (cmd === 'travel' && (field === 'from' || field === 'to'))) {
     const want = opt(flat, 'map');
     const maps = await loadedMaps(L.MAP_IDS.includes(want) ? [want] : L.MAP_IDS, 2000);
@@ -1547,8 +1848,24 @@ async function run(it, base, appId) {
         if (!e) return notFound(q);
         more.push(e);
       }
-      return fightAnswer(base, ea, eb, { ga: stageFor(data, 'you', 'your_stage'), gb: opt(data, 'their_stage'), na: opt(data, 'how_many_of_you'), nb: opt(data, 'how_many_of_them'),
-        aa: opt(data, 'your_attack'), ab: opt(data, 'their_attack') }, more);
+      const fo = { ga: stageFor(data, 'you', 'your_stage'), gb: opt(data, 'their_stage'), na: opt(data, 'how_many_of_you'), nb: opt(data, 'how_many_of_them'),
+        aa: opt(data, 'your_attack'), ab: opt(data, 'their_attack') };
+      // (v34) a group fight: an ally on your side, or them2/them3 together with them
+      const allyQ = opt(data, 'ally'), together = opt(data, 'together') === true;
+      const hasAlly = allyQ != null && String(allyQ).trim() !== '';
+      if (hasAlly || (together && more.length)) {
+        const ally = hasAlly ? find(allyQ) : null;
+        if (hasAlly && !ally) return notFound(allyQ);
+        const sideA = [ea], nA = [num(fo.na, 1, 10, 1)];
+        if (ally) { if (ally === ea) nA[0] = Math.min(10, nA[0] + num(opt(data, 'how_many_allies'), 1, 10, 1)); else { sideA.push(ally); nA.push(num(opt(data, 'how_many_allies'), 1, 10, 1)); } }
+        const sideB = [eb].concat(more).filter((e, i, a) => a.indexOf(e) === i);
+        if (sideB.some(e => sideA.includes(e))) return { private: "Pick different dinosaurs for each side: one dinosaur can't be on both sides of a group fight." };
+        if (sideA.length + sideB.length > 4) return { private: "A group fight can have up to 4 different dinosaurs, like the site's fight matchup. Leave one out." };
+        if (sideA.length + sideB.length < 3) return fightAnswer(base, ea, eb, Object.assign(fo, { na: nA[0] }));
+        const nb = num(fo.nb, 1, 10, 1);
+        return groupFight(base, sideA.concat(sideB), nA.concat(sideB.map(() => nb)), sideA.map(() => 1).concat(sideB.map(() => 2)).join(''), fo.ga, fo.gb, fo.aa, fo.ab);
+      }
+      return fightAnswer(base, ea, eb, fo, more);
     }
     case 'counters': {
       const q = opt(data, 'name');
@@ -1609,6 +1926,10 @@ async function run(it, base, appId) {
     case 'main': return mainAnswer(it);
     case 'settings': return settingsAnswer(it);
     case 'servermods': return servermodsAnswer(it);
+    case 'quest': return questAnswer(opt(data, 'name'), opt(data, 'map'));
+    case 'trivia': return triviaStart();
+    case 'scores': return scoresAnswer(it);
+    case 'alerts': return alertsAnswer(it, appId);
   }
   return { private: 'Unknown command.' };
 }
@@ -1632,6 +1953,13 @@ async function componentWork(base, p, values) {
     if (p[0] === 'sm') { const g = num((values || [])[0], 1, 5, 5); o = { ga: g, gb: g, na: num(p[2], 1, 10, 1), nb: num(p[3], 1, 10, 1), aa: atkUnkey(p[4]) }; }
     else o = { ga: num(p[2], 1, 5, 5), gb: num(p[3], 1, 5, 5), na: num(p[4], 1, 10, 1), nb: num(p[5], 1, 10, 1), aa: atkUnkey(p[6]) };
     return { r: await fightAnswer(base, es[0], es[1], o, es.slice(2)), key: `fm:${es.map(e => e.h).join(',')}:${o.ga}:${o.gb}:${o.na}:${o.nb}${o.aa ? ':' + atkKey(o.aa) : ''}` };
+  }
+  // (v34) group fights: dx:gs:<list>:<counts>:<sides> takes the stage from the menu; gf:...:<stage> re-creates it
+  if (p[0] === 'gs' || p[0] === 'gf') {
+    const es = String(p[1] || '').split(',').map(h => L.byH(h)), ns = String(p[2] || '').split(',').map(x => num(x, 1, 10, 1)), t = String(p[3] || '');
+    if (es.length < 3 || es.length > 4 || es.some(e => !e) || ns.length !== es.length || t.length !== es.length || !/^1[12]+$/.test(t) || !t.includes('2')) return gone;
+    const g = p[0] === 'gs' ? num((values || [])[0], 1, 5, 5) : num(p[4], 1, 5, 5);
+    return { r: await groupFight(base, es, ns, t, g, g), key: `gf:${es.map(e => e.h).join(',')}:${ns.join(',')}:${t}:${g}` };
   }
   const e = L.byH(p[1]);
   if (!e) return gone;
@@ -1661,6 +1989,7 @@ async function component(it, base) {
   const parts = String(data.custom_id || '').split(':');
   if (parts[0] !== 'dx') return { private: 'This button is from an older version of Dinodex. Run the command again.' };
   if (parts[1] === 'gx') return guessComponent(base, it, parts.slice(2));
+  if (parts[1] === 'tv') return triviaComponent(it, parts.slice(2));
   const post = parts[1] === 'p';
   const { r, key } = await componentWork(base, parts.slice(post ? 2 : 1), data.values);
   if (!r.data) return r;
@@ -1685,4 +2014,5 @@ async function modal(it, base) {
   return { private: 'This window is from an older version of Dinodex. Run the command again.' };
 }
 module.exports = { COMMANDS, MESSAGE_COMMANDS, COMMAND_LIST, LOOKUP, ADD_SERVER, ADD_ACCOUNT, autocomplete, run, component, modal, isPost, shown, namesIn, quizPick, REC_CATS,
+  alertTargets, alertDrop, alertsOn, alertsStateOk, ALERTS_URL, ALERTS_KEY, ALERTS_REDIRECT, triviaQuestion,
   postDraft, calcAttacks, headProof, guessHints, seal, unseal, rankSections, modalValues, HIT_ZONES, HIT_POSES };

@@ -1,6 +1,7 @@
 'use strict';
 // (v30) Saved choices for the Discord bot: a server's settings and mod list (/settings, /servermods) and each
-// person's main dinosaur (/main). Kept in a small Upstash Redis database that Vercel adds from its Marketplace
+// person's main dinosaur (/main). (v34) Also: the channels that get update posts (/alerts), game scores where a
+// server turned them on, and the browsers that asked for notifications (api/push.js). Kept in a small Upstash Redis database that Vercel adds from its Marketplace
 // (free plan); without one, the bot works as before and these commands say saving isn't switched on.
 // Only Discord IDs and the choices themselves are stored: no names, messages or anything else.
 // Settings: UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN, or the KV_REST_API_URL + KV_REST_API_TOKEN names the
@@ -56,4 +57,8 @@ async function check() {
   if (!on()) return 'off';
   try { await command(['PING'], 2500); return 'ok'; } catch (e) { return 'error: ' + (STATE.err || 'no answer'); }
 }
-module.exports = { on, get, put, check, _clear: () => CACHE.clear() };
+// (v34) any other command, for lists and counts: update-post channels, game scores, notification subscriptions.
+// Throws when the database can't be reached, so callers can say so.
+async function raw(args, ms) { return command(args, ms || 2500); }
+const key = (...parts) => PREFIX + parts.map(x => String(x).replace(/[^0-9a-z_.:-]/gi, '').slice(0, 60)).join(':');
+module.exports = { on, get, put, check, raw, key, _clear: () => CACHE.clear() };

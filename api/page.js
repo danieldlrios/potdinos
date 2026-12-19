@@ -77,6 +77,14 @@ async function metaFor(base, path, q) {
     const U = await Promise.all(F.map((c, i) => L.fighter(c, { stage: parseInt(g[i], 10), count: parseInt(n[i], 10), mode: c.h === bh && ids.length ? ids : 'all' })));
     const names = F.map(c => c.n);
     let desc = `Path of Titans fight matchup: ${L.and(names)}.`;
+    // (v34) Two groups
+    const G = L.groups(F, U, q.get('t'));
+    if (G) {
+      const R = Fight.simGroups(G.a, G.b);
+      desc = `${L.groupVerdict(R, G)}. Two groups worked out from current game data with every attack; open it for the fight log and to watch the fight hit by hit.`;
+      const title = `${L.sideWho(G.a)} vs ${L.sideWho(G.b)} · Fight matchup`;
+      return { title, desc, path: path + (q.toString() ? '?' + q.toString() : ''), canonical: path, noindex: true, image: picture(path + plainQ()), wide: true, imageAlt: desc };
+    }
     if (U.length > 1) {
       const R = Fight.sim(U[0], U[0].count, U[1], U[1].count);
       desc = `${L.verdict(R, U[0], U[1])}${U.length > 2 ? `, and ${U.length - 2} more in this matchup` : ''}. Worked out from current game data with every attack; open it for the fight log, group fights and who gets away if one runs.`;
@@ -89,7 +97,10 @@ async function metaFor(base, path, q) {
     const hs = []; for (const h of seg.slice(1)) { const e = L.byH(h); if (e && !hs.includes(e)) hs.push(e); }
     if (!hs.length) return null;
     const names = hs.slice(0, 5).map(e => e.n);
-    return { title: `${names.join(' vs ')} · ${NAME}`, desc: `Compare ${L.and(names)} in Path of Titans side by side: every stat, ability kit and group slot cost.`, path, noindex: true, image: await iconOf(hs[0]) };
+    // (v34) the comparison picture (api/og.js), like the fight matchup's
+    const cdesc = `Compare ${L.and(names)} in Path of Titans side by side: every stat, ability kit and group slot cost.`;
+    if (hs.length >= 2) return { title: `${names.join(' vs ')} · ${NAME}`, desc: cdesc, path, noindex: true, image: picture('/compare/' + hs.slice(0, 5).map(e => e.h).join('/')), wide: true, imageAlt: `${names.join(' vs ')}: key stats side by side` };
+    return { title: `${names.join(' vs ')} · ${NAME}`, desc: cdesc, path, noindex: true, image: await iconOf(hs[0]) };
   }
   if (top === 'tournament') {
     const hs = []; for (const h of seg.slice(1)) { const e = L.byH(h); if (e && !hs.includes(e)) hs.push(e); }
@@ -140,7 +151,7 @@ async function metaFor(base, path, q) {
     };
   }
   if (SITE.pages[top] && !seg[1]) {
-    const t = { tools: 'Tools', 'patch-history': 'Patch history', records: 'Records', abilities: 'Ability finder', mods: 'Mod packs', quiz: 'Which dinosaur should I play?', discord: 'Discord bot', credits: 'Credits & legal', contact: 'Contact', 'server-mods': 'Server mod list', updates: 'Game updates', upcoming: "What's coming" }[top] || top;
+    const t = { tools: 'Tools', matchups: 'Matchup chart', 'patch-history': 'Patch history', records: 'Records', abilities: 'Ability finder', mods: 'Mod packs', quiz: 'Which dinosaur should I play?', discord: 'Discord bot', credits: 'Credits & legal', contact: 'Contact', 'server-mods': 'Server mod list', updates: 'Game updates', upcoming: "What's coming" }[top] || top;
     return { title: `${t} · ${NAME}`, desc: SITE.pages[top], path: '/' + top };
   }
   return null;

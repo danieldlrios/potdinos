@@ -1,4 +1,4 @@
-// Picture previews: for a fight matchup, tournament or build link, the same 1200 × 630 picture the site's "Save image"
+// Picture previews: for a fight matchup, comparison (v34), tournament or build link, the same 1200 × 630 picture the site's "Save image"
 // makes, so Discord, X and other apps show the result itself. page.js points og:image here:
 //   /api/og?path=/matchup/<you>/<them>[/<c>/<d>][?g=<stages>&n=<group sizes>&b=<dinosaur>:<ability ids>]
 //   /api/og?path=/tournament/<h1>/.../<hN>
@@ -66,14 +66,27 @@ async function picture(base, path, q) {
     if (U.some(u => u.count !== 1)) qs.push('n=' + U.map(u => u.count).join(','));
     const bf = F.find(c => Array.isArray(mode(c)));
     if (bf) qs.push('b=' + bf.h + ':' + ids.map(encodeURIComponent).join(','));
+    // (v34) Two groups
+    const G = L.groups(F, U, q.get('t'));
+    if (G) qs.push('t=' + q.get('t'));
     const link = '/matchup/' + F.map(c => c.h).join('/') + (qs.length ? '?' + qs.join('&') : '');
     return ctx => {
       Object.assign(D.DS, { stage: {}, count: {}, mode: {}, units: {} });
       F.forEach((c, i) => { D.DS.stage[c.h] = U[i].want; D.DS.count[c.h] = U[i].count; D.DS.mode[c.h] = mode(c); D.DS.units[c.h] = U[i]; });
-      D.MU.res = F.slice(1).map((O, i) => { const uY = U[0], uO = U[i + 1]; return { R: Fight.sim(uY, uY.count, uO, uO.count, { log: true }), uY, uO, nY: uY.count, nO: uO.count }; });
+      D.MU.res = G ? [{ R: Fight.simGroups(G.a, G.b, { log: true }), G: true, who: G }]
+        : F.slice(1).map((O, i) => { const uY = U[0], uO = U[i + 1]; return { R: Fight.sim(uY, uY.count, uO, uO.count, { log: true }), uY, uO, nY: uY.count, nO: uO.count }; });
       D.shFrame(ctx, 'Fight matchup', link);
       D.shDrawMatchup(ctx, F, ims);
     };
+  }
+  // (v34) a comparison of 2 to 5 dinosaurs
+  if (seg[0] === 'compare') {
+    const es = pick(seg.slice(1)).slice(0, 5);
+    if (es.length < 2) return null;
+    const F = await Promise.all(es.map(e => L.full(base, e.h)));
+    const ims = await Promise.all(F.map(icon));
+    const link = '/compare/' + F.map(c => c.h).join('/');
+    return ctx => { Object.assign(D.DS, { stage: {}, count: {}, mode: {}, units: {} }); D.shFrame(ctx, 'Compare', link); D.shDrawCompare(ctx, F, ims); };
   }
   if (seg[0] === 'tournament') {
     const es = pick(seg.slice(1)).slice(0, 16);
@@ -153,7 +166,7 @@ module.exports = async (req, res) => {
     const i = raw.indexOf('?');
     let path = (i >= 0 ? raw.slice(0, i) : raw).replace(/\/+$/, '');
     try { path = decodeURIComponent(path); } catch (e) { return fallback(); }
-    if (!/^\/(matchup|tournament|build|dinosaurs|mods)\/[a-z0-9/_-]+$/.test(path)) return fallback();
+    if (!/^\/(matchup|tournament|build|dinosaurs|mods|compare)\/[a-z0-9/_-]+$/.test(path)) return fallback();
     if (busy()) { res.setHeader('Retry-After', '60'); return fallback(); }
     const base = L.selfBase();
     await L.site(base, false);
