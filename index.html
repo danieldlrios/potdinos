@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JM2qbuERNHv1qn0NIg02XjfyLXBnIkOjzaFRGGuAu/U=' 'sha256-Ay337P+TlIhLz6FrMTs39GsiR0S0UtW/llU2btvTkY8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JM2qbuERNHv1qn0NIg02XjfyLXBnIkOjzaFRGGuAu/U=' 'sha256-Gslq7YarMqQYvVVzhgok56HfSa6GZzsnFzUPgI254i8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaurs, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -3523,23 +3523,12 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   // it off by itself. `all` adds a line for changes that the notes make to every official dinosaur.
   const PENDING_HOTFIX = {
     name: 'Patch 55687', date: '2026-12-18', kind: 'patch',
-    offBy: 'chg',   // Potservers read the live servers on Dec 18 before the patch, so only a new stats date counts
-    all: { what: 'bleed, status recovery and bucking',
-      detail: "It also changed bleed for every dinosaur: bleed now heals faster and deals its damage faster, for about the same total damage. Recovery from venom, toxin, wetness and paralysis improved, and bucking costs less stamina per attempt." },
-    dinos: {
-      allosaurus: { what: 'abilities and stats (TLC)', detail: "Alderon's notes say Patch 55687 gave Allosaurus a TLC: a new model, textures and sounds, with ability and stat changes, and Grapple, a new mechanic that lunges forward and grabs onto larger prey to slow it down. Its fall resistance went up too." },
-      deinocheirus: { what: 'combat weight, armor and abilities', detail: "Alderon's notes say Patch 55687 raised Deinocheirus' base combat weight to 5,250 (from 4,500) and its bleeding heal rate to 0.032 (from 0.024), lowered its base armor to 1.05 (from 1.1), removed the Waterlogged weight buff, lowered Water Spout's water drain to 5% (from 15%), and made Murder Goose a 30% damage boost (from 50%) that lasts 60 seconds (from 30)." },
-      barsboldia: { what: 'health, armor and attacks', detail: "Alderon's notes say Patch 55687 lowered Barsboldia's base health to 900 (from 950) and its health recovery to 1.67 (from 1.75), raised its base armor to 1.15 (from 1.1), lowered the stamina cost of Tail Slam to 2 (from 4) and Tail Smash to 4 (from 8), lowered Sweep's base damage to 80 (from 110) and removed Sweep's stamina cost." },
-      miragaia: { what: 'paralysis reflect and fall resistance', detail: "Alderon's notes say Patch 55687 raised Miragaia's paralysis reflect to 0.4 (from 0.2) and its adult fall death speed to 2,500." },
-      daspletosaurus: { what: 'health recovery and fall resistance', detail: "Alderon's notes say Patch 55687 lowered the health recovery bonus from Daspletosaurus' hides to 10% (from 25%) and raised its adult fall death speed to 2,500." },
-      sarcosuchus: { what: 'Death Roll damage', detail: "Alderon's notes say Patch 55687 lowered Death Roll's damage to 30 (from 50)." },
-      deinonychus: { what: 'Mob Rally and Raptor Strikes', detail: "Alderon's notes say Patch 55687 lowered Mob Rally's damage boost for smaller raptors to 12.5% (from 20%), and Raptor Strikes now deals 20% more damage while pounced (from 50%)." },
-      latenivenatrix: { what: 'Mob Rally and Raptor Strikes', detail: "Alderon's notes say Patch 55687 lowered Mob Rally's damage boost for smaller raptors to 12.5% (from 20%), and Raptor Strikes now deals 20% more damage while pounced (from 50%)." },
-    },
+    offBy: 'chg',
+    // v33: Patch 55687's numbers reached the published game data on Dec 18, 2026, so no page waits on it.
+    // Fill all/dinos again when a patch or hotfix is announced before its numbers are published.
+    all: null,
+    dinos: {},
   };
-  ['albertaceratops', 'anodontosaurus', 'iguanodon', 'lambeosaurus', 'pycnonemosaurus', 'stegosaurus', 'suchomimus'].forEach(h => {
-    PENDING_HOTFIX.dinos[h] = { what: 'fall resistance', detail: "Alderon's notes say Patch 55687 raised its adult fall death speed to 2,500, so falls hurt it less." };
-  });
   function isPendingHotfix(c) {
     if (!c || c.mod || !(PENDING_HOTFIX.dinos[c.h] || PENDING_HOTFIX.all)) return false;
     const after = d => typeof d === 'string' && d.slice(0, 10) >= PENDING_HOTFIX.date;
@@ -3582,17 +3571,14 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   // or the live-hotfix list still names `hot`), so a data refresh that fixes the gap hides it by itself.
   let CUR_NOTES = null;
   const DATA_NOTES = {
-    anodontosaurus: [{ ab: 'adrenaline_rush', has: '75%', metric: ['Cooldown Duration Attack Multiplier From', 0.75],
-      text: "Alderon's late-November 2026 balance notes lowered this cooldown reduction to 25%, which matches the 0.75 cooldown multiplier in its values. The text above still says 75%." }],
-    suchomimus: [{ ab: 'water_spout', has: '15%', metric: ['Thirst Percent Cost', 5],
-      text: "Alderon's late-November 2026 balance notes lowered the water cost to 5%, which matches its Thirst Percent Cost value. The text above still says 15%." }],
-    deinocheirus: [{ ab: 'wring_out', metric: ['Wetness Immunity Duration', 120],
-      text: "Alderon's late-November 2026 balance notes raised Suchomimus' Wetness Immunity from 120 to 180 seconds and say the change also affects Deinocheirus, but the published value for Wring Out is still 120 seconds, and its text says 60." }],
+    // v33: the Anodontosaurus Adrenaline Rush and Suchomimus Water Spout notes went away: Patch 55687 fixed both texts.
+    deinocheirus: [{ ab: 'wring_out', has: 'for 60 seconds', metric: ['Wetness Immunity Duration', 180],
+      text: "The text says 60 seconds of Wetness Immunity, but the published value is 180 seconds, which matches Alderon's late-November 2026 balance notes." }],
     hatzegopteryx: [{ ab: 'hide_preened_feathers', has: '35%', metric: ['Stamina Cost Multiplier', 75],
       text: "The text says 35% less stamina, but the Stamina Cost Multiplier is 75%, which means 25% less. Thalassodromeus' Preened Feathers has the same 75% multiplier, and its text says 25%." }],
     ichtyovenator: [{ ab: 'water_spout', has: '15%', metric: ['Thirst Percent Cost', 5],
       text: "The text says 15%, but its Thirst Percent Cost value is 5%." }],
-    microraptor: [{ hot: 'Stamina Latch Cost Per Second',
+    microraptor: [{ always: true,
       text: "Alderon's late-November 2026 balance notes cut Microraptor's stamina cost while latched by 50% (bucking still drains stamina the same). That value isn't among the published numbers on this page." }],
   };
   function findAbility(c, id) {
@@ -3600,6 +3586,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     return walk(c.ab);
   }
   function noteApplies(n, c, a) {
+    if (n.always) return !!c;
     if (n.hot) return !!(c && c.hot && c.hot.rows && c.hot.rows.some(r => r === n.hot || hotLabel(r) === n.hot));
     if (!a) return false;
     if (n.has && !String(a[5] || '').includes(n.has)) return false;
@@ -7453,9 +7440,11 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
     done('Patch history', 'Every Path of Titans stat and ability number that changed in each patch and hotfix, before and after, for official and modded dinosaurs.', '/patch-history');
     getJSON('history').then(H => {
       if (token !== state.navToken) return;
+      const seen = {};   // two entries can share a date (Dec 18, 2026): the newest keeps ph-<date>, older ones get ph-<date>-2, -3
       $('.ph-list', view).innerHTML = H.map(e => {
         const off = e.dinos.filter(d => !d.mod), mods = e.dinos.filter(d => d.mod);
-        return `<article class="ph-entry" id="ph-${esc(e.date)}"><header><time datetime="${esc(e.date)}">${esc(fmtDate(e.date))}</time><h3>${esc(e.title)}</h3>
+        const n = seen[e.date] = (seen[e.date] || 0) + 1;
+        return `<article class="ph-entry" id="ph-${esc(e.date)}${n > 1 ? '-' + n : ''}"><header><time datetime="${esc(e.date)}">${esc(fmtDate(e.date))}</time><h3>${esc(e.title)}</h3>
           ${e.note ? `<p>${esc(e.note)}${e.src ? ` <a href="${esc(e.src[1])}" target="_blank" rel="noopener">${esc(e.src[0])}</a>` : ''}</p>` : ''}</header>
           ${off.length ? `<div class="ph-grid">${off.map(dinoBlock).join('')}</div>` : ''}
           ${mods.length ? `<details class="ph-mods"${off.length ? '' : ' open'}><summary>Modded dinosaurs <span class="g-n">${mods.length}</span></summary><div class="ph-grid">${mods.map(dinoBlock).join('')}</div></details>` : ''}
@@ -7463,7 +7452,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
       }).join('') || '<p class="note">No changes recorded yet.</p>';
       applyIcons(view);
       // a link from Game updates lands on its entry (/patch-history#ph-2026-11-30)
-      const at = /^#ph-\d{4}-\d{2}-\d{2}$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+      const at = /^#ph-\d{4}-\d{2}-\d{2}(-\d+)?$/.test(location.hash) && document.getElementById(location.hash.slice(1));
       if (at) requestAnimationFrame(() => scrollToEl(at, false));
     }).catch(() => { if (token === state.navToken) $('.ph-list', view).innerHTML = '<p class="note">The patch history could not load. Reload to try again.</p>'; });
   }
@@ -7491,9 +7480,11 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   const UPD_DISCORD = ['Notes on the official Path of Titans Discord', HOTFIX_NOTES];
   const UPD_DATA = ['Game data on Potservers', 'https://potservers.net'];
   const UPD_BLOG = (t, slug) => ['Dev blog: ' + t, 'https://pathoftitans.com/blog/' + slug];
+  const UPD_TLC_BLOG = ['Blog: Allosaurus TLC Released! (Dec 18, 2026)', 'https://pathoftitans.com/blog/allosaurus-tlc-released'];
   const GAME_UPDATES = [
     { day: '2026-12-18', t: 'Patch 55687', sub: 'Allosaurus TLC', plat: 'Windows, Mac, Linux, Android, PS4, PS5, Xbox One and Xbox Series',
       pts: ['[[Allosaurus]] TLC: a new model, textures and sounds, with ability and stat changes. It brings Grapple, a new mechanic only Allosaurus has: lunge forward and grab onto larger prey to slow it down. Alderon calls Grapple a first version and will update it based on feedback.',
+        "Alderon's blog post describes the new [[Allosaurus]] as a well-rounded generalist with bleed, a swift trot and good maneuverability that can take on larger dinosaurs, in a slightly smaller body. Grapple, Strong Grip, Meat Hooks, Disengage and Strong Armed are built for grappling big prey. Against targets too light to grapple, Grapple rips at them for high damage instead, and Rend, Claw Attack and Bloodcrazed build on bleed.",
         'AI dinosaurs now sleep, crouch and stalk, and some react to aggressive vocal calls. Fixes for AI locking up and being unable to move or attack, and for AI sliding as it gets up from resting or sleeping, plus AI performance improvements. Alderon says the AI is still a work in progress and not ready for community servers yet.',
         'Resting: every dinosaur now has to stay seated for a short time before sitting or sleeping starts restoring health and stamina, so resting in the middle of a fight is riskier.',
         'Bleed now heals faster and deals its damage faster, for about the same total damage, so bleed-focused dinosaurs have to engage more often. Recovery from venom, toxin, wetness and paralysis improved too.',
@@ -7504,7 +7495,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
         'Fall resistance: adult [[Albertaceratops]], [[Allosaurus]], [[Anodontosaurus]], [[Daspletosaurus]], [[Iguanodon]], [[Lambeosaurus]], [[Miragaia]], [[Pycnonemosaurus]], [[Stegosaurus]] and [[Suchomimus]] now have a fall death speed of 2,500, so falls hurt them less.',
         "Fixes for server performance, several ability descriptions, duplicated nest decorations, Riparia map bugs, Microraptor quest, emote and pounce soft-lock bugs, Alioramus' pickup animation, group member deaths not updating, modded abilities showing in the upgrade store, and cut-off invite calls breaking abilities, plus a possible fix for attacks visually skipping their cooldowns. The Crag Bluffs quests were updated, including the Amanita mushroom group quest rewards.",
         'Not out on iOS and Switch yet. Mods and community servers need to update for the patch, and it may take several hours to show up.'],
-      note: "The new numbers aren't in the published game data yet, so the dinosaur pages still show the old ones, with a note on each.", more: ['/guides/wildlife', 'AI dinosaurs'], src: [UPD_DISCORD] },
+      ph: '2026-12-18', note: "The new numbers reached the published game data on Dec 18, 2026. Alderon's changes to bleed, status recovery and resting don't show in the published numbers.", more: ['/dinosaurs/allosaurus', 'The new Allosaurus'], src: [UPD_DISCORD, UPD_TLC_BLOG, UPD_DATA] },
     { day: '2026-12-16', t: 'Official servers back to 150 players', sub: 'End of 200-player testing',
       pts: ['Alderon moved every official map from 200 player slots back to 150. Some maps were only designed for 100 players, others can feel empty at 200, and players said the high player count made it hard to grow, with too many players and groups around.',
         'Alderon is happy to revisit 200-player servers or more after the Matchmaking Update ships, which is meant to create a more balanced ecosystem. It also still has performance optimizations to do.',
@@ -7553,6 +7544,7 @@ html.qs-on, html.qs-on body, html.shr-on, html.shr-on body { overflow: hidden; }
   const UPCOMING = [
     { g: 'Coming next', items: [
       { t: 'Patch 55687 on iOS and Switch', st: 'Waiting on approval (Dec 2026)', d: "Patch 55687 came out on Dec 18, 2026 for Windows, Mac, Linux, Android, PlayStation and Xbox, but not for iOS and Switch. Alderon said the patch was held up in Apple's approval process for iOS and by ongoing issues with Nintendo, and that those versions follow once it's approved.", src: [UPD_DISCORD], more: ['/updates', 'Game updates'] },
+      { t: 'Gondwa TLC', st: 'First playable version "coming soon" (Dec 2026)', d: "Alderon's Allosaurus TLC blog post says a first playable version of the Gondwa map TLC is coming soon, in the Matchmaking playlist. Existing Gondwa characters can play on it, so you won't need new ones. Alderon wants as much feedback as possible and will share more details once it's playable, and says to watch for it this holiday season.", src: [UPD_TLC_BLOG], more: ['/maps/gondwa', 'Gondwa map'] },
       { t: 'Server performance', st: 'Still being worked on (Dec 2026)', d: 'Hotfix 16 brought optimizations for 200-player servers, and Hotfix 22 over 100 client and server optimizations for a stress test on Panjura. On Dec 16 Alderon ended the 200-player test on the official servers, moved them back to 150 slots, and said it still has performance optimizations to do. Patch 55687 (Dec 18) brought more server performance improvements.', src: [UPD_DISCORD], more: ['/updates', 'Game updates'] },
     ] },
     { g: 'Being tested now', items: [
