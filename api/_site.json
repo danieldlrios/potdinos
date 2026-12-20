@@ -377,6 +377,26 @@
  },
  "updates": [
   {
+   "day": "2026-12-20",
+   "t": "Balance changes",
+   "sub": "Applied to each server as it restarts",
+   "pts": [
+    "Changes for [[Alioramus]], [[Allosaurus]], [[Amargasaurus]], [[Daspletosaurus]] and [[Metriacanthosaurus]]. Alderon says it will take hours for every server to restart and pick them up.",
+    "[[Alioramus]]: Tyrant's Howl cooldown 180 seconds (from 210) and buff duration 90 seconds (from 60), Escape Call stamina cost 10 (from 15) and movement buff 10% (from 5%), Trailing Growl buff duration 15 seconds (from 10), and sprint stamina cost 0.7 (from 0.75). Alderon made its vocal calls more usable in everyday play and gave it a little more stamina room.",
+    "[[Allosaurus]]: every attack deals less armor-piercing damage before it's fully grown, now that it scales properly with growth. Grapple costs more stamina (15 as an adult, 20 as a sub-adult and 25 at every younger stage) and lunges at 1,200 (from 1,400), so it works less well as a chase tool. A sub-adult's Grapple needs a heavier target than before, so it can no longer grapple most 3-slot dinosaurs, and the speed needed to knock a grappling Allosaurus off dropped to 200 (from 530), so slower dinosaurs such as [[Anodontosaurus]] can now do it. Alderon will keep watching how Allosaurus performs.",
+    "[[Amargasaurus]]: Thrash base damage 85 (from 75) and stamina cost 5 (from 8), Whipcrack stamina cost 2 (from 10), since it only boosts one attack, and Tail Barrage cooldown 9 seconds (from 7), to set it further apart from its other tail attacks.",
+    "[[Daspletosaurus]]: Piercing Bite cooldown 12 seconds (from 20), Bone Snap fracture 25 (from 20) and stamina cost 10 (from 8), and Shatter base damage 35 (from 20) and stamina cost 5 (from 8). Alderon saw its piercing and fracture builds picked noticeably less often than its heavy bite build.",
+    "[[Metriacanthosaurus]]: max health 525 (from 500), no stamina cost for its Toxin abilities and Claw Barrage, Intimidating Screech and Sundering Cry cooldowns 2 minutes shorter, and Prowler's sprint stamina reduction 10% (from 15%). The extra health helps it against 2-slot dinosaurs and bleeders, and the smaller Prowler bonus keeps it from running them down as easily."
+   ],
+   "note": "These numbers aren't in the published game data yet. The five dinosaurs' pages already use them where the notes give them clearly, with a note on each.",
+   "src": [
+    [
+     "Notes on the official Path of Titans Discord",
+     "https://discord.gg/P6t8FGn"
+    ]
+   ]
+  },
+  {
    "day": "2026-12-18",
    "t": "Patch 55687",
    "sub": "Allosaurus TLC",
