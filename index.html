@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JM2qbuERNHv1qn0NIg02XjfyLXBnIkOjzaFRGGuAu/U=' 'sha256-2PojT6hVU8psS9Q/OGoG4eq3jwCinOCCbxlqI9j/ejA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JM2qbuERNHv1qn0NIg02XjfyLXBnIkOjzaFRGGuAu/U=' 'sha256-BP0uiUSlnY6AyR1e2/+1VsONI0B9Wsm1k8LtprgzGEI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaurs, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -3669,21 +3669,43 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   // a data refresh that brings a newer "stats last changed" date (and, with offBy 'both', a newer live-hotfix date) switches
   // it off by itself. `all` adds a line for changes that the notes make to every official dinosaur.
   const PENDING_HOTFIX = {
-    name: 'Patch 55687', date: '2026-12-18', kind: 'patch',
+    // (v36) Alderon's balance changes of Dec 20, 2026 (official Discord), applied to each server as it restarts. Potservers
+    // hadn't published them when v36 was built (meta.updated_at still 2026-12-18T20:34:39Z, every dinosaur checked), and
+    // Daniel asked for the posted numbers meanwhile ("Go ahead and just make an update based on the posted changes, then
+    // we'll check again later for potservers api changes"). So these five dinosaurs' data files carry the numbers from the
+    // notes (chg 2026-12-20), and `applied` keeps a note on their pages, and in any compare, matchup, tournament, stat
+    // ranking or Records page they are in, saying where the numbers come from. `rank` = that note on a stat ranking.
+    // Once Potservers has the numbers and they are checked, empty `dinos` and drop `applied`.
+    name: 'the Dec 20 balance changes', title: 'Balance changes (Dec 20, 2026)', date: '2026-12-20', kind: 'balance',
+    applied: true,
     offBy: 'chg',
-    // v33: Patch 55687's numbers reached the published game data on Dec 18, 2026, so no page waits on it.
-    // Fill all/dinos again when a patch or hotfix is announced before its numbers are published.
     all: null,
-    dinos: {},
+    dinos: {
+      alioramus: { what: 'vocal calls and sprint stamina cost',
+        detail: "The numbers on this page follow Alderon's notes for the Dec 20 balance changes: the cooldown of Tyrant's Howl is 180 seconds (from 210) and its buff lasts 90 seconds (from 60), Escape Call costs 10 stamina (from 15) and its movement buff is 10% (from 5%), Trailing Growl's buff lasts 15 seconds (from 10), and Alioramus' sprint stamina cost is 0.7 (from 0.75).",
+        growth: 'the growth table, read live from the game data, still shows the old adult sprint stamina cost of 0.75',
+        rank: { sprint_stamina_cost: "Alioramus' sprint stamina cost of 0.7 comes from Alderon's notes for the Dec 20 balance changes (it was 0.75) and isn't in the published game data yet." } },
+      allosaurus: { what: 'Grapple',
+        detail: "The numbers on this page follow Alderon's notes for the Dec 20 balance changes: an adult's Grapple costs 15 stamina (from 10; 20 for a sub-adult and 25 at every younger stage) and lunges at 1,200 (from 1,400). The notes also lower the speed needed to knock a grappling Allosaurus off to 200 (from 530), but the game data has two break speeds and the notes don't say which one changed, so both still show 530. The notes also say a sub-adult's Grapple needs a heavier target, so it can no longer grapple most 3-slot dinosaurs, and every attack deals less armor-piercing damage before adulthood, without giving numbers for either." },
+      amargasaurus: { what: 'Thrash, Whipcrack and Tail Barrage',
+        detail: "The numbers on this page follow Alderon's notes for the Dec 20 balance changes: Thrash deals 85 base damage (from 75) and costs 5 stamina (from 8), Whipcrack costs 2 stamina (from 10), and Tail Barrage's cooldown is 9 seconds (from 7)." },
+      daspletosaurus: { what: 'Piercing Bite, Bone Snap and Shatter',
+        detail: "The numbers on this page follow Alderon's notes for the Dec 20 balance changes: Piercing Bite's cooldown is 12 seconds (from 20), Bone Snap deals 25 fracture (from 20) and costs 10 stamina (from 8), and Shatter deals 35 base damage (from 20) and costs 5 stamina (from 8)." },
+      metriacanthosaurus: { what: 'health and abilities',
+        detail: "The numbers on this page follow Alderon's notes for the Dec 20 balance changes: max health is 525 (from 500), Toxin Bite, Toxin Slash and Claw Barrage cost no stamina, Intimidating Screech and Sundering Cry cool down in 180 seconds (2 minutes less than before), and Prowler's night-time sprint stamina reduction is 10% (from 15%).",
+        growth: 'the growth table, read live from the game data, still shows the old adult health of 500',
+        rank: { health: "Metriacanthosaurus' health of 525 comes from Alderon's notes for the Dec 20 balance changes (it was 500) and isn't in the published game data yet." } },
+    },
   };
   function isPendingHotfix(c) {
     if (!c || c.mod || !(PENDING_HOTFIX.dinos[c.h] || PENDING_HOTFIX.all)) return false;
+    if (PENDING_HOTFIX.applied) return true;   // (v36) the numbers are already in the data; the note says where they come from
     const after = d => typeof d === 'string' && d.slice(0, 10) >= PENDING_HOTFIX.date;
     const hotAt = c.hot && typeof c.hot === 'object' ? c.hot.at : c.hot;   // full records hold {at, rows}; the roster index holds the date
     return !after(c.chg) && (PENDING_HOTFIX.offBy === 'chg' || !after(hotAt));
   }
-  const pendingWord = () => PENDING_HOTFIX.kind === 'patch' ? 'patch' : 'hotfix';
-  const pendingTitle = () => `Changed in ${esc(PENDING_HOTFIX.name)} (${fmtDate(PENDING_HOTFIX.date)})`;
+  const pendingWord = () => PENDING_HOTFIX.kind === 'patch' ? 'patch' : PENDING_HOTFIX.kind === 'balance' ? 'balance changes' : 'hotfix';
+  const pendingTitle = () => PENDING_HOTFIX.title ? esc(PENDING_HOTFIX.title) : `Changed in ${esc(PENDING_HOTFIX.name)} (${fmtDate(PENDING_HOTFIX.date)})`;
   const pendingWhat = c => (PENDING_HOTFIX.dinos[c.h] || PENDING_HOTFIX.all).what;
   function pendingHotfixNotice(c) {
     if (!isPendingHotfix(c)) return '';
@@ -3691,7 +3713,8 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     const all = PENDING_HOTFIX.all;
     const text = own ? own.detail + (all ? ' ' + all.detail : '')
       : `Alderon's notes say ${esc(PENDING_HOTFIX.name)} changed bleed for every dinosaur: bleed now heals faster and deals its damage faster, for about the same total damage. Recovery from venom, toxin, wetness and paralysis improved, and bucking costs less stamina per attempt.`;
-    const tail = own ? ` The numbers below are from before the ${pendingWord()} and will be updated once the new values are published.`
+    const tail = PENDING_HOTFIX.applied ? ` These numbers aren't in the published game data yet, so the ability descriptions are still the game's text from before the changes${own && own.growth ? `, and ${esc(own.growth)}` : ''}.`
+      : own ? ` The numbers below are from before the ${pendingWord()} and will be updated once the new values are published.`
       : ` The numbers below may not include these changes yet. They will be updated once the new values are published.`;
     return `<div class="notice pending-hotfix"><strong>${pendingTitle()}</strong>${own ? esc(text) : text}${tail}</div>`;
   }
@@ -3703,10 +3726,19 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     const and = a => a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
     const whats = [...new Set(hit.map(pendingWhat))];
     const names = and(hit.map(c => esc(c.n)));
+    if (PENDING_HOTFIX.applied) return `<div class="notice pending-hotfix"><strong>${pendingTitle()}</strong>${names} ${hit.length > 1 ? 'use' : 'uses'} the numbers from Alderon's notes for the ${pendingWord()}, which aren't in the published game data yet.</div>`;
     const body = whats.length === 1
       ? `Numbers for ${names} are from before the ${pendingWord()}, which changed ${hit.length > 1 ? 'their' : 'its'} ${esc(whats[0])}.`
       : `Numbers for ${and(hit.map(c => `${esc(c.n)} (${esc(pendingWhat(c))})`))} are from before the ${pendingWord()}.`;
     return `<div class="notice pending-hotfix"><strong>${pendingTitle()}</strong>${body} They will be updated once the new values are published.</div>`;
+  }
+  // (v36) a stat ranking: one line for each dinosaur in it whose ranked stat the notes change
+  function pendingRankNotice(key, rows) {
+    const hit = (rows || []).map(x => x.c).filter(c => isPendingHotfix(c) && PENDING_HOTFIX.dinos[c.h] && PENDING_HOTFIX.dinos[c.h].rank && PENDING_HOTFIX.dinos[c.h].rank[key]);
+    if (!hit.length) return '';
+    const more = hit.length > 1;
+    const tail = PENDING_HOTFIX.applied ? '' : ` ${more ? 'Their places in this ranking still use their numbers' : 'Its place in this ranking still uses its number'} from before the ${pendingWord()} and will be updated once the new values are published.`;
+    return `<div class="notice pending-hotfix"><strong>${pendingTitle()}</strong>${hit.map(c => esc(PENDING_HOTFIX.dinos[c.h].rank[key])).join(' ')}${tail}</div>`;
   }
   // Live-hotfix rows are Potservers curve names split at capital letters; keep an acronym apart from the next word
   // ("AOEBarrel Roll Stamina Cost" reads "AOE Barrel Roll Stamina Cost").
@@ -7730,7 +7762,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
           <label class="t-skill"><span>Hits that land</span><select class="sel" data-t="skill" aria-label="Hits that land, for every dinosaur">${SKILLS.map(([v, , l]) => `<option value="${v}"${Math.abs(v - TOUR.skill) < 1e-9 ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
           <label class="switch"><input type="checkbox" role="switch" data-t="wounds"${TOUR.wounds ? ' checked' : ''}><span>Wounds carry over</span></label>
         </div></div>
-      <div class="t-slots">${slots}</div>
+      <div class="t-slots">${slots}</div>${pendingListNotice(F)}
       ${ready ? `<div class="t-play">${reveal > total ? '<button class="btn" type="button" data-t="replay">Play it again</button>' : `<button class="btn primary" type="button" data-t="play">${reveal ? 'Next round' : 'Play the tournament'}</button><button class="btn" type="button" data-t="all">Show all results</button>`}</div>${bracket}` : `<div class="empty">Pick ${TOUR_MIN - n} more dinosaur${TOUR_MIN - n === 1 ? '' : 's'} to start, or tap Random.</div>`}
       <p class="note">On paper only, like the fight matchup: bleed damage, venom, head hits and buffs aren't counted. With fewer hits landing, every match is replayed ${Fight.REPLAYS} times with misses falling differently, and it goes to whoever wins more of them. With Wounds carry over, winners start their next match with the health they had left, since fighting stops natural healing; stamina refills. Dinosaurs that can't normally meet (water against land) fight at the water's edge. Tap any match for the full breakdown.</p>`;
     applyIcons(view);
@@ -8263,6 +8295,14 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   const UPD_BLOG = (t, slug) => ['Dev blog: ' + t, 'https://pathoftitans.com/blog/' + slug];
   const UPD_TLC_BLOG = ['Blog: Allosaurus TLC Released! (Dec 18, 2026)', 'https://pathoftitans.com/blog/allosaurus-tlc-released'];
   const GAME_UPDATES = [
+    { day: '2026-12-20', t: 'Balance changes', sub: 'Applied to each server as it restarts',
+      pts: ['Changes for [[Alioramus]], [[Allosaurus]], [[Amargasaurus]], [[Daspletosaurus]] and [[Metriacanthosaurus]]. Alderon says it will take hours for every server to restart and pick them up.',
+        "[[Alioramus]]: Tyrant's Howl cooldown 180 seconds (from 210) and buff duration 90 seconds (from 60), Escape Call stamina cost 10 (from 15) and movement buff 10% (from 5%), Trailing Growl buff duration 15 seconds (from 10), and sprint stamina cost 0.7 (from 0.75). Alderon made its vocal calls more usable in everyday play and gave it a little more stamina room.",
+        "[[Allosaurus]]: every attack deals less armor-piercing damage before it's fully grown, now that it scales properly with growth. Grapple costs more stamina (15 as an adult, 20 as a sub-adult and 25 at every younger stage) and lunges at 1,200 (from 1,400), so it works less well as a chase tool. A sub-adult's Grapple needs a heavier target than before, so it can no longer grapple most 3-slot dinosaurs, and the speed needed to knock a grappling Allosaurus off dropped to 200 (from 530), so slower dinosaurs such as [[Anodontosaurus]] can now do it. Alderon will keep watching how Allosaurus performs.",
+        "[[Amargasaurus]]: Thrash base damage 85 (from 75) and stamina cost 5 (from 8), Whipcrack stamina cost 2 (from 10), since it only boosts one attack, and Tail Barrage cooldown 9 seconds (from 7), to set it further apart from its other tail attacks.",
+        "[[Daspletosaurus]]: Piercing Bite cooldown 12 seconds (from 20), Bone Snap fracture 25 (from 20) and stamina cost 10 (from 8), and Shatter base damage 35 (from 20) and stamina cost 5 (from 8). Alderon saw its piercing and fracture builds picked noticeably less often than its heavy bite build.",
+        "[[Metriacanthosaurus]]: max health 525 (from 500), no stamina cost for its Toxin abilities and Claw Barrage, Intimidating Screech and Sundering Cry cooldowns 2 minutes shorter, and Prowler's sprint stamina reduction 10% (from 15%). The extra health helps it against 2-slot dinosaurs and bleeders, and the smaller Prowler bonus keeps it from running them down as easily."],
+      note: "These numbers aren't in the published game data yet. The five dinosaurs' pages already use them where the notes give them clearly, with a note on each.", src: [UPD_DISCORD] },
     { day: '2026-12-18', t: 'Patch 55687', sub: 'Allosaurus TLC', plat: 'Windows, Mac, Linux, Android, PS4, PS5, Xbox One and Xbox Series',
       pts: ['[[Allosaurus]] TLC: a new model, textures and sounds, with ability and stat changes. It brings Grapple, a new mechanic only Allosaurus has: lunge forward and grab onto larger prey to slow it down. Alderon calls Grapple a first version and will update it based on feedback.',
         "Alderon's blog post describes the new [[Allosaurus]] as a well-rounded generalist with bleed, a swift trot and good maneuverability that can take on larger dinosaurs, in a slightly smaller body. Grapple, Strong Grip, Meat Hooks, Disengage and Strong Armed are built for grappling big prey. Against targets too light to grapple, Grapple rips at them for high damage instead, and Rend, Claw Attack and Bloodcrazed build on bleed.",
@@ -8714,7 +8754,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         <div class="mu-tools rk-tools"><button class="btn" type="button" data-rk-img>${IMG_IC}Save image</button>${modSwitch(forced).replace(/^<div class="mu-tools">|<\/div>$/g, '')}</div>
         ${spd ? `<div class="seg rk-unit" role="group" aria-label="Speed units">${[['game', 'Game'], ['kmh', 'km/h'], ['mph', 'mph']].map(([u, l]) => `<button type="button" data-unit="${u}" aria-pressed="${state.unit === u}">${l}</button>`).join('')}</div>` : ''}
       </div>
-      ${RANK_NOTE[key] ? '<p class="note">These are the published numbers. Alderon\'s Patch 55687 changes to bleed and status recovery don\'t show in them.</p>' : ''}
+      ${RANK_NOTE[key] ? '<p class="note">These are the published numbers. Alderon\'s Patch 55687 changes to bleed and status recovery don\'t show in them.</p>' : ''}${pendingRankNotice(key, R)}
       <ol class="rk-list" aria-label="${esc(name)}, ${order}">${R.map(x => {
         const on = hs.includes(x.c);
         return `<li class="rk-row${on ? ' on' : ''}" id="rk-${esc(x.c.h)}" style="--tone:${toneFor(x.c)}"><span class="rk-n${x.rank <= 3 && dir !== 0 ? ' top' : ''}">${x.rank}</span>
@@ -8751,6 +8791,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     view.innerHTML = `<a class="back" href="/tools">← Tools</a>
       <div class="page-head"><span class="eyebrow">Records</span><h2>Records</h2>
         <p>The top 10 in every category, adult stats from the current game data. Speeds follow the unit switch on the Dinosaurs tab.</p>
+        ${pendingListNotice(state.all.filter(c => !c.mod))}
         <div class="mu-tools"><label class="switch rec-mods"><input type="checkbox" role="switch" id="rec-mods"${REC.mods ? ' checked' : ''}><span>Include modded dinosaurs</span></label></div></div>
       <div class="rec-grid"><p class="note">Working out the records…</p></div>`;
     done('Records', 'Path of Titans records: the fastest, toughest, heaviest and hardest-hitting dinosaurs, top 10 in every category.', '/records');
