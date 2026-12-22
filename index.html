@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JM2qbuERNHv1qn0NIg02XjfyLXBnIkOjzaFRGGuAu/U=' 'sha256-BP0uiUSlnY6AyR1e2/+1VsONI0B9Wsm1k8LtprgzGEI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JM2qbuERNHv1qn0NIg02XjfyLXBnIkOjzaFRGGuAu/U=' 'sha256-C1+hw0m2IRYI7EmaI9eBPRKWGZ7TK1VwNHAa/sa6gcc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaurs, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -3669,33 +3669,14 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   // a data refresh that brings a newer "stats last changed" date (and, with offBy 'both', a newer live-hotfix date) switches
   // it off by itself. `all` adds a line for changes that the notes make to every official dinosaur.
   const PENDING_HOTFIX = {
-    // (v36) Alderon's balance changes of Dec 20, 2026 (official Discord), applied to each server as it restarts. Potservers
-    // hadn't published them when v36 was built (meta.updated_at still 2026-12-18T20:34:39Z, every dinosaur checked), and
-    // Daniel asked for the posted numbers meanwhile ("Go ahead and just make an update based on the posted changes, then
-    // we'll check again later for potservers api changes"). So these five dinosaurs' data files carry the numbers from the
-    // notes (chg 2026-12-20), and `applied` keeps a note on their pages, and in any compare, matchup, tournament, stat
-    // ranking or Records page they are in, saying where the numbers come from. `rank` = that note on a stat ranking.
-    // Once Potservers has the numbers and they are checked, empty `dinos` and drop `applied`.
+    // (v37) Empty: Alderon's Dec 20 balance changes reached the published game data on Dec 22, 2026 (Potservers
+    // 2026-12-22T09:02:02Z), so no page waits on them. When a patch or hotfix is announced before Potservers has its numbers,
+    // fill `dinos` again ({what, detail, rank?, growth?}); set `applied: true` only while the data files carry numbers taken
+    // from Alderon's notes, as v36 did.
     name: 'the Dec 20 balance changes', title: 'Balance changes (Dec 20, 2026)', date: '2026-12-20', kind: 'balance',
-    applied: true,
     offBy: 'chg',
     all: null,
-    dinos: {
-      alioramus: { what: 'vocal calls and sprint stamina cost',
-        detail: "The numbers on this page follow Alderon's notes for the Dec 20 balance changes: the cooldown of Tyrant's Howl is 180 seconds (from 210) and its buff lasts 90 seconds (from 60), Escape Call costs 10 stamina (from 15) and its movement buff is 10% (from 5%), Trailing Growl's buff lasts 15 seconds (from 10), and Alioramus' sprint stamina cost is 0.7 (from 0.75).",
-        growth: 'the growth table, read live from the game data, still shows the old adult sprint stamina cost of 0.75',
-        rank: { sprint_stamina_cost: "Alioramus' sprint stamina cost of 0.7 comes from Alderon's notes for the Dec 20 balance changes (it was 0.75) and isn't in the published game data yet." } },
-      allosaurus: { what: 'Grapple',
-        detail: "The numbers on this page follow Alderon's notes for the Dec 20 balance changes: an adult's Grapple costs 15 stamina (from 10; 20 for a sub-adult and 25 at every younger stage) and lunges at 1,200 (from 1,400). The notes also lower the speed needed to knock a grappling Allosaurus off to 200 (from 530), but the game data has two break speeds and the notes don't say which one changed, so both still show 530. The notes also say a sub-adult's Grapple needs a heavier target, so it can no longer grapple most 3-slot dinosaurs, and every attack deals less armor-piercing damage before adulthood, without giving numbers for either." },
-      amargasaurus: { what: 'Thrash, Whipcrack and Tail Barrage',
-        detail: "The numbers on this page follow Alderon's notes for the Dec 20 balance changes: Thrash deals 85 base damage (from 75) and costs 5 stamina (from 8), Whipcrack costs 2 stamina (from 10), and Tail Barrage's cooldown is 9 seconds (from 7)." },
-      daspletosaurus: { what: 'Piercing Bite, Bone Snap and Shatter',
-        detail: "The numbers on this page follow Alderon's notes for the Dec 20 balance changes: Piercing Bite's cooldown is 12 seconds (from 20), Bone Snap deals 25 fracture (from 20) and costs 10 stamina (from 8), and Shatter deals 35 base damage (from 20) and costs 5 stamina (from 8)." },
-      metriacanthosaurus: { what: 'health and abilities',
-        detail: "The numbers on this page follow Alderon's notes for the Dec 20 balance changes: max health is 525 (from 500), Toxin Bite, Toxin Slash and Claw Barrage cost no stamina, Intimidating Screech and Sundering Cry cool down in 180 seconds (2 minutes less than before), and Prowler's night-time sprint stamina reduction is 10% (from 15%).",
-        growth: 'the growth table, read live from the game data, still shows the old adult health of 500',
-        rank: { health: "Metriacanthosaurus' health of 525 comes from Alderon's notes for the Dec 20 balance changes (it was 500) and isn't in the published game data yet." } },
-    },
+    dinos: {},
   };
   function isPendingHotfix(c) {
     if (!c || c.mod || !(PENDING_HOTFIX.dinos[c.h] || PENDING_HOTFIX.all)) return false;
@@ -8295,6 +8276,10 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   const UPD_BLOG = (t, slug) => ['Dev blog: ' + t, 'https://pathoftitans.com/blog/' + slug];
   const UPD_TLC_BLOG = ['Blog: Allosaurus TLC Released! (Dec 18, 2026)', 'https://pathoftitans.com/blog/allosaurus-tlc-released'];
   const GAME_UPDATES = [
+    { day: '2026-12-22', t: 'Hotfix 13', sub: 'Patch 55687', plat: 'Windows, Mac, Linux',
+      pts: ['Bug fixes and crash fixes.',
+        'Servers have to update to this hotfix to fix iOS builds of the game "not working properly and doing damage". Alderon says updating will take several hours.'],
+      more: ['/upcoming', "What's coming"], src: [UPD_DISCORD] },
     { day: '2026-12-20', t: 'Balance changes', sub: 'Applied to each server as it restarts',
       pts: ['Changes for [[Alioramus]], [[Allosaurus]], [[Amargasaurus]], [[Daspletosaurus]] and [[Metriacanthosaurus]]. Alderon says it will take hours for every server to restart and pick them up.',
         "[[Alioramus]]: Tyrant's Howl cooldown 180 seconds (from 210) and buff duration 90 seconds (from 60), Escape Call stamina cost 10 (from 15) and movement buff 10% (from 5%), Trailing Growl buff duration 15 seconds (from 10), and sprint stamina cost 0.7 (from 0.75). Alderon made its vocal calls more usable in everyday play and gave it a little more stamina room.",
@@ -8302,7 +8287,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         "[[Amargasaurus]]: Thrash base damage 85 (from 75) and stamina cost 5 (from 8), Whipcrack stamina cost 2 (from 10), since it only boosts one attack, and Tail Barrage cooldown 9 seconds (from 7), to set it further apart from its other tail attacks.",
         "[[Daspletosaurus]]: Piercing Bite cooldown 12 seconds (from 20), Bone Snap fracture 25 (from 20) and stamina cost 10 (from 8), and Shatter base damage 35 (from 20) and stamina cost 5 (from 8). Alderon saw its piercing and fracture builds picked noticeably less often than its heavy bite build.",
         "[[Metriacanthosaurus]]: max health 525 (from 500), no stamina cost for its Toxin abilities and Claw Barrage, Intimidating Screech and Sundering Cry cooldowns 2 minutes shorter, and Prowler's sprint stamina reduction 10% (from 15%). The extra health helps it against 2-slot dinosaurs and bleeders, and the smaller Prowler bonus keeps it from running them down as easily."],
-      note: "These numbers aren't in the published game data yet. The five dinosaurs' pages already use them where the notes give them clearly, with a note on each.", src: [UPD_DISCORD] },
+      ph: '2026-12-22', note: "The new numbers reached the published game data on Dec 22, 2026, along with changes for Pachycephalosaurus and Stegosaurus that these notes don't mention.", src: [UPD_DISCORD, UPD_DATA] },
     { day: '2026-12-18', t: 'Patch 55687', sub: 'Allosaurus TLC', plat: 'Windows, Mac, Linux, Android, PS4, PS5, Xbox One and Xbox Series',
       pts: ['[[Allosaurus]] TLC: a new model, textures and sounds, with ability and stat changes. It brings Grapple, a new mechanic only Allosaurus has: lunge forward and grab onto larger prey to slow it down. Alderon calls Grapple a first version and will update it based on feedback.',
         "Alderon's blog post describes the new [[Allosaurus]] as a well-rounded generalist with bleed, a swift trot and good maneuverability that can take on larger dinosaurs, in a slightly smaller body. Grapple, Strong Grip, Meat Hooks, Disengage and Strong Armed are built for grappling big prey. Against targets too light to grapple, Grapple rips at them for high damage instead, and Rend, Claw Attack and Bloodcrazed build on bleed.",
@@ -8315,7 +8300,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         "[[Miragaia]]: paralysis reflect 0.4 (from 0.2). [[Daspletosaurus]]: the health recovery bonus from its hides is 10% (from 25%).",
         'Fall resistance: adult [[Albertaceratops]], [[Allosaurus]], [[Anodontosaurus]], [[Daspletosaurus]], [[Iguanodon]], [[Lambeosaurus]], [[Miragaia]], [[Pycnonemosaurus]], [[Stegosaurus]] and [[Suchomimus]] now have a fall death speed of 2,500, so falls hurt them less.',
         "Fixes for server performance, several ability descriptions, duplicated nest decorations, Riparia map bugs, Microraptor quest, emote and pounce soft-lock bugs, Alioramus' pickup animation, group member deaths not updating, modded abilities showing in the upgrade store, and cut-off invite calls breaking abilities, plus a possible fix for attacks visually skipping their cooldowns. The Crag Bluffs quests were updated, including the Amanita mushroom group quest rewards.",
-        'Not out on iOS and Switch yet. Mods and community servers need to update for the patch, and it may take several hours to show up.'],
+        'Not out on iOS and Switch at first. iOS has it now (see Hotfix 13), and Switch is still waiting on approval. Mods and community servers need to update for the patch, and it may take several hours to show up.'],
       ph: '2026-12-18', note: "The new numbers reached the published game data on Dec 18, 2026. Alderon's changes to bleed, status recovery and resting don't show in the published numbers.", more: ['/dinosaurs/allosaurus', 'The new Allosaurus'], src: [UPD_DISCORD, UPD_TLC_BLOG, UPD_DATA] },
     { day: '2026-12-16', t: 'Official servers back to 150 players', sub: 'End of 200-player testing',
       pts: ['Alderon moved every official map from 200 player slots back to 150. Some maps were only designed for 100 players, others can feel empty at 200, and players said the high player count made it hard to grow, with too many players and groups around.',
@@ -8364,7 +8349,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   // what Alderon has announced and not released, in its own words, newest word first within each group
   const UPCOMING = [
     { g: 'Coming next', items: [
-      { t: 'Patch 55687 on iOS and Switch', st: 'Waiting on approval (Dec 2026)', d: "Patch 55687 came out on Dec 18, 2026 for Windows, Mac, Linux, Android, PlayStation and Xbox, but not for iOS and Switch. Alderon said the patch was held up in Apple's approval process for iOS and by ongoing issues with Nintendo, and that those versions follow once it's approved.", src: [UPD_DISCORD], more: ['/updates', 'Game updates'] },
+      { t: 'Patch 55687 on Switch', st: 'Waiting on approval (Dec 2026)', d: "Patch 55687 came out on Dec 18, 2026 for Windows, Mac, Linux, Android, PlayStation and Xbox, and has since reached iOS: Hotfix 13 (Dec 22) asks servers to update so iOS builds of the game work properly. For Switch, Alderon said the patch was held up by ongoing issues with Nintendo and follows once it's approved.", src: [UPD_DISCORD], more: ['/updates', 'Game updates'] },
       { t: 'Gondwa TLC', st: 'First playable version "coming soon" (Dec 2026)', d: "Alderon's Allosaurus TLC blog post says a first playable version of the Gondwa map TLC is coming soon, in the Matchmaking playlist. Existing Gondwa characters can play on it, so you won't need new ones. Alderon wants as much feedback as possible and will share more details once it's playable, and says to watch for it this holiday season.", src: [UPD_TLC_BLOG], more: ['/maps/gondwa', 'Gondwa map'] },
       { t: 'Server performance', st: 'Still being worked on (Dec 2026)', d: 'Hotfix 16 brought optimizations for 200-player servers, and Hotfix 22 over 100 client and server optimizations for a stress test on Panjura. On Dec 16 Alderon ended the 200-player test on the official servers, moved them back to 150 slots, and said it still has performance optimizations to do. Patch 55687 (Dec 18) brought more server performance improvements.', src: [UPD_DISCORD], more: ['/updates', 'Game updates'] },
     ] },
