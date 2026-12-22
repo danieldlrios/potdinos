@@ -377,6 +377,26 @@
  },
  "updates": [
   {
+   "day": "2026-12-22",
+   "t": "Hotfix 13",
+   "sub": "Patch 55687",
+   "plat": "Windows, Mac, Linux",
+   "pts": [
+    "Bug fixes and crash fixes.",
+    "Servers have to update to this hotfix to fix iOS builds of the game \"not working properly and doing damage\". Alderon says updating will take several hours."
+   ],
+   "more": [
+    "/upcoming",
+    "What's coming"
+   ],
+   "src": [
+    [
+     "Notes on the official Path of Titans Discord",
+     "https://discord.gg/P6t8FGn"
+    ]
+   ]
+  },
+  {
    "day": "2026-12-20",
    "t": "Balance changes",
    "sub": "Applied to each server as it restarts",
@@ -388,11 +408,16 @@
     "[[Daspletosaurus]]: Piercing Bite cooldown 12 seconds (from 20), Bone Snap fracture 25 (from 20) and stamina cost 10 (from 8), and Shatter base damage 35 (from 20) and stamina cost 5 (from 8). Alderon saw its piercing and fracture builds picked noticeably less often than its heavy bite build.",
     "[[Metriacanthosaurus]]: max health 525 (from 500), no stamina cost for its Toxin abilities and Claw Barrage, Intimidating Screech and Sundering Cry cooldowns 2 minutes shorter, and Prowler's sprint stamina reduction 10% (from 15%). The extra health helps it against 2-slot dinosaurs and bleeders, and the smaller Prowler bonus keeps it from running them down as easily."
    ],
-   "note": "These numbers aren't in the published game data yet. The five dinosaurs' pages already use them where the notes give them clearly, with a note on each.",
+   "ph": "2026-12-22",
+   "note": "The new numbers reached the published game data on Dec 22, 2026, along with changes for Pachycephalosaurus and Stegosaurus that these notes don't mention.",
    "src": [
     [
      "Notes on the official Path of Titans Discord",
      "https://discord.gg/P6t8FGn"
+    ],
+    [
+     "Game data on Potservers",
+     "https://potservers.net"
     ]
    ]
   },
@@ -413,7 +438,7 @@
     "[[Miragaia]]: paralysis reflect 0.4 (from 0.2). [[Daspletosaurus]]: the health recovery bonus from its hides is 10% (from 25%).",
     "Fall resistance: adult [[Albertaceratops]], [[Allosaurus]], [[Anodontosaurus]], [[Daspletosaurus]], [[Iguanodon]], [[Lambeosaurus]], [[Miragaia]], [[Pycnonemosaurus]], [[Stegosaurus]] and [[Suchomimus]] now have a fall death speed of 2,500, so falls hurt them less.",
     "Fixes for server performance, several ability descriptions, duplicated nest decorations, Riparia map bugs, Microraptor quest, emote and pounce soft-lock bugs, Alioramus' pickup animation, group member deaths not updating, modded abilities showing in the upgrade store, and cut-off invite calls breaking abilities, plus a possible fix for attacks visually skipping their cooldowns. The Crag Bluffs quests were updated, including the Amanita mushroom group quest rewards.",
-    "Not out on iOS and Switch yet. Mods and community servers need to update for the patch, and it may take several hours to show up."
+    "Not out on iOS and Switch at first. iOS has it now (see Hotfix 13), and Switch is still waiting on approval. Mods and community servers need to update for the patch, and it may take several hours to show up."
    ],
    "ph": "2026-12-18",
    "note": "The new numbers reached the published game data on Dec 18, 2026. Alderon's changes to bleed, status recovery and resting don't show in the published numbers.",
@@ -678,9 +703,9 @@
    "g": "Coming next",
    "items": [
     {
-     "t": "Patch 55687 on iOS and Switch",
+     "t": "Patch 55687 on Switch",
      "st": "Waiting on approval (Dec 2026)",
-     "d": "Patch 55687 came out on Dec 18, 2026 for Windows, Mac, Linux, Android, PlayStation and Xbox, but not for iOS and Switch. Alderon said the patch was held up in Apple's approval process for iOS and by ongoing issues with Nintendo, and that those versions follow once it's approved.",
+     "d": "Patch 55687 came out on Dec 18, 2026 for Windows, Mac, Linux, Android, PlayStation and Xbox, and has since reached iOS: Hotfix 13 (Dec 22) asks servers to update so iOS builds of the game work properly. For Switch, Alderon said the patch was held up by ongoing issues with Nintendo and follows once it's approved.",
      "src": [
       [
        "Notes on the official Path of Titans Discord",
