@@ -3,6 +3,8 @@
 // dinosaur by dinosaur: stats, group slots, nests, subspecies and every ability's text, cost and values. Potservers'
 // "stats changed" date misses some changes, so this looks at the values themselves. It only reads: nothing on the
 // site changes. /api/check is a page with a button; /api/check?part=1 (to 7) answers one part as plain text.
+// (v39) &kinds=1 also compares what kind of number each one is (damage, bleed, a condition...), which decides how the fight
+// pages use it. ?pages=1 asks the site for a few pages the way a phone and a search engine do, and says who gets which copy.
 // The roster is split so one part is under 30 requests, and an answer is kept for four minutes, so this can't be
 // used to flood Potservers (it allows 120 requests a minute).
 const crypto = require('crypto');
@@ -45,7 +47,7 @@ function convert(d) {
 const same = (a, b) => (typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) <= Math.max(1.5e-4, Math.abs(b) * 1e-6) : (a == null ? null : a) === (b == null ? null : b));
 const show = v => (v == null ? 'none' : typeof v === 'number' ? String(r4(v)) : JSON.stringify(v));
 const chunks = t => String(t).replace(/\s*\n\s*/g, ' / ').match(/.{1,96}(?:\s|$)|.{1,96}/g) || [''];
-function compare(c, n) {
+function compare(c, n, kinds) {
   const out = [];
   if (c.d !== n.d) out.push(`diet ${c.d} -> ${n.d}`);
   if (c.hab !== n.hab) out.push(`habitat ${c.hab} -> ${n.hab}`);
@@ -67,7 +69,7 @@ function compare(c, n) {
       if (String(a[5] || '').trim() !== b[5]) { out.push(`${at}: text changed`); chunks(b[5]).forEach(t => out.push(`  text: ${t.trim()}`)); }
       const mo = new Map((a[6] || []).map(x => [x[0], x])), mn = new Map(b[6].map(x => [x[0], x]));
       const gone = [...mo.values()].filter(x => !mn.has(x[0])), fresh = [...mn.values()].filter(x => !mo.has(x[0]));
-      for (const [k, x] of mn) { const y = mo.get(k); if (y && (!same(y[1], x[1]) || !same(y[2], x[2]))) out.push(`${at}: ${k} ${show(y[1])} -> ${show(x[1])}${x[2] ? ' ' + x[2] : ''}`); }
+      for (const [k, x] of mn) { const y = mo.get(k); if (y && (!same(y[1], x[1]) || !same(y[2], x[2]))) out.push(`${at}: ${k} ${show(y[1])} -> ${show(x[1])}${x[2] ? ' ' + x[2] : ''}`); if (kinds && y && (!same(y[3], x[3]) || !same(y[4], x[4]))) out.push(`${at}: ${k} is ${[y[3], y[4]].filter(Boolean).join(', ') || 'plain'} here, ${[x[3], x[4]].filter(Boolean).join(', ') || 'plain'} on Potservers`); }
       // the same value under another name is a new label, not a new number
       for (const x of fresh.slice()) { const i = gone.findIndex(y => same(y[1], x[1])); if (i >= 0) { out.push(`${at}: label ${gone[i][0]} -> ${x[0]} (${show(x[1])})`); gone.splice(i, 1); fresh.splice(fresh.indexOf(x), 1); } }
       for (const x of fresh) out.push(`${at}: new value ${x[0]} ${show(x[1])}${x[2] ? ' ' + x[2] : ''}`);
@@ -77,7 +79,6 @@ function compare(c, n) {
     for (const [id, a] of o) if (!m.has(id)) out.push(`ability ${(up ? up + ' > ' : '') + a[1]} (${id}) is gone`);
   };
   walk(c.ab, n.ab, '');
-  if (n.hot && !c.hot) out.push(`Potservers lists a live hotfix (${n.hot} values)`);
   return out;
 }
 
@@ -93,9 +94,9 @@ function partOf(idx, part) {
   if (part <= 2) { const k = Math.ceil(off.length / 2); return off.slice((part - 1) * k, part * k); }
   const k = Math.ceil(mods.length / (PARTS - 2)); return mods.slice((part - 3) * k, (part - 2) * k);
 }
-async function run(part) {
+async function run(part, kinds) {
   const base = L.selfBase(), S = await L.site(base), list = partOf(S.index, part), t0 = Date.now();
-  const lines = [], recs = [], missed = [];
+  const lines = [], recs = [], missed = [], live = [];
   let source = '', wait = 0;
   if (part === 1) {
     try {
@@ -111,7 +112,8 @@ async function run(part) {
       const e = todo.shift();
       try {
         const [c, j] = await Promise.all([L.full(base, e.h), ask(`${API}/dinos/${encodeURIComponent(e.id)}`)]);
-        const n = convert(j.data), d = compare(c, n);
+        const n = convert(j.data), d = compare(c, n, kinds);
+        if (n.hot && !c.hot) live.push(e.h);
         const v = c.mod && n.v != null && !same(c.mod.v, n.v) ? [`mod version ${show(c.mod.v)} -> ${show(n.v)}`] : [];
         if (d.length || v.length) { for (const x of v.concat(d)) lines.push(`${e.h} | ${x}`); recs.push(Object.assign({ id: e.id, only: d.length ? 'values' : 'version' }, n)); }
       } catch (err) { if (err.wait) { wait = err.wait; todo.unshift(e); } else missed.push(e.h); }
@@ -121,9 +123,10 @@ async function run(part) {
   for (const e of todo) missed.push(e.h);
   const order = new Map(list.map((e, i) => [e.h, i]));
   lines.sort((a, b) => (order.get(a.split(' | ')[0]) || 0) - (order.get(b.split(' | ')[0]) || 0));
-  return { part, parts: PARTS, checked: list.length - missed.filter(x => order.has(x)).length, of: list.length, at: new Date().toISOString().slice(0, 19) + 'Z', ms: Date.now() - t0, source, wait, missed, lines, recs };
+  return { part, parts: PARTS, checked: list.length - missed.filter(x => order.has(x)).length, of: list.length, at: new Date().toISOString().slice(0, 19) + 'Z', ms: Date.now() - t0, source, wait, missed, live: live.sort(), lines, recs };
 }
-async function result(part) {
+async function result(part, kinds) {
+  if (kinds) { const m = mem.get('k' + part); if (m && Date.now() - m.at < KEEP) return Object.assign({ cached: true }, m.val); const val = await run(part, true); if (!val.missed.length) mem.set('k' + part, { at: Date.now(), val }); return val; }
   const m = mem.get(part);
   if (m && Date.now() - m.at < KEEP) return Object.assign({ cached: true }, m.val);
   const key = STORE.on() ? STORE.key('check', part) : '';
@@ -139,7 +142,29 @@ const text = r => [`Part ${r.part} of ${r.parts}: ${r.checked} of ${r.of} dinosa
   r.source ? `Potservers data from ${r.source}.` : '',
   r.wait ? `Potservers asked to wait ${r.wait} seconds. Try this part again after that.` : '',
   r.missed.length ? `Not checked: ${r.missed.join(', ')}` : '',
-  r.lines.length ? `${r.lines.length} line${r.lines.length === 1 ? '' : 's'} (site -> Potservers):` : r.missed.length ? 'No differences in the ones that were checked.' : 'Everything matches.'].filter(Boolean).concat(r.lines).join('\n') + '\n';
+  r.lines.length ? `${r.lines.length} line${r.lines.length === 1 ? '' : 's'} (site -> Potservers):` : r.missed.length ? 'No differences in the ones that were checked.' : 'Everything matches.'].filter(Boolean).concat(r.lines,
+  (r.live || []).length ? [`For information, not a difference: Potservers read some of these numbers from the live servers: ${r.live.join(', ')}.`] : []).join('\n') + '\n';
+
+// ---------- which copy of a page people and search engines get (v39) ----------
+const PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+const SEARCH = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+let pagesMem = null;
+async function pagesText() {
+  if (pagesMem && Date.now() - pagesMem.at < 60e3) return pagesMem.txt;
+  const look = async (path, ua) => {
+    try {
+      const r = await fetch(L.selfBase() + path, { redirect: 'manual', signal: AbortSignal.timeout(8000), headers: { 'User-Agent': ua, Accept: 'text/html' } }), t = await r.text();
+      return `${/<div id="seo">/.test(t) ? 'the search-engine copy' : /id="map-shell"/.test(t) ? 'the site' : 'something else'} (${r.status}, cache ${r.headers.get('x-vercel-cache') || 'unknown'}${r.headers.get('age') ? `, ${r.headers.get('age')} s old` : ''})`;
+    } catch (e) { return 'no answer'; }
+  };
+  const out = [`Which copy of a page do people get? Asked at ${new Date().toISOString().slice(0, 19)}Z.`];
+  for (const p of ['/maps/gondwa', '/dinosaurs/allosaurus', '/guides/combat']) {
+    out.push(p, `  a phone: ${await look(p, PHONE)}`, `  a search engine: ${await look(p, SEARCH)}`, `  the phone again: ${await look(p, PHONE)}`);
+  }
+  out.push('A phone should always get the site, and a search engine always its own copy.');
+  pagesMem = { at: Date.now(), txt: out.join('\n') + '\n' };
+  return pagesMem.txt;
+}
 
 // ---------- the page ----------
 function pageHTML(nonce) {
@@ -174,6 +199,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.statusCode = 405; res.setHeader('Allow', 'GET'); return res.end('Method not allowed'); }
+  if (u.searchParams.has('pages')) { res.setHeader('Content-Type', 'text/plain; charset=utf-8'); return res.end(await pagesText()); }
   if (!u.searchParams.has('part')) {
     const nonce = crypto.randomBytes(16).toString('base64');
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -183,7 +209,7 @@ module.exports = async (req, res) => {
   const part = parseInt(u.searchParams.get('part'), 10);
   if (!(part >= 1 && part <= PARTS)) { res.statusCode = 400; res.setHeader('Content-Type', 'text/plain; charset=utf-8'); return res.end(`part goes from 1 to ${PARTS}.`); }
   try {
-    const r = await result(part), json = u.searchParams.get('format') === 'json';
+    const r = await result(part, u.searchParams.get('kinds') === '1'), json = u.searchParams.get('format') === 'json';
     res.setHeader('Content-Type', json ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8');
     return res.end(json ? JSON.stringify(r) : text(r));
   } catch (e) {

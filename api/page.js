@@ -3,6 +3,9 @@
 // title, description, preview image and address, plus the page's own text (api/_text.js) for crawlers that don't run
 // JavaScript: a dinosaur's stats and abilities, a guide, the game updates. The site removes that block as it starts.
 // A fight matchup link previews its result. Unknown addresses answer 404.
+// (v39) This copy is only for them, at the same address people use, so no shared cache may keep it: Vercel's would file it
+// under the address alone and could hand it to a person. If one gets it anyway, the site turns it back into the normal
+// page as it starts (boot() in index.html), so tell boot() about anything new that is changed here.
 const L = require('./_lib.js');
 const SITE = require('./_site.json');
 const T = require('./_text.js');
@@ -34,7 +37,7 @@ function inject(html, m) {
   // (v38) the text goes at the top of <main>, under the page's own heading
   if (m.body) {
     if (m.h1) {
-      s = s.replace('<h1>Path of Titans <span class="accent">Dinodex</span></h1>', '<p><b>Path of Titans Dinodex</b></p>');
+      s = s.replace('<h1>Path of Titans <span class="accent">Dinodex</span></h1>', '<p id="hero-name"><b>Path of Titans Dinodex</b></p>');
       s = s.replace('<h1 id="page-h1" class="sr-only" hidden></h1>', () => `<h1 id="page-h1">${esc(m.h1)}</h1>`);
       s = s.replace('<section id="roster-view">', '<section id="roster-view" hidden>');
       s = s.replace('<header class="hero" id="hero">', '<header class="hero" id="hero" hidden>');
@@ -217,7 +220,8 @@ module.exports = async (req, res) => {
     const html = inject(L.mem.html, m);
     res.statusCode = status;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', status === 200 ? 'public, s-maxage=600, stale-while-revalidate=86400' : 'public, s-maxage=60');
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Vary', 'User-Agent');
     res.setHeader('X-Robots-Tag', m.noindex ? 'noindex' : 'all');
     return res.end(html);
   } catch (err) {

@@ -753,7 +753,7 @@ function statShow(k, v) {
 const mShow = (v, u) => v == null ? '–' : fmtNum(v) + (u === 's' ? ' s' : u === '%' ? '%' : u === '%/s' ? '%/s' : u === '/s' ? '/s' : u === 'm' ? ' m' : u ? ' ' + u : '');
 // one dinosaur's changes in one update, like the Patch history page
 // (v38) a mod whose version went up without a single number or text changing
-const onlyVersion = d => !!d.ver && !d.add && !d.gone && !['st', 'ab', 'tx', 'sub', 'lost'].some(k => (d[k] || []).length);
+const onlyVersion = d => !!d.ver && !d.add && !d.gone && !['st', 'ab', 'tx', 'sub', 'lost', 'start'].some(k => (d[k] || []).length);
 function changeLines(d) {
   const out = [];
   if (d.add) out.push(`New on Potservers${d.ver && d.ver[1] != null ? ` (mod version ${d.ver[1]})` : ''}`);
@@ -761,7 +761,8 @@ function changeLines(d) {
   if (d.ver && !d.add) out.push(`Mod version ${d.ver[0]} → ${d.ver[1]}`);
   for (const [k, o, n] of d.st || []) out.push(`${statLabel(k)} ${statShow(k, o)} → ${statShow(k, n)}`);
   for (const [a, m, o, n, u] of d.ab || []) out.push(o == null ? `${a}: ${m} ${mShow(n, u)} (new number)` : n == null ? `${a}: ${m} ${mShow(o, u)} (no longer listed)` : `${a}: ${m} ${mShow(o, u)} → ${mShow(n, u)}`);
-  for (const [nm, what, o, n] of d.sub || []) out.push(`Subspecies ${nm} ${what === 'cost' ? `cost ${o} → ${n} Marks` : what === 'added' ? 'added' : `now reads “${n}”`}`);
+  for (const [nm, what, o, n] of d.sub || []) out.push(`Subspecies ${nm} ${what === 'cost' ? `cost ${o} → ${n} Marks` : what === 'added' || what === 'removed' ? what : `now reads “${n}”`}`);
+  if ((d.start || []).length) out.push(`Now ${d.start.length === 1 ? 'a starter ability' : 'starter abilities'}: ${d.start.join(', ')}`);
   if ((d.lost || []).length) out.push(`No longer in the kit: ${d.lost.join(', ')}`);
   if ((d.tx || []).length) out.push(`Ability text changed: ${d.tx.map(t => t[0]).join(', ')}`);
   return out.map(plain);

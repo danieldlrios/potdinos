@@ -54,7 +54,7 @@
           const cdOf = pre => { const m = paired(pre, 'cooldown', 'cooldown'); return m && m[1] > 0 ? m[1] : null; };
           const stamOf = pre => { const m = paired(pre, 'stamina_cost', 'stamina cost'); return m && m[1] > 0 ? m[1] : 0; };
           const charge = ms.find(m => kindOf(m) === 'full_charge' && m[1] > 0) || ms.find(m => /^max charged? duration$/i.test(m[0]) && m[2] === 's' && m[1] > 0);
-          const bleed = ms.find(m => kindOf(m) === 'bleed' && /^bleed$/i.test(m[0]) && m[1] > 0);
+          const bleed = ms.find(m => kindOf(m) === 'bleed' && /^(?:non-bleeding state )?bleed$/i.test(m[0]) && m[1] > 0);
           const venom = ms.find(m => kindOf(m) === 'venom' && /^venom$/i.test(m[0]) && m[1] > 0);
           const label = top ? `${top[1]}: ${ab[1]}` : ab[1];
           const base = {
