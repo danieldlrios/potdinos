@@ -102,6 +102,10 @@ const COMMANDS = [
     AIM_OPT('your_aim', 'Where your hits land (default: body; head ×1.2)'), AIM_OPT('their_aim', 'Where their hits land (default: body; head ×1.2)'),
     AMBUSH_OPT] },
   { name: 'counters', description: 'Who a dinosaur beats and loses to, one on one (potdinos.com fight matchups)', options: [DINO_OPT('name', 'Dinosaur name (default: your saved main)', false)] },
+  // (v38)
+  { name: 'grab', description: 'Who can clamp, carry, pounce on or grapple a dinosaur, and who it can grab (potdinos.com)', options: [
+    DINO_OPT('name', 'Dinosaur name (default: your saved main)', false), STAGE_OPT('stage'),
+    { type: 5, name: 'mods', description: 'Include modded dinosaurs (default: official only, unless /settings changed it)', required: false }] },
   { name: 'compare', description: '2 to 5 dinosaurs\' stats side by side (potdinos.com)', options: [DINO_OPT('first', 'First dinosaur'), DINO_OPT('second', 'Second dinosaur'),
     DINO_OPT('third', 'Third dinosaur (optional)', false), DINO_OPT('fourth', 'Fourth dinosaur (optional)', false), DINO_OPT('fifth', 'Fifth dinosaur (optional)', false)] },
   { name: 'ability', description: 'What an ability does and which dinosaurs have it (potdinos.com)', options: [{ type: 3, name: 'name', description: 'Ability name', required: true, autocomplete: true, max_length: 60 }] },
@@ -344,7 +348,8 @@ const dinoAnswer = async (base, e) => ({ data: { embeds: [await dinoEmbed(base, 
 // o: ga, gb = growth stages, na, nb = how many, aa, ab = only this attack (an id from Fight.attacksOf, as in the
 // matchup page's Attacks menu; otherwise all attacks). more: (v30) up to two more dinosaurs to fight, each one on one
 // like the site's matchup page with 3 or 4 dinosaurs (their stage, count and attacks follow "them").
-const attackLabel = o => `${o.name} · ${fmtNum(o.dmg)}${o.pierce ? (o.dmg ? ` + ${fmtNum(o.pierce)} armor-piercing` : ' armor-piercing') : ''}${o.cd ? ` / ${fmtNum(o.cd)} s` : ''}`;
+const hitText = o => [o.dmg || !o.pierce ? fmtNum(o.dmg) : '', o.pierce ? `${fmtNum(o.pierce)} armor-piercing` : ''].filter(Boolean).join(' + ');
+const attackLabel = o => `${o.name} · ${hitText(o)}${o.cd ? ` / ${fmtNum(o.cd)} s` : ''}`;
 // an attack picked from the list (its id) or typed (its name), or null for all attacks
 function attackOf(c, q) {
   const s = String(q == null ? '' : q).trim();
@@ -500,6 +505,48 @@ async function countersEmbed(base, e) {
     description: `${plain(c.n)} against every official dinosaur it can meet: adult against adult, one on one, all attacks. Toughest wins and worst losses first, with the health the winner has left; close fights are decided with less than 15% left.`,
     fields, thumbnail: icon ? { url: icon } : undefined, footer: FIGHT_FOOT,
   };
+}
+
+// ---------- (v38) /grab: the site's "Who can grab whom" ----------
+async function grabAnswer(base, e, stage, mods) {
+  const c = await L.full(base, e.h);
+  const rows = (await L.abilities(base, false)).concat(mods || c.mod ? await L.abilities(base, true) : []);
+  const G = Fight.grabIndex(rows), notes = [];
+  let sc = null;
+  if (stage < 5) {
+    const cv = await L.curves(c.id || c.h.replace(/-/g, '_'));
+    sc = cv ? Fight.stageScaler(cv, stage) : null;
+    if (!sc) { notes.push("Potservers' growth numbers didn't load, so this shows an adult."); stage = 5; }
+  }
+  const k = (...n) => { const v = sc ? sc(...n) : null; return v == null ? 1 : v; };
+  const cw = Math.round((c.st.combat_weight || 0) * k('Combat weight')), n0 = v => Math.round(v).toLocaleString('en-US');
+  const pool = (L.mem.index || []).filter(o => !o.mod).concat(mods ? modPool() : []).filter((o, i, a) => o.h !== c.h && G[o.h] && a.indexOf(o) === i);
+  const shore = o => (Fight.meet(c, o).ok ? '' : ', at the shore');
+  const top = o => { const x = G[o.h].hold; return x.max + (x.boost ? x.boost.by : 0); };
+  const hold = pool.filter(o => G[o.h].hold).sort((a, b) => top(b) - top(a)), can = o => Fight.grabs(G[o.h].hold, cw);
+  const upTo = o => { const x = G[o.h].hold; return can(o) === 'boost' || (can(o) === 'no' && x.boost) ? `up to ${n0(x.max + x.boost.by)} with ${plain(x.boost.name)}` : `up to ${n0(x.max)}`; };
+  const need = x => (x.min == null ? '' : `, ${n0(x.min)} and up`);
+  const latch = pool.filter(o => G[o.h].latch || G[o.h].grapple).sort((a, b) => a.n.localeCompare(b.n)), g1 = o => G[o.h].latch || G[o.h].grapple;
+  const list = a => (a.length ? fitList(a) : 'None');
+  const who = `${stage < 5 ? L.STAGES[stage - 1].toLowerCase() + ' ' : ''}${plain(c.n)}`;
+  const fields = [
+    { name: `Can hold it (${hold.filter(o => can(o) !== 'no').length})`, value: list(hold.filter(o => can(o) !== 'no').map(o => `${plain(o.n)} (${plain(G[o.h].hold.name)}, ${upTo(o)}${shore(o)})`)) },
+    { name: `Can latch on (${latch.filter(o => Fight.grabs(g1(o), cw) === 'yes').length})`, value: list(latch.filter(o => Fight.grabs(g1(o), cw) === 'yes').map(o => `${plain(o.n)} (${plain(g1(o).name)}${need(g1(o))}${shore(o)})`)) },
+    { name: "Can't grab it", value: list(hold.filter(o => can(o) === 'no').map(o => `${plain(o.n)} (${upTo(o)})`).concat(latch.filter(o => Fight.grabs(g1(o), cw) === 'no').map(o => `${plain(o.n)} (${n0(g1(o).min)} and up)`))) },
+  ];
+  // what it can grab itself, official adults
+  const mine = G[c.h] || {}, adults = (L.mem.index || []).filter(o => !o.mod && o.h !== c.h).sort((a, b) => b.st.combat_weight - a.st.combat_weight || a.n.localeCompare(b.n));
+  const reach = g => fitList(adults.filter(o => Fight.grabs(g, o.st.combat_weight) !== 'no').map(o => plain(o.n)), 900) || 'no official adult';
+  if (mine.hold) {
+    const m = Object.assign({}, mine.hold, { max: mine.hold.max * k('Carry capacity') });
+    fields.push(m.max < 1 ? { name: clip(`Its ${m.name}`, 250), value: "Can't hold anything at this age." } : { name: clip(`Its ${m.name}: up to ${n0(m.max)}${m.boost ? ` (${n0(m.max + m.boost.by)} with ${m.boost.name})` : ''}`, 250), value: reach(m) });
+  }
+  const up = mine.grapple ? Object.assign({}, mine.grapple, { min: mine.grapple.min * k(mine.grapple.name + ' min combat weight') }) : mine.latch;
+  if (up) fields.push({ name: clip(up.min == null ? `Its ${up.name}: no weight limit in the game data` : `Its ${up.name}: ${n0(up.min)} combat weight and up`, 250), value: up.min == null ? 'It can latch onto any of them.' : reach(up) });
+  const icon = (await L.icons(800))[c.id];
+  return { data: { embeds: [{ title: `Who can grab ${c.n}?`, url: `${ORIGIN}/grab/${c.h}${stage < 5 || (mods && !c.mod) ? '?' + [stage < 5 ? 'g=' + stage : '', mods && !c.mod ? 'mods=1' : ''].filter(Boolean).join('&') : ''}`, color: tone(c),
+    description: [`${/^[aeiou]/i.test(who) ? 'An' : 'A'} ${who} has **${n0(cw)}** combat weight. Clamps and carries only work up to a weight; some pounces and grapples need a target that's heavy enough.${mine.hold || up ? ' The dinosaurs it can grab are adults.' : ''}`].concat(notes).join('\n'),
+    fields, thumbnail: icon ? { url: icon } : undefined, footer: FOOT }] } };
 }
 
 // ---------- /compare: 2 to 5 dinosaurs' adult stats, the better number in bold (speeds in cm/s, like /dino) ----------
@@ -705,6 +752,8 @@ function statShow(k, v) {
 }
 const mShow = (v, u) => v == null ? '–' : fmtNum(v) + (u === 's' ? ' s' : u === '%' ? '%' : u === '%/s' ? '%/s' : u === '/s' ? '/s' : u === 'm' ? ' m' : u ? ' ' + u : '');
 // one dinosaur's changes in one update, like the Patch history page
+// (v38) a mod whose version went up without a single number or text changing
+const onlyVersion = d => !!d.ver && !d.add && !d.gone && !['st', 'ab', 'tx', 'sub', 'lost'].some(k => (d[k] || []).length);
 function changeLines(d) {
   const out = [];
   if (d.add) out.push(`New on Potservers${d.ver && d.ver[1] != null ? ` (mod version ${d.ver[1]})` : ''}`);
@@ -713,6 +762,7 @@ function changeLines(d) {
   for (const [k, o, n] of d.st || []) out.push(`${statLabel(k)} ${statShow(k, o)} → ${statShow(k, n)}`);
   for (const [a, m, o, n, u] of d.ab || []) out.push(o == null ? `${a}: ${m} ${mShow(n, u)} (new number)` : n == null ? `${a}: ${m} ${mShow(o, u)} (no longer listed)` : `${a}: ${m} ${mShow(o, u)} → ${mShow(n, u)}`);
   for (const [nm, what, o, n] of d.sub || []) out.push(`Subspecies ${nm} ${what === 'cost' ? `cost ${o} → ${n} Marks` : what === 'added' ? 'added' : `now reads “${n}”`}`);
+  if ((d.lost || []).length) out.push(`No longer in the kit: ${d.lost.join(', ')}`);
   if ((d.tx || []).length) out.push(`Ability text changed: ${d.tx.map(t => t[0]).join(', ')}`);
   return out.map(plain);
 }
@@ -752,14 +802,14 @@ async function changesAnswer(base, e) {
     return { data: { embeds: [{ title: `${e.n}: what changed`, url: `${ORIGIN}/dinosaurs/${e.h}`, color: tone(e),
       description: `Changes to ${plain(e.n)}'s published numbers, newest first.${skipped ? ` ${skipped} older update${skipped === 1 ? ' is' : 's are'} on the site.` : ''}\n\n${link('Every update', '/patch-history')}`, fields, footer: FOOT }] } };
   }
-  const x = H[0];
+  const x = L.latestUpdate(H);
   // (v33) Discord counts the title, description, field names and values and the footer together, 6,000 at most: a long
   // note (Patch 55687's) leaves less room for the fields. 140 covers the "N more dinosaurs" line and the link.
   budget = Math.min(5000, 5900 - (clip(x.title || 'Latest changes', 250).length + fmtDate(x.date).length + (x.note ? plain(clip(x.note, 900)).length + 3 : 0) + 140 + FOOT.text.length));
-  const list = (x.dinos || []).filter(d => !d.mod).concat((x.dinos || []).filter(d => d.mod));
+  const list = (x.dinos || []).filter(d => !d.mod).concat((x.dinos || []).filter(d => d.mod && !onlyVersion(d))), newer = (x.dinos || []).filter(onlyVersion).length;
   let skipped = 0;
   for (const d of list) if (!add(plain(d.n) + (d.mod ? ` (${plain(d.mod)} mod)` : ''), changeLines(d))) skipped++;
-  const desc = `${fmtDate(x.date)}${x.note ? ` · ${plain(clip(x.note, 900))}` : ''}${skipped ? `\n\n${skipped} more dinosaur${skipped === 1 ? '' : 's'} changed: see the full list.` : ''}\n\n${link('Every number, before and after', '/patch-history')}`;
+  const desc = `${fmtDate(x.date)}${x.note ? ` · ${plain(clip(x.note, 900))}` : ''}${skipped ? `\n\n${skipped} more dinosaur${skipped === 1 ? '' : 's'} changed: see the full list.` : ''}${newer && !/new version number/.test(x.note || '') ? `\n\n${newer} mod${newer === 1 ? '' : 's'} only got a new version number.` : ''}\n\n${link('Every number, before and after', '/patch-history')}`;
   return { data: { embeds: [{ title: clip(x.title || 'Latest changes', 250), url: `${ORIGIN}/patch-history`, color: COLORS.amber, description: desc, fields, footer: FOOT }] } };
 }
 
@@ -991,7 +1041,7 @@ function guideAnswer(g) {
 function helpAnswer(appId) {
   const groups = [
     ['Dinosaurs', '/dino stats · /compare 2 to 5 side by side · /growth every stage · /build abilities and Marks · /changes what the latest update changed · /records top 10s · /ability who has it'],
-    ['Fights', '/fight who wins (stages, groups, one attack, up to 3 opponents; ally and together make two groups; hits that land, aim and ambush for real-fight conditions) · /hit damage per hit and hits to kill · /counters who it beats and loses to · /random a surprise matchup · /tournament a 4 to 16 bracket, with misses and wounds if you like · /vote a poll with the verdict hidden'],
+    ['Fights', '/fight who wins (stages, groups, one attack, up to 3 opponents; ally and together make two groups; hits that land, aim and ambush for real-fight conditions) · /hit damage per hit and hits to kill · /counters who it beats and loses to · /grab who can clamp, carry or pounce on it · /random a surprise matchup · /tournament a 4 to 16 bracket, with misses and wounds if you like · /vote a poll with the verdict hidden'],
     ['Maps and the world', '/where a region, landmark or resource · /quest a quest: what to do and where · /travel trip times · /nest where your nest materials are · /ai the AI dinosaurs · /fish what eating each fish does'],
     ['News and guides', '/update the latest patch and news · /upcoming what Alderon has announced · /howto ask a question, get the guide part that answers it · /guide any guide · /search anything on the site'],
     ['More', '/whichdino the "Which dinosaur should I play?" quiz · /guess guess the dinosaur · /trivia a quick question · /scores this server\'s winners · /modpack Mod IDs and server config'],
@@ -1147,6 +1197,7 @@ async function nestAnswer(base, e, mapId) {
 
 // ---------- (v30) /search: one box for everything, like the site's search ----------
 const PAGES = [['Records', '/records', 'records'], ['Ability finder', '/abilities', 'abilities'], ['Fight matchup', '/matchup', 'matchup'],
+  ['Matchup chart', '/matchups', 'matchups'], ['Who can grab whom', '/grab', 'grab'], ['Stat rankings', '/rankings', 'rankings'],
   ['Tournament', '/tournament', 'tournament'], ['Build planner', '/build', 'build'], ['Patch history', '/patch-history', 'patch-history'],
   ['Game updates', '/updates', 'updates'], ["What's coming", '/upcoming', 'upcoming'], ['Mod packs', '/mods', 'mods'],
   ['Server mod list', '/server-mods', 'server-mods'], ['Quiz: which dinosaur should I play?', '/quiz', 'quiz'], ['Tools', '/tools', 'tools'],
@@ -1271,24 +1322,6 @@ function howtoAnswer(q) {
 }
 
 // ---------- (v30) /hit: the damage calculator in the Stats guide ----------
-// its Attack menu: every damage number in the kit (sub-abilities too), labeled like the site's
-const isDamage = m => (m[3] || (m[2] == null && /damage$/i.test(String(m[0] || '')) ? 'damage' : null)) === 'damage';
-function calcAttacks(c) {
-  const out = [];
-  const walk = (list, parent, path) => {
-    for (const ab of list || []) {
-      const name = parent ? `${parent}: ${ab[1]}` : ab[1], id = (path ? path + '/' : '') + ab[0];
-      for (const m of ab[6] || []) {
-        if (!isDamage(m) || !(m[1] > 0)) continue;
-        const plainD = /^damage$/i.test(m[0]);
-        out.push({ id: `${id}|${m[0]}`, label: plainD ? name : `${name} (${m[0]})`, v: m[1], plain: plainD, ap: /pierc|peirc|\bap\b/i.test(m[0]), abName: ab[1], metric: m[0] });
-      }
-      walk(ab[7], ab[1], id);
-    }
-  };
-  walk(c && c.ab, null, '');
-  return out;
-}
 const NO_HEAD_RX = /no extra damage from head attacks/i;
 function headProof(c) {
   let hit = null;
@@ -1298,47 +1331,47 @@ function headProof(c) {
 }
 async function hitAnswer(base, eA, eD, o) {
   const [A, D] = await Promise.all([L.full(base, eA.h), L.full(base, eD.h)]);
-  const opts = calcAttacks(A);
+  // (v38) the same attacks as /fight, each with its normal and its armor-piercing part
+  const opts = Fight.attacksOf(A);
   if (!opts.length) return { private: `${plain(A.n)} has no attack with a damage number.` };
-  const q = String(o.attack == null ? '' : o.attack).trim(), ql = q.toLowerCase();
-  let a = q ? (opts.find(x => x.id === q) || opts.find(x => x.label.toLowerCase() === ql) || opts.find(x => x.label.toLowerCase().startsWith(ql)) || opts.find(x => x.label.toLowerCase().includes(ql))) : null;
-  if (q && !a) return { private: `${shown(q)} isn't one of ${plain(A.n)}'s attacks. Start typing and pick one from the list.` };
-  if (!a) a = opts[Math.max(0, opts.findIndex(x => x.plain))];
+  const q = String(o.attack == null ? '' : o.attack).trim();
+  const a = q ? attackOf(A, q) : opts.find(x => !x.variant) || opts[0];
+  if (!a) return { private: `${shown(q)} isn't one of ${plain(A.n)}'s attacks. Start typing and pick one from the list.` };
   const sa = o.sa >= 1 && o.sa <= 5 ? o.sa : 5, sd = o.sd >= 1 && o.sd <= 5 ? o.sd : 5;
   const [cvA, cvD] = await Promise.all([sa < 5 ? L.curves(A.id || A.h.replace(/-/g, '_')) : null, sd < 5 ? L.curves(D.id || D.h.replace(/-/g, '_')) : null]);
   const scA = sa < 5 ? Fight.stageScaler(cvA, sa) : null, scD = sd < 5 ? Fight.stageScaler(cvD, sd) : null;
   const notes = [];
   if ((sa < 5 && !scA) || (sd < 5 && !scD)) notes.push("Potservers' growth numbers didn't load, so adult numbers are used.");
-  const r = (sc, ...names) => { if (!sc) return 1; const x = sc(...names); return x == null ? 1 : x; };
   const stA = scA ? sa : 5, stD = scD ? sd : 5;
-  const dmg0 = a.v * r(scA, a.plain ? null : `${a.abName} ${a.metric}`, `${a.abName} damage`);
-  const cwA = (A.st.combat_weight || 1) * r(scA, 'Combat weight'), cwD = (D.st.combat_weight || 1) * r(scD, 'Combat weight');
-  const hp = (D.st.health || 0) * r(scD, 'Max health');
-  const armor = (D.st.armor ? D.st.armor : 1) * r(scD, 'Armor');
+  const uA = Fight.unit(A, { scaler: scA, stage: stA, mode: a.id }), uD = Fight.unit(D, { scaler: scD, stage: stD });
+  const x = uA.atk[0] || a, cwA = uA.cw, cwD = uD.cw, hp = uD.hp;
   const Z = HIT_ZONES.find(z => z[0] === o.where) || HIT_ZONES[0], P = HIT_POSES.find(z => z[0] === o.pose) || HIT_POSES[0];
   let zone = Z[2];
   const shield = zone === 1.2 ? headProof(D) : null;
   if (shield) { zone = 1; notes.push(`${plain(D.n)}'s ${plain(shield)} means no extra damage from head hits.`); }
-  const arm = !a.ap && armor ? armor : 1;
-  const dmg = dmg0 * (cwA / cwD) * zone * P[2] / arm;
+  const arm = uD.armor || 1;
+  // (v38) armor-piercing damage skips the target's armor and combat weight
+  const dmg = (x.dmg * (cwA / cwD) / arm + x.pierce) * zone * P[2];
   const hits = dmg > 0 && hp ? Math.ceil(hp / dmg - 1e-9) : null;
   const who = (c, st) => `${st < 5 ? L.STAGES[st - 1] : 'Adult'} ${plain(c.n)}`;
-  const formula = `${fmtNum(dmg0)} × (${fmtNum(cwA)} ÷ ${fmtNum(cwD)})${zone !== 1 ? ` × ${zone}` : ''}${P[2] !== 1 ? ` × ${P[2]}` : ''}${arm !== 1 ? ` ÷ ${fmtNum(arm)} armor` : ''} = **${fmtNum(dmg)}**`;
-  const lines = [`${who(A, stA)}'s **${plain(a.label)}** on ${/^[AEIOU]/.test(who(D, stD)) ? 'an' : 'a'} ${who(D, stD).replace(/^Adult/, 'adult').replace(/^(Hatchling|Juvenile|Adolescent|Sub-Adult)/, x => x.toLowerCase())}${Z[0] !== 'body' ? `, ${Z[0]} hit` : ''}${P[0] !== 'standing' ? `, ${P[0]}` : ''}:`,
+  const part = `${fmtNum(x.dmg)} × (${fmtNum(cwA)} ÷ ${fmtNum(cwD)})${arm !== 1 ? ` ÷ ${fmtNum(arm)} armor` : ''}`, more = `${zone !== 1 ? ` × ${zone}` : ''}${P[2] !== 1 ? ` × ${P[2]}` : ''}`;
+  const sum = !x.pierce ? part : !x.dmg ? `${fmtNum(x.pierce)} armor-piercing` : more ? `(${part} + ${fmtNum(x.pierce)} armor-piercing)` : `${part} + ${fmtNum(x.pierce)} armor-piercing`;
+  const formula = `${sum}${more} = **${fmtNum(dmg)}**`;
+  const lines = [`${who(A, stA)}'s **${plain(a.name)}** on ${/^[AEIOU]/.test(who(D, stD)) ? 'an' : 'a'} ${who(D, stD).replace(/^Adult/, 'adult').replace(/^(Hatchling|Juvenile|Adolescent|Sub-Adult)/, x => x.toLowerCase())}${Z[0] !== 'body' ? `, ${Z[0]} hit` : ''}${P[0] !== 'standing' ? `, ${P[0]}` : ''}:`,
     `**${fmtNum(dmg)} damage per hit**${hp ? ` · ${fmtNum(dmg / hp * 100)}% of its ${fmtNum(hp)} health` : ''}${hits ? ` · **${hits.toLocaleString('en-US')} hit${hits === 1 ? '' : 's'}** to bring it down` : ''}`,
     formula];
-  if (a.ap) lines.push("Armor-piercing: the target's armor doesn't reduce it.");
+  if (x.pierce) lines.push('Armor-piercing damage is the same against every target: it skips armor and combat weight.');
   const g = [stA, stD];
   const mu = `/matchup/${A.h}/${D.h}${g.some(x => x !== 5) ? '?g=' + g.join(',') : ''}`;
   const icon = (await L.icons(800))[A.id];
-  return { data: { embeds: [{ title: clip(`${A.n}: ${a.label} on ${D.n}`, 250), url: `${ORIGIN}/guides/stats`, color: tone(A),
+  return { data: { embeds: [{ title: clip(`${A.n}: ${a.name} on ${D.n}`, 250), url: `${ORIGIN}/guides/stats`, color: tone(A),
     description: lines.concat(notes).join('\n') + `\n\nBase damage × your combat weight ÷ the target's, × where it lands × what the target is doing, ÷ the target's armor (the community wiki's formula). Bleed, buffs and abilities aren't counted.\n\n[Damage calculator](${ORIGIN}/guides/stats) · [Who wins a fight](${ORIGIN}${mu})`,
     thumbnail: icon ? { url: icon } : undefined, footer: { text: `${NAME} · one hit on paper` } }] } };
 }
 function suggestCalcAttacks(c, q) {
   const s = String(q || '').trim().toLowerCase();
-  const opts = calcAttacks(c);
-  return (s ? opts.filter(x => x.label.toLowerCase().includes(s)) : opts).slice(0, 25).map(x => ({ name: `${x.label}: ${fmtNum(x.v)}`.slice(0, 100), value: x.id.slice(0, 100) }));
+  const opts = Fight.attacksOf(c);
+  return (s ? opts.filter(x => x.name.toLowerCase().includes(s)) : opts).slice(0, 25).map(x => ({ name: `${x.name}: ${hitText(x)}`.slice(0, 100), value: x.id.slice(0, 100) }));
 }
 function suggestFightAttacks(c, q) {
   const s = String(q || '').trim().toLowerCase();
@@ -1812,8 +1845,12 @@ async function postDraft(base) {
   const u = (SITE.updates || [])[0];
   if (u) lines.push('**New on the website**', `- **${noLinks(u.t)}:** ${noLinks(u.pts[0] || '')}`, '');
   let H = null;
-  try { H = (await L.history(base))[0]; } catch (e) { /* the numbers part is an extra */ }
-  if (H && Array.isArray(H.dinos) && H.dinos.length) lines.push('**New numbers**', `- **${H.title} (${fmtDate(H.date)}):** ${L.and(H.dinos.map(d => d.n))} changed. <${ORIGIN}/patch-history>`, '');
+  try { H = L.latestUpdate(await L.history(base)); } catch (e) { /* the numbers part is an extra */ }
+  if (H && Array.isArray(H.dinos) && H.dinos.length) {
+    const off = H.dinos.filter(d => !d.mod).map(d => d.n), md = H.dinos.filter(d => d.mod && !onlyVersion(d)), nv = H.dinos.filter(onlyVersion).length;
+    const who = off.concat(md.length > 6 ? [`${md.length} modded dinosaurs`] : md.map(d => `${d.n} (mod)`));
+    lines.push('**New numbers**', `- **${H.title} (${fmtDate(H.date)}):** ${who.length ? `${L.and(who)} changed.` : ''}${nv ? ` ${nv} ${who.length ? 'more ' : ''}mod${nv === 1 ? '' : 's'} only got a new version number.` : ''} <${ORIGIN}/patch-history>`, '');
+  }
   lines.push(`See everything new: <${ORIGIN}/updates>`);
   return lines.join('\n').slice(0, 2000);
 }
@@ -1928,6 +1965,12 @@ async function run(it, base, appId) {
       const q = opt(data, 'name');
       if (q == null || String(q).trim() === '') { const m = mainOf(); return m ? { data: { embeds: [await countersEmbed(base, m.e)] } } : { private: 'Pick a dinosaur, or save your main dinosaur with /main set so /counters shows yours.' }; }
       return one('name', async e => ({ data: { embeds: [await countersEmbed(base, e)] } }));
+    }
+    case 'grab': {
+      const q = opt(data, 'name'), m = mainOf(), none = q == null || String(q).trim() === '';
+      const e = none ? m && m.e : find(q);
+      if (!e) return none ? { private: 'Pick a dinosaur, or save your main dinosaur with /main set so /grab shows yours.' } : notFound(q);
+      return grabAnswer(base, e, (none && m && !opt(data, 'stage') ? m.stage : stageFor(data, 'name', 'stage')) || 5, modsOn(opt(data, 'mods')));
     }
     case 'compare': {
       const list = [];
@@ -2078,4 +2121,4 @@ async function modal(it, base) {
 }
 module.exports = { COMMANDS, MESSAGE_COMMANDS, COMMAND_LIST, LOOKUP, ADD_SERVER, ADD_ACCOUNT, autocomplete, run, component, modal, isPost, shown, namesIn, quizPick, REC_CATS,
   alertTargets, alertDrop, alertsOn, alertsStateOk, ALERTS_URL, ALERTS_KEY, ALERTS_REDIRECT, triviaQuestion,
-  postDraft, calcAttacks, headProof, guessHints, seal, unseal, rankSections, modalValues, HIT_ZONES, HIT_POSES };
+  postDraft, headProof, guessHints, seal, unseal, rankSections, modalValues, HIT_ZONES, HIT_POSES };

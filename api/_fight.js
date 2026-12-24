@@ -22,6 +22,23 @@
     const dpsOf = o => { const cy = cycleOf(o); return cy > 0 ? perHit(o) / cy : 0; };
     const STAGES = ['Hatchling', 'Juvenile', 'Adolescent', 'Sub-Adult', 'Adult'];
 
+    // (v38) Armor-piercing damage ignores the target's armor and combat weight: the same number against everyone (the
+    // in-game text of Daspletosaurus' Piercing Bite, and Potservers' notes on Allosaurus, Eotriceratops and
+    // Hatzegopteryx). An attack is all armor-piercing when its text says so ("Attack causing piercing damage",
+    // "ignoring the armor and weight of the target"); others have a normal and an armor-piercing half.
+    const AP_NAME = /pierc|peirc|\bap\b/i;
+    const allPiercing = t => /ignor(?:es|ing) (?:the |their )?armou?r(?:ing)?\b|\bpiercing (?:damage|bite)\b/i.test(t || '') && !/\bhalf\b|additional|normal|while ['‘]/i.test(t || '');
+    // numbers named like damage that aren't a hit on the target: what you take, give back or do to yourself
+    const NOT_A_HIT = /incom|recoil|reflect|attacker|\bself\b|\bhp\b/i;
+    // what sets one of an ability's damage numbers apart ("grappling", "air to air"), '' for its plain hit
+    const situation = (metric, abName) => {
+      let s = norm(metric);
+      const own = norm(abName);
+      if (s.startsWith(own + ' ')) s = s.slice(own.length + 1);
+      s = s.replace(/\b(?:armou?r|piercing|peircing|ap|damage)\b/g, ' ').replace(/ +/g, ' ').trim();
+      return s === 'failed grapple' ? 'miss' : s;
+    };
+
     // Every damaging attack in a kit, sub-abilities included. Ids match the old matchup ids (ability id, or
     // "id~metric name" for an ability's extra damage numbers such as AoE Damage).
     function attacksOf(c) {
@@ -32,9 +49,11 @@
         for (const ab of list || []) {
           const ms = (ab[6] || []).filter(m => Array.isArray(m) && typeof m[1] === 'number');
           const named = (pre, kind, word) => ms.find(m => kindOf(m) === kind && norm(m[0]) === norm((pre ? pre + ' ' : '') + word));
-          const cdOf = pre => { const m = (pre && named(pre, 'cooldown', 'cooldown')) || named('', 'cooldown', 'cooldown'); return m && m[1] > 0 ? m[1] : null; };
-          const stamOf = pre => { const m = (pre && named(pre, 'stamina_cost', 'stamina cost')) || named('', 'stamina_cost', 'stamina cost'); return m && m[1] > 0 ? m[1] : 0; };
-          const charge = ms.find(m => kindOf(m) === 'full_charge' && m[1] > 0);
+          // "Latched Damage" goes with "Latched Cooldown" or "Pounce Cooldown", whichever the kit lists
+          const paired = (pre, kind, word) => (pre && (named(pre, kind, word) || (/^latched$/i.test(pre) && named('Pounce', kind, word)))) || named('', kind, word);
+          const cdOf = pre => { const m = paired(pre, 'cooldown', 'cooldown'); return m && m[1] > 0 ? m[1] : null; };
+          const stamOf = pre => { const m = paired(pre, 'stamina_cost', 'stamina cost'); return m && m[1] > 0 ? m[1] : 0; };
+          const charge = ms.find(m => kindOf(m) === 'full_charge' && m[1] > 0) || ms.find(m => /^max charged? duration$/i.test(m[0]) && m[2] === 's' && m[1] > 0);
           const bleed = ms.find(m => kindOf(m) === 'bleed' && /^bleed$/i.test(m[0]) && m[1] > 0);
           const venom = ms.find(m => kindOf(m) === 'venom' && /^venom$/i.test(m[0]) && m[1] > 0);
           const label = top ? `${top[1]}: ${ab[1]}` : ab[1];
@@ -42,15 +61,30 @@
             ab: ab[0], abName: ab[1], key: top ? top[0] : ab[0], slot: ab[2], starter: !!ab[4], sub: !!top,
             charge: charge ? charge[1] : 0, bleed: bleed ? bleed[1] : 0, venom: venom ? venom[1] : 0,
           };
-          const plain = ms.find(m => /^damage$/i.test(m[0]) && m[1] > 0);
-          const pierce = ms.find(m => /^piercing damage$/i.test(m[0]) && m[1] > 0);
-          if (plain || pierce) out.push(Object.assign({ id: ab[0], name: label, metric: (plain || pierce)[0], dmg: plain ? plain[1] : 0, pierce: pierce ? pierce[1] : 0, cd: cdOf(''), stam: stamOf(''), variant: false, cond: null }, base));
+          // (v38) the armor-piercing halves, however the game data names them ("Piercing Damage", "Damage AP", "Hatchet
+          // Bite Armor Piercing Damage"), go with the normal number of the same hit
+          const whole = allPiercing(ab[5]), own = new Set(norm(ab[1]).split(' '));
+          const halves = new Map();
           for (const m of ms) {
-            if (kindOf(m) !== 'damage' || !(m[1] > 0) || /^(damage|piercing damage)$/i.test(m[0])) continue;
-            const ap = /pierc|peirc|\bap\b/i.test(m[0]);
-            const pre = String(m[0]).replace(/\s*damage$/i, '');
-            out.push(Object.assign({ id: ab[0] + '~' + m[0], name: `${label} (${m[0]})`, metric: m[0], dmg: ap ? 0 : m[1], pierce: ap ? m[1] : 0, cd: cdOf(pre), stam: stamOf(pre), variant: true, cond: m[4] || null }, base));
+            if (m[2] != null || !(m[1] > 0) || !/damage/i.test(m[0]) || !AP_NAME.test(m[0]) || NOT_A_HIT.test(m[0])) continue;
+            const s = situation(m[0], ab[1]), key = s.split(' ').every(w => own.has(w)) ? '' : s;
+            if (!halves.has(key)) halves.set(key, m);
           }
+          const taken = new Set();
+          const hit = (m, key) => {
+            const h = halves.get(key);
+            if (h) taken.add(h);
+            return whole ? { dmg: 0, pierce: (h || m)[1] } : { dmg: m ? m[1] : 0, pierce: h ? h[1] : 0 };
+          };
+          const plain = ms.find(m => /^damage$/i.test(m[0]) && m[1] > 0);
+          if (plain || halves.has('')) out.push(Object.assign({ id: ab[0], name: label, metric: (plain || halves.get(''))[0], cd: cdOf(''), stam: stamOf(''), variant: false, cond: null }, hit(plain, ''), base));
+          const extra = (m, key) => {
+            const pre = String(m[0]).replace(/\s*damage$/i, '');
+            out.push(Object.assign({ id: ab[0] + '~' + m[0], name: `${label} (${m[0]})`, metric: m[0], cd: cdOf(pre), stam: stamOf(pre), variant: true, cond: m[4] || null }, key == null ? { dmg: 0, pierce: m[1] } : hit(m, key), base));
+          };
+          // extra numbers under 2 are multipliers and status amounts, not hits
+          for (const m of ms) if (kindOf(m) === 'damage' && m[1] >= 2 && !/^damage$/i.test(m[0]) && !AP_NAME.test(m[0]) && !NOT_A_HIT.test(m[0])) extra(m, situation(m[0], ab[1]));
+          for (const m of halves.values()) if (!taken.has(m) && m[1] >= 2) extra(m, null);
           walk(ab[7], top || ab);
         }
       };
@@ -59,8 +93,8 @@
       return out;
     }
 
-    // extra damage numbers that only apply in some situations (on a pounced, latched or clamped target, in water...)
-    const SITUATIONAL = /pounc|latch|clamp|ambush|water|ground|flying|aerial|\bair\b|div(e|ing)|carr|drop|mount|swim|surface|night|stack/i;
+    // extra damage numbers that only apply in some situations (on a pounced, grappled or clamped target, in water...)
+    const SITUATIONAL = /pounc|latch|clamp|grappl|practiced|ambush|water|ground|flying|aerial|\bair\b|div(e|ing)|carr|drop|mount|swim|surface|night|stack/i;
     // The attacks a fighter brings into the fight:
     //  'all' (default): every Generic move plus the strongest ability from each other slot (one ability per slot);
     //  an attack id: only that attack (the old straight trade);
@@ -99,7 +133,7 @@
     // (stages 1-5 = Hatchling..Adult; some mods number their points 0-4, like the growth table on dinosaur pages)
     function stageScaler(curves, stage) {
       if (!Array.isArray(curves) || !(stage >= 1 && stage < 5)) return null;
-      const rows = new Map();
+      const rows = new Map(), all = [];
       let zero = false;
       for (const t of curves) for (const r of (t && t.rows) || []) {
         const pts = (r.points || []).map(p => ({ x: +p.x, y: +p.y })).filter(p => isFinite(p.x) && isFinite(p.y)).sort((a, b) => a.x - b.x);
@@ -107,18 +141,86 @@
         if (pts.some(p => p.x === 0)) zero = true;
         const k = norm(r.name || r.id);
         if (k && !rows.has(k)) rows.set(k, pts);
+        if (k) all.push({ w: rowWords(k), pts });
       }
       if (!rows.size) return null;
       const x = zero ? stage - 1 : stage, xa = zero ? 4 : 5;
-      return function () {
+      const share = pts => { const a = curveAt(pts, xa), v = curveAt(pts, x); return a && isFinite(v) ? v / a : null; };
+      const fn = function () {
         for (let i = 0; i < arguments.length; i++) {
           const pts = arguments[i] && rows.get(norm(arguments[i]));
-          if (!pts) continue;
-          const a = curveAt(pts, xa), v = curveAt(pts, x);
-          if (a && isFinite(v)) return v / a;
+          const v = pts ? share(pts) : null;
+          if (v != null) return v;
         }
         return null;
       };
+      // (v38) the row behind one of an attack's numbers: it shares words with the ability's name, is of that kind
+      // ('damage', 'ap', 'bleed', 'cooldown' or 'cost'), and its adult value is the number on the page. The game files
+      // keep older rows around ("Bite damage" 50 beside "V2 bite damage" 35 on Allosaurus), so names alone can mislead.
+      fn.of = function (abName, kind, adult, sit) {
+        if (!(adult > 0)) return null;
+        const own = rowWords(norm(abName)).filter(w => !DULL.has(w)), more = rowWords(norm(sit || '')).filter(w => !DULL.has(w) && !own.includes(w));
+        if (!own.length) return null;
+        let best = null, score = 0;
+        for (const r of all) {
+          if (!KIND_ROW[kind](r.w, own)) continue;
+          const a = curveAt(r.pts, xa);
+          if (!(Math.abs(a - adult) <= Math.max(0.006, adult * 0.004))) continue;
+          const hits = own.filter(w => r.w.includes(w)).length;
+          if (!hits) continue;
+          const s = hits * 3 + more.filter(w => r.w.includes(w)).length * 2 - r.w.filter(w => !own.includes(w) && !more.includes(w) && !DULL.has(w)).length * 0.5;
+          if (best == null || s > score) { best = r.pts; score = s; }
+        }
+        return best ? share(best) : null;
+      };
+      return fn;
+    }
+    // words of a growth row's name: no version tags ("V2"), no plural s, one spelling of piercing
+    const rowWords = k => k.split(' ').filter(w => w && !/^v\d+$/.test(w)).map(w => (w === 'peircing' ? 'piercing' : w.length > 3 ? w.replace(/s$/, '') : w));
+    const DULL = new Set(['attack', 'damage', 'armor', 'armour', 'ap', 'piercing', 'amount', 'cooldown', 'cost', 'stamina', 'bleed', 'the', 'of', 'a']);
+    const SIDE = /^(?:multiplier|buff|bonu|debuff|strategy|distance|percent|critter|duration|reduction|heal|per|second|increase|threshold|radiu)$/;
+    const plainRow = w => !w.some(x => SIDE.test(x));
+    const isAp = w => w.includes('ap') || w.includes('piercing');
+    const KIND_ROW = {
+      damage: (w, own) => w.includes('damage') && plainRow(w) && (!isAp(w) || own.includes('piercing')),
+      ap: w => w.includes('damage') && plainRow(w) && isAp(w),
+      bleed: w => w.includes('bleed') && plainRow(w),
+      cooldown: w => w.includes('cooldown') && !w.includes('reduction') && !w.includes('buff'),
+      cost: w => w.includes('cost') && !w.includes('per'),
+    };
+
+    // ---------- (v38) grabs: who can hold, latch onto or grapple whom ----------
+    // One ability read as a grab: 'hold' (a clamp or carry) up to a combat weight, 'latch' (a pounce) with or without a
+    // lowest weight, 'grapple' from a weight up, 'boost' (a passive that raises the carry weight); null for the rest.
+    function grabOf(name, text, metrics) {
+      const ms = (metrics || []).filter(m => Array.isArray(m) && typeof m[1] === 'number'), t = String(text || '');
+      const num = re => { const m = ms.find(x => re.test(x[0])); return m ? m[1] : null; };
+      const max = num(/^carry weight$/i), by = num(/^carry capacity buff$/i);
+      if (max > 0) return { kind: 'hold', max };
+      if (by > 0) return { kind: 'boost', by };
+      if (/attempt to grapple a target/i.test(t)) return { kind: 'grapple', min: num(/^min combat weight$/i) };
+      if (/latch onto another creature/i.test(t) || (/pounce/i.test(name) && /\bpounces? (?:on|any)\b/i.test(t))) return { kind: 'latch', min: num(/^min victim combat weight$/i) };
+      return null;
+    }
+    // the rows of data/abilities.json or abilities-mods.json -> { h: { hold, latch, grapple } }, each { id, name, max or
+    // min, boost: { name, by } }; a dinosaur with two holds keeps the stronger one
+    function grabIndex(rows) {
+      const out = {};
+      for (const r of rows || []) {
+        const g = grabOf(r[2], r[6], r[7]);
+        if (!g) continue;
+        const d = out[r[0]] || (out[r[0]] = {});
+        if (g.kind === 'boost') { d.boost = { id: r[1], name: r[2], by: g.by }; continue; }
+        const x = Object.assign({ id: r[1], name: r[2] }, g);
+        if (!d[g.kind] || (g.kind === 'hold' && g.max > d.hold.max)) d[g.kind] = x;
+      }
+      for (const h in out) { const d = out[h]; if (d.hold && d.boost) d.hold.boost = d.boost; delete d.boost; if (!d.hold && !d.latch && !d.grapple) delete out[h]; }
+      return out;
+    }
+    // can this grab take a target of that combat weight? 'yes', 'boost' (only with the carry passive) or 'no'
+    function grabs(g, cw) {
+      if (g.kind === 'hold') return cw <= g.max + 1e-6 ? 'yes' : g.boost && cw <= g.max + g.boost.by + 1e-6 ? 'boost' : 'no';
+      return g.min == null || cw >= g.min - 1e-6 ? 'yes' : 'no';
     }
 
     // ---------- where two dinosaurs can meet ----------
@@ -146,14 +248,22 @@
       const st = (c && c.st) || {};
       const missing = [];
       const atk = loadout(c, o.mode || 'all').map(a => {
-        let k = 1, kc = 1;
+        let k = 1, kp = 1, kc = 1, ks = 1, kb = 1;
         if (sc) {
-          const v = sc(a.variant ? a.abName + ' ' + a.metric : null, a.abName + ' damage');
-          if (v == null) missing.push(a.abName); else k = v;
-          const vc = sc(a.abName + ' cooldown');
-          if (vc != null && vc > 0) kc = vc;
+          // (v38) each half by its own growth row; the ability's old-style row only when no row has its adult number
+          const sit = a.variant ? a.metric : '', old = sc(a.variant ? a.abName + ' ' + a.metric : null, a.abName + ' damage');
+          const v = sc.of(a.abName, 'damage', a.dmg, sit);
+          const p = sc.of(a.abName, 'ap', a.pierce, sit) || (a.dmg > 0 ? null : sc.of(a.abName, 'damage', a.pierce, sit));
+          if (v == null && p == null && old == null) missing.push(a.abName);
+          else { k = v != null ? v : old != null ? old : p; kp = p != null ? p : k; }
+          const vc = sc.of(a.abName, 'cooldown', a.cd, sit) || sc(a.abName + ' cooldown');
+          if (vc > 0) kc = vc;
+          const vs = sc.of(a.abName, 'cost', a.stam, sit);
+          if (vs > 0) ks = vs;
+          const vb = sc.of(a.abName, 'bleed', a.bleed, sit);
+          if (vb > 0) kb = vb;
         }
-        return Object.assign({}, a, { dmg: a.dmg * k, pierce: a.pierce * k, cd: a.cd * kc });
+        return Object.assign({}, a, { dmg: a.dmg * k, pierce: a.pierce * kp, cd: a.cd * kc, stam: a.stam * ks, bleed: a.bleed * kb });
       });
       const mv = r('Movement speed multiplier'), KMH = 1 / 3.6;
       return {
@@ -179,7 +289,8 @@
     // extra damage to the head
     const HEAD = 1.2, NO_HEAD = { albertaceratops: 1, eotriceratops: 1, styracosaurus: 1 };
     const zoneMul = (A, D) => (A.zone === 'head' && !NO_HEAD[D.h] ? HEAD : 1);
-    const hitOn = (a, A, D) => ((a.dmg || 0) / (D.armor || 1) + (a.pierce || 0)) * (A.cw || 1) / (D.cw || 1) * zoneMul(A, D);
+    // (v38) the armor-piercing part skips armor and combat weight
+    const hitOn = (a, A, D) => ((a.dmg || 0) / (D.armor || 1) * (A.cw || 1) / (D.cw || 1) + (a.pierce || 0)) * zoneMul(A, D);
     // bleed a hit leaves (the official wiki: attacker weight ÷ victim weight × the bleed number; it ignores armor)
     const bleedOn = (a, A, D) => (a.bleed || 0) * (A.cw || 1) / (D.cw || 1);
 
@@ -479,7 +590,7 @@
       return { caught: caught != null, t: caught, gap60: g(60), R: pr, C: pc, where };
     }
 
-    return { STAGES, attacksOf, loadout, perHit, dpsOf, cycleOf, stageScaler, zonesOf, meet, unit, hitOn, bleedOn, sim, simGroups, packNeeded, chase, runPlan, norm,
+    return { STAGES, attacksOf, allPiercing, grabOf, grabIndex, grabs, loadout, perHit, dpsOf, cycleOf, stageScaler, zonesOf, meet, unit, hitOn, bleedOn, sim, simGroups, packNeeded, chase, runPlan, norm,
       seeded, odds, play, playPair, match, bracket, REPLAYS, HEAD, NO_HEAD, oddsPct, ofReplays };
   })();
 

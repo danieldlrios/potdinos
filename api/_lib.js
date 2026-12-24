@@ -263,6 +263,9 @@ async function history(base) {
   return mem.hist;
 }
 
+// (v38) the newest game update in it: an entry marked "fix" only corrects numbers the site had wrong
+const latestUpdate = H => (Array.isArray(H) ? H.find(x => !x.fix) || H[0] : null);
+
 // ---------- maps from Potservers (regions, landmarks, resource spots), the way the site's maps read them ----------
 const MAP_IDS = ['gondwa', 'panjura', 'riparia'];
 const MAP_NAMES = { gondwa: 'Gondwa', panjura: 'Panjura', riparia: 'Riparia' };
@@ -353,5 +356,5 @@ function teleportText(w) {
 }
 
 module.exports = { Fight, NAME, ORIGIN, mem, selfBase, getText, getJSON, site, byH, modSlug, mods, abilities, full, icons, curves, esc, fmtNum, pct, secs, HAB, dietName, STAGES, and, topSpeed, gameSpeed, abilityCount, dinoDesc, fighter, who, verdict, groups, sideWho, groupVerdict, groupSlots,
-  fightMatch, playBracket, bracket, randomField, modKey, modPacks, packAuthors, history, MAP_IDS, MAP_NAMES, mapData, mapMetres, regionAt, worldText, teleportText,
+  fightMatch, playBracket, bracket, randomField, modKey, modPacks, packAuthors, history, latestUpdate, MAP_IDS, MAP_NAMES, mapData, mapMetres, regionAt, worldText, teleportText,
   CTX, ctx, speedUnit, speedVal, speedTxt, picture, rankRows, statTxt, conds, condQuery, condOn, condText, oddsText, SKILL_K, skillCode, tourOpts, tourQuery };

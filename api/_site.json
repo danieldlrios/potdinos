@@ -360,8 +360,8 @@
   "tournament": "Pick 4 to 16 Path of Titans dinosaurs and see who wins a single-elimination tournament, worked out from current game stats, with misses and wounds that carry over if you like.",
   "build": "Plan a Path of Titans build: pick an ability for each slot and a subspecies, see the Marks it costs and how hard it hits, and share it.",
   "guides": "Plain-English Path of Titans guides: growth, stats, combat, status effects, nesting, groups, quests, marks, maps, servers, mods and more.",
-  "tools": "Path of Titans tools: game updates, notifications and what's coming, fight matchups, a matchup chart, tournaments, a build planner, records, stat rankings, an ability finder, patch history, mod packs, a server mod list, travel times, a quiz and a Discord bot.",
-  "discord": "Path of Titans in Discord: dinosaur stats, fights and group fights, counters, tournaments, growth stages, builds, records, a damage calculator, quests, nests, map lookups and travel times, game updates and update posts, polls, trivia, a guessing game, mod pack IDs and more, from potdinos.com.",
+  "tools": "Path of Titans tools: game updates, notifications and what's coming, fight matchups, a matchup chart, a grab checker, tournaments, a build planner, records, stat rankings, an ability finder, patch history, mod packs, a server mod list, travel times, a quiz and a Discord bot.",
+  "discord": "Path of Titans in Discord: dinosaur stats, fights and group fights, counters, who can grab whom, tournaments, growth stages, builds, records, a damage calculator, quests, nests, map lookups and travel times, game updates and update posts, polls, trivia, a guessing game, mod pack IDs and more, from potdinos.com.",
   "mods": "Every Path of Titans mod pack on Potservers: who made it, which modded dinosaurs it adds and the mod version, with stats and abilities for each dinosaur.",
   "patch-history": "Every Path of Titans stat and ability number that changed in each patch and hotfix, before and after, for official and modded dinosaurs.",
   "records": "Path of Titans records: the fastest, toughest, heaviest and hardest-hitting dinosaurs, top 10 in every category.",
@@ -373,7 +373,8 @@
   "updates": "Every Path of Titans patch and hotfix since the Microraptor Update, newest first: what Alderon's notes say and which dinosaurs' numbers changed.",
   "upcoming": "What Alderon Games has announced for Path of Titans and not released yet: the early 2027 roadmap, matchmaking, Store Nest, the emote wheel, balance plans and more, in Alderon's own words.",
   "credits": "Credits, sources and the legal notice for Path of Titans Dinodex, an unofficial fan site.",
-  "contact": "Contact Path of Titans Dinodex with suggestions or corrections."
+  "contact": "Contact Path of Titans Dinodex with suggestions or corrections.",
+  "grab": "Who can clamp, carry, pounce on or grapple any Path of Titans dinosaur, by combat weight and growth stage, and who each one can grab."
  },
  "updates": [
   {
@@ -719,8 +720,8 @@
     },
     {
      "t": "Gondwa TLC",
-     "st": "First playable version \"coming soon\" (Dec 2026)",
-     "d": "Alderon's Allosaurus TLC blog post says a first playable version of the Gondwa map TLC is coming soon, in the Matchmaking playlist. Existing Gondwa characters can play on it, so you won't need new ones. Alderon wants as much feedback as possible and will share more details once it's playable, and says to watch for it this holiday season.",
+     "st": "First playable version \"very soon\" (Dec 2026)",
+     "d": "Alderon's Allosaurus TLC blog post says a first playable version of the Gondwa map TLC will be out very soon, in the Matchmaking playlist. Existing Gondwa characters can play on it, so you won't need new ones. Alderon wants as much feedback as possible and will share more details once it's playable, and says to watch for it this holiday season.",
      "src": [
       [
        "Blog: Allosaurus TLC Released! (Dec 18, 2026)",
@@ -1225,13 +1226,13 @@
    "g": "growth",
    "gt": "Growth & life stages",
    "h": "The five stages",
-   "md": "**Hatchling**Fresh out of the egg. New players start in a tutorial cave; babies hatched at a player's nest get short nest quests instead.\n\n**Juvenile**Two tutorial quests point you to Waystones and Home Caves and pay several minutes of growth. Regular quests follow.\n\n**Adolescent**Your baby skin gives way to your adult skin. Some dinosaurs unlock a second slot of an ability type here.\n\n**Sub-Adult**Full adult size and adult calls. This is the last stage you earn through the growth bar.\n\n**Adult**No growth bar. Full stats, and the full group-slot cost."
+   "md": "- **Hatchling**: Fresh out of the egg. New players start in a tutorial cave; babies hatched at a player's nest get short nest quests instead.\n- **Juvenile**: Two tutorial quests point you to Waystones and Home Caves and pay several minutes of growth. Regular quests follow.\n- **Adolescent**: Your baby skin gives way to your adult skin. Some dinosaurs unlock a second slot of an ability type here.\n- **Sub-Adult**: Full adult size and adult calls. This is the last stage you earn through the growth bar.\n- **Adult**: No growth bar. Full stats, and the full group-slot cost."
   },
   {
    "g": "growth",
    "gt": "Growth & life stages",
    "h": "How growth works",
-   "md": "- Growth comes from finishing quests. Most quests pay 30 seconds of growth, and each stage takes roughly 50 of them.\n- The growth bar is split into five segments of about 10 quests each, so you can always see how close the next stage is.\n- Health and combat weight jump up when you reach a new stage. Stamina and speed improve gradually as the bar fills.\n- Younger dinosaurs take up fewer group slots, which makes it easier to tag along with friends.\n- On official servers each map keeps its own characters: a dinosaur grown on Gondwa can't be played on Panjura or Riparia, so you start a new one there from a hatchling. Alderon plans Character Transfers to fix this, but in mid-2026 it paused that work until its Chat Update ships."
+   "md": "- Growth comes from finishing quests. Most quests pay 30 seconds of growth, and each stage takes roughly 50 of them.\n- The growth bar is split into five segments of about 10 quests each, so you can always see how close the next stage is.\n- Health and combat weight jump up when you reach a new stage. Stamina and speed improve gradually as the bar fills.\n- Younger dinosaurs take up fewer group slots, which makes it easier to tag along with friends.\n- On official servers each map keeps its own characters: a dinosaur grown on Gondwa can't be played on Panjura or Riparia, so you start a new one there from a hatchling. Alderon plans Character Transfers to fix this, but in mid-2026 it paused that work until its Chat Update ships.\n\nThe guide on potdinos.com has a growth planner: about how many quests are left until your next stage, or until you are an adult."
   },
   {
    "g": "growth",
@@ -1249,7 +1250,7 @@
    "g": "stats",
    "gt": "Dinosaur stats explained",
    "h": "Combat and health",
-   "md": "- **Health**: Damage you can take before dying. It refills over time at your heal rate.\n- **Combat weight**: Based on size. Heavier dinosaurs hit harder and take less from lighter attackers. It matters as much as health.\n- **Armor**: A multiplier that reduces incoming damage. Some dinosaurs have extra armor built in; others gain it from abilities. Armor-piercing attacks get past some or all of it.\n- **Heal rate**: Health regained per second out of combat. Sitting raises it and sleeping raises it more, after a short wait since Patch 55687 (Dec 2026). Bleeding stops it.\n- **Group slots**: How much room you take in a group, which has 10 slots by default. See [Groups](https://potdinos.com/guides/groups)."
+   "md": "- **Health**: Damage you can take before dying. It refills over time at your heal rate.\n- **Combat weight**: Based on size. Heavier dinosaurs hit harder and take less from lighter attackers. It matters as much as health.\n- **Armor**: A multiplier that reduces incoming damage. Some dinosaurs have extra armor built in; others gain it from abilities. Armor-piercing damage skips it.\n- **Heal rate**: Health regained per second out of combat. Sitting raises it and sleeping raises it more, after a short wait since Patch 55687 (Dec 2026). Bleeding stops it.\n- **Group slots**: How much room you take in a group, which has 10 slots by default. See [Groups](https://potdinos.com/guides/groups)."
   },
   {
    "g": "stats",
@@ -1273,13 +1274,13 @@
    "g": "stats",
    "gt": "Dinosaur stats explained",
    "h": "How damage is worked out",
-   "md": "Every hit is scaled by the weight of the two dinosaurs: **damage dealt = base damage × attacker weight ÷ defender weight**. Status effects such as bleed scale the same way. If a 3,000-weight attacker lands a 30-damage bite on a 3,500-weight target, the hit deals 30 × 3,000 ÷ 3,500 ≈ 25.7.\n\n- Head hits deal ×1.2 for most dinosaurs. [[Albertaceratops]] and [[Eotriceratops]] (Armored Skull) and [[Styracosaurus]] (Spiked Frill) take no extra damage to the head.\n- Tail hits deal ×0.25.\n- A sitting dinosaur takes ×2 damage, and a sleeping one takes ×4.\n- Armor reduces most damage. By the community wiki's formula the hit is also divided by the target's armor, so a dinosaur with 1.1 armor takes about 9% less. Armor-piercing attacks ignore some or all of it.\n\nThe guide on potdinos.com has a damage calculator for any two dinosaurs (in Discord: /hit)."
+   "md": "Every hit is scaled by the weight of the two dinosaurs: **damage dealt = base damage × attacker weight ÷ defender weight**. Status effects such as bleed scale the same way. If a 3,000-weight attacker lands a 30-damage bite on a 3,500-weight target, the hit deals 30 × 3,000 ÷ 3,500 ≈ 25.7.\n\n- Head hits deal ×1.2 for most dinosaurs. [[Albertaceratops]] and [[Eotriceratops]] (Armored Skull) and [[Styracosaurus]] (Spiked Frill) take no extra damage to the head.\n- Tail hits deal ×0.25.\n- A sitting dinosaur takes ×2 damage, and a sleeping one takes ×4.\n- Armor reduces most damage. By the community wiki's formula the hit is also divided by the target's armor, so a dinosaur with 1.1 armor takes about 9% less.\n- **Armor-piercing damage** skips both armor and combat weight, so it's the same number against every target. [[Tylosaurus]]' Bite, [[Iguanodon]]'s Arm Slam and [[Daspletosaurus]]' Piercing Bite deal only armor-piercing damage. Attacks that count \"as 2 hits\", like [[Allosaurus]]' Bite or [[Eotriceratops]]' Headbutt, deal a normal part and an armor-piercing part.\n\nThe guide on potdinos.com has a damage calculator for any two dinosaurs (in Discord: /hit)."
   },
   {
    "g": "combat",
    "gt": "Combat & damage",
    "h": "Weight wins trades",
-   "md": "Damage is multiplied by your combat weight and divided by your target's. A heavy dinosaur hits a light one hard and shrugs off its replies, so always compare weights before picking a fight. The [damage calculator](https://potdinos.com/guides/stats) does the math for any two dinosaurs, and **Fight matchup** on the [Dinosaurs](https://potdinos.com/dinosaurs) tab lines up 2 to 4 of them, with hits to kill and who wins a straight trade."
+   "md": "Damage is multiplied by your combat weight and divided by your target's. A heavy dinosaur hits a light one hard and shrugs off its replies, so always compare weights before picking a fight. The [damage calculator](https://potdinos.com/guides/stats) does the math for any two dinosaurs, and **Fight matchup** on the [Dinosaurs](https://potdinos.com/dinosaurs) tab lines up 2 to 4 of them, with hits to kill and who wins a straight trade.\n\nArmor-piercing damage is the exception: it skips combat weight and armor, so a lighter dinosaur can use it to hurt a much heavier one. The [Ability finder](https://potdinos.com/abilities?fx=pierce) lists every armor-piercing attack."
   },
   {
    "g": "combat",
@@ -1303,7 +1304,7 @@
    "g": "combat",
    "gt": "Combat & damage",
    "h": "Combat rules to know",
-   "md": "**In Combat**Dealing or taking damage, or a group member doing so, stops natural healing and keeps you out of your Home Cave for a while.\n\n**Recently Logged In**A sub-adult or adult that just logged in deals less damage, moves slower and takes double damage for a short time, which stops people logging in mid-fight.\n\n**Parental Instincts**Parents deal 25% more damage near their babies until the babies reach Adolescent.\n\n**Baby Killer**Killing your own baby stops you sending egg invites or adopting for 10 minutes."
+   "md": "- **In Combat**: Dealing or taking damage, or a group member doing so, stops natural healing and keeps you out of your Home Cave for a while.\n- **Recently Logged In**: A sub-adult or adult that just logged in deals less damage, moves slower and takes double damage for a short time, which stops people logging in mid-fight.\n- **Parental Instincts**: Parents deal 25% more damage near their babies until the babies reach Adolescent.\n- **Baby Killer**: Killing your own baby stops you sending egg invites or adopting for 10 minutes."
   },
   {
    "g": "combat",
@@ -1321,13 +1322,13 @@
    "g": "status-effects",
    "gt": "Status effects",
    "h": "Damage and drain",
-   "md": "**Bleed**Drains health every second, ignores armor and stops natural healing. More bleed attacks stack. Shown as red droplets. Since Patch 55687 (Dec 18, 2026) bleed deals its damage faster and heals faster, for about the same total damage, so bleed-focused dinosaurs have to keep up the pressure.\n\n**Venom**Builds up as a percentage and slows your stamina recovery; the higher it climbs, the harder it bites. Since June 2026 it has a build-up bar like Fracture.\n\n**Enervated**[[Megalania]]'s Enervating Bite applies it once your Venom is above 90%: no stamina recovery, and 22.5% of your stamina drained over 30 seconds. Afterwards you are immune for 5 minutes.\n\n**Toxin**Builds a toxin level, shown as a black section on your health bar. If your health falls to it, you die. More toxin raises the level.\n\n**Poison**Poison damage from [[Metriacanthosaurus]]' Putrid Scales, which hurts dinosaurs that attack it, and from [[Rhamphorhynchus]]' Infectious Touch.\n\n**Oxygen drain**Underwater, [[Sarcosuchus]]' Asphyxiating Snap and [[Leedsichthys]]' Crushing Pressure drain your oxygen."
+   "md": "- **Bleed**: Drains health every second, ignores armor and stops natural healing. More bleed attacks stack. Shown as red droplets. Since Patch 55687 (Dec 18, 2026) bleed deals its damage faster and heals faster, for about the same total damage, so bleed-focused dinosaurs have to keep up the pressure.\n- **Venom**: Builds up as a percentage and slows your stamina recovery; the higher it climbs, the harder it bites. Since June 2026 it has a build-up bar like Fracture.\n- **Enervated**: [[Megalania]]'s Enervating Bite applies it once your Venom is above 90%: no stamina recovery, and 22.5% of your stamina drained over 30 seconds. Afterwards you are immune for 5 minutes.\n- **Toxin**: Builds a toxin level, shown as a black section on your health bar. If your health falls to it, you die. More toxin raises the level.\n- **Poison**: Poison damage from [[Metriacanthosaurus]]' Putrid Scales, which hurts dinosaurs that attack it, and from [[Rhamphorhynchus]]' Infectious Touch.\n- **Oxygen drain**: Underwater, [[Sarcosuchus]]' Asphyxiating Snap and [[Leedsichthys]]' Crushing Pressure drain your oxygen."
   },
   {
    "g": "status-effects",
    "gt": "Status effects",
    "h": "Slows and lockouts",
-   "md": "**Fracture**Builds up with each fracture hit and slows you more as it grows. At 100% it triggers a Bone Break.\n\n**Bone Break**A full break: no sprinting, Legs abilities switched off and slowed to a walk for a set time. Some dinosaurs shorten or ignore it, and [[Anodontosaurus]]' Tenderized stacks strip that immunity for 5 minutes.\n\n**Sliced**Each stack slows you by 2%, up to 5 stacks, after which you are immune to Sliced for 4 minutes.\n\n**Stun**[[Tylosaurus]] and [[Leedsichthys]] stun for 5 seconds: no abilities, 15% slower, and you drop anything you carry.\n\n**Daze**[[Pachycephalosaurus]]' Skull Bash: 3 seconds with no active abilities and 5% less speed, at most once every 20 seconds.\n\n**Paralysis**Attacking a [[Miragaia]] builds it up: up to 20% longer ability cooldowns and 10% less speed, and at full Paralysis you are briefly paralyzed. Patch 55687 (Dec 18, 2026) doubled the paralysis each hit reflects, to 0.4 from 0.2.\n\nBeing **wet** isn't a debuff, but it matters. Water, rain or a [[Deinocheirus]]' Water Spout make you wet; some attacks, like [[Concavenator]]'s Riptide, hit wet targets harder, and some dinosaurs, like [[Spinosaurus]], fight better while wet themselves."
+   "md": "- **Fracture**: Builds up with each fracture hit and slows you more as it grows. At 100% it triggers a Bone Break.\n- **Bone Break**: A full break: no sprinting, Legs abilities switched off and slowed to a walk for a set time. Some dinosaurs shorten or ignore it, and [[Anodontosaurus]]' Tenderized stacks strip that immunity for 5 minutes.\n- **Sliced**: Each stack slows you by 2%, up to 5 stacks, after which you are immune to Sliced for 4 minutes.\n- **Stun**: [[Tylosaurus]] and [[Leedsichthys]] stun for 5 seconds: no abilities, 15% slower, and you drop anything you carry.\n- **Daze**: 3 seconds with no active abilities and 5% less speed, then immune for 40 seconds. It comes from [[Pachycephalosaurus]]' Skull Bash, [[Hatzegopteryx]]' Wing Beat, and area attacks boosted by Dazing Impacts ([[Anodontosaurus]], [[Barsboldia]]) or a Dazing Bellows call ([[Hatzegopteryx]], [[Spinosaurus]]). If you miss with Skull Bash or [[Pycnonemosaurus]]' Head Slam, you're the one who gets dazed.\n- **Paralysis**: Attacking a [[Miragaia]] builds it up: up to 20% longer ability cooldowns and 10% less speed, and at full Paralysis you are briefly paralyzed. Patch 55687 (Dec 18, 2026) doubled the paralysis each hit reflects, to 0.4 from 0.2.\n\nBeing **wet** isn't a debuff, but it matters. Water, rain or a [[Deinocheirus]]' Water Spout make you wet; some attacks, like [[Concavenator]]'s Riptide, hit wet targets harder, and some dinosaurs, like [[Spinosaurus]], fight better while wet themselves."
   },
   {
    "g": "status-effects",
@@ -1339,13 +1340,13 @@
    "g": "status-effects",
    "gt": "Status effects",
    "h": "Help from food and friends",
-   "md": "- Healing mushrooms give a recovery buff. See [Food & water](https://potdinos.com/guides/food).\n- Some fish speed up recovery when eaten: Trout and Kelp Shark for bleed, River Stingray for venom, Arapaima for bleed and health. See [AI wildlife & fish](https://potdinos.com/guides/wildlife).\n- Rejuvenating Roar ([[Lambeosaurus]], [[Metriacanthosaurus]], [[Kaiwhekea]]) makes nearby group members heal status effects 100% faster, and Hide abilities such as Resilient Scales add 20% to bleed, fracture, poison, venom and toxin healing.\n- [[Microraptor]]'s Shared Burden takes up to 60% of the venom, toxin, poison, bleed or paralysis from the dinosaur it is pounced on.\n- [[Latenivenatrix]]' Night Stalker heals bleed, venom, poison and toxin 30% faster at night."
+   "md": "- Healing mushrooms give a recovery buff. See [Food & water](https://potdinos.com/guides/food).\n- Some fish speed up recovery when eaten: Trout and Kelp Shark for bleed, River Stingray for venom, Arapaima for bleed and health. See [AI wildlife & fish](https://potdinos.com/guides/wildlife).\n- Rejuvenating Roar ([[Lambeosaurus]], [[Metriacanthosaurus]], [[Kaiwhekea]]) makes nearby group members heal status effects 100% faster ([[Lambeosaurus]]' only herbivores, [[Metriacanthosaurus]]' only carnivores).\n- Resilient Hide abilities add 20%: to bleed and venom healing on [[Lambeosaurus]], [[Metriacanthosaurus]], [[Iguanodon]], [[Pycnonemosaurus]] and [[Camptosaurus]], and to bleed, fracture, poison, venom and toxin healing on [[Tylosaurus]], [[Kaiwhekea]], [[Kentrosaurus]], [[Stegosaurus]], [[Styracosaurus]] and [[Alioramus]].\n- [[Microraptor]]'s Shared Burden takes up to 60% of the venom, toxin, poison, bleed or paralysis from the dinosaur it is pounced on.\n- [[Latenivenatrix]]' Night Stalker heals bleed, venom, poison and toxin 30% faster at night."
   },
   {
    "g": "buffs",
    "gt": "Buffs & debuffs",
    "h": "General",
-   "md": "- **In Combat**: No natural healing and no entering your Home Cave until it wears off.\n- **Recently Logged In**: Sub-adults and adults deal less damage, move slower and take double damage for a short time after logging in.\n- **Group leader nearby**: Faster stamina recovery while you are near your group's leader.\n- **Refer a Friend**: A temporary bonus to growth from quests while you play near a friend you referred, or who referred you."
+   "md": "- **In Combat**: No natural healing and no entering your Home Cave until it wears off.\n- **Recently Logged In**: Sub-adults and adults deal less damage, move slower and take double damage for a short time after logging in.\n- **Group leader nearby**: +10% stamina recovery while you are near your group's leader.\n- **Refer a Friend**: A temporary bonus while you quest near a friend you referred, or who referred you: +20% growth and +10% health recovery by the official wiki. You both have to be the same diet and able to group."
   },
   {
    "g": "buffs",
@@ -1399,7 +1400,7 @@
    "g": "food",
    "gt": "Food & water",
    "h": "Who eats what",
-   "md": "**Carnivores**Corpses, meat chunks and critters flushed out of burrows.\n\n**Fish eaters and scavengers**Fish, bones and some shellfish. On Gondwa, beached sharks feed beachcombers.\n\n**Herbivores**Berry bushes, melons and mushrooms. Young herbivores eat only berries until they're older.\n\n**Foragers**Roots, acorns, lychees, tiger nuts, pinecones, red ginger, yarrow and mushrooms. On Gondwa, cactus fruit too.\n\n**Insectivores**Anthills, termite mounds and rafflesia.\n\n**Shellfish**Ceratopsians and aquatic dinosaurs favor scallops, clams and conches, and some scavengers eat them too.\n\n**Filter feeders**[[Leedsichthys]] eats only krill. Swim into a krill cloud and press interact to feed; clouds shrink as you eat and regrow over time, so you have to keep moving.\n\nEach dinosaur's Metabolism ability decides exactly what it can eat. The Food lasts and Water lasts stats on its page show how long a full bar lasts. Alderon retuned hunger and thirst in 2026 so bigger dinosaurs, especially in large groups, need more food and water, and it keeps adjusting individual species."
+   "md": "- **Carnivores**: Corpses, meat chunks and critters flushed out of burrows.\n- **Fish eaters and scavengers**: Fish, bones and some shellfish. On Gondwa, beached sharks feed beachcombers.\n- **Herbivores**: Berry bushes, melons and mushrooms. Young herbivores eat only berries until they're older.\n- **Foragers**: Roots, acorns, lychees, tiger nuts, pinecones, red ginger, yarrow and mushrooms. On Gondwa, cactus fruit too.\n- **Insectivores**: Anthills, termite mounds and rafflesia.\n- **Shellfish**: Ceratopsians and aquatic dinosaurs favor scallops, clams and conches, and some scavengers eat them too.\n- **Filter feeders**: [[Leedsichthys]] eats only krill. Swim into a krill cloud and press interact to feed; clouds shrink as you eat and regrow over time, so you have to keep moving.\n\nEach dinosaur's Metabolism ability decides exactly what it can eat. The Food lasts and Water lasts stats on its page show how long a full bar lasts. Alderon retuned hunger and thirst in 2026 so bigger dinosaurs, especially in large groups, need more food and water, and it keeps adjusting individual species."
   },
   {
    "g": "food",
@@ -1441,7 +1442,7 @@
    "g": "nesting",
    "gt": "Nesting & raising young",
    "h": "Nest bonuses",
-   "md": "**Comfortable Nest**+25% health recovery once the nest is at least half built.\n\n**Family Group**Babies grow faster near their family until Adolescent.\n\n**Parental Instincts**Parents deal 25% more damage near their babies until Adolescent.\n\n**Just Hatched**Newborns are immune to damage and status effects until they leave the nest area.\n\n**Well Rested**Juveniles and younger who log out at their parent's nest grow faster afterwards."
+   "md": "- **Comfortable Nest**: +25% health recovery once the nest is at least half built.\n- **Family Group**: Babies grow faster near their family until Adolescent.\n- **Parental Instincts**: Parents deal 25% more damage near their babies until Adolescent.\n- **Just Hatched**: Newborns are immune to damage and status effects until they leave the nest area.\n- **Well Rested**: Juveniles and younger who log out at their parent's nest grow faster afterwards."
   },
   {
    "g": "nesting",
@@ -1471,7 +1472,7 @@
    "g": "groups",
    "gt": "Groups & group slots",
    "h": "Leaders",
-   "md": "- Whoever sends the first invite becomes the leader, and only the leader can invite.\n- The leader can remove members (boot button) or hand over leadership (star button) from **Social → Party**.\n- Members near the leader recover stamina a little faster."
+   "md": "- Whoever sends the first invite becomes the leader, and only the leader can invite.\n- The leader can remove members (boot button) or hand over leadership (star button) from **Social → Party**.\n- Members near the leader recover stamina 10% faster."
   },
   {
    "g": "groups",
@@ -1495,7 +1496,7 @@
    "g": "home-caves",
    "gt": "Home caves",
    "h": "Rules at the door",
-   "md": "**Well Rested**Log out inside for an hour or more for a growth boost.\n\n**Home Cave Safety**Brief immunity to almost all damage and status effects when you come out (falls and drowning still count).\n\n**Home Cave Hazard**Staying near an entrance for several minutes sharply cuts your speed and armor, so cave camping doesn't pay.\n\n**In Combat**You can't enter while the In Combat debuff is active."
+   "md": "- **Well Rested**: Log out inside for an hour or more for a growth boost.\n- **Home Cave Safety**: Brief immunity to almost all damage and status effects when you come out (falls and drowning still count).\n- **Home Cave Hazard**: Staying near an entrance for several minutes sharply cuts your speed and armor, so cave camping doesn't pay.\n- **In Combat**: You can't enter while the In Combat debuff is active."
   },
   {
    "g": "communication",
@@ -1513,7 +1514,7 @@
    "g": "communication",
    "gt": "Chat, calls & emotes",
    "h": "Emotes",
-   "md": "Type an emote name between colons in chat, for example `:dinolove:`. The official wiki lists 42:\n\n`dinolove``unmute``pot``dinocry``AG``marks``platy``mute``dinoangry``waystone``downloading``trout``sucho``styraco``struthio``stego``spino``sarco``platy2``pike``metri``mega``laten``lambeo``kentro``iggy``eotrike``didel``deinony``dangerduck``daspleto``conca``cerato``campto``blueg``bars``arow``arap``anodo``allo``alio``albert`"
+   "md": "Type an emote name between colons in chat, for example `:dinolove:`. The official wiki lists 42:\n\n`dinolove` `unmute` `pot` `dinocry` `AG` `marks` `platy` `mute` `dinoangry` `waystone` `downloading` `trout` `sucho` `styraco` `struthio` `stego` `spino` `sarco` `platy2` `pike` `metri` `mega` `laten` `lambeo` `kentro` `iggy` `eotrike` `didel` `deinony` `dangerduck` `daspleto` `conca` `cerato` `campto` `blueg` `bars` `arow` `arap` `anodo` `allo` `alio` `albert`"
   },
   {
    "g": "communication",
@@ -1597,7 +1598,7 @@
    "g": "skins",
    "gt": "Skins & cosmetics",
    "h": "Special skins",
-   "md": "- **Store skin packs** are sold for a limited time for Path of Titans Coins. Recent ones include the Eternal (April 2026), Solstice (June 2026), Fruit (August 2026) and Shark (from late September 2026) packs.\n- **Backer skins** from the original crowdfunding, also sold as the All Backer Skins bundle.\n- **Triumph skins:** Alderon's May 2026 dev blog announced Triumphs, starting with one per species for reaching Adult on an official server. Each unlocks an exclusive adulthood skin, saved to your Alderon account so you can use it on any server.\n- **Bugtracker skins**, awarded by Alderon staff to players who are first to report a bug or exploit.\n- **Partner packs** from 2019 and 2020, now retired."
+   "md": "- **Store skin packs** are sold for a limited time for Path of Titans Coins. Recent ones include the Eternal (April 2026), Solstice (June 2026), Fruit (August 2026), Shark (from late September 2026) and Weather (November 2026) packs. Weather has Thunder [[Alioramus]], Haze [[Deinonychus]], Sandstorm [[Eotriceratops]] and Monsoon [[Kentrosaurus]].\n- **Backer skins** from the original crowdfunding, also sold as the All Backer Skins bundle.\n- **Triumph skins:** Alderon's May 2026 dev blog announced Triumphs, starting with one per species for reaching Adult on an official server. Each unlocks an exclusive adulthood skin, saved to your Alderon account so you can use it on any server.\n- **Bugtracker skins**, awarded by Alderon staff to players who are first to report a bug or exploit.\n- **Partner packs** from 2019 and 2020, now retired."
   },
   {
    "g": "skins",
@@ -1609,7 +1610,7 @@
    "g": "maps-guide",
    "gt": "Maps & biomes",
    "h": "Maps & biomes",
-   "md": "**Panjura**The original forest map, 8 × 8 km. [Open the map →](https://potdinos.com/maps/panjura)\n\n**Gondwa**An island world released on December 7, 2022. [Open the map →](https://potdinos.com/maps/gondwa)\n\n**Riparia**A 5 × 5 km coastal floodplain released on December 16, 2025. [Open the map →](https://potdinos.com/maps/riparia)\n\nOn official servers each map keeps its own characters, so you grow a separate dinosaur for each one. See [Servers](https://potdinos.com/guides/servers)."
+   "md": "- **Panjura**: The original forest map, 8 × 8 km. [Open the map →](https://potdinos.com/maps/panjura)\n- **Gondwa**: An island world released on December 7, 2022. [Open the map →](https://potdinos.com/maps/gondwa)\n- **Riparia**: A 5 × 5 km coastal floodplain released on December 16, 2025. [Open the map →](https://potdinos.com/maps/riparia)\n\nOn official servers each map keeps its own characters, so you grow a separate dinosaur for each one. See [Servers](https://potdinos.com/guides/servers)."
   },
   {
    "g": "maps-guide",
@@ -1621,7 +1622,7 @@
    "g": "maps-guide",
    "gt": "Maps & biomes",
    "h": "Gondwa",
-   "md": "Once called \"the island map\", Gondwa was a crowdfunding stretch goal named after the ancient supercontinent Gondwana. It launched alongside the game's first fully aquatic and first flying dinosaurs. Expect jagged red rocks, orange deserts, green grasslands, salt flats and rainbow-striped mountains, linked by rivers, plus kelp forests and reefs offshore. Gondwa has no havens.\n\nNotable spots include Big Quill Lake, Hot Springs, Stego Mountain, Salt Flats, Rainbow Hills, Volcano Bay, Red Reef and the Kelp Forest."
+   "md": "Once called \"the island map\", Gondwa was a crowdfunding stretch goal named after the ancient supercontinent Gondwana. It launched alongside the game's first fully aquatic and first flying dinosaurs. Expect jagged red rocks, orange deserts, green grasslands, salt flats and rainbow-striped mountains, linked by rivers, plus kelp forests and reefs offshore. Gondwa has no havens.\n\nNotable spots include Big Quill Lake, Hot Springs, Stego Mountain, Salt Flats, Rainbow Hills, Volcano Bay, Red Reef and the Kelp Forest.\n\nA reworked Gondwa is on its way. In December 2026 Alderon said a playable first version comes \"very soon\" to the Matchmaking playlist, and that existing Gondwa characters can play on it. See [What's coming](https://potdinos.com/upcoming)."
   },
   {
    "g": "maps-guide",
@@ -1663,13 +1664,13 @@
    "g": "servers",
    "gt": "Official & community servers",
    "h": "Official & community servers",
-   "md": "**Official servers**Run by Alderon Games and reached through Multiplayer, with servers in several regions. No mods and no custom settings. Your characters are shared between official servers, but each map (Panjura, Gondwa, Riparia) has its own characters.\n\n**Community servers**Run by players. They can add mods (new maps, dinosaurs, stats and game modes), set rules and a message of the day, and appoint admins. Characters stay on the server where you made them."
+   "md": "- **Official servers**: Run by Alderon Games and reached through Multiplayer, with servers in several regions. No mods and no custom settings. Your characters are shared between official servers, but each map (Panjura, Gondwa, Riparia) has its own characters.\n- **Community servers**: Run by players. They can add mods (new maps, dinosaurs, stats and game modes), set rules and a message of the day, and appoint admins. Characters stay on the server where you made them."
   },
   {
    "g": "servers",
    "gt": "Official & community servers",
    "h": "Matchmaking",
-   "md": "On official servers, matchmaking looks for the busiest server, the lowest ping and servers where your friends are playing. To change the region it targets, open Settings → Gameplay on the main menu."
+   "md": "On official servers, matchmaking looks for the busiest server, the lowest ping and servers where your friends are playing. To change the region it targets, open Settings → Gameplay on the main menu.\n\nCan't log in or find a server? [Alderon's status page](https://status.alderongames.com/) shows whether logins, the game's servers and saved characters are working."
   },
   {
    "g": "servers",
@@ -1693,7 +1694,7 @@
    "g": "servers",
    "gt": "Official & community servers",
    "h": "Platforms",
-   "md": "Path of Titans runs on Windows, Mac, Linux, iOS, Android, Xbox and PlayStation, and players on all of them share the same servers. It is also on Nintendo Switch, but in September 2026 Alderon said the Switch version had fallen several patches behind because of Nintendo's certification process. In December 2026 it said its next patch was held up in Apple's approval process for iOS and by ongoing issues with Nintendo, and Patch 55687 (Dec 18, 2026) came out first for Windows, Mac, Linux, Android, PlayStation and Xbox, with iOS and Switch to follow once approved."
+   "md": "Path of Titans runs on Windows, Mac, Linux, iOS, Android, Xbox and PlayStation, and players on all of them share the same servers. It is also on Nintendo Switch, but in September 2026 Alderon said the Switch version had fallen several patches behind because of Nintendo's certification process, and warned that Switch support may pause or end if that doesn't get better. In that case players get 6 months' notice before the Switch store page and in-game Coin store close. In December 2026 it said its next patch was held up in Apple's approval process for iOS and by ongoing issues with Nintendo. Patch 55687 (Dec 18, 2026) came out first for Windows, Mac, Linux, Android, PlayStation and Xbox, reached iOS by Dec 22, and comes to Switch once it's approved."
   },
   {
    "g": "commands",
@@ -1741,7 +1742,7 @@
    "g": "game-modes",
    "gt": "Game modes",
    "h": "Game modes",
-   "md": "Official servers run the standard survival mode: grow from a hatchling, quest, nest and survive. Alternative modes have been in the works for a long time. Alderon held public tests of King of the Hill, Deathmatch and Capture the Egg on official servers in 2024, built them to work with modded maps and dinosaurs, and its June 2026 dev blog says new game modes are coming soon. Community servers can already run their own modes through mods, so check a server's rules and message of the day.\n\n**King of the Hill and Territories**Teams fight to take and hold capture points or territories on the map. Territories was promised as a penalty-free mode with prizes.\n\n**Capture the Egg**Capture the flag with eggs: raid the other team's nest and carry an egg back to yours, moving much slower while you carry it.\n\n**Team Deathmatch**Score points for your team by defeating enemies, with bigger dinosaurs worth more. Deathmatch is penalty-free, and the server picks which dinosaurs are allowed.\n\n**Last Herbivore Standing**A promised mode in which one carnivore starts the hunt, and every herbivore it kills joins the carnivore side."
+   "md": "Official servers run the standard survival mode: grow from a hatchling, quest, nest and survive. Alternative modes have been in the works for a long time. Alderon held public tests of King of the Hill, Deathmatch and Capture the Egg on official servers in 2024, built them to work with modded maps and dinosaurs, and its June 2026 dev blog says new game modes are coming soon. Community servers can already run their own modes through mods, so check a server's rules and message of the day.\n\n- **King of the Hill and Territories**: Teams fight to take and hold capture points or territories on the map. Territories was promised as a penalty-free mode with prizes.\n- **Capture the Egg**: Capture the flag with eggs: raid the other team's nest and carry an egg back to yours, moving much slower while you carry it.\n- **Team Deathmatch**: Score points for your team by defeating enemies, with bigger dinosaurs worth more. Deathmatch is penalty-free, and the server picks which dinosaurs are allowed.\n- **Last Herbivore Standing**: A promised mode in which one carnivore starts the hunt, and every herbivore it kills joins the carnivore side."
   }
  ],
  "fish": [
@@ -1781,5 +1782,22 @@
    "Tuna",
    "Stamina recovery"
   ]
- ]
+ ],
+ "titles": {
+  "/guides": "Path of Titans guides: growth, combat, nesting and more",
+  "/tools": "Path of Titans tools: fights, builds, records and more",
+  "/updates": "Path of Titans patch notes and hotfixes",
+  "/upcoming": "Path of Titans roadmap: what's coming",
+  "/patch-history": "Path of Titans patch history: every number that changed",
+  "/matchups": "Path of Titans matchup chart: who beats whom",
+  "/grab": "Path of Titans: who can grab whom",
+  "/records": "Path of Titans records: fastest, strongest and toughest",
+  "/rankings": "Path of Titans stat rankings for every dinosaur",
+  "/abilities": "Path of Titans ability finder: every ability",
+  "/mods": "Path of Titans mods: every modded dinosaur",
+  "/server-mods": "Path of Titans server mod list and mod IDs",
+  "/quiz": "Which Path of Titans dinosaur should I play?",
+  "/discord": "Path of Titans Discord bot",
+  "/build": "Path of Titans build planner"
+ }
 }

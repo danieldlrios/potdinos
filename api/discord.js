@@ -1,4 +1,4 @@
-// Discord bot for potdinos.com: 31 slash commands and the "Dinodex lookup" right-click command (the answers are in
+// Discord bot for potdinos.com: 35 slash commands and the "Dinodex lookup" right-click command (the answers are in
 // _bot.js), answered from the site's own data. This file checks Discord's signature, keeps the pace, answers in two
 // steps when an answer is slow, and serves the setup and status pages. (v30) Answers go out as cards (_v2.js), saved
 // choices come from a small database (_store.js, optional) and the owner can post updates to a channel (/postupdate).
@@ -73,7 +73,7 @@ function bodyCandidates(req) {
     req.on('error', () => finish(null));
   });
 }
-const VERSION = 'v35';
+const VERSION = 'v38';
 // The app as Discord describes it, looked up with the bot token: its public key settles which key signs the
 // requests, even if DISCORD_PUBLIC_KEY in Vercel was copied from somewhere else.
 const APP = { at: 0, info: null, err: '' };
@@ -95,6 +95,21 @@ async function discordApp(maxAge, ms) {
     APP.at = Date.now(); APP.err = '';
     return APP.info;
   } catch (e) { APP.err = 'could not reach Discord'; return null; }
+}
+// (v38) the commands Discord has now, so the status page can say when a new one still has to be registered
+const REG = { at: 0, names: null };
+async function registeredNames(ms) {
+  const token = ENV('DISCORD_BOT_TOKEN'), app = ENV('DISCORD_APP_ID');
+  if (!token || !/^\d{15,22}$/.test(app)) return null;
+  if (REG.names && Date.now() - REG.at < 60e3) return REG.names;
+  try {
+    const r = await fetch(`https://discord.com/api/v10/applications/${app}/commands`, { headers: { Authorization: `Bot ${token}`, 'User-Agent': 'DiscordBot (https://potdinos.com, 1)' }, signal: AbortSignal.timeout(ms) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (!Array.isArray(j)) return null;
+    REG.names = j.map(c => String(c.name || '')); REG.at = Date.now();
+    return REG.names;
+  } catch (e) { return null; }
 }
 // what happened to the last requests that reached this copy of the bot (newest first); also in Vercel's logs
 const RECENT = [];
@@ -375,7 +390,7 @@ function postSummary(t) {
 async function notifyAll(t) {
   if (!STORE.on()) return '';
   let H = null;
-  try { H = (await L.history(L.selfBase()))[0] || null; } catch (e) { H = null; }
+  try { H = L.latestUpdate(await L.history(L.selfBase())) || null; } catch (e) { H = null; }
   const fresh = H && Date.now() - Date.parse(H.date + 'T12:00:00Z') < 10 * 86400e3;
   const changed = fresh ? new Map((H.dinos || []).map(d => [d.h, d.n])) : new Map();
   const body = postSummary(t) || 'See what changed on potdinos.com.';
@@ -476,6 +491,7 @@ const handler = async (req, res) => {
         const txt = await r.text();
         res.statusCode = r.ok ? 200 : 502;
         if (!r.ok) { SETUP.at = 0; SETUP.msg = ''; return res.end(`Discord said ${r.status}: ${txt.slice(0, 400)}`); }
+        REG.at = 0; REG.names = null;
         SETUP.msg = `${COMMAND_LIST} and the "${LOOKUP}" right-click command are registered, in every server that has the bot. They can take a minute to appear; if they still don't, close and reopen Discord.\n\n`
           + `Add the bot to a server with this link:\n${B.ADD_SERVER(app)}\n\n`
           + (user ? `Add it to your own account (use it anywhere, even in servers without the bot, and in DMs):\n${B.ADD_ACCOUNT(app)}`
@@ -494,7 +510,7 @@ const handler = async (req, res) => {
     // the self-test uses the address Discord should be given, whichever address this page was opened at
     const target = `${process.env.PREVIEW_BASE ? base : ORIGIN}/api/discord`;
     const fresh = !(ST.val && ST.target === target && Date.now() - ST.at < 30 * 1000);
-    const [info, st] = await Promise.all([discordApp(30 * 1000, 2500), fresh ? selfTest(target) : ST.val]);
+    const [info, st, reg] = await Promise.all([discordApp(30 * 1000, 2500), fresh ? selfTest(target) : ST.val, registeredNames(2500)]);
     if (fresh) Object.assign(ST, { at: Date.now(), target, val: st });
     const keyMatch = !!(info && info.key && info.key.toLowerCase() === key.toLowerCase());
     const dc = !info ? [`Couldn't ask Discord: ${APP.err || 'no answer'}`] : [
@@ -512,6 +528,10 @@ const handler = async (req, res) => {
       : ['(none yet on this copy of the bot)'];
     const pongAt = (RECENT.find(r => /^200: Discord's check/.test(r.result)) || {}).at;
     const sent = st.signed && st.signed.location;
+    // (v38) everything is in place: Discord has the address, both checks pass; and commands Discord doesn't know yet
+    const passes = !!(st.signed && isPong(st.signed) && st.fake && st.fake.status === 401), saved = !!(info && info.url === `${ORIGIN}/api/discord`);
+    const all = COMMANDS.concat(MESSAGE_COMMANDS), unknown = reg ? all.filter(c => !reg.includes(c.name)).map(c => (c.type === 3 ? c.name : '/' + c.name)) : [];
+    if (reg && info) dc.push(`Commands registered: ${all.length - unknown.length} of ${all.length}${unknown.length ? ` (missing: ${unknown.join(', ')})` : ''}`);
     const [tone, verdict] =
       !keyOk || !appOk || !tok ? ['bad', 'Fix the settings marked below in Vercel (Settings > Environment Variables), then redeploy.']
       : !info && /401/.test(APP.err) ? ['bad', "Discord doesn't accept DISCORD_BOT_TOKEN. On the Bot page press Reset Token, paste the new token into DISCORD_BOT_TOKEN in Vercel, then redeploy."]
@@ -520,6 +540,8 @@ const handler = async (req, res) => {
       : st.signed && !isPong(st.signed) ? ['bad', `PROBLEM: the bot's own test didn't get the right answer (${describe(st.signed, 200)}). Something in front of the bot is answering, such as a Vercel Firewall rule or bot protection: check Vercel > your project > Firewall.`]
       : st.fake && st.fake.status !== 401 ? ['bad', `PROBLEM: a fake request wasn't refused (${describe(st.fake, 401)}).`]
       : info && info.key && !keyMatch ? ['warn', "DISCORD_PUBLIC_KEY in Vercel isn't this app's Public Key, which is why Discord couldn't verify the address. The bot now reads the right key from Discord itself, so press Save Changes in Discord again. (Later, to tidy up, copy Public Key from General Information into DISCORD_PUBLIC_KEY in Vercel.)"]
+      : passes && saved && unknown.length ? ['warn', `One step left: open ${ORIGIN}/api/discord?setup=1 once, so Discord learns ${unknown.length === 1 ? 'the new command' : 'the new commands'} ${L.and(unknown)}. Everything else is in place.`]
+      : passes && saved ? ['good', 'All set, nothing to do. Discord has the right address, the bot passes both of its checks, and it answers commands.']
       : pongAt ? ['good', `Discord's check reached the bot at ${pongAt} and got the right answer. If Discord still showed an error then, press Save Changes once more (the first try can be slow while Vercel starts the bot).`]
       : RECENT.length ? ['bad', `Discord's requests arrive, but none was signed with this app's key. Make sure you're saving the address in the app "${info ? info.name : '?'}", the one the bot token belongs to.`]
       : ['good', `This end is ready: the bot passes both checks Discord makes. In Discord, set Interactions Endpoint URL to exactly ${ORIGIN}/api/discord and press Save Changes, then reload this page: Discord's attempt shows up under "Recent requests from Discord". (If it doesn't, Vercel may have used another copy of the bot: Vercel > your project > Logs lists every request.)`];

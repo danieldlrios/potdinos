@@ -1,9 +1,11 @@
 // Link previews and search engines. vercel.json sends link-preview bots (Discord, X, Facebook, Slack, WhatsApp...)
 // and search crawlers here; people get the static page as usual. This serves the same index.html with the page's own
-// title, description, preview image and address, plus a plain-text summary for crawlers that don't run JavaScript.
+// title, description, preview image and address, plus the page's own text (api/_text.js) for crawlers that don't run
+// JavaScript: a dinosaur's stats and abilities, a guide, the game updates. The site removes that block as it starts.
 // A fight matchup link previews its result. Unknown addresses answer 404.
 const L = require('./_lib.js');
 const SITE = require('./_site.json');
+const T = require('./_text.js');
 const { Fight, NAME, ORIGIN, esc, fmtNum } = L;
 
 function setTag(html, re, tag) { return re.test(html) ? html.replace(re, () => tag) : html; }
@@ -27,8 +29,18 @@ function inject(html, m) {
   const extra = [`<link rel="canonical" href="${esc(ORIGIN + (m.canonical || m.path))}">`,
     `<meta name="twitter:title" content="${esc(m.ogTitle || m.title)}">`, `<meta name="twitter:description" content="${esc(m.desc)}">`];
   if (m.noindex) extra.push('<meta name="robots" content="noindex, follow">');
+  if (m.ld && m.ld.length) extra.push(`<script type="application/ld+json">${JSON.stringify(m.ld.length > 1 ? m.ld : m.ld[0]).replace(/</g, '\\u003c')}</script>`);
   s = s.replace('</head>', () => extra.join('\n') + '\n</head>');
-  if (m.summary) s = s.replace('<noscript><div class="wrap noscript">', () => `<noscript><div class="wrap noscript"><h1>${esc(m.title)}</h1>${m.summary}`);
+  // (v38) the text goes at the top of <main>, under the page's own heading
+  if (m.body) {
+    if (m.h1) {
+      s = s.replace('<h1>Path of Titans <span class="accent">Dinodex</span></h1>', '<p><b>Path of Titans Dinodex</b></p>');
+      s = s.replace('<h1 id="page-h1" class="sr-only" hidden></h1>', () => `<h1 id="page-h1">${esc(m.h1)}</h1>`);
+      s = s.replace('<section id="roster-view">', '<section id="roster-view" hidden>');
+      s = s.replace('<header class="hero" id="hero">', '<header class="hero" id="hero" hidden>');
+    }
+    s = s.replace('<section id="roster-view"', () => `<div id="seo">${m.body}</div>\n  <section id="roster-view"`);
+  }
   return s;
 }
 
@@ -45,7 +57,7 @@ async function metaFor(base, path, q) {
   const S = await L.site(base, true);
   const seg = path.split('/').filter(Boolean);
   const top = seg[0] || '';
-  const home = { title: `${NAME} · Dinosaurs, abilities, maps and guides`, desc: SITE.homeDesc, path: '/' };
+  const home = { title: `${NAME} · Dinosaur stats, abilities, maps and guides`, desc: SITE.homeDesc, path: '/' };
   const iconOf = async c => { const m = await L.icons(); return m[c.id] || null; };
   // the result picture for this exact address (api/og.js); v= changes with the data, so an update draws a new one
   const v = String((S.version && (S.version.source_updated || S.version.updated)) || '').replace(/[^0-9]/g, '').slice(0, 14);
@@ -58,14 +70,10 @@ async function metaFor(base, path, q) {
     const e = L.byH(seg[1]);
     if (!e) return null;
     const c = await L.full(base, e.h);
-    const st = c.st || {}, sp = L.topSpeed(c);
-    const rows = [['Health', st.health], ['Combat weight', st.combat_weight], ['Armor', st.armor], [sp.label[0].toUpperCase() + sp.label.slice(1) + ' speed (cm/s)', sp.v != null ? L.gameSpeed(sp.v) : null], ['Stamina', st.stamina], ['Stamina recovery', st.stamina_recovery], ['Group slots', c.gs]].filter(r => r[1] != null);
-    const abil = (c.ab || []).map(a => `${a[1]}${a[4] ? ' (starter)' : a[3] != null ? ` (${Number(a[3]).toLocaleString('en-US')} Marks)` : ''}`);
     return {
       title: `${c.n} stats and abilities · ${NAME}`, ogTitle: `${c.n} · Path of Titans`, desc: L.dinoDesc(c), path: '/dinosaurs/' + c.h,
       // (v27) the large picture: the dinosaur with its key stats (api/og.js)
       image: picture('/dinosaurs/' + c.h), wide: true, imageAlt: `${c.n} in Path of Titans: in-game icon and key stats`,
-      summary: `<p>${esc(L.dinoDesc(c))}</p><p>${rows.map(r => `${esc(r[0])}: ${esc(fmtNum(r[1]))}`).join(' · ')}</p><p>Abilities: ${esc(abil.join(', '))}.</p>${(c.sub || []).length ? `<p>Subspecies: ${esc(c.sub.map(s => `${s[0]} (${s[1] || 'cosmetic'})`).join(', '))}.</p>` : ''}`,
     };
   }
   if (top === 'matchup') {
@@ -117,6 +125,7 @@ async function metaFor(base, path, q) {
   }
   if (top === 'build') {
     const e = seg[1] && L.byH(seg[1]);
+    if (seg[1] && !e) return null;   // (v38) no such dinosaur: a real 404
     if (!e) return { title: `Build planner · ${NAME}`, desc: SITE.pages.build, path: '/build' };
     const c = await L.full(base, e.h);
     const want = (q.get('a') || '').split(',').filter(Boolean);
@@ -130,7 +139,7 @@ async function metaFor(base, path, q) {
     if (!seg[1]) return { title: `Guides · ${NAME}`, desc: SITE.pages.guides, path: '/guides' };
     const gd = SITE.guides[seg[1]];
     if (!gd) return null;
-    return { title: `${gd.t} · Path of Titans guide · ${NAME}`, desc: gd.s, path: '/guides/' + seg[1] };
+    return { title: `${gd.t}: Path of Titans guide · Dinodex`, desc: gd.s, path: '/guides/' + seg[1] };
   }
   if (top === 'maps') {
     const id = seg[1] || 'gondwa', m = SITE.maps[id];
@@ -153,18 +162,13 @@ async function metaFor(base, path, q) {
       : `${name}: a Path of Titans mod pack${au.length ? ' by ' + L.and(au) : ''} with ${names.length} dinosaurs: ${list}. Stats, abilities and the mod version for each.`;
     return {
       title: `${name} ${one ? 'mod' : 'mod pack'} · ${NAME}`, desc, path: '/mods/' + seg[1], image: picture('/mods/' + seg[1]), wide: true, imageAlt: `${name}: ${one ? 'a Path of Titans mod' : 'a Path of Titans mod pack'} and its dinosaurs`,
-      summary: `<p>${esc(desc)}</p><p>${members.map(e => `<a href="/dinosaurs/${esc(e.h)}">${esc(e.n)}</a> (${esc(e.mod.name || '')}, mod version ${esc(e.mod.v)})`).join(' · ')}</p>`,
     };
   }
   // (v35) Stat rankings: the list of stats, and each stat's full ranking (?d= picks dinosaurs out, as on the site)
   if (top === 'rankings') {
     const R = SITE.ranks || {}, stats = (SITE.stats || []).filter(d => R[d[0]]);
     if (!seg[1]) {
-      const items = stats.map(d => {
-        const lead = L.rankRows(d[0], d[4], false).filter(x => x.rank === 1);
-        return `<li><a href="/rankings/${esc(R[d[0]][0])}">${esc(R[d[0]][1])}</a>${lead.length === 1 ? `: ${esc(lead[0].c.n)}, ${esc(L.statTxt(d[3], lead[0].v))}` : ''}</li>`;
-      });
-      return { title: `Stat rankings · ${NAME}`, desc: SITE.pages.rankings, path: '/rankings', summary: `<p>${esc(SITE.pages.rankings)}</p><ul>${items.join('')}</ul>` };
+      return { title: `Stat rankings · ${NAME}`, desc: SITE.pages.rankings, path: '/rankings' };
     }
     const def = seg.length === 2 ? stats.find(d => R[d[0]][0] === seg[1]) : null;
     if (!def) return null;
@@ -177,13 +181,18 @@ async function metaFor(base, path, q) {
     const pos = hs.map(e => { const x = rows.find(r => r.c === e); return x ? `${e.n}: ${dir === 0 ? '' : `#${x.rank} of ${rows.length}, `}${L.statTxt(unit, x.v)}` : null; }).filter(Boolean);
     const link = '/rankings/' + seg[1] + (hs.length ? '?d=' + hs.map(e => e.h).join(',') : '');
     return {
-      title: `${name} rankings · ${NAME}`, desc: pos.length ? `${pos.join('. ')}. ${desc}` : desc, path: link, canonical: '/rankings/' + seg[1],
+      title: `Path of Titans ${{ food: 'food duration', water: 'water duration' }[seg[1]] || lower} rankings · Dinodex`, crumb: name, desc: pos.length ? `${pos.join('. ')}. ${desc}` : desc, path: link, canonical: '/rankings/' + seg[1],
       image: picture(link), wide: true, imageAlt: `${name}: the top 10 Path of Titans dinosaurs${hs.length ? ` and where ${L.and(hs.map(e => e.n))} ${hs.length === 1 ? 'places' : 'place'}` : ''}`,
-      summary: `<p>${esc(desc)}</p><ol>${rows.map(x => `<li value="${x.rank}"><a href="/dinosaurs/${esc(x.c.h)}">${esc(x.c.n)}</a>: ${esc(L.statTxt(unit, x.v))}</li>`).join('')}</ol>`,
     };
   }
+  if (top === 'grab' && seg[1]) {
+    const e = L.byH(seg[1]);
+    if (!e) return null;
+    return { title: `Who can grab ${e.n}? · ${NAME}`, desc: `Who can clamp, carry, pounce on or grapple ${e.n} in Path of Titans, by combat weight and growth stage, and who ${e.n} can grab.`, path: '/grab/' + e.h, noindex: !!e.mod,
+      image: picture('/dinosaurs/' + e.h), wide: true, imageAlt: `${e.n} in Path of Titans: in-game icon and key stats` };
+  }
   if (SITE.pages[top] && !seg[1]) {
-    const t = { tools: 'Tools', matchups: 'Matchup chart', 'patch-history': 'Patch history', records: 'Records', abilities: 'Ability finder', mods: 'Mod packs', quiz: 'Which dinosaur should I play?', discord: 'Discord bot', credits: 'Credits & legal', contact: 'Contact', 'server-mods': 'Server mod list', updates: 'Game updates', upcoming: "What's coming" }[top] || top;
+    const t = { tools: 'Tools', matchups: 'Matchup chart', grab: 'Who can grab whom', 'patch-history': 'Patch history', records: 'Records', abilities: 'Ability finder', mods: 'Mod packs', quiz: 'Which dinosaur should I play?', discord: 'Discord bot', credits: 'Credits & legal', contact: 'Contact', 'server-mods': 'Server mod list', updates: 'Game updates', upcoming: "What's coming" }[top] || top;
     return { title: `${t} · ${NAME}`, desc: SITE.pages[top], path: '/' + top };
   }
   return null;
@@ -200,6 +209,10 @@ module.exports = async (req, res) => {
   let m = null, status = 200;
   try {
     m = await metaFor(base, path, q);
+    // (v38) the tool pages go by the words people search for; the short name stays in the breadcrumbs
+    if (m && !m.noindex && (SITE.titles || {})[m.path]) { m.crumb = m.title.split(' · ')[0]; m.title = `${SITE.titles[m.path]} · Dinodex`; }
+    // (v38) the page's text and breadcrumbs; the page still answers if they can't be put together
+    if (m && !m.noindex) { try { Object.assign(m, await T.forPath(base, path, m)); } catch (e) { /* the text is an extra */ } }
     if (!m) { status = 404; m = { title: `Page not found · ${NAME}`, desc: 'This page does not exist on Path of Titans Dinodex.', path, noindex: true }; }
     const html = inject(L.mem.html, m);
     res.statusCode = status;
