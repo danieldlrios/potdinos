@@ -6,7 +6,14 @@
     <atom:link href="https://potdinos.com/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Path of Titans patches and hotfixes, and every number that changed, from potdinos.com (unofficial fan site).</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Corrections after a full recheck · every number that changed</title>
+      <link>https://potdinos.com/patch-history#ph-2026-12-24</link>
+      <guid isPermaLink="false">potdinos-ph-2026-12-24</guid>
+      <pubDate>Thu, 24 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Every number of all 170 dinosaurs was compared with the game data on Potservers again, and these were the ones that differed. They aren't a new patch: some mod numbers had changed without being marked as changed, Potservers now works out the jump height of nine mods differently, and the rest are leftover numbers it no longer lists. Eurhinosaurus' Mob Rally, 12.5% since Patch 55687, is now in that update's list.</description>
+    </item>
     <item>
       <title>Hotfix 13: Patch 55687</title>
       <link>https://potdinos.com/updates#upd-2026-12-22-hotfix-13</link>

@@ -13,7 +13,12 @@ hosted on Vercel.
 | `data/index.json` | The dinosaur roster: one summary line per dinosaur |
 | `data/c/<id>.json` | The full record for each dinosaur, loaded when its page opens |
 | `data/version.json` | The latest game update shown on the home page (patch and hotfix), plus the dates the data was refreshed |
+| `data/guides.json`, `data/history.json`, `data/abilities*.json`, `data/mods.json` | The guides' texts, the patch history, every ability in one list, and mod authors and IDs |
 | `api/potservers.js` | A small Vercel function that relays read-only Potservers requests if a browser blocks direct calls |
+| `api/page.js` (with `_text.js`) | Gives link previews and search engines each page's own title, picture and text |
+| `api/og.js`, `api/discord.js`, `api/push.js` | Preview pictures, the Discord bot, and notifications |
+| `api/check.js` | Compares every number here with Potservers: open `/api/check` after a patch |
+| `api/indexnow.js`, `a34a….txt` | Tells Bing and other IndexNow search engines which pages changed: open `/api/indexnow` once after an update |
 | `vercel.json` | Sends every page address to `index.html` (except files, `data/` and `api/`) |
 | `sitemap.xml`, `robots.txt` | The page list for search engines, and the pointer to it |
 | `favicon.ico`, `favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png` | Site icons |
@@ -34,8 +39,8 @@ On the Dinosaurs tab, **Fight matchup** (in the filter bar) lets you tap 2 to 4 
 compare them for a fight. The page shows every stat with your dinosaur's column highlighted, and a
 head-to-head card for each opponent: damage per hit after combat weight and armor, hits to kill, and
 who wins a straight trade of each side's chosen attack. Damage follows the formula the community wiki
-documents: base damage × attacker weight ÷ defender weight ÷ defender armor (armor-piercing damage
-skips armor). Bleed, abilities and other effects are not counted, and the page says so.
+documents: base damage × attacker weight ÷ defender weight ÷ defender armor. Armor-piercing damage skips
+both combat weight and armor. Bleed, abilities and other effects are not counted, and the page says so.
 
 ## The "Latest update" notice
 

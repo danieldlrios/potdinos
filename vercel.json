@@ -74,7 +74,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(Discordbot|Twitterbot|facebookexternalhit|Facebot|Slackbot|Slack-ImgProxy|TelegramBot|WhatsApp|LinkedInBot|redditbot|Embedly|SkypeUriPreview|Googlebot|Google-InspectionTool|bingbot|BingPreview|Applebot|DuckDuckBot|YandexBot|Baiduspider|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|PerplexityBot|Mastodon|Pinterestbot|Bluesky|Cardyb|Iframely|iframely|vkShare|Snapchat|Amazonbot).*"
+          "value": ".*(Discordbot|Twitterbot|facebookexternalhit|Facebot|Slackbot|Slack-ImgProxy|TelegramBot|WhatsApp|LinkedInBot|redditbot|Embedly|SkypeUriPreview|Googlebot|Google-InspectionTool|bingbot|BingPreview|Applebot|DuckDuckBot|YandexBot|Baiduspider|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|PerplexityBot|Mastodon|Pinterestbot|Bluesky|Cardyb|Iframely|iframely|vkShare|Snapchat|Amazonbot|Claude-SearchBot|Perplexity-User|MistralAI-User|DuckAssistBot|meta-externalagent|meta-externalfetcher|CCBot|GoogleOther|PetalBot|SeznamBot|MojeekBot|Qwantbot|Qwantify|YouBot|Yeti|Slurp|Kagibot|coccocbot|archive\\.org_bot|ia_archiver).*"
         }
       ],
       "destination": "https://potdinos.com/:path*",
@@ -88,7 +88,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(Discordbot|Twitterbot|facebookexternalhit|Facebot|Slackbot|Slack-ImgProxy|TelegramBot|WhatsApp|LinkedInBot|redditbot|Embedly|SkypeUriPreview|Googlebot|Google-InspectionTool|bingbot|BingPreview|Applebot|DuckDuckBot|YandexBot|Baiduspider|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|PerplexityBot|Mastodon|Pinterestbot|Bluesky|Cardyb|Iframely|iframely|vkShare|Snapchat|Amazonbot).*"
+          "value": ".*(Discordbot|Twitterbot|facebookexternalhit|Facebot|Slackbot|Slack-ImgProxy|TelegramBot|WhatsApp|LinkedInBot|redditbot|Embedly|SkypeUriPreview|Googlebot|Google-InspectionTool|bingbot|BingPreview|Applebot|DuckDuckBot|YandexBot|Baiduspider|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|PerplexityBot|Mastodon|Pinterestbot|Bluesky|Cardyb|Iframely|iframely|vkShare|Snapchat|Amazonbot|Claude-SearchBot|Perplexity-User|MistralAI-User|DuckAssistBot|meta-externalagent|meta-externalfetcher|CCBot|GoogleOther|PetalBot|SeznamBot|MojeekBot|Qwantbot|Qwantify|YouBot|Yeti|Slurp|Kagibot|coccocbot|archive\\.org_bot|ia_archiver).*"
         }
       ],
       "destination": "/api/page?path=/$1"
