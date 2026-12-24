@@ -6,10 +6,17 @@
     <atom:link href="https://potdinos.com/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Path of Titans patches and hotfixes, and every number that changed, from potdinos.com (unofficial fan site).</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 24 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 17:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Dec 24 mod updates · every number that changed</title>
+      <link>https://potdinos.com/patch-history#ph-2026-12-24</link>
+      <guid isPermaLink="false">potdinos-ph-2026-12-24-mods</guid>
+      <pubDate>Thu, 24 Dec 2026 17:00:00 GMT</pubDate>
+      <description>Potservers refreshed its data on Dec 24, 2026. Pandora's Megalodon changed the most: slightly more armor, a Clamp that can't hold as much, a cheaper Thick Leather and no more Defensive Stance. Potservers now also lists how much stamina Allosaurus' Grapple drains while it holds on, which its text already mentioned without a number. Some numbers on 16 modded dinosaurs have clearer names, such as Gore Bleed instead of Bleed on Carnotaurus; their values are the same.</description>
+    </item>
     <item>
       <title>Corrections after a full recheck · every number that changed</title>
-      <link>https://potdinos.com/patch-history#ph-2026-12-24</link>
+      <link>https://potdinos.com/patch-history#ph-2026-12-24-2</link>
       <guid isPermaLink="false">potdinos-ph-2026-12-24</guid>
       <pubDate>Thu, 24 Dec 2026 12:00:00 GMT</pubDate>
       <description>Every number of all 170 dinosaurs was compared with the game data on Potservers again, and these were the ones that differed. They aren't a new patch: some mod numbers had changed without being marked as changed, Potservers now works out the jump height of nine mods differently, and the rest are leftover numbers it no longer lists. Eurhinosaurus' Mob Rally, 12.5% since Patch 55687, is now in that update's list.</description>

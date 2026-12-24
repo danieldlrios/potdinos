@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ry91zUb0rMUaVM/PPF8YWLxaYUJezsduKpLKFpqr4U=' 'sha256-p7T1cMkAIgsEEnJIwkcbXy6ABDfzmHPTSr8CYo6mjog='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ry91zUb0rMUaVM/PPF8YWLxaYUJezsduKpLKFpqr4U=' 'sha256-Du0VKx3lNP4pPy46kZ191NUFky2ys8O+ZQXy1JTwKrQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaur stats, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -680,7 +680,7 @@ html.sub-load main#app, body.sub-view main#app { min-height: calc(100vh - var(--
 .map-side { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--surface); }
 .side-head { padding: 12px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; position: relative; }
 .side-head .search { min-height: 38px; }
-.side-scroll { overflow: auto; padding: 6px 12px 14px; flex: 1; min-height: 0; }
+.side-scroll { overflow: auto; padding: 0 12px 14px; flex: 1; min-height: 0; }
 .side-sec { padding: 10px 0; border-bottom: 1px dashed var(--line); }
 .side-sec:last-child { border-bottom: 0; }
 .side-sec h4 { margin: 0 0 8px; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
@@ -717,8 +717,8 @@ details.cat .kinds { padding: 0 0 6px 16px; }
 .map-fab { position: absolute; left: 12px; top: 12px; width: auto; padding: 0 14px; gap: 8px; grid-auto-flow: column; font: inherit; font-size: 14px; font-weight: 600; z-index: 3; display: none; }
 .map-coords { position: absolute; left: 12px; bottom: 12px; z-index: 3; font-size: 12px; color: #e9efe9; background: rgba(16, 24, 20, .62); padding: 5px 9px; border-radius: 8px;
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-variant-numeric: tabular-nums; pointer-events: none; }
-.map-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 3; max-width: min(92%, 460px); text-align: center; font-size: 13px; color: #f1f5f1;
-  background: rgba(16, 24, 20, .7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding: 8px 14px; border-radius: 999px; transition: opacity .4s var(--ease); }
+.map-hint { position: absolute; left: 0; right: 0; bottom: 14px; width: max-content; margin: 0 auto; z-index: 3; pointer-events: none; max-width: min(92%, 460px); text-align: center; font-size: 13px; color: #f1f5f1;
+  background: rgba(16, 24, 20, .7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding: 8px 14px; border-radius: 18px; transition: opacity .4s var(--ease); }
 .map-hint[hidden] { display: none; }
 .map-status { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; color: #e9efe9; background: rgba(14, 22, 18, .55); font-size: 15px; text-align: center; padding: 20px; transition: opacity .35s var(--ease); }
 .map-status[hidden] { display: none; }
@@ -753,29 +753,9 @@ details.cat .kinds { padding: 0 0 6px 16px; }
 .quest-card h3 { margin: 0 0 4px; font-size: 15px; font-family: var(--font-body); font-weight: 700; text-transform: none; letter-spacing: 0; line-height: 1.3; }
 .quest-card .meta { font-size: 12px; color: var(--ink-2); margin-bottom: 8px; }
 .quest-card ul { margin: 6px 0 10px; padding-left: 18px; }
-.map-shell.full { position: fixed; inset: 0; z-index: 70; height: auto; border-radius: 0; margin: 0; border: 0; }
+.map-shell.full { position: fixed; inset: 0; z-index: 70; height: auto; max-height: none; border-radius: 0; margin: 0; border: 0; }
 .map-credit { font-size: 12px; color: var(--ink-2); padding: 8px 12px; border-top: 1px solid var(--line); margin: 0; }
 .sheet-close { display: none; }
-@media (max-width: 860px) {
-  #maps-view { padding-top: 10px; }
-  .map-shell { grid-template-columns: 1fr; height: calc(100vh - var(--nav-h) - 100px); height: calc(100svh - var(--nav-h) - 84px - env(safe-area-inset-bottom)); min-height: 400px; border-radius: 16px; margin-bottom: 16px; }
-  .map-side { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; max-height: 82%; border-right: 0; border-top: 1px solid var(--line);
-    border-radius: 18px 18px 0 0; box-shadow: 0 -12px 40px rgba(0,0,0,.28); transform: translateY(105%); transition: transform .45s var(--ease-out), visibility 0s linear .45s; visibility: hidden; }
-  .map-shell.sheet-open .map-side { transform: none; visibility: visible; transition: transform .45s var(--ease-out), visibility 0s; }
-  .side-scroll { overscroll-behavior: contain; }
-  .map-fab { display: grid; left: 50%; top: auto; bottom: 14px; transform: translateX(-50%); }
-  .map-fab:active { transform: translateX(-50%) scale(.96); }
-  .map-hint { bottom: 66px; }
-  .sheet-close { display: grid; position: absolute; right: 10px; top: 10px; width: 32px; height: 32px; border-radius: 10px; border: 0; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); place-items: center; cursor: pointer; font-size: 20px; }
-  .side-head { padding-top: 22px; padding-right: 50px; }
-  .side-head::before { content: ""; position: absolute; left: 50%; top: 8px; width: 40px; height: 4px; border-radius: 4px; background: var(--line); transform: translateX(-50%); }
-  .map-switch { right: 62px; left: 10px; top: 10px; justify-content: stretch; }
-  .map-switch button { flex: 1; justify-content: center; padding: 6px 6px; font-size: 13px; gap: 6px; }
-  .map-switch .th { width: 22px; height: 22px; border-radius: 6px; }
-  .map-tools { right: 10px; top: 10px; }
-  .map-tools button { width: 38px; height: 38px; }
-}
-@media (max-width: 400px) { .map-switch .th { display: none; } }
 
 /* ---------- guides ---------- */
 .guide-groups { display: grid; gap: 26px; padding-bottom: 30px; }
@@ -989,8 +969,13 @@ table.data th:first-child, table.data td:first-child { box-shadow: inset -1px 0 
   transition: background-color .25s var(--ease), color .25s var(--ease), box-shadow .25s var(--ease); white-space: nowrap; }
 .side-tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(20, 30, 25, .12); }
 .side-tabs .tc { font-size: 11.5px; font-weight: 600; color: color-mix(in srgb, var(--accent) 78%, var(--ink)); margin-left: 2px; }
-.side-pane { padding-top: 10px; }
-.pane-tools { display: grid; gap: 10px; padding-bottom: 12px; border-bottom: 1px dashed var(--line); margin-bottom: 6px; }
+.side-pane { padding-top: 16px; }
+/* (v39) the filters that matter most stay put while the item list scrolls under them */
+#pane-items { padding-top: 0; }
+.pane-tools { position: sticky; top: 0; z-index: 2; display: grid; gap: 10px; margin: 0 -12px 4px; padding: 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.cat-x, .cat-sw, .krow { scroll-margin: 116px 0 12px; }
+.side-actions .chipbtn { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; font-weight: 600; white-space: nowrap; }
+.side-actions .chipbtn svg { width: 13px; height: 13px; flex: none; }
 .layer-pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .lpill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 5px 11px 5px 9px;
   font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease); }
@@ -1018,11 +1003,12 @@ table.data th:first-child, table.data td:first-child { box-shadow: inset -1px 0 
 .cat-sw[aria-pressed="mixed"]::after { transform: translateX(8px); background: #fff; }
 .cat-b { display: grid; gap: 2px; padding: 0 0 10px 6px; }
 .cat.closed .cat-b { display: none; }
-.krow { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 10px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13.5px;
-  padding: 6px 8px; border-radius: 9px; cursor: pointer; text-align: left; opacity: .5; transition: opacity .2s var(--ease), background-color .2s var(--ease); }
-@media (hover: hover) { .krow:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); opacity: .8; } }
-.krow[aria-pressed="true"] { opacity: 1; background: color-mix(in srgb, var(--accent) 9%, transparent); }
-.krow .sw { width: 24px; height: 24px; display: grid; place-items: center; }
+.krow { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 10px; border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: 13.5px;
+  padding: 6px 8px; border-radius: 9px; cursor: pointer; text-align: left; transition: background-color .2s var(--ease); }
+@media (hover: hover) { .krow:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); } }
+.krow[aria-pressed="true"] { color: var(--ink); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.krow .sw { width: 24px; height: 24px; display: grid; place-items: center; opacity: .5; transition: opacity .2s var(--ease); }
+.krow[aria-pressed="true"] .sw { opacity: 1; }
 .krow .sw img { width: 24px; height: 24px; object-fit: contain; }
 .krow .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .krow .ct { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -1040,13 +1026,70 @@ table.data th:first-child, table.data td:first-child { box-shadow: inset -1px 0 
 #quest-box details.cat > summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(-45deg); transition: transform .25s var(--ease); margin: 0 4px 0 2px; flex: none; }
 #quest-box details.cat[open] > summary::before { transform: rotate(45deg); }
 #quest-box details.cat > summary .on { margin-left: auto; font-size: 12px; color: var(--accent); font-weight: 600; }
-@media (max-width: 860px) {
-  .side-collapse, .side-open { display: none !important; }
-  .map-shell.side-closed { grid-template-columns: 1fr; }
-  .map-shell.side-closed .map-side { visibility: hidden; }
-  .map-shell.side-closed.sheet-open .map-side { visibility: visible; }
-  .map-shell.side-closed .map-switch { left: 10px; }
+
+/* ---------- maps on phones ---------- */
+/* (v39) The map fits between the bars. "Search & filters" sticks to the bottom of the screen for as long as any of the
+   map shows, so nothing above the map can push it out of sight, and the filters open in a sheet as tall as the screen
+   allows, over the tab bar, instead of inside the map's own box. The script uses the same query (SHEET). --bar is the
+   tab bar at the bottom of the screen. */
+@media (max-width: 860px), (max-width: 1000px) and (max-height: 520px) and (pointer: coarse) {
+  #maps-view { padding-top: 10px; }
+  .map-shell, .map-shell.side-closed { grid-template-columns: minmax(0, 1fr); }
+  .map-shell { --bar: 0px; height: calc(100vh - var(--nav-h) - var(--bar) - 34px); height: calc(100svh - var(--nav-h) - var(--bar) - 18px - env(safe-area-inset-bottom)); min-height: 280px;
+    border-radius: 16px; margin-bottom: 16px; overflow: clip; }
+  .map-stage { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: clip; }
+  .map-fab { display: grid; left: 50%; top: auto; bottom: 14px; z-index: 4; transform: translateX(-50%); white-space: nowrap; }
+  .map-fab:active { transform: translateX(-50%) scale(.96); }
+  @supports (overflow: clip) {
+    .map-fab { position: sticky; left: auto; bottom: calc(var(--bar) + 14px + env(safe-area-inset-bottom)); margin-bottom: 14px; flex: none; transform: none; }
+    .map-fab:active { transform: scale(.96); }
+    .map-shell.full .map-fab { bottom: calc(14px + env(safe-area-inset-bottom)); }
+  }
+  .map-hint { bottom: 66px; }
+  .map-switch, .map-shell.side-closed .map-switch { left: 10px; right: 62px; top: 10px; justify-content: stretch; }
+  .map-switch button { flex: 1; justify-content: center; padding: 6px 6px; font-size: 13px; gap: 6px; }
+  .map-switch .th { width: 22px; height: 22px; border-radius: 6px; }
+  .map-tools { right: 10px; top: 10px; }
+  .map-tools button { width: 38px; height: 38px; }
   .map-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* the sheet */
+  .side-collapse, .side-open { display: none !important; }
+  .map-side { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; height: 86vh; height: min(88svh, 760px); padding-bottom: env(safe-area-inset-bottom); border-right: 0; border-top: 1px solid var(--line);
+    border-radius: 18px 18px 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, .28); visibility: hidden; transform: translateY(105%); transition: transform .45s var(--ease-out), visibility 0s linear .45s; }
+  .map-shell.sheet-open .map-side { visibility: visible; transform: none; transition: transform .45s var(--ease-out), visibility 0s; }
+  .map-shell.sheet-open::after { content: ""; position: fixed; inset: 0; z-index: 55; background: rgba(8, 14, 11, .42); touch-action: none; animation: view-fade .25s var(--ease) backwards; }
+  @media (prefers-reduced-motion: reduce) { .map-shell.sheet-open::after { animation: none; } }
+  .side-scroll { overscroll-behavior: contain; }
+  .side-head { padding-top: 22px; touch-action: pinch-zoom; }
+  .side-head::before { content: ""; position: absolute; left: 50%; top: 8px; width: 40px; height: 4px; border-radius: 4px; background: var(--line); transform: translateX(-50%); }
+  .side-top { padding-right: 50px; }
+  .sheet-close { display: grid; position: absolute; right: 12px; top: 22px; width: 42px; height: 42px; border-radius: 12px; border: 0; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); place-items: center; cursor: pointer; font-size: 22px; }
+  .map-results { top: 70px; max-height: min(340px, calc(88svh - 90px)); }
+  .side-actions .chipbtn, .lpill { min-height: 36px; font-size: 13.5px; }
+  .krow { min-height: 40px; }
+}
+@media (max-width: 760px) { .map-shell { --bar: 66px; } }
+@media (max-width: 400px) { .map-switch .th { display: none; } }
+@media (max-width: 350px) { .side-actions .chipbtn svg { display: none; } .lpill { gap: 4px; padding: 5px 9px 5px 7px; font-size: 13px; } }
+@media (max-width: 300px) { .lpill svg { display: none; } .side-actions .chipbtn, .lpill { padding: 5px 8px; font-size: 12.5px; } }
+/* a phone held sideways: the map's buttons sit in one row, and so do the sheet's search box and tabs */
+@media (min-width: 560px) and (max-width: 860px) and (max-height: 520px), (min-width: 560px) and (max-width: 1000px) and (max-height: 520px) and (pointer: coarse) {
+  .map-shell { min-height: 200px; }
+  .map-tools { grid-auto-flow: column; }
+  .map-switch, .map-shell.side-closed .map-switch { right: 246px; }
+  .map-side { height: calc(100svh - 10px); }
+  .side-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding-top: 18px; padding-right: 66px; }
+  .side-top { padding-right: 0; }
+  .sheet-close { top: 18px; }
+  .map-results { top: 66px; right: 66px; max-height: calc(100svh - 96px); }
+  .pane-tools { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 8px 12px; }
+  .cat-x, .cat-sw, .krow { scroll-margin-top: 62px; }
+  #cat-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; }
+}
+@media (min-width: 560px) and (max-width: 640px) and (max-height: 520px) {
+  .pane-tools { gap: 8px 10px; }
+  .side-actions .chipbtn, .lpill { padding: 5px 8px; font-size: 12.5px; }
+  .side-actions .chipbtn svg { display: none; }
 }
 
 /* ---------- guides hub & article (streamlined) ---------- */
@@ -2373,16 +2416,16 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         <div class="side-scroll" id="side-scroll">
           <div class="side-pane" id="pane-items" role="tabpanel" aria-labelledby="tab-items">
             <div class="pane-tools">
-              <div class="layer-pills" role="group" aria-label="Map layers">
-                <button type="button" class="lpill" data-layer="regions" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l6-3 6 3 4-2v12l-4 2-6-3-6 3z"/></svg>Regions</button>
-                <button type="button" class="lpill" data-layer="landmarks" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l7 9-7 9-7-9z"/></svg>Landmarks</button>
-                <button type="button" class="lpill" data-layer="flights" aria-pressed="false" title="Flight paths"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3" aria-hidden="true"><path d="M4 18C9 6 15 6 20 12"/></svg>Flights</button>
-              </div>
-              <div class="side-actions">
-                <button class="chipbtn" type="button" data-act="all">Show all</button>
-                <button class="chipbtn" type="button" data-act="none">Hide all</button>
+              <div class="side-actions" role="group" aria-label="All filters">
+                <button class="chipbtn" type="button" data-act="all" title="Switch on every filter: regions, landmarks, flights and every item type"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add all</button>
+                <button class="chipbtn" type="button" data-act="none" title="Switch off every filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Remove all</button>
                 <button class="chipbtn" type="button" data-act="found" aria-pressed="false">Hide found</button>
                 <span class="found-total" id="found-total"></span>
+              </div>
+              <div class="layer-pills" role="group" aria-label="Map layers">
+                <button type="button" class="lpill" data-layer="regions" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l6-3 6 3 4-2v12l-4 2-6-3-6 3z"/></svg>Regions</button>
+                <button type="button" class="lpill" data-layer="landmarks" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l7 9-7 9-7-9z"/></svg>Landmarks</button>
+                <button type="button" class="lpill" data-layer="flights" aria-pressed="false" title="Flight paths"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3" aria-hidden="true"><path d="M4 18C9 6 15 6 20 12"/></svg>Flights</button>
               </div>
             </div>
             <div id="cat-list"><p class="note" style="margin:0">Loading items…</p></div>
@@ -2393,11 +2436,11 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
           <div class="side-pane" id="pane-info" role="tabpanel" aria-labelledby="tab-info" hidden>
             <p class="map-about" id="map-about"></p>
             <div class="map-facts" id="map-facts"></div>
-            <h4 class="pane-h">How to use the map</h4>
+            <h3 class="pane-h">How to use the map</h3>
             <ul class="map-tips">
               <li><b>Move:</b> drag, or use the arrow keys.</li>
               <li><b>Zoom:</b> scroll, pinch or double-click, or press + and −. Press 0 to see the whole map.</li>
-              <li><b>Show more:</b> a new visit shows only the region names. Switch on Landmarks, Flights or any item types in the Items tab; your choices are saved on this device for each map until you switch them off.</li>
+              <li><b>Show more:</b> a new visit shows only the region names. Switch on Landmarks, Flights or any item types in the Items tab. <b>Add all</b> switches every filter on at once and <b>Remove all</b> switches everything off. Your choices are saved on this device for each map.</li>
               <li><b>Details:</b> click or tap any icon, landmark or region name.</li>
               <li><b>Progress:</b> “Mark as found” saves on this device, and “Hide found” clears those spots from view.</li>
               <li><b>Travel time:</b> tap the ruler, then two spots, to see the distance and how long the trip takes for any dinosaur.</li>
@@ -2412,7 +2455,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         <canvas id="map-canvas" tabindex="0" aria-label="Interactive map. Drag to move, scroll or pinch to zoom, arrow keys to pan, plus and minus to zoom."></canvas>
         <button class="side-open" type="button" id="side-open" aria-label="Show the panel" title="Show the panel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M13 9.5l2.5 2.5L13 14.5"/></svg><span>Panel</span></button>
         <div class="map-switch" id="map-switch" role="group" aria-label="Choose a map"></div>
-        <button class="map-fab" type="button" id="map-fab" aria-controls="map-side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>Search &amp; filters</span></button>
+        <button class="map-fab" type="button" id="map-fab" aria-controls="map-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>Search &amp; filters</span></button>
         <div class="map-tools">
           <button type="button" data-tool="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
           <button type="button" data-tool="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
@@ -3199,7 +3242,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       leaving(); state.navToken++;
       const was = lastView;
       show('maps'); lastView = 'maps';
-      if (was !== 'maps') scrollTop();
+      if (was !== 'maps' || !seg[1]) scrollTop();   // (v39) tapping Maps again comes back up to the map
       MapUI.route(seg.slice(1));
       return;
     }
@@ -3716,6 +3759,8 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       text: "The text says a target can only be Dazed every 20 seconds, but the published immunity is 40 seconds, the same as every other Dazed effect." }],
     stegosaurus: [{ ab: 'solar_powered', has: '30%', metric: ['Stamina Recovery Bonus', 50],
       text: "The text says 30% more stamina recovery by day, and the game files hold that value too. The 50% listed here looks like an older one." }],
+    pteranodon: [{ ab: 'preened_feathers', has: '25%', metric: ['Stamina Cost Multiplier', 65],
+      text: "The text says 25% less stamina, but the Stamina Cost Multiplier is 65%, which means 35% less." }],
     'asylum-ursa': [{ ab: 'wring_out', has: 'for 60 seconds', metric: ['Wetness Immunity Duration', 180],
       text: "The text says 60 seconds of Wetness Immunity, but the published value is 180 seconds." }],
     'divine-deino': [{ ab: 'wring_out', has: 'for 60 seconds', metric: ['Wetness Immunity Duration', 180],
@@ -4708,6 +4753,9 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     const icons = new Map();
     let kindById = new Map(), drawOrder = [], cats = [];
     let enabled = new Set(), found = new Set();
+    let foundIn = new Map();   // the found marks again, by item type: id -> Set of spot numbers (see counts)
+    let namesOnTop = false;    // with thousands of dots on screen, the place names are drawn, and tapped, over them
+    const DOTS_FROM = 3500;    // more spots on screen than this are drawn as dots until the view is zoomed in
     // A first visit to each map shows only the Regions layer; anything the visitor switches on is saved per map on this device.
     const LAYER_DEFAULTS = { regions: true, landmarks: false, flights: false };
     const MAP_STATE_V = 2;   // saved map settings from before this version start over once (found marks are kept)
@@ -4718,6 +4766,8 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     let raf = 0, anim = null, inertia = null, pending = null, active = false;
     let allQuests = null, questsTok = 0, loadState = 'idle', pendingQuest = null;
     const COARSE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+    // (v39) where the panel is a sheet over the page instead of a column beside the map (the same query as in the styles)
+    const SHEET = window.matchMedia ? window.matchMedia('(max-width: 860px), (max-width: 1000px) and (max-height: 520px) and (pointer: coarse)') : { matches: false };
 
     // ----- geometry -----
     const clampS = s => Math.max(minS, Math.min(maxS, s));
@@ -4818,10 +4868,22 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       document.addEventListener('keydown', e => {
         if (e.key !== 'Escape' || !active) return;
         if (meas.on) setMeasure(false);
-        else if (shell.classList.contains('sheet-open')) shell.classList.remove('sheet-open');
+        else if (shell.classList.contains('sheet-open')) closeSheet();
         else if (sel) closePop(true);
         else if (shell.classList.contains('full')) setFull(false);
       });
+    }
+    function openSheet() {
+      shell.classList.add('sheet-open'); $('#map-fab').setAttribute('aria-expanded', 'true');
+      // it opens without popping up the keyboard on a touch screen; tap the search box to type
+      setTimeout(() => { if (shell.classList.contains('sheet-open')) focusField($('#map-q'), $('#sheet-close')); }, 350);
+    }
+    function closeSheet() {
+      if (!shell || !shell.classList.contains('sheet-open')) return;
+      const inside = $('#map-side').contains(document.activeElement);
+      shell.classList.remove('sheet-open'); $('#map-fab').setAttribute('aria-expanded', 'false');
+      if (!inside || !SHEET.matches) return;
+      if (INPUT_KB()) $('#map-fab').focus({ preventScroll: true }); else document.activeElement.blur();   // no on-screen keyboard left open over the map
     }
     function setFull(on) {
       shell.classList.toggle('full', on);
@@ -4957,11 +5019,11 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     }
     function counts() {
       if (!data) return;
-      const per = new Map();
-      for (const key of found) { const i = key.lastIndexOf(':'); const k = key.slice(0, i); per.set(k, (per.get(k) || 0) + 1); }
+      foundIn = new Map();
+      for (const key of found) { const i = key.lastIndexOf(':'), k = key.slice(0, i); if (!foundIn.has(k)) foundIn.set(k, new Set()); foundIn.get(k).add(+key.slice(i + 1)); }
       let tot = 0;
       for (const mk of data.markers) {
-        const n = per.get(mk.id) || 0; tot += n;
+        const n = foundIn.has(mk.id) ? foundIn.get(mk.id).size : 0; tot += n;
         const el = document.querySelector(`#cat-list [data-ct="${CSS.escape(mk.id)}"]`);
         if (el) el.textContent = n ? `${n}/${mk.keep.length}` : mk.keep.length.toLocaleString('en-US');
       }
@@ -5016,11 +5078,16 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         const act = t.closest('[data-act]');
         if (act && data) {
           const a = act.getAttribute('data-act');
-          if (a === 'all') data.markers.forEach(mk => enabled.add(mk.id));
-          else if (a === 'none') enabled.clear();
-          else if (a === 'found') { hideFound = !hideFound; store.set('map.hideFound', hideFound); }
+          if (a === 'found') { hideFound = !hideFound; store.set('map.hideFound', hideFound); }
+          else {
+            // (v39) Add all and Remove all cover every filter: the map's layers as well as the item types
+            const on = a === 'all';
+            for (const k in LAYER_DEFAULTS) layers[k] = on;
+            if (on) data.markers.forEach(mk => enabled.add(mk.id)); else enabled.clear();
+            if (!on) closePop(true);
+          }
           save(); syncChecks(); counts(); invalidate();
-          if (a === 'all') toast('Showing every item type. Zoom in for detail.');
+          if (a !== 'found') toast(a === 'all' ? 'Every filter is on. Zoom in for detail.' : 'Every filter is off.');
           return;
         }
         const qb = t.closest('[data-quest]');
@@ -5037,14 +5104,15 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         next.focus(); setTab(next.getAttribute('data-tab'));
       });
       $('#side-open').addEventListener('click', () => { setSide(true); setTimeout(() => focusField($('#map-q'), $('#side-collapse')), 420); });
-      // on phones the sheet opens without popping up the keyboard; tap the search box to type
-      $('#map-fab').addEventListener('click', () => { shell.classList.add('sheet-open'); setTimeout(() => focusField($('#map-q'), $('#sheet-close')), 350); });
-      $('#sheet-close').addEventListener('click', () => shell.classList.remove('sheet-open'));
+      $('#map-fab').addEventListener('click', openSheet);
+      $('#sheet-close').addEventListener('click', closeSheet);
+      // a tap on the dimmed page around the sheet closes it (that shade belongs to the shell)
+      shell.addEventListener('click', e => { if (e.target === shell) closeSheet(); });
+      if (SHEET.addEventListener) SHEET.addEventListener('change', () => { if (!SHEET.matches) closeSheet(); });   // turned or widened: back to a column
       // Swipe the phone sheet down to close it. The grab bar, search box and tabs always drag it; a list drags it only
       // when it is already scrolled to its top (otherwise the swipe scrolls the list). The sheet follows the finger,
       // then closes if pulled past a quarter of its height or flicked down, and springs back otherwise. The touch
       // listeners sit on the sheet alone: document-wide ones would slow scrolling everywhere.
-      const sheetPhone = window.matchMedia ? window.matchMedia('(max-width: 860px)') : { matches: false };
       const scrollerOf = el => {
         for (let n = el; n && n !== side; n = n.parentElement) {
           if (/(auto|scroll)/.test(getComputedStyle(n).overflowY) && n.scrollHeight > n.clientHeight + 1) return n;
@@ -5054,7 +5122,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       let sw = null;
       side.addEventListener('touchstart', e => {
         sw = null;
-        if (!sheetPhone.matches || !shell.classList.contains('sheet-open') || e.touches.length !== 1) return;
+        if (!SHEET.matches || !shell.classList.contains('sheet-open') || e.touches.length !== 1) return;
         const p = e.touches[0];
         sw = { x: p.clientX, y: p.clientY, y0: 0, dy: 0, on: false, off: false, list: scrollerOf(e.target), pts: [[p.clientY, performance.now()]] };
       }, { passive: true });
@@ -5066,7 +5134,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
           if (Math.abs(dy) < 3 && Math.abs(dx) < 3) return;
           // only a downward, mostly vertical pull, and only from the top of whatever list is under the finger
           if (dy <= 0 || Math.abs(dx) > Math.abs(dy) || (sw.list && sw.list.scrollTop > 0) || !e.cancelable) { sw.off = true; return; }
-          sw.on = true; sw.y0 = p.clientY;
+          sw.on = true; sw.y0 = sw.y + 3;   // counted from where the finger went down, so a flick that arrives as a single move still counts
           side.style.transition = 'none';
         }
         if (e.cancelable) e.preventDefault();
@@ -5084,11 +5152,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         const close = g.dy > side.offsetHeight * 0.25 || (speed > 0.45 && g.dy > 24);
         // hand the move back to the sheet's own transition, from wherever the finger left it
         side.style.transition = ''; side.style.transform = '';
-        if (close) {
-          shell.classList.remove('sheet-open');
-          const f = document.activeElement;
-          if (f && side.contains(f) && f.blur) f.blur();   // no keyboard left open over the map
-        }
+        if (close) closeSheet();
       };
       side.addEventListener('touchend', swipeEnd);
       side.addEventListener('touchcancel', swipeEnd);
@@ -5143,9 +5207,9 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         enable(mk.id); save(); setTab('items'); syncChecks(); counts(); openCat(mk.cat, true);
         fitPoints(mk.keep.map(i => mk.pts[i]));
         toast(`Showing ${mk.keep.length.toLocaleString('en-US')} × ${mk.name}`);
-        if (COARSE) shell.classList.remove('sheet-open');
+        closeSheet();
       } else if (type === 'quest') { setTab('quests'); openQuest(id); }
-      else { applyTarget({ type, id }, true); if (COARSE) shell.classList.remove('sheet-open'); }
+      else { applyTarget({ type, id }, true); closeSheet(); }
     }
 
     // ----- quests -----
@@ -5179,8 +5243,8 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     function openQuest(id) {
       const slot = $('#quest-card-slot');
       if (!slot) return;
-      if (COARSE && !shell.classList.contains('sheet-open')) shell.classList.add('sheet-open');
-      if (shell.classList.contains('side-closed') && !COARSE) setSide(true);
+      if (SHEET.matches) { if (!shell.classList.contains('sheet-open')) openSheet(); }
+      else if (shell.classList.contains('side-closed')) setSide(true);
       setTab('quests');
       slot.innerHTML = '<div class="quest-card"><p class="note" style="margin:0">Loading quest…</p></div>';
       PS.quest(id).then(q => {
@@ -5201,7 +5265,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     function questAction(b) {
       const a = b.getAttribute('data-qa');
       if (a === 'close') { $('#quest-card-slot').innerHTML = ''; return; }
-      if (COARSE) shell.classList.remove('sheet-open');
+      closeSheet();
       if (a === 'items') applyTarget({ type: 'kinds', ids: b.getAttribute('data-kinds').split(',') }, true);
       else if (a === 'region') applyTarget({ type: 'region', id: b.getAttribute('data-id') }, true);
     }
@@ -5287,16 +5351,19 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       else { ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.strokeRect(sx(0), sy(0), 500 * V.s, 500 * V.s); }
       if (!imgHi && hiState === 0 && V.s * 500 * dpr > 2200) loadHi();
       labelBoxes = [];
-      if (layers.regions) drawRegions();
+      const items = visibleItems(), dots = namesOnTop = items.total > DOTS_FROM;
+      if (layers.regions) drawRegionLines();
+      if (dots) drawDots(items.list);
+      if (layers.regions && !dots) drawRegionNames();
       if (layers.flights) drawFlights();
       if (layers.landmarks) drawLandmarks();
-      drawItems();
+      if (dots) { if (layers.regions) drawRegionNames(); } else drawIcons(items.list);
       drawMeasure();
       drawSelection();
       if (hover && !COARSE) drawHover();
       placePop();
     }
-    function drawRegions() {
+    function drawRegionLines() {
       ctx.lineWidth = 1;
       for (const r of data.regions) {
         if (r.poly.length < 3) continue;
@@ -5307,6 +5374,8 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         if (hl) { ctx.fillStyle = 'rgba(240, 176, 74, .16)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(240, 176, 74, .95)'; ctx.stroke(); ctx.lineWidth = 1; }
         else { ctx.strokeStyle = 'rgba(255, 255, 255, .26)'; ctx.stroke(); }
       }
+    }
+    function drawRegionNames() {
       const z = V.s / fit;
       const size = Math.round(Math.max(10, Math.min(15, 9 + z * 1.1)));
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -5320,6 +5389,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         const box = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
         if (labelBoxes.some(b => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) continue;
         labelBoxes.push(box.concat([r.id]));
+        if (namesOnTop) { ctx.fillStyle = 'rgba(8, 14, 11, .72)'; ctx.fillRect(box[0], box[1], w, h); }
         label(text, x, y, size, 600, r.id === hlRegion ? '#f6c56f' : 'rgba(244, 247, 242, .92)');
       }
     }
@@ -5349,38 +5419,64 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         if (z >= 2.2) label(l.name, x + 11, y, 12, 500);
       }
     }
-    function drawItems() {
-      const sz = itemSize(), half = sz / 2, r = sz * 0.56;
-      const layersVis = [];
+    // the spots on screen, type by type, in flat lists [x, y, spot number, x, y, ...]: with every filter on there are
+    // tens of thousands, and this runs for every frame of a drag
+    function visibleItems() {
+      const sz = itemSize(), list = [];
       let total = 0;
       for (const m of drawOrder) {
         if (!enabled.has(m.id)) continue;
-        const vis = [];
+        const f = foundIn.get(m.id), vis = [];
         for (const i of m.keep) {
           const p = m.pts[i], x = sx(p[0]), y = sy(p[1]);
-          if (x < -sz || y < -sz || x > W + sz || y > H + sz) continue;
-          const isF = found.has(m.id + ':' + i);
-          if (isF && hideFound) continue;
-          vis.push([x, y, isF]);
+          if (x < -sz || y < -sz || x > W + sz || y > H + sz || (hideFound && f && f.has(i))) continue;
+          vis.push(x, y, i);
         }
-        if (vis.length) { layersVis.push([m, vis]); total += vis.length; }
+        if (vis.length) { list.push([m, vis, f]); total += vis.length / 3; }
       }
-      // Thousands of icons at once: draw light dots until the view is zoomed in.
-      if (total > 3500) {
-        for (const [m, vis] of layersVis) {
-          ctx.beginPath();
-          for (const [x, y] of vis) { ctx.moveTo(x + 3.2, y); ctx.arc(x, y, 3.2, 0, Math.PI * 2); }
-          ctx.fillStyle = `hsl(${hue(m.cat)} 70% 60%)`; ctx.fill();
-          ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(10, 16, 13, .7)'; ctx.stroke();
+      return { list, total };
+    }
+    // (v39) one dot per category, drawn once and stamped: thousands of circles as shapes made the map crawl
+    const dotPics = new Map();
+    function dotPic(cat) {
+      const key = cat + '|' + dpr;
+      let c = dotPics.get(key);
+      if (!c) {
+        const s = Math.ceil(7.6 * dpr);
+        c = document.createElement('canvas'); c.width = c.height = s;
+        const x = c.getContext('2d');
+        x.beginPath(); x.arc(s / 2, s / 2, 3.2 * dpr, 0, Math.PI * 2); x.fillStyle = `hsl(${hue(cat)} 70% 60%)`; x.fill();
+        x.lineWidth = dpr; x.strokeStyle = 'rgba(10, 16, 13, .7)'; x.stroke();
+        dotPics.set(key, c);
+      }
+      return c;
+    }
+    function drawDots(list) {
+      // from the top dot down, one that another already covers (same 3 px square) is left out
+      const cell = 3, pad = 40, cols = Math.ceil((W + pad * 2) / cell), taken = new Uint8Array(cols * Math.ceil((H + pad * 2) / cell)), keep = [];
+      for (let k = list.length - 1; k >= 0; k--) {
+        const vis = list[k][1], out = keep[k] = [];
+        for (let j = 0; j < vis.length; j += 3) {
+          const at = Math.floor((vis[j + 1] + pad) / cell) * cols + Math.floor((vis[j] + pad) / cell);
+          if (!taken[at]) { taken[at] = 1; out.push(vis[j], vis[j + 1]); }
         }
-        return;
       }
-      for (const [m, vis] of layersVis) {
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      list.forEach(([m], k) => {
+        const im = dotPic(m.cat), half = im.width / 2, out = keep[k];
+        for (let j = 0; j < out.length; j += 2) ctx.drawImage(im, Math.round(out[j] * dpr - half), Math.round(out[j + 1] * dpr - half));
+      });
+      ctx.restore();
+    }
+    function drawIcons(list) {
+      const sz = itemSize(), half = sz / 2, r = sz * 0.56;
+      for (const [m, vis, f] of list) {
         const im = iconImg(m.icon);
         ctx.beginPath();
-        for (const [x, y] of vis) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); }
+        for (let j = 0; j < vis.length; j += 3) { ctx.moveTo(vis[j] + r, vis[j + 1]); ctx.arc(vis[j], vis[j + 1], r, 0, Math.PI * 2); }
         ctx.fillStyle = 'rgba(10, 16, 13, .58)'; ctx.fill();
-        for (const [x, y, isF] of vis) {
+        for (let j = 0; j < vis.length; j += 3) {
+          const x = vis[j], y = vis[j + 1], isF = !!f && f.has(vis[j + 2]);
           ctx.globalAlpha = isF ? 0.4 : 1;
           if (im) {
             const iw = im.naturalWidth || 1, ih = im.naturalHeight || 1, k = Math.min(sz / iw, sz / ih) * 0.86;
@@ -5439,6 +5535,13 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     function hit(x, y, touch) {
       if (!data) return null;
       const tol = touch ? 9 : 3, sz = itemSize(), lim = sz / 2 + tol;
+      const place = () => {
+        if (layers.landmarks) for (const l of data.landmarks) if (Math.hypot(sx(l.p[0]) - x, sy(l.p[1]) - y) <= 9 + tol) return { type: 'landmark', id: l.id };
+        if (layers.flights) for (const f of data.flights) if (Math.hypot(sx(f.start[0]) - x, sy(f.start[1]) - y) <= 8 + tol) return { type: 'flight', id: f.id };
+        if (layers.regions) for (const b of labelBoxes) if (x >= b[0] - tol && x <= b[2] + tol && y >= b[1] - tol && y <= b[3] + tol) return { type: 'region', id: b[4] };
+        return null;
+      };
+      if (namesOnTop) { const t = place(); if (t) return t; }
       for (let k = drawOrder.length - 1; k >= 0; k--) {
         const m = drawOrder[k];
         if (!enabled.has(m.id)) continue;
@@ -5450,10 +5553,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         }
         if (best != null) return { type: 'item', kind: m.id, i: best };
       }
-      if (layers.landmarks) for (const l of data.landmarks) if (Math.hypot(sx(l.p[0]) - x, sy(l.p[1]) - y) <= 9 + tol) return { type: 'landmark', id: l.id };
-      if (layers.flights) for (const f of data.flights) if (Math.hypot(sx(f.start[0]) - x, sy(f.start[1]) - y) <= 8 + tol) return { type: 'flight', id: f.id };
-      if (layers.regions) for (const b of labelBoxes) if (x >= b[0] - tol && x <= b[2] + tol && y >= b[1] - tol && y <= b[3] + tol) return { type: 'region', id: b[4] };
-      return null;
+      return namesOnTop ? null : place();
     }
     function linkFor(t) {
       const base = location.origin + '/maps/' + curId;
@@ -5587,7 +5687,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         const p = pos(e);
         ptrs.set(e.pointerId, p);
         stopMotion(); hideHint();
-        shell.classList.remove('sheet-open');
+        closeSheet();
         if (ptrs.size === 1) g = { type: 'pan', x0: p.x, y0: p.y, cx: V.cx, cy: V.cy, moved: false, samples: [{ x: p.x, y: p.y, t: performance.now() }] };
         else if (ptrs.size === 2) {
           const [a, b] = [...ptrs.values()];
@@ -5772,7 +5872,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     function showHint() {
       if (store.get('maphint', 0)) return;
       const h = $('#map-hint');
-      h.textContent = COARSE ? 'Drag to move · Pinch to zoom · Tap Search & filters to show items' : 'Drag to move · Scroll to zoom · Pick items in the panel to show them';
+      h.textContent = `Drag to move · ${COARSE ? 'Pinch' : 'Scroll'} to zoom · ${SHEET.matches ? 'Tap Search & filters to show items' : 'Pick items in the panel to show them'}`;
       h.hidden = false;
       clearTimeout(showHint.t); showHint.t = setTimeout(hideHint, 8000);
     }
@@ -5805,7 +5905,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       active = false;
       stopMotion();
       if (shell && shell.classList.contains('full')) setFull(false);
-      if (shell) shell.classList.remove('sheet-open');
+      closeSheet();
     }
     return { route, pause };
   })();
@@ -6035,7 +6135,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
           const cdOf = pre => { const m = paired(pre, 'cooldown', 'cooldown'); return m && m[1] > 0 ? m[1] : null; };
           const stamOf = pre => { const m = paired(pre, 'stamina_cost', 'stamina cost'); return m && m[1] > 0 ? m[1] : 0; };
           const charge = ms.find(m => kindOf(m) === 'full_charge' && m[1] > 0) || ms.find(m => /^max charged? duration$/i.test(m[0]) && m[2] === 's' && m[1] > 0);
-          const bleed = ms.find(m => kindOf(m) === 'bleed' && /^bleed$/i.test(m[0]) && m[1] > 0);
+          const bleed = ms.find(m => kindOf(m) === 'bleed' && /^(?:non-bleeding state )?bleed$/i.test(m[0]) && m[1] > 0);
           const venom = ms.find(m => kindOf(m) === 'venom' && /^venom$/i.test(m[0]) && m[1] > 0);
           const label = top ? `${top[1]}: ${ab[1]}` : ab[1];
           const base = {
@@ -8401,7 +8501,8 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         : `<li><span class="ph-l">${esc(a)}: ${esc(m)}</span> <span class="ph-o">${esc(mShow(o, u))}</span> → <span class="ph-n">${esc(mShow(n, u))}</span></li>`);
     }
     if ((d.lost || []).length) li.push(`<li class="ph-gone">No longer in the kit: ${d.lost.map(esc).join(', ')}</li>`);
-    for (const [nm, what, o, n] of d.sub || []) li.push(`<li><span class="ph-l">Subspecies ${esc(nm)}</span> ${what === 'cost' ? `cost <span class="ph-o">${esc(o)}</span> → <span class="ph-n">${esc(n)}</span> Marks` : what === 'added' ? 'added' : `now reads “${esc(n)}”`}</li>`);
+    for (const [nm, what, o, n] of d.sub || []) li.push(`<li><span class="ph-l">Subspecies ${esc(nm)}</span> ${what === 'cost' ? `cost <span class="ph-o">${esc(o)}</span> → <span class="ph-n">${esc(n)}</span> Marks` : what === 'added' || what === 'removed' ? what : `now reads “${esc(n)}”`}</li>`);
+    if ((d.start || []).length) li.push(`<li>Now ${d.start.length === 1 ? 'a starter ability' : 'starter abilities'}: ${d.start.map(esc).join(', ')}</li>`);
     const tx = (d.tx || []).length ? `<details class="ph-tx"><summary>Ability text that changed <span class="g-n">${d.tx.length}</span></summary><dl>${d.tx.map(([a, t]) => `<div><dt>${esc(a)}</dt><dd>${descHTML(t)}</dd></div>`).join('')}</dl></details>` : '';
     return `${li.length ? `<ul class="ph-ch">${li.join('')}</ul>` : ''}${tx}`;
   }
@@ -10435,8 +10536,15 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
 
   // ---------- boot ----------
   async function boot() {
+    // Search engines get a copy of the page with its text at the top (api/page.js). (v39) If a person's browser gets that
+    // copy, put back everything it changed: v38's visible heading pushed the map down until its filters were off screen.
     const seo = document.getElementById('seo');
-    if (seo) seo.remove();
+    if (seo) {
+      seo.remove();
+      document.getElementById('page-h1').className = 'sr-only';
+      const hn = document.getElementById('hero-name');
+      if (hn) { const h = document.createElement('h1'); h.innerHTML = 'Path of Titans <span class="accent">Dinodex</span>'; hn.replaceWith(h); }
+    }
     // (v27) the list, the version and a page's own data start downloading side by side, while the page is set up
     const dataP = earlyGet(DATA_URL); dataP.catch(() => { /* reported below */ });
     const verP = earlyGet(VERSION_URL); verP.catch(() => { /* optional */ });
