@@ -1068,6 +1068,8 @@ function placesOf(d, kinds) {
   const out = d.regions.map(r => ({ d, t: 'r', id: r.id, name: r.name, x: r, what: 'region' }))
     .concat(d.landmarks.map(l => ({ d, t: 'l', id: l.id, name: l.name, x: l, what: 'landmark' })));
   if (kinds) for (const m of d.markers) out.push({ d, t: 'k', id: m.id, name: m.name, x: m, what: `${m.pts.length} spot${m.pts.length === 1 ? '' : 's'}` });
+  // (v42) the named spots of our own map: "White Cliffs lake", "Dried Lake Waystone"
+  for (const m of d.markers) if (m.names) m.names.forEach((n, i) => out.push({ d, t: 's', id: `${m.id}:${i}`, name: n, x: { m, i, p: m.pts[i], w: m.w[i], note: [m.notes[i], m.about].filter(Boolean).join(' ') }, what: m.one }));
   return out;
 }
 const flat = t => String(t || '').toLowerCase().replace(/[\s'’-]+/g, '');   // (v41) names without spaces and apostrophes
@@ -1076,13 +1078,13 @@ function suggestPlaces(maps, q, kinds) {
   let all = [];
   for (const d of maps) all = all.concat(placesOf(d, kinds));
   const hit = (s ? all.filter(p => flat(p.name).includes(s)) : all)
-    .sort((a, b) => (s ? flat(b.name).startsWith(s) - flat(a.name).startsWith(s) : 0) || a.name.localeCompare(b.name) || L.MAP_IDS.indexOf(a.d.id) - L.MAP_IDS.indexOf(b.d.id));
+    .sort((a, b) => (s ? flat(b.name).startsWith(s) - flat(a.name).startsWith(s) : 0) || (a.t === 's') - (b.t === 's') || a.name.localeCompare(b.name) || L.MAP_IDS.indexOf(a.d.id) - L.MAP_IDS.indexOf(b.d.id));
   return hit.slice(0, 25).map(p => ({ name: `${p.name} (${p.d.name}, ${p.what})`.slice(0, 100), value: `${p.d.id}|${p.t}|${p.id}`.slice(0, 100) }));
 }
 // a place picked from the list ("gondwa|r|hoodoo-hills") or typed by name
 function findPlaces(maps, q, kinds) {
   const v = String(q || '').trim();
-  const m = /^([a-z-]+)\|([rlk])\|(.{1,80})$/.exec(v);
+  const m = /^([a-z-]+)\|([rlks])\|(.{1,80})$/.exec(v);
   if (m) {
     const d = maps.find(x => x.id === m[1]);
     const p = d && placesOf(d, kinds).find(x => x.t === m[2] && x.id === m[3]);
@@ -1098,7 +1100,9 @@ function findPlaces(maps, q, kinds) {
   }
   return [];
 }
-const mapPath = p => `/maps/${p.d.id}/${p.t === 'r' ? 'region' : p.t === 'l' ? 'landmark' : 'kinds'}/${encodeURIComponent(p.id)}`;
+const twinOf = p => (p.d.own && p.t === 'k' && p.d.markers.find(m => m.id === p.id + '-sea')) || null;   // (v42) the Waystones and Home Caves in the sea
+const mapPath = p => p.t === 's' ? `/maps/${p.d.id}/item/${encodeURIComponent(p.x.m.id)}/${Math.round(p.x.w[0])},${Math.round(p.x.w[1])}`
+  : `/maps/${p.d.id}/${p.t === 'r' ? 'region' : p.t === 'l' ? 'landmark' : 'kinds'}/${encodeURIComponent(p.id)}${twinOf(p) ? ',' + encodeURIComponent(twinOf(p).id) : ''}`;
 // (v41) positions from our own map have no height, so there is nothing to teleport to
 const aboutLine = w => w ? [`Coordinates: about ${L.worldText(w.slice(0, 2).map(n => Math.round(n / 1000) * 1000 || 0))}`] : [];
 const coordLines = w => w ? [`Coordinates: ${L.worldText(w)}`, `For /teleport on servers that allow it: \`${L.teleportText(w)}\``] : [];
@@ -1117,6 +1121,9 @@ async function whereAnswer(data) {
       const cnt = new Map();
       for (const pt of k.x.pts) { const r = L.regionAt(k.d, pt); if (r) cnt.set(r.name, (cnt.get(r.name) || 0) + 1); }
       const most = [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, c]) => `${plain(n)} (${c})`);
+      const sea = twinOf(k);
+      if (sea) return { name: `${k.d.name}: ${k.x.pts.length + sea.pts.length} spots`, value: `${k.x.pts.length} on land and ${sea.pts.length} in the sea. [Show them on the map](${ORIGIN}${mapPath(k)})` };
+      if (k.x.names) { const l = k.x.names.map(plain).join(', '); return { name: `${k.d.name}: ${k.x.pts.length} spot${k.x.pts.length === 1 ? '' : 's'}`, value: `${l.length > 700 ? l.slice(0, l.lastIndexOf(', ', 700)) + '…' : l}. [Show them on the map](${ORIGIN}${mapPath(k)})` }; }
       return { name: `${k.d.name}: ${k.x.pts.length} spot${k.x.pts.length === 1 ? '' : 's'}`, value: `${most.length ? `Most in ${most.join(', ')}. ` : ''}[Show them on the map](${ORIGIN}${mapPath(k)})` };
     });
     return { data: { embeds: [{ title: plain(p.name), url: ORIGIN + mapPath(p), color: COLORS.amber,
@@ -1125,13 +1132,22 @@ async function whereAnswer(data) {
   const lines = [];
   if (p.t === 'r') {
     lines.push(`A region of ${d.own ? 'the ' : ''}${d.name}.`, ...(d.own ? aboutLine(p.x.w) : coordLines(p.x.w)));
+    if (p.x.tp) lines.push(`For /teleport on servers that allow it: \`/teleport ${p.x.tp}\` (a player reports that it often ends in the water or under the ground for now)`);
+    const near = d.markers.map(m => [m, (m.near || []).filter(r => r === p.x.id).length]).filter(x => x[1]);
+    if (near.length) lines.push(`Here and nearby: ${near.map(([m, n]) => (n > 1 ? `${plain(m.name)} ×${n}` : plain(m.one))).join(' · ')}`);
+    if (p.x.also && p.x.also.length) lines.push(`Also reported here, exact spot unknown: ${p.x.also.map(plain).join(', ')}`);
     const lms = d.landmarks.filter(l => p.x.poly.length > 2 && L.regionAt(d, l.p) === p.x).map(l => plain(l.name));
     if (lms.length) lines.push(`Landmarks here: ${lms.join(', ')}`);
     const res = d.markers.map(m => [m.name, m.pts.filter(pt => L.regionAt(d, pt) === p.x).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 8);
     if (res.length) lines.push(`Resources here: ${res.map(([n, c]) => `${plain(n)} ×${c}`).join(' · ')}`);
+  } else if (p.t === 's') {
+    const r = d.regions.find(x => x.id === p.x.m.near[p.x.i]);
+    lines.push(`${plain(p.x.m.one)} on the ${d.name}${r && !p.name.includes(r.name) ? `, near ${plain(r.name)}` : ''}.`, ...aboutLine(p.x.w));
+    if (p.x.note) lines.push(plain(p.x.note));
   } else {
     const r = L.regionAt(d, p.x.p);
-    lines.push(`A landmark ${r ? `in ${plain(r.name)}, ` : ''}on ${d.name}.`, ...coordLines(p.x.w));
+    lines.push(`A landmark ${r ? `in ${plain(r.name)}, ` : ''}on ${d.own ? 'the ' : ''}${d.name}.`, ...(d.own ? aboutLine(p.x.w) : coordLines(p.x.w)));
+    if (p.x.note) lines.push(plain(p.x.note));
   }
   const also = hits.slice(1).filter(h => h.t === p.t && h.d !== d && flat(h.name) === flat(p.name));   // (v41) Gondwa and the Gondwa TLC share many names
   lines.push('', `[Open it on the ${d.name} map](${ORIGIN}${mapPath(p)})`);

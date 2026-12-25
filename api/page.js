@@ -147,6 +147,17 @@ async function metaFor(base, path, q) {
   if (top === 'maps') {
     const id = seg[1] || 'gondwa', m = SITE.maps[id];
     if (!m) return null;
+    // (v42) a link to one spot or region of our own map says which one
+    if (L.OWN_MAPS.includes(id) && seg[3]) {
+      try {
+        const d = await L.mapData(id, 3000), want = decodeURIComponent(seg[3]);
+        const flat = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, '');
+        let hit = null;
+        if (seg[2] === 'region') { const r = d.regions.find(x => x.id === want || flat(x.name) === flat(want)); hit = r && { n: r.name, d: `${r.name}, a region of the ${m.name} in Path of Titans, on the interactive map.` }; }
+        else if (seg[2] === 'item' && seg[4]) for (const k of d.markers) if (k.names && k.id.replace(/-sea$/, '') === want.replace(/-sea$/, '')) { const [x, y] = seg[4].split(',').map(Number), i = k.w.findIndex(w => Math.hypot(w[0] - x, w[1] - y) <= 200); if (i >= 0) hit = { n: k.names[i], d: `${k.names[i]} on the ${m.name} in Path of Titans${k.notes[i] ? `. ${k.notes[i]}` : ', on the interactive map.'}` }; }
+        if (hit) return { title: `${hit.n} · ${m.name} map · ${NAME}`, desc: hit.d, path: '/maps/' + id };
+      } catch (e) { /* the map's own title then */ }
+    }
     return { title: `${m.name} interactive map · ${NAME}`, desc: m.desc, path: '/maps/' + id };
   }
   if (top === 'mods' && seg[1]) {

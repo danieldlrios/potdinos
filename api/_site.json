@@ -348,7 +348,7 @@
   },
   "gondwa-tlc": {
    "name": "Gondwa TLC",
-   "desc": "Interactive map of the Gondwa TLC, the rebuilt Gondwa in Path of Titans: its 19 regions, 16 Home Caves and 11 Waystones, with coordinates and travel times."
+   "desc": "Interactive map of the Gondwa TLC, the rebuilt Gondwa in Path of Titans: 19 regions, 16 Home Caves, 11 Waystones, 32 lakes and ponds, hot springs, caves, tunnels and quests, with search, filters and coordinates."
   },
   "panjura": {
    "name": "Panjura",
@@ -410,7 +410,7 @@
     "A new map to play next to the original Gondwa, which is still there: the first stage of a rebuilt Gondwa, \"expanded and rebuilt from the ground up\".",
     "Alderon's main focus was a better island layout for aquatic dinosaurs and a better-looking landscape. New rivers cut into the land and islands spread out into the sea, and even fully aquatic dinosaurs such as [[Leedsichthys]] and [[Tylosaurus]] can reach the new rivers and lakes.",
     "Your Gondwa characters can play on it, so you don't need new ones. Before the release Alderon said it would be in the Matchmaking playlist. Players also report it from single-player.",
-    "The in-game map names 19 regions and shows 16 Home Caves and 11 Waystones. Twisted Shallows and Volcano Ridge are new names, while many of the original's regions, such as Rainbow Hills, Dark Woods, Green Valley and Big Quill Lake, aren't on it. Players also point out that Impact Crater has water in it again.",
+    "The in-game map names 19 regions and shows 16 Home Caves and 11 Waystones, seven and five of them in the sea. Twisted Shallows and Volcano Ridge are new names, while many of the original's regions, such as Rainbow Hills, Dark Woods, Green Valley and Big Quill Lake, aren't on it. Players also point out that Impact Crater has water in it again, and that fresh water is harder to find.",
     "Alderon wants feedback and suggestions on it."
    ],
    "note": "No published stat or ability numbers changed.",
@@ -1284,7 +1284,7 @@
    "g": "start-here",
    "gt": "Start here: your first days",
    "h": "7. Find your way around",
-   "md": "Official servers run Panjura, Gondwa, Riparia and, since December 24, 2026, the Gondwa TLC, a rebuilt Gondwa next to the original. Each map keeps its own characters, except that your Gondwa characters also play on the Gondwa TLC. Community servers can run mods and their own rules. The [interactive maps](https://potdinos.com/maps) show every resource and quest spot (on the Gondwa TLC, for now, its regions, Home Caves and Waystones). See [Maps & biomes](https://potdinos.com/guides/maps-guide) and [Official & community servers](https://potdinos.com/guides/servers)."
+   "md": "Official servers run Panjura, Gondwa, Riparia and, since December 24, 2026, the Gondwa TLC, a rebuilt Gondwa next to the original. Each map keeps its own characters, except that your Gondwa characters also play on the Gondwa TLC. Community servers can run mods and their own rules. The [interactive maps](https://potdinos.com/maps) show every resource and quest spot. The map of the new Gondwa TLC has what is known so far: Waystones, Home Caves, lakes and ponds, caves and more. See [Maps & biomes](https://potdinos.com/guides/maps-guide) and [Official & community servers](https://potdinos.com/guides/servers)."
   },
   {
    "g": "growth",
@@ -1476,7 +1476,7 @@
    "g": "food",
    "gt": "Food & water",
    "h": "Water",
-   "md": "- Drink from lakes and rivers. Water quality varies, and fish die in dirty water.\n- Roots, melons and bananas give a little water (Quenched).\n- Salt rocks and salt water make you thirsty fast (Parched).\n- Hot springs heal you faster (Healing Waters)."
+   "md": "- Drink from lakes and rivers. Water quality varies, and fish die in dirty water.\n- Fresh water is scarce on the Gondwa TLC: the map shows its [lakes and ponds](https://potdinos.com/maps/gondwa-tlc/kinds/lake).\n- Roots, melons and bananas give a little water (Quenched).\n- Salt rocks and salt water make you thirsty fast (Parched).\n- Hot springs heal you faster (Healing Waters)."
   },
   {
    "g": "food",
@@ -1548,7 +1548,7 @@
    "g": "home-caves",
    "gt": "Home caves",
    "h": "Finding a cave",
-   "md": "Home Cave entrances show as a blue triangle on the map, and in the world as a large stone with a glowing blue rune next to a dark tunnel. After you leave the tutorial, the Find Home Cave quest marks the nearest entrance and pays a large amount of growth and Marks."
+   "md": "Home Cave entrances show as a blue triangle on the map, and in the world as a large stone with a glowing blue rune next to a dark tunnel. After you leave the tutorial, the Find Home Cave quest marks the nearest entrance and pays a large amount of growth and Marks.\n\n[Panjura](https://potdinos.com/maps/panjura/kinds/homecave) has 9 entrances, [Gondwa](https://potdinos.com/maps/gondwa/kinds/homecave) 17, [Riparia](https://potdinos.com/maps/riparia/kinds/homecave) 16 and the [Gondwa TLC](https://potdinos.com/maps/gondwa-tlc/kinds/homecave,homecave-sea) 16, seven of them in the sea."
   },
   {
    "g": "home-caves",
@@ -1620,7 +1620,7 @@
    "g": "waystones",
    "gt": "Waystones",
    "h": "Waystones",
-   "md": "Waystones are stones carved with glowing green runes that let you bring a friend to you. The official wiki puts five on a map: one near each corner and one in the middle. The in-game map shows them as green circles, and on the Gondwa TLC it shows [eleven](https://potdinos.com/maps/gondwa-tlc/kinds/waystone)."
+   "md": "Waystones are stones carved with glowing green runes that let you bring a friend to you. The in-game map shows them as green circles. [Panjura](https://potdinos.com/maps/panjura/kinds/waystone) has 5, [Gondwa](https://potdinos.com/maps/gondwa/kinds/waystone) 11, [Riparia](https://potdinos.com/maps/riparia/kinds/waystone) 12 and the [Gondwa TLC](https://potdinos.com/maps/gondwa-tlc/kinds/waystone,waystone-sea) 11, five of them in the sea."
   },
   {
    "g": "waystones",
@@ -1692,7 +1692,7 @@
    "g": "maps-guide",
    "gt": "Maps & biomes",
    "h": "Gondwa TLC",
-   "md": "A rebuilt version of Gondwa that you can play next to the original. Its first stage came out on December 24, 2026: \"expanded and rebuilt from the ground up\", with new rivers cutting into the land, islands spreading out into the sea and a layout that suits aquatic dinosaurs better. Your Gondwa characters can play on it.\n\nThe in-game map names 19 regions: Dried Lake, Hoodoo Expanse, Hunter's Thicket, Impact Crater, Red Island, Ripple Beach, Sanctuary Isle, Savanna Grassland, Seagrass Bay, Sharptooth Marsh, Stego Mountain, Sweetwater Trench, The Maw, Triad Falls, Twisted Shallows, Volcano Ridge, Whistling Columns, White Cliffs and Young Grove. Twisted Shallows and Volcano Ridge are new names, and The Maw and Sweetwater Trench were landmarks on the original. The other 15 are regions of the original too. Many of the original's regions, such as Rainbow Hills, Dark Woods, Green Valley, Green Hills, Grand Plains and Big Quill Lake, aren't on the new map.\n\nIt also shows 16 Home Caves and 11 Waystones: see where they are on the [Gondwa TLC map](https://potdinos.com/maps/gondwa-tlc/kinds/homecave,waystone). Resources, landmarks and quests aren't on that map yet, because the data isn't out. Alderon calls this the first stage and wants feedback on it."
+   "md": "A rebuilt version of Gondwa that you can play next to the original. Its first stage came out on December 24, 2026: \"expanded and rebuilt from the ground up\", with new rivers cutting into the land, islands spreading out into the sea and a layout that suits aquatic dinosaurs better. Your Gondwa characters can play on it.\n\nThe in-game map names 19 regions: Dried Lake, Hoodoo Expanse, Hunter's Thicket, Impact Crater, Red Island, Ripple Beach, Sanctuary Isle, Savanna Grassland, Seagrass Bay, Sharptooth Marsh, Stego Mountain, Sweetwater Trench, The Maw, Triad Falls, Twisted Shallows, Volcano Ridge, Whistling Columns, White Cliffs and Young Grove. Twisted Shallows and Volcano Ridge are new names, and The Maw and Sweetwater Trench were landmarks on the original. The other 15 are regions of the original too. Many of the original's regions, such as Rainbow Hills, Dark Woods, Green Valley, Green Hills, Grand Plains and Big Quill Lake, aren't on the new map.\n\nThe game servers' own list has three more, Deepsea Crags, Deepsea Spires and Golden Plateau, which are regions of the original as well. The in-game map we have doesn't show where they are.\n\nThe in-game map also shows 16 [Home Caves](https://potdinos.com/maps/gondwa-tlc/kinds/homecave,homecave-sea) and 11 [Waystones](https://potdinos.com/maps/gondwa-tlc/kinds/waystone,waystone-sea). Seven of the Home Caves and five of the Waystones are in the sea.\n\nFresh water is harder to find than on the original: most of the water is sea, and many players ask Alderon for more drinking water. Look for the clear blue [lakes and ponds](https://potdinos.com/maps/gondwa-tlc/kinds/lake) (the sea is green on the in-game map). The biggest are at Triad Falls, Hunter's Thicket, Whistling Columns, Stego Mountain and Red Island. The [hot springs](https://potdinos.com/maps/gondwa-tlc/kinds/hot-springs) are north of the volcano in Volcano Ridge.\n\nTwo [underwater tunnels](https://potdinos.com/maps/gondwa-tlc/kinds/tunnel) lead from the sea into the lake at Triad Falls, and [land bridges](https://potdinos.com/maps/gondwa-tlc/kinds/land-bridge) join Hunter's Thicket to Savanna Grassland and Hoodoo Expanse to Stego Mountain.\n\nThe servers' list has 39 quests for it: a first visit to each of the 22 regions, and 17 critter hunts. Players also report others, such as opal, kelp pile and hot spring quests.\n\nYou can search and filter all of this on the [Gondwa TLC map](https://potdinos.com/maps/gondwa-tlc). Its full resource data isn't out yet, so it only shows the resources that players have reported so far. Alderon calls this the first stage of the map and wants feedback on it.\n\nFor server owners: the original Gondwa is `ServerMap=Island` in `Game.ini`. NexLink Core, a server host, lists the TLC as `Gondwa`."
   },
   {
    "g": "maps-guide",
@@ -1704,7 +1704,7 @@
    "g": "maps-guide",
    "gt": "Maps & biomes",
    "h": "Trees and cover",
-   "md": "Trees and bushes are also hiding places. Trees are solid, so flyers can crash into them, while [[Megalania]] and [[Microraptor]] can climb some cliffs and trees.\n\nThe [Maps tab](https://potdinos.com/maps) shows every region, landmark, resource and quest location for Gondwa, Panjura and Riparia, with search and found-tracking, plus the regions, Home Caves and Waystones of the Gondwa TLC."
+   "md": "Trees and bushes are also hiding places. Trees are solid, so flyers can crash into them, while [[Megalania]] and [[Microraptor]] can climb some cliffs and trees.\n\nThe [Maps tab](https://potdinos.com/maps) shows every region, landmark, resource and quest location for Gondwa, Panjura and Riparia, with search and found-tracking, and everything known so far about the Gondwa TLC. To see where you are, type `/mapbug` in the game's chat (it copies your position) and paste it in the map's search box."
   },
   {
    "g": "wildlife",
@@ -1728,7 +1728,7 @@
    "g": "wildlife",
    "gt": "AI wildlife & fish",
    "h": "Critters",
-   "md": "Critters are small AI animals that live around the maps, many of them in burrows you can dig at. Most come in growth stages: young ones flee and give little food, while bigger ones stand their ground and attack. They include Bagaceratops, Silesaurus, Didelphodon, Dynamosuchus, Palaeosaniwa, Platyhystrix, Wadiasaurus, the giant tortoises Megalochelys and Centrochelys, Basilemys turtles (eating one gives an armor buff), frogs, and the crocodile-like Goniopholis, which ambushes from the water.\n\nStill to come: the long-necked Tanystropheus (announced July 2025)."
+   "md": "Critters are small AI animals that live around the maps, many of them in burrows you can dig at. Most come in growth stages: young ones flee and give little food, while bigger ones stand their ground and attack.\n\nAlderon lists 27 of them: Arganodus, Bagaceratops, Basilemys, Baurubatrachus, Centrochelys, Chelonia, Chinlea, Didelphodon, Diplocaulus, Dynamosuchus, Goniopholis, Icthyostega, Limulus, Lungfish, Mawsonia, Megalochelys, Mixosaurus, Ocypode, Onchopristis, Palaeosaniwa, Pamelaria, Platyhystrix, Pseudocarcinus, Silesaurus, Tanystropheus, Wadiasaurus and Wonambi. The quests of the Gondwa TLC also name Pulmonoscorpius.\n\nA few to know: Megalochelys and Centrochelys are giant tortoises, eating a Basilemys turtle gives an armor buff, and the crocodile-like Goniopholis ambushes from the water. The long-necked Tanystropheus lives on beaches and banks."
   },
   {
    "g": "servers",
@@ -1770,13 +1770,13 @@
    "g": "commands",
    "gt": "Server commands",
    "h": "For everyone",
-   "md": "- **`/rules`**: Shows the server rules.\n- **`/motd`**: Shows the message of the day.\n- **`/help`**: Lists the commands you can use.\n- **`/clear`**: Clears the current chat channel.\n- **`/mapbug`**: Copies your position to the clipboard for bug reports.\n- **`/bugsnap`**: Opens the bug report window.\n- **`/respawn`**: Kills your dinosaur and respawns it at a normal spawn point. Handy if you are stuck.\n- **`/mute name`, `/unmute name`**: Mutes or unmutes a player for you only.\n- **`/listplayers`**: Lists everyone on the server.\n- **`/whisper name message` or `/w`**: Sends a private message. Leave out the name to reply to the last player you whispered."
+   "md": "- **`/rules`**: Shows the server rules.\n- **`/motd`**: Shows the message of the day.\n- **`/help`**: Lists the commands you can use.\n- **`/clear`**: Clears the current chat channel.\n- **`/mapbug`**: Copies your position to the clipboard for bug reports. Paste it in the search box of a [map](https://potdinos.com/maps) on this site to see where you are.\n- **`/bugsnap`**: Opens the bug report window.\n- **`/respawn`**: Kills your dinosaur and respawns it at a normal spawn point. Handy if you are stuck.\n- **`/mute name`, `/unmute name`**: Mutes or unmutes a player for you only.\n- **`/listplayers`**: Lists everyone on the server.\n- **`/whisper name message` or `/w`**: Sends a private message. Leave out the name to reply to the last player you whispered."
   },
   {
    "g": "commands",
    "gt": "Server commands",
    "h": "For admins",
-   "md": "Each admin command needs a matching permission from an admin role, usually named after the command.\n\n- **`/teleport (X=…,Y=…,Z=…)`**: Teleports you to coordinates. Variants move another player, move one player to another, or go to a point of interest. Add `unsafe` to skip the safety check.\n- **`/bring name`, `/goto place`**: Brings a player to you, or takes you to a player, place or coordinates.\n- **`/teleportall`, `/bringall`**: Moves everyone at once.\n- **`/setmarks`, `/addmarks`, `/removemarks`**: Changes a player's Marks.\n- **`/heal`, `/healall`, `/godmode`**: Heals players or toggles god mode.\n- **`/modattr`, `/setattr`, `/getattr`**: Changes or reads attributes such as hunger, thirst, stamina or oxygen.\n- **`/rewardgrowth`, `/rewardwellrested`**: Gives a player growth or the Well Rested bonus.\n- **`/givequest name quest`, `/completequest`**: Gives a player a quest, or completes one for them.\n- **`/clearcooldowns`, `/cleareffects`**: Resets a player's ability cooldowns or clears their status effects.\n- **`/weather type`**: ClearSky, Overcast, Fog, Cloudy, Rain or Storm.\n- **`/timeofday`, `/day`, `/night`, `/morning`**: Sets the time.\n- **`/waterquality`, `/waystonecooldown`**: Sets a water source's quality or a Waystone's cooldown.\n- **`/spawncritter`, `/clearcritters`**: Spawns or removes critters.\n- **`/listnests`, `/checknest`, `/destroynest`**: Finds, inspects or removes player nests.\n- **`/clearbodies`**: Removes every corpse.\n- **`/announce message`**: Broadcasts to the whole server.\n- **`/kick`, `/ban`, `/servermute`, `/whitelist`**: Moderation tools.\n- **`/promote`, `/demote`**: Gives or removes a player's admin role.\n- **`/save`, `/restart seconds`, `/cancelrestart`**: Server housekeeping.\n- **`/listpoi`, `/listquests`, `/listwaystones`**: Lists places, quests or Waystones.\n\nTip for admins: every marker on the [Maps tab](https://potdinos.com/maps) has a **Copy coords** button that copies its position in the `(X=…,Y=…,Z=…)` format.\n\nThe full, current list lives on the official [hosting wiki](https://hosting.pathoftitans.wiki/guide/chat-commands)."
+   "md": "Each admin command needs a matching permission from an admin role, usually named after the command.\n\n- **`/teleport (X=…,Y=…,Z=…)`**: Teleports you to coordinates. Variants move another player, move one player to another, or go to a point of interest. Add `unsafe` to skip the safety check.\n- **`/bring name`, `/goto place`**: Brings a player to you, or takes you to a player, place or coordinates.\n- **`/teleportall`, `/bringall`**: Moves everyone at once.\n- **`/setmarks`, `/addmarks`, `/removemarks`**: Changes a player's Marks.\n- **`/heal`, `/healall`, `/godmode`**: Heals players or toggles god mode.\n- **`/modattr`, `/setattr`, `/getattr`**: Changes or reads attributes such as hunger, thirst, stamina or oxygen.\n- **`/rewardgrowth`, `/rewardwellrested`**: Gives a player growth or the Well Rested bonus.\n- **`/givequest name quest`, `/completequest`**: Gives a player a quest, or completes one for them.\n- **`/clearcooldowns`, `/cleareffects`**: Resets a player's ability cooldowns or clears their status effects.\n- **`/weather type`**: ClearSky, Overcast, Fog, Cloudy, Rain or Storm.\n- **`/timeofday`, `/day`, `/night`, `/morning`**: Sets the time.\n- **`/waterquality`, `/waystonecooldown`**: Sets a water source's quality or a Waystone's cooldown.\n- **`/spawncritter`, `/clearcritters`**: Spawns or removes critters.\n- **`/listnests`, `/checknest`, `/destroynest`**: Finds, inspects or removes player nests.\n- **`/clearbodies`**: Removes every corpse.\n- **`/announce message`**: Broadcasts to the whole server.\n- **`/kick`, `/ban`, `/servermute`, `/whitelist`**: Moderation tools.\n- **`/promote`, `/demote`**: Gives or removes a player's admin role.\n- **`/save`, `/restart seconds`, `/cancelrestart`**: Server housekeeping.\n- **`/listpoi`, `/listquests`, `/listwaters`, `/listwaystones`**: Lists places, quests, water sources or Waystones.\n\nTip for admins: every marker on the [Maps tab](https://potdinos.com/maps) has a **Copy coords** button that copies its position in the `(X=…,Y=…,Z=…)` format.\n\nThe full, current list lives on the official [hosting wiki](https://hosting.pathoftitans.wiki/guide/chat-commands)."
   },
   {
    "g": "mods",

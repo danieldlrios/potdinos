@@ -269,7 +269,7 @@ const latestUpdate = H => (Array.isArray(H) ? H.find(x => !x.fix) || H[0] : null
 // ---------- maps from Potservers (regions, landmarks, resource spots), the way the site's maps read them ----------
 const MAP_IDS = ['gondwa', 'gondwa-tlc', 'panjura', 'riparia'];
 const MAP_NAMES = { gondwa: 'Gondwa', 'gondwa-tlc': 'Gondwa TLC', panjura: 'Panjura', riparia: 'Riparia' };
-// (v41) maps that Potservers doesn't have yet: read from a file on this site (regions, Home Caves and Waystones; no resources or quests)
+// (v41) maps that Potservers doesn't have yet: read from a file on this site (v42: with a name for every spot)
 const OWN_MAPS = ['gondwa-tlc'];
 const FULL_MAPS = MAP_IDS.filter(id => !OWN_MAPS.includes(id));
 function mapPoint(p) {
@@ -288,16 +288,18 @@ function normalizeMap(id, d) {
   const markers = (Array.isArray(d.markers) ? d.markers : []).map(m => ({
     id: str(m.id), name: str(m.name || m.id), cat: str(m.category || 'other'), catName: str(m.category_name || m.category || 'Other'),
     pts: (Array.isArray(m.points) ? m.points : []).map(sc).filter(Boolean),
+    // (v42) only in our own map files, which have no gaps in their lists
+    ...(Array.isArray(m.names) && m.names.length === (m.points || []).length ? { names: m.names.map(str), one: str(m.one || m.name), notes: m.notes || [], near: m.near || [], about: str(m.about), w: m.world_points } : {}),
   })).filter(m => m.id && m.pts.length);
   const regions = (Array.isArray(d.regions) ? d.regions : []).map(r => {
     const poly = (Array.isArray(r.polygon) ? r.polygon : []).map(sc).filter(Boolean);
     let c = sc(r.center);
     if (!c && poly.length) { const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]); c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; }
-    return { id: str(r.id), name: str(r.name || r.id), c, poly, a: poly.length > 2 ? polyArea(poly) : 0, w: Array.isArray(r.world_center) ? r.world_center : null };
+    return { id: str(r.id), name: str(r.name || r.id), c, poly, a: poly.length > 2 ? polyArea(poly) : 0, w: Array.isArray(r.world_center) ? r.world_center : null, tp: str(r.server_name), also: Array.isArray(r.also) ? r.also.map(str) : [] };
   }).filter(r => r.id && r.c);
-  const landmarks = (Array.isArray(d.landmarks) ? d.landmarks : []).map(l => ({ id: str(l.id), name: str(l.name || l.id), p: sc(l.position), w: Array.isArray(l.world_position) ? l.world_position : null }))
+  const landmarks = (Array.isArray(d.landmarks) ? d.landmarks : []).map(l => ({ id: str(l.id), name: str(l.name || l.id), p: sc(l.position), w: Array.isArray(l.world_position) ? l.world_position : null, note: str(l.note) }))
     .filter(l => l.id && l.p);
-  return { id, name: MAP_NAMES[id] || str(d.name), coords: d.coordinates || {}, markers, regions, landmarks, own: OWN_MAPS.includes(id) ? d.own || {} : null };   // (v30) the site's own map names
+  return { id, name: MAP_NAMES[id] || str(d.name), coords: d.coordinates || {}, markers, regions, landmarks, quests: Array.isArray(d.quests) ? d.quests : [], own: OWN_MAPS.includes(id) ? d.own || {} : null };   // (v30) the site's own map names
 }
 function mapData(id, ms) {
   if (!MAP_IDS.includes(id)) return Promise.reject(new Error('unknown map'));
