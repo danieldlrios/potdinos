@@ -1,7 +1,7 @@
 # Path of Titans Dinodex · potdinos.com
 
 A fan-made, one-stop guide to Path of Titans: stats and full ability kits for every playable
-dinosaur (official and modded), interactive maps of Gondwa, Panjura and Riparia, and
+dinosaur (official and modded), interactive maps of Gondwa, the Gondwa TLC, Panjura and Riparia, and
 plain-English guides to growth, combat, nesting, quests, servers and more. It is a static site
 hosted on Vercel.
 
@@ -17,6 +17,8 @@ hosted on Vercel.
 | `api/potservers.js` | A small Vercel function that relays read-only Potservers requests if a browser blocks direct calls |
 | `api/page.js` (with `_text.js`) | Gives link previews and search engines each page's own title, picture and text |
 | `api/og.js`, `api/discord.js`, `api/push.js` | Preview pictures, the Discord bot, and notifications |
+| `api/spots.js` | Keeps the spots that players add on the Gondwa TLC map with “Add for everyone”: open `/api/spots` for the list to check |
+| `data/gondwa-tlc.json` | The Gondwa TLC map's places, resources and quests (Potservers doesn't have this map yet) |
 | `api/check.js` | Compares every number here with Potservers: open `/api/check` after a patch |
 | `api/indexnow.js`, `a34a….txt` | Tells Bing and other IndexNow search engines which pages changed: open `/api/indexnow` once after an update |
 | `vercel.json` | Sends every page address to `index.html` (except files, `data/` and `api/`) |
