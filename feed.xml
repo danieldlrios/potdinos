@@ -6,13 +6,20 @@
     <atom:link href="https://potdinos.com/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Path of Titans patches and hotfixes, and every number that changed, from potdinos.com (unofficial fan site).</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 24 Dec 2026 22:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 05:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Hotpatch: Gondwa TLC</title>
+      <link>https://potdinos.com/updates#upd-2026-12-24-hotpatch</link>
+      <guid isPermaLink="false">potdinos-upd-2026-12-24-hotpatch</guid>
+      <pubDate>Fri, 25 Dec 2026 05:00:00 GMT</pubDate>
+      <description>Bug fixes for the Gondwa TLC map. A fix for Riparia crashing. Servers have to restart to get the patch, and players may have to restart their game too.</description>
+    </item>
     <item>
       <title>Gondwa TLC: First stage</title>
       <link>https://potdinos.com/updates#upd-2026-12-24-gondwa-tlc</link>
       <guid isPermaLink="false">potdinos-upd-2026-12-24-gondwa-tlc</guid>
-      <pubDate>Thu, 24 Dec 2026 22:00:00 GMT</pubDate>
-      <description>The first stage of the rebuilt Gondwa is out and playable. Alderon calls it a revisit of the original map, "expanded and rebuilt from the ground up". Alderon's main focus was a better island layout for aquatic dinosaurs and a better-looking landscape. New rivers cut into the land and islands spread out into the sea, and even fully aquatic dinosaurs such as Leedsichthys and Tylosaurus can reach the new rivers and lakes. Where to find it: the release post doesn't say. On Dec 18 Alderon said the first version would be in the Matchmaking playlist, and that your Gondwa characters can play on it, so you don't need new ones. Alderon wants your feedback and suggestions on it. The post says nothing yet about the next stages, new quests or known problems.</description>
+      <pubDate>Thu, 24 Dec 2026 21:00:00 GMT</pubDate>
+      <description>A new map to play next to the original Gondwa, which is still there: the first stage of a rebuilt Gondwa, "expanded and rebuilt from the ground up". Alderon's main focus was a better island layout for aquatic dinosaurs and a better-looking landscape. New rivers cut into the land and islands spread out into the sea, and even fully aquatic dinosaurs such as Leedsichthys and Tylosaurus can reach the new rivers and lakes. Your Gondwa characters can play on it, so you don't need new ones. Before the release Alderon said it would be in the Matchmaking playlist. Players also report it from single-player. The in-game map names 19 regions and shows 16 Home Caves and 11 Waystones. Twisted Shallows and Volcano Ridge are new names, while many of the original's regions, such as Rainbow Hills, Dark Woods, Green Valley and Big Quill Lake, aren't on it. Players also point out that Impact Crater has water in it again. Alderon wants feedback and suggestions on it.</description>
     </item>
     <item>
       <title>Dec 24 mod updates · every number that changed</title>

@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ry91zUb0rMUaVM/PPF8YWLxaYUJezsduKpLKFpqr4U=' 'sha256-o68HoIK8UYDJ6K1xhJnqvuEwvZRoO5GZdWUoaTuegHQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ry91zUb0rMUaVM/PPF8YWLxaYUJezsduKpLKFpqr4U=' 'sha256-N/Opb/m8WIQ4boD0x09jrwdStmm3nxIWbq8PZbQba/E='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaur stats, abilities, maps and guides</title>
-<meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
+<meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, the new Gondwa TLC, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Path of Titans Dinodex">
 <meta property="og:title" content="Path of Titans Dinodex: dinosaurs, maps and guides">
-<meta property="og:description" content="Every playable dinosaur with full stats and ability kits, interactive maps of Gondwa, Panjura and Riparia, and guides to everything else. Your one-stop shop for Path of Titans.">
+<meta property="og:description" content="Every playable dinosaur with full stats and ability kits, interactive maps of Gondwa, the new Gondwa TLC, Panjura and Riparia, and guides to everything else. Your one-stop shop for Path of Titans.">
 <meta property="og:url" content="https://potdinos.com/">
 <meta property="og:image" content="https://potdinos.com/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -720,16 +720,6 @@ details.cat .kinds { padding: 0 0 6px 16px; }
 .map-hint { position: absolute; left: 0; right: 0; bottom: 14px; width: max-content; margin: 0 auto; z-index: 3; pointer-events: none; max-width: min(92%, 460px); text-align: center; font-size: 13px; color: #f1f5f1;
   background: rgba(16, 24, 20, .7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding: 8px 14px; border-radius: 18px; transition: opacity .4s var(--ease); }
 .map-hint[hidden] { display: none; }
-/* (v40) a short note about the map on screen, under the map buttons; closing it is remembered on this device */
-.map-note { position: absolute; left: 12px; top: 66px; z-index: 3; box-sizing: border-box; width: max-content; max-width: min(350px, calc(100% - 76px)); display: flex; align-items: flex-start; gap: 2px;
-  padding: 7px 4px 8px 12px; border-radius: 14px; font-size: 13px; line-height: 1.4; color: #f1f5f1; background: rgba(16, 24, 20, .8); border: 1px solid rgba(255, 255, 255, .14);
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); animation: view-fade .35s var(--ease) backwards; }
-.map-note[hidden] { display: none; }
-.map-note p { margin: 0; padding-top: 1px; }
-.map-note a { color: #f5cd6c; white-space: nowrap; }
-.map-note button { flex: none; width: 34px; height: 34px; margin: -5px 0 -6px; border: 0; border-radius: 10px; background: transparent; color: #dfe7e0; font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
-@media (hover: hover) { .map-note button:hover { background: rgba(255, 255, 255, .12); color: #fff; } }
-@media (prefers-reduced-motion: reduce) { .map-note { animation: none; } }
 .map-status { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; color: #e9efe9; background: rgba(14, 22, 18, .55); font-size: 15px; text-align: center; padding: 20px; transition: opacity .35s var(--ease); }
 .map-status[hidden] { display: none; }
 .map-status .spin { width: 30px; height: 30px; border-radius: 50%; border: 3px solid rgba(255,255,255,.2); border-top-color: #fff; animation: spin .9s linear infinite; margin: 0 auto 10px; }
@@ -990,6 +980,7 @@ table.data th:first-child, table.data td:first-child { box-shadow: inset -1px 0 
 .lpill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 5px 11px 5px 9px;
   font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease); }
 .lpill svg { width: 14px; height: 14px; }
+.lpill[hidden] { display: none; }
 .lpill[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 15%, transparent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); color: var(--ink); }
 .side-actions { align-items: center; }
 .found-total { font-size: 12px; color: var(--herb); font-weight: 600; margin-left: auto; }
@@ -1056,9 +1047,8 @@ table.data th:first-child, table.data td:first-child { box-shadow: inset -1px 0 
     .map-shell.full .map-fab { bottom: calc(14px + env(safe-area-inset-bottom)); }
   }
   .map-hint { bottom: 66px; }
-  .map-note { left: 10px; top: 60px; max-width: calc(100% - 72px); }
   .map-switch, .map-shell.side-closed .map-switch { left: 10px; right: 62px; top: 10px; justify-content: stretch; }
-  .map-switch button { flex: 1; justify-content: center; padding: 6px 6px; font-size: 13px; gap: 6px; }
+  .map-switch button { flex: 1 1 auto; justify-content: center; padding: 6px 6px; font-size: 13px; gap: 6px; }
   .map-switch .th { width: 22px; height: 22px; border-radius: 6px; }
   .map-tools { right: 10px; top: 10px; }
   .map-tools button { width: 38px; height: 38px; }
@@ -1080,7 +1070,12 @@ table.data th:first-child, table.data td:first-child { box-shadow: inset -1px 0 
   .krow { min-height: 40px; }
 }
 @media (max-width: 760px) { .map-shell { --bar: 66px; } }
-@media (max-width: 400px) { .map-switch .th { display: none; } }
+/* (v41) four maps: no pictures on their buttons where space is short, and two rows on small phones */
+@media (max-width: 1040px) { .map-switch .th { display: none; } .map-switch button { padding-left: 12px; } }
+@media (max-width: 860px) { .map-switch button { padding-left: 6px; } }
+.map-switch .nm { white-space: nowrap; }
+@media (max-width: 430px), (max-width: 660px) and (max-height: 520px) { .map-switch { gap: 2px; padding: 4px 3px; } .map-switch button { font-size: 12.5px; padding: 6px 4px; } }
+@media (max-width: 384px) { .map-switch { display: grid; grid-template-columns: 1fr 1fr; } .map-switch button { padding: 5px 4px; } }
 @media (max-width: 350px) { .side-actions .chipbtn svg { display: none; } .lpill { gap: 4px; padding: 5px 9px 5px 7px; font-size: 13px; } }
 @media (max-width: 300px) { .lpill svg { display: none; } .side-actions .chipbtn, .lpill { padding: 5px 8px; font-size: 12.5px; } }
 /* a phone held sideways: the map's buttons sit in one row, and so do the sheet's search box and tabs */
@@ -1088,7 +1083,6 @@ table.data th:first-child, table.data td:first-child { box-shadow: inset -1px 0 
   .map-shell { min-height: 200px; }
   .map-tools { grid-auto-flow: column; }
   .map-switch, .map-shell.side-closed .map-switch { right: 246px; }
-  .map-note { top: 57px; max-width: min(600px, calc(100% - 20px)); }
   .map-side { height: calc(100svh - 10px); }
   .side-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding-top: 18px; padding-right: 66px; }
   .side-top { padding-right: 0; }
@@ -2279,7 +2273,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       <span class="eyebrow">Unofficial Path of Titans companion</span>
       <h1>Path of Titans <span class="accent">Dinodex</span></h1>
       <p class="hero-tag">Your one-stop shop for everything Path of Titans.</p>
-      <p class="lede">Every playable dinosaur with full stats and ability kits, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more. No more wiki-hopping.</p>
+      <p class="lede">Every playable dinosaur with full stats and ability kits, interactive maps of Gondwa, the new Gondwa TLC, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more. No more wiki-hopping.</p>
       <div class="patch-strip" id="patch-strip">
         <a class="pill accent patch-link" id="patch-pill" href="/updates" title="What changed in this update and the ones before it"><span class="pl-k">Latest update:</span> <strong id="patch-name">Patch 55687</strong> <span class="pl-end"><span id="patch-when">(<span id="patch-date">Dec 18, 2026</span>)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="sr-only" id="patch-sr"> (see what changed)</span></a>
         <span class="pill" id="count-pill">Loading roster</span>
@@ -2296,7 +2290,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       <a class="tile-big" href="/maps" style="--tone:var(--herb)">
         <svg class="tb-art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
         <span class="tb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>
-        <span class="tb-body"><span class="tb-k">Maps</span><span class="tb-d">Gondwa, Panjura and Riparia with resources, landmarks and quests.</span><span class="tb-stat">3 maps · search · found tracking</span></span>
+        <span class="tb-body"><span class="tb-k">Maps</span><span class="tb-d">Gondwa, Panjura and Riparia with resources, landmarks and quests, and the new Gondwa TLC.</span><span class="tb-stat">4 maps · search · found tracking</span></span>
         <span class="tb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         <span class="sr-only">Open the maps</span>
       </a>
@@ -2377,7 +2371,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   </div>
 </section>
 
-<noscript><div class="wrap noscript"><p>Path of Titans Dinodex needs JavaScript for its dinosaur explorer and interactive maps. You can still browse: <a href="/guides">Guides</a> · <a href="/maps/gondwa">Gondwa map</a> · <a href="/maps/panjura">Panjura map</a> · <a href="/maps/riparia">Riparia map</a> · <a href="/tools">Tools</a> · <a href="/patch-history">Patch history</a> · <a href="/records">Records</a> · <a href="/rankings">Stat rankings</a> · <a href="/matchups">Matchup chart</a> · <a href="/grab">Who can grab whom</a> · <a href="/build">Build planner</a> · <a href="/abilities">Ability finder</a> · <a href="/mods">Mod packs</a> · <a href="/server-mods">Server mod list</a> · <a href="/updates">Game updates</a> · <a href="/upcoming">What&#39;s coming</a> · <a href="/discord">Discord bot</a> · <a href="/credits">Credits &amp; legal</a></p><p><a href="/guides/start-here">Start here: your first days</a> · <a href="/guides/growth">Growth &amp; life stages</a> · <a href="/guides/stats">Dinosaur stats explained</a> · <a href="/guides/combat">Combat &amp; damage</a> · <a href="/guides/status-effects">Status effects</a> · <a href="/guides/buffs">Buffs &amp; debuffs</a> · <a href="/guides/abilities">Abilities &amp; loadouts</a> · <a href="/guides/food">Food &amp; water</a> · <a href="/guides/nesting">Nesting &amp; raising young</a> · <a href="/guides/groups">Groups &amp; group slots</a> · <a href="/guides/home-caves">Home caves</a> · <a href="/guides/communication">Chat, calls &amp; emotes</a> · <a href="/guides/quests">Quests</a> · <a href="/guides/marks">Marks</a> · <a href="/guides/waystones">Waystones</a> · <a href="/guides/trophies">Trophies</a> · <a href="/guides/skins">Skins &amp; cosmetics</a> · <a href="/guides/maps-guide">Maps &amp; biomes</a> · <a href="/guides/wildlife">AI wildlife &amp; fish</a> · <a href="/guides/servers">Official &amp; community servers</a> · <a href="/guides/commands">Server commands</a> · <a href="/guides/mods">Mods &amp; modded dinosaurs</a> · <a href="/guides/game-modes">Game modes</a></p><p><a href="/dinosaurs/achillobator">Achillobator</a> · <a href="/dinosaurs/albertaceratops">Albertaceratops</a> · <a href="/dinosaurs/alioramus">Alioramus</a> · <a href="/dinosaurs/allosaurus">Allosaurus</a> · <a href="/dinosaurs/amargasaurus">Amargasaurus</a> · <a href="/dinosaurs/anodontosaurus">Anodontosaurus</a> · <a href="/dinosaurs/barsboldia">Barsboldia</a> · <a href="/dinosaurs/camptosaurus">Camptosaurus</a> · <a href="/dinosaurs/ceratosaurus">Ceratosaurus</a> · <a href="/dinosaurs/concavenator">Concavenator</a> · <a href="/dinosaurs/daspletosaurus">Daspletosaurus</a> · <a href="/dinosaurs/deinocheirus">Deinocheirus</a> · <a href="/dinosaurs/deinonychus">Deinonychus</a> · <a href="/dinosaurs/eotriceratops">Eotriceratops</a> · <a href="/dinosaurs/eurhinosaurus">Eurhinosaurus</a> · <a href="/dinosaurs/hatzegopteryx">Hatzegopteryx</a> · <a href="/dinosaurs/iguanodon">Iguanodon</a> · <a href="/dinosaurs/kaiwhekea">Kaiwhekea</a> · <a href="/dinosaurs/kentrosaurus">Kentrosaurus</a> · <a href="/dinosaurs/lambeosaurus">Lambeosaurus</a> · <a href="/dinosaurs/latenivenatrix">Latenivenatrix</a> · <a href="/dinosaurs/leedsichthys">Leedsichthys</a> · <a href="/dinosaurs/megalania">Megalania</a> · <a href="/dinosaurs/metriacanthosaurus">Metriacanthosaurus</a> · <a href="/dinosaurs/microraptor">Microraptor</a> · <a href="/dinosaurs/miragaia">Miragaia</a> · <a href="/dinosaurs/pachycephalosaurus">Pachycephalosaurus</a> · <a href="/dinosaurs/pycnonemosaurus">Pycnonemosaurus</a> · <a href="/dinosaurs/rhamphorhynchus">Rhamphorhynchus</a> · <a href="/dinosaurs/sarcosuchus">Sarcosuchus</a> · <a href="/dinosaurs/spinosaurus">Spinosaurus</a> · <a href="/dinosaurs/stegosaurus">Stegosaurus</a> · <a href="/dinosaurs/struthiomimus">Struthiomimus</a> · <a href="/dinosaurs/styracosaurus">Styracosaurus</a> · <a href="/dinosaurs/suchomimus">Suchomimus</a> · <a href="/dinosaurs/thalassodromeus">Thalassodromeus</a> · <a href="/dinosaurs/tylosaurus">Tylosaurus</a> · <a href="/dinosaurs/tyrannosaurus">Tyrannosaurus</a> · <a href="/dinosaurs/tyrannotitan">Tyrannotitan</a></p></div></noscript>
+<noscript><div class="wrap noscript"><p>Path of Titans Dinodex needs JavaScript for its dinosaur explorer and interactive maps. You can still browse: <a href="/guides">Guides</a> · <a href="/maps/gondwa">Gondwa map</a> · <a href="/maps/gondwa-tlc">Gondwa TLC map</a> · <a href="/maps/panjura">Panjura map</a> · <a href="/maps/riparia">Riparia map</a> · <a href="/tools">Tools</a> · <a href="/patch-history">Patch history</a> · <a href="/records">Records</a> · <a href="/rankings">Stat rankings</a> · <a href="/matchups">Matchup chart</a> · <a href="/grab">Who can grab whom</a> · <a href="/build">Build planner</a> · <a href="/abilities">Ability finder</a> · <a href="/mods">Mod packs</a> · <a href="/server-mods">Server mod list</a> · <a href="/updates">Game updates</a> · <a href="/upcoming">What&#39;s coming</a> · <a href="/discord">Discord bot</a> · <a href="/credits">Credits &amp; legal</a></p><p><a href="/guides/start-here">Start here: your first days</a> · <a href="/guides/growth">Growth &amp; life stages</a> · <a href="/guides/stats">Dinosaur stats explained</a> · <a href="/guides/combat">Combat &amp; damage</a> · <a href="/guides/status-effects">Status effects</a> · <a href="/guides/buffs">Buffs &amp; debuffs</a> · <a href="/guides/abilities">Abilities &amp; loadouts</a> · <a href="/guides/food">Food &amp; water</a> · <a href="/guides/nesting">Nesting &amp; raising young</a> · <a href="/guides/groups">Groups &amp; group slots</a> · <a href="/guides/home-caves">Home caves</a> · <a href="/guides/communication">Chat, calls &amp; emotes</a> · <a href="/guides/quests">Quests</a> · <a href="/guides/marks">Marks</a> · <a href="/guides/waystones">Waystones</a> · <a href="/guides/trophies">Trophies</a> · <a href="/guides/skins">Skins &amp; cosmetics</a> · <a href="/guides/maps-guide">Maps &amp; biomes</a> · <a href="/guides/wildlife">AI wildlife &amp; fish</a> · <a href="/guides/servers">Official &amp; community servers</a> · <a href="/guides/commands">Server commands</a> · <a href="/guides/mods">Mods &amp; modded dinosaurs</a> · <a href="/guides/game-modes">Game modes</a></p><p><a href="/dinosaurs/achillobator">Achillobator</a> · <a href="/dinosaurs/albertaceratops">Albertaceratops</a> · <a href="/dinosaurs/alioramus">Alioramus</a> · <a href="/dinosaurs/allosaurus">Allosaurus</a> · <a href="/dinosaurs/amargasaurus">Amargasaurus</a> · <a href="/dinosaurs/anodontosaurus">Anodontosaurus</a> · <a href="/dinosaurs/barsboldia">Barsboldia</a> · <a href="/dinosaurs/camptosaurus">Camptosaurus</a> · <a href="/dinosaurs/ceratosaurus">Ceratosaurus</a> · <a href="/dinosaurs/concavenator">Concavenator</a> · <a href="/dinosaurs/daspletosaurus">Daspletosaurus</a> · <a href="/dinosaurs/deinocheirus">Deinocheirus</a> · <a href="/dinosaurs/deinonychus">Deinonychus</a> · <a href="/dinosaurs/eotriceratops">Eotriceratops</a> · <a href="/dinosaurs/eurhinosaurus">Eurhinosaurus</a> · <a href="/dinosaurs/hatzegopteryx">Hatzegopteryx</a> · <a href="/dinosaurs/iguanodon">Iguanodon</a> · <a href="/dinosaurs/kaiwhekea">Kaiwhekea</a> · <a href="/dinosaurs/kentrosaurus">Kentrosaurus</a> · <a href="/dinosaurs/lambeosaurus">Lambeosaurus</a> · <a href="/dinosaurs/latenivenatrix">Latenivenatrix</a> · <a href="/dinosaurs/leedsichthys">Leedsichthys</a> · <a href="/dinosaurs/megalania">Megalania</a> · <a href="/dinosaurs/metriacanthosaurus">Metriacanthosaurus</a> · <a href="/dinosaurs/microraptor">Microraptor</a> · <a href="/dinosaurs/miragaia">Miragaia</a> · <a href="/dinosaurs/pachycephalosaurus">Pachycephalosaurus</a> · <a href="/dinosaurs/pycnonemosaurus">Pycnonemosaurus</a> · <a href="/dinosaurs/rhamphorhynchus">Rhamphorhynchus</a> · <a href="/dinosaurs/sarcosuchus">Sarcosuchus</a> · <a href="/dinosaurs/spinosaurus">Spinosaurus</a> · <a href="/dinosaurs/stegosaurus">Stegosaurus</a> · <a href="/dinosaurs/struthiomimus">Struthiomimus</a> · <a href="/dinosaurs/styracosaurus">Styracosaurus</a> · <a href="/dinosaurs/suchomimus">Suchomimus</a> · <a href="/dinosaurs/thalassodromeus">Thalassodromeus</a> · <a href="/dinosaurs/tylosaurus">Tylosaurus</a> · <a href="/dinosaurs/tyrannosaurus">Tyrannosaurus</a> · <a href="/dinosaurs/tyrannotitan">Tyrannotitan</a></p></div></noscript>
 <main id="app" class="wrap">
 <h1 id="page-h1" class="sr-only" hidden></h1>
   <section id="roster-view">
@@ -2406,7 +2400,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   <section id="page-view" hidden></section>
 
   <section id="maps-view" hidden aria-labelledby="maps-h">
-    <h2 id="maps-h" class="sr-only">Interactive maps of Gondwa, Panjura and Riparia</h2>
+    <h2 id="maps-h" class="sr-only">Interactive maps of Gondwa, the Gondwa TLC, Panjura and Riparia</h2>
     <div class="map-shell" id="map-shell">
       <aside class="map-side" id="map-side" aria-label="Map search, items, quests and map info">
         <div class="side-head">
@@ -2458,10 +2452,10 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
               <li><b>Travel time:</b> tap the ruler, then two spots, to see the distance and how long the trip takes for any dinosaur.</li>
               <li><b>Share:</b> “Copy link” opens the map at that exact spot; “Copy coords” gives the in-game position for admin teleports.</li>
             </ul>
-            <p class="note">Map images, markers and quests come from <a href="https://potservers.net/map" target="_blank" rel="noopener">Potservers</a> and are based on Path of Titans game files (© Alderon Games). This is an unofficial map; spots can move with game updates.</p>
+            <p class="note" id="map-src">Map images, markers and quests come from <a href="https://potservers.net/map" target="_blank" rel="noopener">Potservers</a> and are based on Path of Titans game files (© Alderon Games). This is an unofficial map; spots can move with game updates.</p>
           </div>
         </div>
-        <p class="map-credit">Data and images: <a href="https://potservers.net/map" target="_blank" rel="noopener">Potservers</a> · <a href="/credits">Credits &amp; legal</a></p>
+        <p class="map-credit"><span id="map-by">Data and images: <a href="https://potservers.net/map" target="_blank" rel="noopener">Potservers</a></span> · <a href="/credits">Credits &amp; legal</a></p>
       </aside>
       <div class="map-stage" id="map-stage">
         <canvas id="map-canvas" tabindex="0" aria-label="Interactive map. Drag to move, scroll or pinch to zoom, arrow keys to pan, plus and minus to zoom."></canvas>
@@ -2478,7 +2472,6 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         <div class="map-measure" id="map-measure" role="region" aria-label="Distance and travel time" aria-live="polite" hidden></div>
         <div class="map-coords" id="map-coords" hidden></div>
         <div class="map-hint" id="map-hint" hidden></div>
-        <div class="map-note" id="map-note" role="note" hidden><p><b>This is the original Gondwa.</b> The TLC version isn't on this map yet. <a href="/updates#upd-2026-12-24-gondwa-tlc">Details</a></p><button type="button" aria-label="Close this note">&times;</button></div>
         <div class="map-pop" id="map-pop" role="dialog" aria-live="polite" hidden></div>
         <div class="map-status" id="map-status"><div><div class="spin"></div><span>Loading map…</span></div></div>
       </div>
@@ -2945,7 +2938,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         <dt>Diet</dt><dd class="diet-${c.d}">${dietName(c.d)}</dd>
         <dt>Habitat</dt><dd>${HAB_LABEL[c.hab]}${c.aq && c.hab !== 'aquatic' ? ' (can dive)' : ''}</dd>
         <dt>Group slots</dt><dd>${c.gs}</dd>
-        ${c.nest && c.nest.length ? `<dt>Nest materials</dt><dd>${esc(c.nest.map(n => n[0].toUpperCase() + n.slice(1)).join(', '))}<br><a class="mat-link" href="/maps/${mapPref()}/kinds/${c.nest.map(encodeURIComponent).join(',')}">Find them on the map →</a></dd>` : ''}
+        ${c.nest && c.nest.length ? `<dt>Nest materials</dt><dd>${esc(c.nest.map(n => n[0].toUpperCase() + n.slice(1)).join(', '))}<br><a class="mat-link" href="/maps/${itemMap()}/kinds/${c.nest.map(encodeURIComponent).join(',')}">Find them on the map →</a></dd>` : ''}
         <dt>Stats last changed</dt><dd>${fmtDate(c.chg)}</dd>
       </dl></div>`;
 
@@ -3063,7 +3056,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     const n = { food: 'food duration', water: 'water duration' }[r[1]] || title.split(' rankings')[0];
     return `Path of Titans ${n.charAt(0).toLowerCase() + n.slice(1)} rankings · Dinodex`;
   };
-  const HOME_DESC = 'Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.';
+  const HOME_DESC = 'Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, the new Gondwa TLC, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.';
   function setMeta(title, desc, path, noindex) {
     if (!noindex) title = seoTitle(title, path);
     document.title = title;
@@ -3249,7 +3242,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     const seg = p.split('/').filter(Boolean);
     const top = seg[0] || '';
     // (v27) an address that isn't a page says so, with suggestions, instead of quietly showing another page
-    if (top === 'maps' && seg[1] && !['gondwa', 'panjura', 'riparia'].includes(seg[1].toLowerCase())) { routeNotFound(p, 'map'); return; }
+    if (top === 'maps' && seg[1] && !MAP_IDS.includes(seg[1].toLowerCase())) { routeNotFound(p, 'map'); return; }
     if (top === 'guides' && seg[1] && !GUIDES.some(g => g.slug === seg[1])) { routeNotFound(p, 'guide'); return; }
     if (top === 'maps') {
       leaving(); state.navToken++;
@@ -3323,7 +3316,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       if (last.length >= 2) for (const g of qsResults(last)) for (const it of g.items) if (sug.length < 6 && !sug.some(x => x.href === it.href)) sug.push(it);
     } catch (e) { /* suggestions are an extra */ }
     const what = kind === 'dino' ? 'No dinosaur has this address. It may have been renamed, or its mod may have been taken off Potservers.'
-      : kind === 'guide' ? 'No guide has this address.' : kind === 'map' ? 'There is no map at this address. The maps are Gondwa, Panjura and Riparia.'
+      : kind === 'guide' ? 'No guide has this address.' : kind === 'map' ? 'There is no map at this address. The maps are Gondwa, Gondwa TLC, Panjura and Riparia.'
       : 'There is no page at this address. The link may be mistyped or out of date.';
     view.innerHTML = `<div class="page-head"><span class="eyebrow">Page not found</span><h2>Nothing here</h2><p>${esc(what)}</p></div>
       ${sug.length ? `<section class="nf-sug" aria-labelledby="nf-h"><h3 class="tool-h" id="nf-h">Did you mean</h3><div class="nf-list">${sug.map(it => `<a class="nf-item" href="${esc(it.href)}"${it.tone ? ` style="--tone:${it.tone}"` : ''}>${it.ic || ''}<span class="nf-t"><b>${esc(it.t)}</b>${it.s ? `<small>${esc(it.s)}</small>` : ''}</span></a>`).join('')}</div></section>` : ''}
@@ -3475,7 +3468,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     return {
       dinos: () => get('/dinos', HOUR),
       dino: id => get('/dinos/' + encodeURIComponent(id), HOUR),
-      map: id => get('/maps/' + encodeURIComponent(id), HOUR),
+      map: id => MAP_INFO[id] && MAP_INFO[id].own ? getJSON(id) : get('/maps/' + encodeURIComponent(id), HOUR),   // (v41) data/gondwa-tlc.json
       quests: () => get('/quests', HOUR),
       quest: id => get('/quests/' + encodeURIComponent(id), HOUR),
       img: (id, size, fmt) => `${BASE}/maps/${encodeURIComponent(id)}/image?size=${size}&format=${fmt}`,
@@ -3639,6 +3632,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
           <p>Path of Titans, its logo, dinosaurs, maps, ability names, icons, character art and other game content are trademarks or copyrights of Alderon Games Pty Ltd. Modded dinosaurs, their names and their artwork belong to their mod creators. They appear here only to identify and describe them.</p></section>
         <section class="legal-card"><h3>Where everything comes from</h3><ul>
           <li><b>Stats, ability text, growth curves, maps and quests:</b> the <a href="https://potservers.net" target="_blank" rel="noopener">Potservers</a> public API, an unofficial community project that reads them from the game files. Credited as its terms ask.</li>
+          <li><b>Gondwa TLC map:</b> screenshots of the in-game map (&copy; Alderon Games), because Potservers doesn't have this map yet. This site draws the names and icons on it.</li>
           <li><b>Dinosaur pictures and ability icons:</b> the in-game character icons and ability icons from Path of Titans and its mods, served by Potservers. They are game artwork (&copy; Alderon Games and the mod creators), shown only to identify each dinosaur and ability. No outside photos or paleoart are used.</li>
           <li><b>Guides:</b> written for this site and checked against Alderon's official dev blogs and patch posts, the official <a href="https://pathoftitans.wiki/pot" target="_blank" rel="noopener">Path of Titans Wiki</a>, the community Path of Titans wiki and current game data. Every guide links its sources.</li>
           <li><b>Design, forest background illustration, site icons and calculators:</b> made for this site.</li></ul></section>
@@ -4513,6 +4507,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     goals(); draw();
   }
   function mapPref() { return store.get('map.last', 'gondwa'); }
+  function itemMap() { const id = mapPref(); return MAP_INFO[id] && MAP_INFO[id].own ? 'gondwa' : id; }   // (v41) the map for "Find them on the map": one with item spots
   function widgetNest(el) {
     const list = sortedScope();
     el.innerHTML = `<div class="calc"><h3 class="calc-h">What does my dinosaur's nest need?</h3>
@@ -4526,7 +4521,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         if (state.byHash[sel.value] !== c) return;
         const mats = full.nest || [];
         out.innerHTML = mats.length
-          ? mats.map(m => `<span>${esc(m[0].toUpperCase() + m.slice(1))}</span>`).join('') + `<a class="mat-link" href="/maps/${mapPref()}/kinds/${mats.map(encodeURIComponent).join(',')}">Find them on the map →</a>`
+          ? mats.map(m => `<span>${esc(m[0].toUpperCase() + m.slice(1))}</span>`).join('') + `<a class="mat-link" href="/maps/${itemMap()}/kinds/${mats.map(encodeURIComponent).join(',')}">Find them on the map →</a>`
           : '<span>No nest materials listed for this dinosaur.</span>';
       }, () => { out.innerHTML = '<span>Could not load this dinosaur. Try again.</span>'; });
     };
@@ -4749,18 +4744,19 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   }
 
   // ---------- interactive maps ----------
-  const MAP_IDS = ['gondwa', 'panjura', 'riparia'];
+  const MAP_IDS = ['gondwa', 'gondwa-tlc', 'panjura', 'riparia'];
+  // own: not from Potservers but from files on this site (data/<id>.json, in the same format, and its pictures). The Gondwa
+  // TLC came out on Dec 24, 2026 and Potservers doesn't have it yet, so its picture, place names, Home Caves and Waystones
+  // come from screenshots of the in-game map. When Potservers adds it (/api/check?maps=1 says so), take `own` out, point
+  // PS.map at its id and delete the files.
   const MAP_INFO = {
-    gondwa: { name: 'Gondwa', sub: 'Island continent', blurb: '<b>Gondwa</b> is an island world named after the ancient supercontinent Gondwana: red rock canyons, sandy deserts, salt flats, grassy plains and striped "rainbow" hills. It arrived on December 7, 2022, and the first stage of a rebuilt version, the Gondwa TLC, on December 24, 2026.' },
+    gondwa: { name: 'Gondwa', sub: 'Island continent', blurb: '<b>Gondwa</b> is an island world named after the ancient supercontinent Gondwana: red rock canyons, sandy deserts, salt flats, grassy plains and striped "rainbow" hills. It arrived on December 7, 2022.' },
+    'gondwa-tlc': { name: 'Gondwa TLC', sub: 'The rebuilt Gondwa', own: true, blurb: 'The <b>Gondwa TLC</b> is a rebuilt Gondwa that you can play next to the original since December 24, 2026: expanded, with new rivers, islands spreading out into the sea and a layout that suits aquatic dinosaurs better. Alderon calls it the first stage.' },
     panjura: { name: 'Panjura', sub: 'The original map', blurb: '<b>Panjura</b> is the forest map Path of Titans launched with: redwood, spruce and broadleaf woods, open grassland, swamps and deep lakes, with water in every part of the map.' },
     riparia: { name: 'Riparia', sub: 'Coastal floodplain', blurb: '<b>Riparia</b> is a 5 × 5 km coastal floodplain added on December 16, 2025, with redwood and cedar forests, canyons, rivers, tunnels and flooded caves spread across seven biomes.' },
   };
-  // (v40) The Gondwa TLC came out on Dec 24, 2026, and Potservers still had the original map. These spots are the original's
-  // (the same on Nov 19 and Dec 24, 2026). When Potservers puts in the new map they stop matching, and the notes that say
-  // "this is the original" go away by themselves. api/_lib.js has the same list for the bot and the search-engine pages.
-  const GONDWA_ORIGINAL = { 'Acorn': [198.91, 253.46], 'Anemone': [15.83, 129.86], 'Ant Hill': [102.98, 252.61], 'Armillaria': [181.1, 114.66], 'Banana': [315.04, 85.93], 'Bones': [24.24, 288.68], 'Branches': [7.36, 286.64] };
-  const isOriginalGondwa = (id, markers) => id === 'gondwa' && markers.filter(m => { const s = Object.prototype.hasOwnProperty.call(GONDWA_ORIGINAL, m.name) && GONDWA_ORIGINAL[m.name]; return s && m.pts.some(p => p && Math.abs(p[0] - s[0]) < 0.05 && Math.abs(p[1] - s[1]) < 0.05); }).length >= 4;
-  const GONDWA_NOTE = ' <b>This map still shows the original.</b> The game data behind it doesn\'t have the new version yet, so on the TLC map places and spots can be different. <a href="/updates#upd-2026-12-24-gondwa-tlc">About the Gondwa TLC</a>';
+  // (v41) under the blurb of a map of our own: where it comes from
+  const OWN_NOTE = d => ` <br><br><b>How this map was made:</b> Potservers, where the other maps come from, doesn't have this one yet. The picture, the ${d.regions.length} region names, the ${d.markers.map(m => `${m.keep.length} ${esc(m.name)}s`).join(' and the ')} come from screenshots of the in-game map taken on ${esc(d.own.when)}, so positions are good to about 20 meters. Resources, landmarks and quests will be added once that data is out. <a href="/updates">What Alderon says about the map</a>`;
   const SHARE_LABEL = { personal: 'Personal', group: 'Group', local_world: 'Local world', survival: 'Survival' };
 
   const MapUI = (() => {
@@ -4829,9 +4825,13 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         const route = (f.route || []).map(sc).filter(Boolean);
         return { id: String(i), name: f.name || 'Flight path', type: f.type, start: sc(f.start) || route[0] || null, route, w: f.world_start || null };
       }).filter(f => f.start);
-      return { name: d.name || MAP_INFO[curId].name, page: d.page_url || null, coords: d.coordinates || {}, images: d.images || [], markers, regions, landmarks, flights, original: isOriginalGondwa(curId, markers) };
+      return { name: d.name || MAP_INFO[curId].name, page: d.page_url || null, coords: d.coordinates || {}, images: d.images || [], markers, regions, landmarks, flights, own: MAP_INFO[curId].own ? d.own || {} : null };
     }
     function pickImage(size, formats) {
+      if (data.own) {   // (v41) our own map: the smallest picture that is large enough
+        const a = data.images.filter(x => x.url).sort((p, q) => p.size - q.size);
+        return (a.find(x => x.size >= size) || a[a.length - 1] || {}).url || null;
+      }
       for (const fmt of formats) { const m = data.images.find(x => +x.size === size && x.format === fmt && x.url); if (m) return m.url; }
       return null;
     }
@@ -4845,6 +4845,8 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       const n = x => Math.round(x).toLocaleString('en-US');
       return `X ${n(w[0])} · Y ${n(w[1])}${w.length > 2 && w[2] != null ? ' · Z ' + n(w[2]) : ''}`;
     }
+    // (v41) positions read off our own map's picture are good to about 20 metres, so they are rounded to 10
+    const aboutW = w => data.own && w ? 'About ' + fmtW(w.slice(0, 2).map(n => Math.round(n / 1000) * 1000 || 0)) : fmtW(w);
     function teleportText(w) {
       if (!w) return '';
       const r = x => Math.round(x);
@@ -4852,9 +4854,9 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     }
 
     // ----- persistence -----
-    // (v40) Potservers refreshes its maps with most patches, and a spot's number in its list can change when it does. So found
+    // (v41) Potservers refreshes its maps with most patches, and a spot's number in its list can change when it does. So found
     // marks and links to a spot go by where the spot is in the world (centimetres, as /teleport has it). Marks and links from
-    // before v40 have the number. A mark whose spot isn't on the map (any more) is kept, but not shown or counted.
+    // before v41 have the number. A mark whose spot isn't on the map (any more) is kept, but not shown or counted.
     const PLACE_RE = /^-?\d{1,9},-?\d{1,9}$/;
     const worldAt = (m, i) => { const w = m.w && m.w[i]; return Array.isArray(w) && isFinite(w[0]) && isFinite(w[1]) ? w : worldOf(m.pts[i][0], m.pts[i][1]); };
     const placeOf = (m, i) => { const w = m && m.pts[i] ? worldAt(m, i) : null; return w ? `${Math.round(w[0])},${Math.round(w[1])}` : null; };
@@ -4877,9 +4879,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       for (const k of Array.isArray(list) ? list : []) {
         const now = /^(.+)@(-?\d{1,9},-?\d{1,9})$/.exec(k), was = now ? null : /^(.+):(\d{1,6})$/.exec(k);
         if (!now && !was) continue;
-        const m = kindById.get((now || was)[1]);
-        // the old numbers were for the original Gondwa: on another one they'd point at any odd spot
-        const i = !m ? -1 : now ? at(m, now[2]) : curId === 'gondwa' && !data.original ? -1 : +was[2];
+        const m = kindById.get((now || was)[1]), i = !m ? -1 : now ? at(m, now[2]) : +was[2];
         if (m && m.pts[i]) { found.add(m.id + ':' + i); if (was) old++; } else unplaced.push(k);
       }
       return old;
@@ -4922,7 +4922,6 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         else if (t === 'measure') setMeasure(!meas.on);
       });
       pop.addEventListener('click', onPopClick);
-      $('#map-note').addEventListener('click', e => { if (e.target.closest('button')) { store.set('map.note', 'gondwa-tlc'); showNote(); focusSafely(canvas); } });
       document.addEventListener('keydown', e => {
         if (e.key !== 'Escape' || !active) return;
         if (meas.on) setMeasure(false);
@@ -4978,7 +4977,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       // after the first drawing only the pressed state changes, so the tapped button keeps focus and the thumb glides
       const sw = $('#map-switch'), btns = sw.querySelectorAll('button[data-map]');
       if (btns.length === MAP_IDS.length) { btns.forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-map') === curId))); return; }
-      sw.innerHTML = MAP_IDS.map(id => `<button type="button" data-map="${id}" aria-pressed="${id === curId}" title="${MAP_INFO[id].name}: ${MAP_INFO[id].sub}"><span class="th" style="background-image:url('${PS.img(id, 400, 'jpeg')}')"></span><span class="nm">${MAP_INFO[id].name}</span></button>`).join('');
+      sw.innerHTML = MAP_IDS.map(id => `<button type="button" data-map="${id}" aria-pressed="${id === curId}" title="${MAP_INFO[id].name}: ${MAP_INFO[id].sub}"><span class="th" style="background-image:url('${MAP_INFO[id].own ? `/data/${id}-96.webp` : PS.img(id, 400, 'jpeg')}')"></span><span class="nm">${MAP_INFO[id].name}</span></button>`).join('');
     }
     function load(id, retry) {
       const tok = ++loadTok;
@@ -4991,7 +4990,11 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       $('#cat-list').innerHTML = '<p class="note" style="margin:0">Loading items…</p>';
       $('#found-total').textContent = ''; $('#quest-count').textContent = ''; $('#tc-items').textContent = ''; $('#map-facts').innerHTML = '';
       $('#quest-box').innerHTML = '<p class="note" style="margin:0">Loading quests…</p>';
-      $('#map-q').value = ''; hideResults(); $('#map-note').hidden = true;
+      $('#map-q').value = ''; hideResults();
+      const own = MAP_INFO[id].own, src = $('#map-src'), by = $('#map-by');
+      if (!load.src) load.src = [src.innerHTML, by.innerHTML];
+      src.innerHTML = own ? 'The picture is the in-game map (© Alderon Games). This is an unofficial map; spots can move with game updates.' : load.src[0];
+      by.innerHTML = own ? 'Data and images: the in-game map' : load.src[1];
       status((retry ? 'Trying ' : 'Loading ') + MAP_INFO[id].name + '…');
       invalidate();
       PS.map(id).then(d => {
@@ -5011,7 +5014,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
           V.cx = 250; V.cy = 250; V.s = fit;
           if (!ok) toast('The map picture did not load, but the markers still work');
           if (pending) { const t = pending; pending = null; applyTarget(t); }
-          showHint(); showNote(); invalidate();
+          showHint(); invalidate();
         };
         im.onload = () => done(true); im.onerror = () => done(false);
         im.src = lo;
@@ -5034,10 +5037,10 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       if (b) facts.push([`${((b.max_x - b.min_x) / 100000).toFixed(1)} × ${((b.max_y - b.min_y) / 100000).toFixed(1)} km`, 'map size']);
       if (data.regions.length) facts.push([data.regions.length, 'regions']);
       if (data.landmarks.length) facts.push([data.landmarks.length, 'landmarks']);
-      facts.push([total.toLocaleString('en-US'), 'item spots']);
-      facts.push([data.markers.length, 'item types']);
+      if (data.own) data.markers.forEach(m => facts.push([m.keep.length, m.name + 's']));
+      else facts.push([total.toLocaleString('en-US'), 'item spots'], [data.markers.length, 'item types']);
       if (data.flights.length) facts.push([data.flights.length, 'flight routes']);
-      $('#map-about').innerHTML = MAP_INFO[curId].blurb + (data.original ? GONDWA_NOTE : '');
+      $('#map-about').innerHTML = MAP_INFO[curId].blurb + (data.own ? OWN_NOTE(data) : '');
       $('#map-facts').innerHTML = facts.map(([v, k]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
     }
 
@@ -5062,10 +5065,11 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
           <button type="button" class="cat-sw" data-catall="${esc(c.id)}" aria-pressed="false" title="Show or hide every ${esc(c.name)} item"><span class="sr-only">Show every ${esc(c.name)} item</span></button></div>
           <div class="cat-b" id="${catDomId(c.id)}">${c.kinds.map(k => `<button type="button" class="krow" data-kind="${esc(k.id)}" aria-pressed="${enabled.has(k.id)}"><span class="sw">${iconHTML(k)}</span><span class="nm">${esc(k.name)}</span><span class="ct" data-ct="${esc(k.id)}"></span></button>`).join('')}</div></div>`;
       }).join('') || '<p class="note" style="margin:0">No items listed for this map.</p>';
+      if (data.own) $('#cat-list').insertAdjacentHTML('beforeend', '<p class="note" style="margin:10px 0 0">Resources and other items aren\'t on Potservers for this map yet.</p>');
       syncChecks(); counts();
     }
     function syncChecks() {
-      document.querySelectorAll('#map-side .lpill[data-layer]').forEach(b => b.setAttribute('aria-pressed', String(!!layers[b.getAttribute('data-layer')])));
+      document.querySelectorAll('#map-side .lpill[data-layer]').forEach(b => { const l = b.getAttribute('data-layer'); b.hidden = !data[l].length; b.setAttribute('aria-pressed', String(!!layers[l])); });
       document.querySelectorAll('#cat-list .krow[data-kind]').forEach(b => b.setAttribute('aria-pressed', String(enabled.has(b.getAttribute('data-kind')))));
       for (const c of cats) {
         const sw = document.querySelector(`#cat-list [data-catall="${CSS.escape(c.id)}"]`);
@@ -5295,7 +5299,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       const block = (title, list) => `<details class="cat"><summary><span>${esc(title)}</span><span class="on">${list.length}</span></summary><div class="kinds quest-list">${list.map(q => `<button type="button" data-quest="${esc(q.id)}"><span>${esc(q.name)}</span></button>`).join('')}</div></details>`;
       const html = [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, list]) => block(cap(k), list)).join('')
         + (any.length ? block('Can appear on any map', any) : '');
-      $('#quest-box').innerHTML = `<div id="quest-card-slot"></div>` + (html || '<p class="note" style="margin:0">No quests listed for this map.</p>');
+      $('#quest-box').innerHTML = `<div id="quest-card-slot"></div>${data && data.own ? '<p class="note" style="margin:0 0 8px">The quests of this map aren\'t on Potservers yet.</p>' : ''}` + (html || (data && data.own ? '' : '<p class="note" style="margin:0">No quests listed for this map.</p>'));
       if (pendingQuest) { const id = pendingQuest; pendingQuest = null; openQuest(id); }
     }
     function openQuest(id) {
@@ -5444,11 +5448,13 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         if (x < -100 || y < -30 || x > W + 100 || y > H + 30) continue;
         const text = r.name.toUpperCase();
         const w = ctx.measureText(text).width + 10, h = size + 6;
-        const box = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
-        if (labelBoxes.some(b => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) continue;
+        const at = dy => [x - w / 2, y + dy - h / 2, x + w / 2, y + dy + h / 2], free = b => !labelBoxes.some(o => !(b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3]));
+        // (v41) the Gondwa TLC has so few names that a phone can show them all: one in the way of another moves a line down or up
+        const box = (data.own ? [0, h, -h] : [0]).map(at).find(free);
+        if (!box) continue;
         labelBoxes.push(box.concat([r.id]));
         if (namesOnTop) { ctx.fillStyle = 'rgba(8, 14, 11, .72)'; ctx.fillRect(box[0], box[1], w, h); }
-        label(text, x, y, size, 600, r.id === hlRegion ? '#f6c56f' : 'rgba(244, 247, 242, .92)');
+        label(text, x, (box[1] + box[3]) / 2, size, 600, r.id === hlRegion ? '#f6c56f' : 'rgba(244, 247, 242, .92)');
       }
     }
     function drawFlights() {
@@ -5532,12 +5538,12 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         const im = iconImg(m.icon);
         ctx.beginPath();
         for (let j = 0; j < vis.length; j += 3) { ctx.moveTo(vis[j] + r, vis[j + 1]); ctx.arc(vis[j], vis[j + 1], r, 0, Math.PI * 2); }
-        ctx.fillStyle = 'rgba(10, 16, 13, .58)'; ctx.fill();
+        ctx.fillStyle = 'rgba(10, 16, 13, .58)'; if (!data.own || !im) ctx.fill();   // (v41) the icons of the in-game map have a dark edge of their own
         for (let j = 0; j < vis.length; j += 3) {
           const x = vis[j], y = vis[j + 1], isF = !!f && f.has(vis[j + 2]);
           ctx.globalAlpha = isF ? 0.4 : 1;
           if (im) {
-            const iw = im.naturalWidth || 1, ih = im.naturalHeight || 1, k = Math.min(sz / iw, sz / ih) * 0.86;
+            const iw = im.naturalWidth || 1, ih = im.naturalHeight || 1, k = Math.min(sz / iw, sz / ih) * (data.own ? 1.2 : 0.86);
             ctx.drawImage(im, x - iw * k / 2, y - ih * k / 2, iw * k, ih * k);
           } else {
             ctx.beginPath(); ctx.arc(x, y, half * 0.55, 0, Math.PI * 2); ctx.fillStyle = `hsl(${hue(m.cat)} 65% 58%)`; ctx.fill();
@@ -5635,8 +5641,8 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         const w = (m.w && m.w[t.i]) || worldOf(m.pts[t.i][0], m.pts[t.i][1]);
         const isF = found.has(m.id + ':' + t.i);
         html = `<div class="ph">${m.icon ? `<img src="${esc(m.icon)}" alt="">` : ''}<div><div class="pt">${esc(m.name)}</div><div class="pc">${esc(m.catName)} · ${m.keep.indexOf(t.i) + 1} of ${m.keep.length}</div></div></div>
-          <div class="pm">${esc(fmtW(w))}</div>
-          <div class="pa">${btn('found', isF ? '✓ Found' : 'Mark as found', !isF)}${btn('link', 'Copy link')}${w ? btn('coords', 'Copy coords') : ''}</div>`;
+          <div class="pm">${esc(aboutW(w))}</div>
+          <div class="pa">${btn('found', isF ? '✓ Found' : 'Mark as found', !isF)}${btn('link', 'Copy link')}${w && !data.own ? btn('coords', 'Copy coords') : ''}</div>`;
       } else if (t.type === 'landmark') {
         const l = data.landmarks.find(x => x.id === t.id); if (!l) return;
         const w = l.w || worldOf(l.p[0], l.p[1]);
@@ -5644,14 +5650,15 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
           <div class="pa">${btn('link', 'Copy link', true)}${w ? btn('coords', 'Copy coords') : ''}</div>${l.url ? `<a class="more" href="${esc(l.url)}" target="_blank" rel="noopener">More on Potservers →</a>` : ''}`;
       } else if (t.type === 'region') {
         const r = data.regions.find(x => x.id === t.id); if (!r) return;
-        html = `<div class="ph"><div><div class="pt">${esc(r.name)}</div><div class="pc">Region</div></div></div><div class="pm">${esc(fmtW(r.wc || worldOf(r.c[0], r.c[1])))}</div>
-          <div class="pa">${r.bb ? btn('zoom', 'Zoom to region', true) : ''}${btn('link', 'Copy link')}</div>${r.url ? `<a class="more" href="${esc(r.url)}" target="_blank" rel="noopener">More on Potservers →</a>` : ''}`;
+        html = `<div class="ph"><div><div class="pt">${esc(r.name)}</div><div class="pc">Region</div></div></div><div class="pm">${esc(aboutW(r.wc || worldOf(r.c[0], r.c[1])))}</div>
+          <div class="pa">${r.bb || data.own ? btn('zoom', 'Zoom to region', true) : ''}${btn('link', 'Copy link')}</div>${r.url ? `<a class="more" href="${esc(r.url)}" target="_blank" rel="noopener">More on Potservers →</a>` : ''}`;
       } else if (t.type === 'flight') {
         const f = data.flights.find(x => x.id === t.id); if (!f) return;
         html = `<div class="ph"><div><div class="pt">${esc(f.name)}</div><div class="pc">${f.type === 'flight_expedition' ? 'Flight expedition' : 'Flight path'}</div></div></div>
           <div class="pm">${esc(fmtW(f.w || worldOf(f.start[0], f.start[1])))}</div><div class="pa">${f.route.length > 1 ? btn('route', 'Show whole route', true) : ''}</div>`;
       }
       pop.innerHTML = `<button class="px" type="button" data-pa="close" aria-label="Close">×</button>` + html;
+      pop.setAttribute('aria-label', (pop.querySelector('.pt') || pop).textContent);
       pop.hidden = false;
       setHash(t);
       placePop();
@@ -5695,7 +5702,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         if (w) copyText(teleportText(w)).then(ok => toast(ok ? 'Coordinates copied (works with /teleport on servers that allow it)' : 'Could not copy'));
         return;
       }
-      if (a === 'zoom') { const r = data.regions.find(x => x.id === sel.id); if (r && r.bb) fitBox(r.bb, 60); return; }
+      if (a === 'zoom') { const r = data.regions.find(x => x.id === sel.id); if (r && r.bb) fitBox(r.bb, 60); else if (r) flyTo(r.c, Math.max(V.s, fit * 4)); return; }
       if (a === 'route') { const f = data.flights.find(x => x.id === sel.id); if (f) fitPoints(f.route); }
     }
     // persist: true when the visitor chose it here (search, quest buttons); links into the map only show it
@@ -5703,9 +5710,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       if (!t || !data) return;
       const keep = () => { if (persist) save(); };
       if (t.type === 'item') {
-        const m = kindById.get(t.kind);
-        if (t.num && curId === 'gondwa' && !data.original) { toast('That link is for the original Gondwa map'); return; }
-        const i = m ? (t.at ? spotAt(m, t.at) : t.i) : -1;
+        const m = kindById.get(t.kind), i = m ? (t.at ? spotAt(m, t.at) : t.i) : -1;
         if (!m || !m.pts[i]) {
           // the link still knows the place, so show where the spot was
           const b = t.at && data.coords.world_bounds, [x, y] = (t.at || '').split(',').map(Number);
@@ -5717,7 +5722,8 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         flyTo(m.pts[i], Math.max(V.s, fit * 5));
         openPop({ type: 'item', kind: m.id, i });
       } else if (t.type === 'region') {
-        const r = data.regions.find(x => x.id === t.id || x.name.toLowerCase() === String(t.id).toLowerCase());
+        const key = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');   // (v41) "impact-crater", "impact_crater" and "Impact Crater" are the same region
+        const r = data.regions.find(x => x.id === t.id) || data.regions.find(x => key(x.name) === key(t.id));
         if (!r) { toast('That region is not on this map'); return; }
         layers.regions = true; keep(); syncChecks();
         if (r.bb) fitBox(r.bb, 70); else flyTo(r.c, fit * 3);
@@ -5942,12 +5948,11 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       h.hidden = false;
       clearTimeout(showHint.t); showHint.t = setTimeout(hideHint, 8000);
     }
-    function showNote() { $('#map-note').hidden = !(data && data.original && store.get('map.note', '') !== 'gondwa-tlc'); }
     function hideHint() { const h = $('#map-hint'); if (h && !h.hidden) { h.hidden = true; store.set('maphint', 1); } }
 
     // ----- public -----
     function parseTarget(p) {
-      if (p[0] === 'item' && p[1]) return PLACE_RE.test(p[2] || '') ? { type: 'item', kind: p[1], at: p[2] } : { type: 'item', kind: p[1], i: Math.max(0, parseInt(p[2], 10) || 0), num: true };
+      if (p[0] === 'item' && p[1]) return PLACE_RE.test(p[2] || '') ? { type: 'item', kind: p[1], at: p[2] } : { type: 'item', kind: p[1], i: Math.max(0, parseInt(p[2], 10) || 0) };
       if ((p[0] === 'region' || p[0] === 'landmark') && p[1]) return { type: p[0], id: p.slice(1).join('/') };
       if (p[0] === 'kinds' && p[1]) return { type: 'kinds', ids: p[1].split(',').filter(Boolean) };
       // (v34) a quest, from the Discord bot's /quest
@@ -5960,7 +5965,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       let id = String(parts[0] || '').toLowerCase();
       if (!MAP_IDS.includes(id)) id = MAP_IDS.includes(store.get('map.last', '')) ? store.get('map.last', '') : 'gondwa';
       const target = parseTarget(parts.slice(1));
-      setMeta(`${MAP_INFO[id].name} interactive map · ${SITE}`, MAP_INFO[id].blurb.replace(/<[^>]+>/g, '') + ' Search resources, landmarks and quests, and mark what you have found.', '/maps/' + id);
+      setMeta(`${MAP_INFO[id].name} interactive map · ${SITE}`, MAP_INFO[id].blurb.replace(/<[^>]+>/g, '') + (MAP_INFO[id].own ? ' See its regions, Home Caves and Waystones, and how long a trip takes.' : ' Search resources, landmarks and quests, and mark what you have found.'), '/maps/' + id);
       requestAnimationFrame(resize);
       if (id !== curId || !data) {
         pending = target;
@@ -6106,10 +6111,10 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       body: null,
     },
     {
-      slug: 'maps-guide', g: 'world', icon: 'map', title: 'Maps & biomes', kw: 'gondwa panjura riparia biome havens points of interest floodplain characters per map gondwa tlc new gondwa rework',
-      sum: 'Gondwa, Panjura and Riparia at a glance, with biomes, landmarks and where to start exploring.',
-      facts: ["Panjura: the original 8 × 8 km forest map", "Gondwa: an island world from December 7, 2022, with the first stage of a rebuilt version out since December 24, 2026", "Riparia: a 5 × 5 km coastal floodplain from December 16, 2025"],
-      src: [['Official wiki: Panjura', 'maps/panjura'], ['Official wiki: Gondwa', 'maps/gondwa'], ['Dev blog: Riparia and Tylosaurus', 'https://pathoftitans.com/blog/riparia-and-tylosaurus-released'], ['Riparia press release', 'https://www.gamespress.com/en-GB/Alderon-Games-Launches-Major-Update-for-Path-of-Titans-Riparia'], ['Blog: Allosaurus TLC Released! (Dec 18, 2026)', 'https://pathoftitans.com/blog/allosaurus-tlc-released'], ['Blog: Gondwa TLC Released! (Dec 24, 2026)', 'https://pathoftitans.com/blog/gondwa-tlc-released']],
+      slug: 'maps-guide', g: 'world', icon: 'map', title: 'Maps & biomes', kw: 'gondwa panjura riparia biome havens points of interest floodplain characters per map gondwa tlc new gondwa rebuilt rework',
+      sum: 'Gondwa, the new Gondwa TLC, Panjura and Riparia at a glance, with biomes, landmarks and where to start exploring.',
+      facts: ["Panjura: the original 8 × 8 km forest map", "Gondwa: an island world from December 7, 2022", "Gondwa TLC: a rebuilt Gondwa next to the original, from December 24, 2026", "Riparia: a 5 × 5 km coastal floodplain from December 16, 2025"],
+      src: [['Official wiki: Panjura', 'maps/panjura'], ['Official wiki: Gondwa', 'maps/gondwa'], ['Dev blog: Riparia and Tylosaurus', 'https://pathoftitans.com/blog/riparia-and-tylosaurus-released'], ['Riparia press release', 'https://www.gamespress.com/en-GB/Alderon-Games-Launches-Major-Update-for-Path-of-Titans-Riparia'], ['Blog: Allosaurus TLC Released! (Dec 18, 2026)', 'https://pathoftitans.com/blog/allosaurus-tlc-released'], ['Blog: Gondwa TLC Released! (Dec 24, 2026)', 'https://pathoftitans.com/blog/gondwa-tlc-released'], ["Players' posts on Alderon's feedback site, December 2026", 'https://feedback.pathoftitans.com/'], ["Players' reports on Alderon's bug tracker, December 2026", 'https://bugtracker.alderongames.com/']],
       body: null,
     },
     {
@@ -8475,7 +8480,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       ['/vote', 'A poll in the channel: who wins? The Dinodex verdict waits under a spoiler until someone taps it', '/vote first: rex second: spino'],
     ]],
     ['Maps and the world', [
-      ['/where', 'A region, landmark or resource on Gondwa, Panjura or Riparia: where it is, coordinates and a map link', '/where place: Hoodoo Hills'],
+      ['/where', 'A region, landmark or resource on Gondwa, the Gondwa TLC, Panjura or Riparia: where it is, coordinates and a map link', '/where place: Hoodoo Hills'],
       ['/quest', 'A quest on Gondwa, Panjura or Riparia: what to do, where it is, solo or group, and a link that opens it on the map', '/quest name: Algae map: Riparia'],
       ['/travel', 'How long a trip takes for your dinosaur: walking, trotting, sprinting, swimming or flying', '/travel map: Gondwa from: … to: … dino: rex'],
       ['/nest', 'A dinosaur\'s nest materials on a map: how many spots of each and the region with the most', '/nest dino: rex map: Gondwa'],
@@ -8630,14 +8635,20 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   const UPD_BLOG = (t, slug) => ['Dev blog: ' + t, 'https://pathoftitans.com/blog/' + slug];
   const UPD_TLC_BLOG = ['Blog: Allosaurus TLC Released! (Dec 18, 2026)', 'https://pathoftitans.com/blog/allosaurus-tlc-released'];
   const UPD_GONDWA_BLOG = ['Blog: Gondwa TLC Released! (Dec 24, 2026)', 'https://pathoftitans.com/blog/gondwa-tlc-released'];
+  const UPD_GONDWA_X = ['Path of Titans on X (Dec 24, 2026)', 'https://x.com/pathoftitans/status/2136199915462070705'];
+  const UPD_FEEDBACK = ["Players' posts on Alderon's feedback site", 'https://feedback.pathoftitans.com/'];
+  const UPD_TRACKER = ["Players' reports on Alderon's bug tracker", 'https://bugtracker.alderongames.com/'];
   const GAME_UPDATES = [
-    { day: '2026-12-24', t: 'Gondwa TLC', sub: 'First stage',
-      pts: ['The first stage of the rebuilt Gondwa is out and playable. Alderon calls it a revisit of the original map, "expanded and rebuilt from the ground up".',
+    { day: '2026-12-24', t: 'Hotpatch', sub: 'Gondwa TLC',
+      pts: ['Bug fixes for the Gondwa TLC map.', 'A fix for Riparia crashing.', 'Servers have to restart to get the patch, and players may have to restart their game too.'],
+      more: ['/maps/gondwa-tlc', 'Gondwa TLC map'], src: [UPD_DISCORD] },
+    { day: '2026-12-24', t: 'Gondwa TLC', sub: 'First stage', plat: 'PC, mobile and consoles',
+      pts: ['A new map to play next to the original Gondwa, which is still there: the first stage of a rebuilt Gondwa, "expanded and rebuilt from the ground up".',
         "Alderon's main focus was a better island layout for aquatic dinosaurs and a better-looking landscape. New rivers cut into the land and islands spread out into the sea, and even fully aquatic dinosaurs such as [[Leedsichthys]] and [[Tylosaurus]] can reach the new rivers and lakes.",
-        "Where to find it: the release post doesn't say. On Dec 18 Alderon said the first version would be in the Matchmaking playlist, and that your Gondwa characters can play on it, so you don't need new ones.",
-        'Alderon wants your feedback and suggestions on it. The post says nothing yet about the next stages, new quests or known problems.'],
-      note: "On Dec 24, 2026 the published game data still had the original Gondwa, so that's what the interactive map here showed. No published stat or ability numbers changed.",
-      more: ['/maps/gondwa', 'Gondwa map'], src: [UPD_GONDWA_BLOG, UPD_TLC_BLOG] },
+        "Your Gondwa characters can play on it, so you don't need new ones. Before the release Alderon said it would be in the Matchmaking playlist. Players also report it from single-player.",
+        "The in-game map names 19 regions and shows 16 Home Caves and 11 Waystones. Twisted Shallows and Volcano Ridge are new names, while many of the original's regions, such as Rainbow Hills, Dark Woods, Green Valley and Big Quill Lake, aren't on it. Players also point out that Impact Crater has water in it again.",
+        'Alderon wants feedback and suggestions on it.'],
+      note: 'No published stat or ability numbers changed.', more: ['/maps/gondwa-tlc', 'Gondwa TLC map'], src: [UPD_GONDWA_BLOG, UPD_GONDWA_X, UPD_TLC_BLOG, UPD_FEEDBACK, UPD_TRACKER] },
     { day: '2026-12-22', t: 'Hotfix 13', sub: 'Patch 55687', plat: 'Windows, Mac, Linux',
       pts: ['Bug fixes and crash fixes.',
         'Servers have to update to this hotfix to fix iOS builds of the game "not working properly and doing damage". Alderon says updating will take several hours.'],
@@ -8712,7 +8723,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   const UPCOMING = [
     { g: 'Coming next', items: [
       { t: 'Patch 55687 on Switch', st: 'Waiting on approval (Dec 2026)', d: "Patch 55687 came out on Dec 18, 2026 for Windows, Mac, Linux, Android, PlayStation and Xbox, and has since reached iOS: Hotfix 13 (Dec 22) asks servers to update so iOS builds of the game work properly. For Switch, Alderon said the patch was held up by ongoing issues with Nintendo and follows once it's approved.", src: [UPD_DISCORD], more: ['/updates', 'Game updates'] },
-      { t: 'More of the Gondwa TLC', st: 'First stage released (Dec 24, 2026)', d: "Alderon calls the rebuilt Gondwa that came out on Dec 24, 2026 the first stage, and wants feedback and suggestions on it. The release post doesn't say what the next stages bring or when they come.", src: [UPD_GONDWA_BLOG], more: ['/updates#upd-2026-12-24-gondwa-tlc', 'What the first stage has'] },
+      { t: 'More of the Gondwa TLC', st: 'First stage released (Dec 24, 2026)', d: "Alderon calls the rebuilt Gondwa that came out on Dec 24, 2026 the first stage, and wants feedback and suggestions on it. The release post doesn't say what the next stages bring or when they come.", src: [UPD_GONDWA_BLOG], more: ['/maps/gondwa-tlc', 'Gondwa TLC map'] },
       { t: 'Server performance', st: 'Still being worked on (Dec 2026)', d: 'Hotfix 16 brought optimizations for 200-player servers, and Hotfix 22 over 100 client and server optimizations for a stress test on Panjura. On Dec 16 Alderon ended the 200-player test on the official servers, moved them back to 150 slots, and said it still has performance optimizations to do. Patch 55687 (Dec 18) brought more server performance improvements.', src: [UPD_DISCORD], more: ['/updates', 'Game updates'] },
     ] },
     { g: 'Being tested now', items: [
@@ -9768,7 +9779,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     ['Start here', '/guides/start-here', TI.start, 'New to the game? Seven short steps', 'new player beginner start first steps how to play basics'],
     ['Which dinosaur should I play?', '/quiz', TI.quiz, 'Five quick questions, three dinosaurs that fit', 'quiz recommend choose suggest'],
     ['Gondwa map', '/maps/gondwa', QS_SVG.map, 'Interactive map', 'maps'],
-    ['Gondwa TLC', '/updates#upd-2026-12-24-gondwa-tlc', TI.hist, 'The rebuilt Gondwa: what Alderon has said so far', 'gondwa tlc new gondwa map rework rebuilt first stage'],
+    ['Gondwa TLC map', '/maps/gondwa-tlc', QS_SVG.map, 'The rebuilt Gondwa: regions, Home Caves and Waystones', 'maps gondwa tlc new gondwa rebuilt rework home cave waystone'],
     ['Panjura map', '/maps/panjura', QS_SVG.map, 'Interactive map', 'maps'],
     ['Riparia map', '/maps/riparia', QS_SVG.map, 'Interactive map', 'maps'],
     ['Travel times', '/maps', TI.ruler, 'The map ruler: distance and how long a trip takes', 'distance ruler measure travel time how long'],
@@ -9818,7 +9829,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     QS.ab = m; QS.abN = state.all.length;
     return m;
   }
-  // the three maps' places, from the same Potservers data the maps use
+  // the maps' places, from the same data the maps use
   function qsLoadMaps() {
     if (QS.maps || QS.mapsWait || Date.now() - QS.mapsFailAt < 30e3) return;
     QS.mapsWait = Promise.all(MAP_IDS.map(id => PS.map(id).then(d => ({ id, d }), () => null))).then(list => {
@@ -9934,7 +9945,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
           let sc = qsScore(k.n, q, words);
           if (sc < 0 && k.cat && qsScore(k.cat, q, words) >= 0) sc = 4.6;
           if (sc < 0) continue;
-          const key = qsNorm(k.n);
+          const key = qsNorm(k.n).replace(/ /g, '');   // (v41) "Homecave" on Potservers is "Home Cave" on the Gondwa TLC
           if (!kinds.has(key)) kinds.set(key, { sc: sc + 0.05, t: k.n, cat: k.cat, on: [] });
           kinds.get(key).on.push({ map: m, id: k.id });
         }
@@ -9942,7 +9953,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       for (const k of kinds.values()) {
         const at = k.on.find(o => o.map.id === pref) || k.on[0];
         pl.push({ sc: k.sc, t: k.t, href: `/maps/${at.map.id}/kinds/${encodeURIComponent(at.id)}`, ic: `<span class="qs-ic" style="--tone:var(--herb)">${QS_SVG.kind}</span>`,
-          s: `${k.cat ? k.cat + ' · ' : ''}${k.on.length === MAP_IDS.length ? 'on every map' : 'on ' + k.on.map(o => o.map.name).join(' and ')}` });
+          s: `${k.cat ? k.cat + ' · ' : ''}${k.on.length === MAP_IDS.length ? 'on every map' : 'on ' + k.on.map(o => o.map.name).join(', ').replace(/, ([^,]+)$/, ' and $1')}` });
       }
       group('Map places', pl.sort(by), 6);
     }
