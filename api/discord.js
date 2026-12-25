@@ -73,7 +73,7 @@ function bodyCandidates(req) {
     req.on('error', () => finish(null));
   });
 }
-const VERSION = 'v42';
+const VERSION = 'v43';
 // The app as Discord describes it, looked up with the bot token: its public key settles which key signs the
 // requests, even if DISCORD_PUBLIC_KEY in Vercel was copied from somewhere else.
 const APP = { at: 0, info: null, err: '' };
@@ -552,6 +552,10 @@ const handler = async (req, res) => {
     let alertCount = 0;
     if (store === 'ok' && ENV('DISCORD_CLIENT_SECRET')) { try { alertCount = (await B.alertTargets()).length; } catch (e) { alertCount = 0; } }
     const pushCount = store === 'ok' ? await PUSH.count() : null;
+    // (v43) spots that players added on a map of our own and sent in (api/spots.js lists them)
+    const own = L.OWN_MAPS[0];
+    let spots = null;
+    if (store === 'ok' && own) { try { spots = Number(await STORE.raw(['HLEN', STORE.key('spots', own, 'list')])); } catch (e) { spots = null; } }
     const extras = [
       store === 'ok' ? 'Saving (/main, /settings, /servermods): on, the database answers: OK'
         : store === 'off' ? 'Saving (/main, /settings, /servermods): off (optional: Vercel > Storage > Upstash for Redis, connect it to this project, redeploy)'
@@ -560,6 +564,7 @@ const handler = async (req, res) => {
       !ENV('DISCORD_CLIENT_SECRET') ? 'Update posts in other servers (/alerts): off (optional: DISCORD_CLIENT_SECRET, and the redirect in the Developer Portal)'
         : store !== 'ok' ? 'Update posts in other servers (/alerts): needs saving to work' : `Update posts in other servers (/alerts): on, ${alertCount} channel${alertCount === 1 ? '' : 's'}`,
       store === 'ok' ? `Notifications (Notify me on potdinos.com): on, ${pushCount == null ? '?' : pushCount} browser${pushCount === 1 ? '' : 's'}; /postupdate sends them` : 'Notifications (Notify me on potdinos.com): need saving to work',
+      ...(own ? [store === 'ok' ? `Spots that players sent for the ${L.MAP_NAMES[own]} map: ${spots == null ? '?' : spots} (the list: ${ORIGIN}/api/spots)` : `Spots that players send for the ${L.MAP_NAMES[own]} map: need saving to work`] : []),
       cardsOn() ? 'Answers: cards' : 'Answers: classic embeds (DINODEX_CLASSIC=1)',
       info && info.owner ? `Who can use /postupdate: the app's owner (Discord user ${info.owner})` : 'Who can use /postupdate: unknown until Discord answers'];
     const sections = [
