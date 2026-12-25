@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ry91zUb0rMUaVM/PPF8YWLxaYUJezsduKpLKFpqr4U=' 'sha256-Du0VKx3lNP4pPy46kZ191NUFky2ys8O+ZQXy1JTwKrQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ry91zUb0rMUaVM/PPF8YWLxaYUJezsduKpLKFpqr4U=' 'sha256-o68HoIK8UYDJ6K1xhJnqvuEwvZRoO5GZdWUoaTuegHQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaur stats, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -720,6 +720,16 @@ details.cat .kinds { padding: 0 0 6px 16px; }
 .map-hint { position: absolute; left: 0; right: 0; bottom: 14px; width: max-content; margin: 0 auto; z-index: 3; pointer-events: none; max-width: min(92%, 460px); text-align: center; font-size: 13px; color: #f1f5f1;
   background: rgba(16, 24, 20, .7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding: 8px 14px; border-radius: 18px; transition: opacity .4s var(--ease); }
 .map-hint[hidden] { display: none; }
+/* (v40) a short note about the map on screen, under the map buttons; closing it is remembered on this device */
+.map-note { position: absolute; left: 12px; top: 66px; z-index: 3; box-sizing: border-box; width: max-content; max-width: min(350px, calc(100% - 76px)); display: flex; align-items: flex-start; gap: 2px;
+  padding: 7px 4px 8px 12px; border-radius: 14px; font-size: 13px; line-height: 1.4; color: #f1f5f1; background: rgba(16, 24, 20, .8); border: 1px solid rgba(255, 255, 255, .14);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); animation: view-fade .35s var(--ease) backwards; }
+.map-note[hidden] { display: none; }
+.map-note p { margin: 0; padding-top: 1px; }
+.map-note a { color: #f5cd6c; white-space: nowrap; }
+.map-note button { flex: none; width: 34px; height: 34px; margin: -5px 0 -6px; border: 0; border-radius: 10px; background: transparent; color: #dfe7e0; font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+@media (hover: hover) { .map-note button:hover { background: rgba(255, 255, 255, .12); color: #fff; } }
+@media (prefers-reduced-motion: reduce) { .map-note { animation: none; } }
 .map-status { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; color: #e9efe9; background: rgba(14, 22, 18, .55); font-size: 15px; text-align: center; padding: 20px; transition: opacity .35s var(--ease); }
 .map-status[hidden] { display: none; }
 .map-status .spin { width: 30px; height: 30px; border-radius: 50%; border: 3px solid rgba(255,255,255,.2); border-top-color: #fff; animation: spin .9s linear infinite; margin: 0 auto 10px; }
@@ -1046,6 +1056,7 @@ table.data th:first-child, table.data td:first-child { box-shadow: inset -1px 0 
     .map-shell.full .map-fab { bottom: calc(14px + env(safe-area-inset-bottom)); }
   }
   .map-hint { bottom: 66px; }
+  .map-note { left: 10px; top: 60px; max-width: calc(100% - 72px); }
   .map-switch, .map-shell.side-closed .map-switch { left: 10px; right: 62px; top: 10px; justify-content: stretch; }
   .map-switch button { flex: 1; justify-content: center; padding: 6px 6px; font-size: 13px; gap: 6px; }
   .map-switch .th { width: 22px; height: 22px; border-radius: 6px; }
@@ -1077,6 +1088,7 @@ table.data th:first-child, table.data td:first-child { box-shadow: inset -1px 0 
   .map-shell { min-height: 200px; }
   .map-tools { grid-auto-flow: column; }
   .map-switch, .map-shell.side-closed .map-switch { right: 246px; }
+  .map-note { top: 57px; max-width: min(600px, calc(100% - 20px)); }
   .map-side { height: calc(100svh - 10px); }
   .side-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding-top: 18px; padding-right: 66px; }
   .side-top { padding-right: 0; }
@@ -2466,6 +2478,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         <div class="map-measure" id="map-measure" role="region" aria-label="Distance and travel time" aria-live="polite" hidden></div>
         <div class="map-coords" id="map-coords" hidden></div>
         <div class="map-hint" id="map-hint" hidden></div>
+        <div class="map-note" id="map-note" role="note" hidden><p><b>This is the original Gondwa.</b> The TLC version isn't on this map yet. <a href="/updates#upd-2026-12-24-gondwa-tlc">Details</a></p><button type="button" aria-label="Close this note">&times;</button></div>
         <div class="map-pop" id="map-pop" role="dialog" aria-live="polite" hidden></div>
         <div class="map-status" id="map-status"><div><div class="spin"></div><span>Loading map…</span></div></div>
       </div>
@@ -4738,10 +4751,16 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   // ---------- interactive maps ----------
   const MAP_IDS = ['gondwa', 'panjura', 'riparia'];
   const MAP_INFO = {
-    gondwa: { name: 'Gondwa', sub: 'Island continent', blurb: '<b>Gondwa</b> is an island world named after the ancient supercontinent Gondwana: red rock canyons, sandy deserts, salt flats, grassy plains and striped "rainbow" hills. It arrived on December 7, 2022.' },
+    gondwa: { name: 'Gondwa', sub: 'Island continent', blurb: '<b>Gondwa</b> is an island world named after the ancient supercontinent Gondwana: red rock canyons, sandy deserts, salt flats, grassy plains and striped "rainbow" hills. It arrived on December 7, 2022, and the first stage of a rebuilt version, the Gondwa TLC, on December 24, 2026.' },
     panjura: { name: 'Panjura', sub: 'The original map', blurb: '<b>Panjura</b> is the forest map Path of Titans launched with: redwood, spruce and broadleaf woods, open grassland, swamps and deep lakes, with water in every part of the map.' },
     riparia: { name: 'Riparia', sub: 'Coastal floodplain', blurb: '<b>Riparia</b> is a 5 × 5 km coastal floodplain added on December 16, 2025, with redwood and cedar forests, canyons, rivers, tunnels and flooded caves spread across seven biomes.' },
   };
+  // (v40) The Gondwa TLC came out on Dec 24, 2026, and Potservers still had the original map. These spots are the original's
+  // (the same on Nov 19 and Dec 24, 2026). When Potservers puts in the new map they stop matching, and the notes that say
+  // "this is the original" go away by themselves. api/_lib.js has the same list for the bot and the search-engine pages.
+  const GONDWA_ORIGINAL = { 'Acorn': [198.91, 253.46], 'Anemone': [15.83, 129.86], 'Ant Hill': [102.98, 252.61], 'Armillaria': [181.1, 114.66], 'Banana': [315.04, 85.93], 'Bones': [24.24, 288.68], 'Branches': [7.36, 286.64] };
+  const isOriginalGondwa = (id, markers) => id === 'gondwa' && markers.filter(m => { const s = Object.prototype.hasOwnProperty.call(GONDWA_ORIGINAL, m.name) && GONDWA_ORIGINAL[m.name]; return s && m.pts.some(p => p && Math.abs(p[0] - s[0]) < 0.05 && Math.abs(p[1] - s[1]) < 0.05); }).length >= 4;
+  const GONDWA_NOTE = ' <b>This map still shows the original.</b> The game data behind it doesn\'t have the new version yet, so on the TLC map places and spots can be different. <a href="/updates#upd-2026-12-24-gondwa-tlc">About the Gondwa TLC</a>';
   const SHARE_LABEL = { personal: 'Personal', group: 'Group', local_world: 'Local world', survival: 'Survival' };
 
   const MapUI = (() => {
@@ -4754,6 +4773,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     let kindById = new Map(), drawOrder = [], cats = [];
     let enabled = new Set(), found = new Set();
     let foundIn = new Map();   // the found marks again, by item type: id -> Set of spot numbers (see counts)
+    let unplaced = [];         // saved found marks whose spot isn't on the map now (see restoreFound)
     let namesOnTop = false;    // with thousands of dots on screen, the place names are drawn, and tapped, over them
     const DOTS_FROM = 3500;    // more spots on screen than this are drawn as dots until the view is zoomed in
     // A first visit to each map shows only the Regions layer; anything the visitor switches on is saved per map on this device.
@@ -4809,7 +4829,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         const route = (f.route || []).map(sc).filter(Boolean);
         return { id: String(i), name: f.name || 'Flight path', type: f.type, start: sc(f.start) || route[0] || null, route, w: f.world_start || null };
       }).filter(f => f.start);
-      return { name: d.name || MAP_INFO[curId].name, page: d.page_url || null, coords: d.coordinates || {}, images: d.images || [], markers, regions, landmarks, flights };
+      return { name: d.name || MAP_INFO[curId].name, page: d.page_url || null, coords: d.coordinates || {}, images: d.images || [], markers, regions, landmarks, flights, original: isOriginalGondwa(curId, markers) };
     }
     function pickImage(size, formats) {
       for (const fmt of formats) { const m = data.images.find(x => +x.size === size && x.format === fmt && x.url); if (m) return m.url; }
@@ -4832,14 +4852,51 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     }
 
     // ----- persistence -----
+    // (v40) Potservers refreshes its maps with most patches, and a spot's number in its list can change when it does. So found
+    // marks and links to a spot go by where the spot is in the world (centimetres, as /teleport has it). Marks and links from
+    // before v40 have the number. A mark whose spot isn't on the map (any more) is kept, but not shown or counted.
+    const PLACE_RE = /^-?\d{1,9},-?\d{1,9}$/;
+    const worldAt = (m, i) => { const w = m.w && m.w[i]; return Array.isArray(w) && isFinite(w[0]) && isFinite(w[1]) ? w : worldOf(m.pts[i][0], m.pts[i][1]); };
+    const placeOf = (m, i) => { const w = m && m.pts[i] ? worldAt(m, i) : null; return w ? `${Math.round(w[0])},${Math.round(w[1])}` : null; };
+    // the number of the nearest spot of this type to a place, at most 2 m away; -1 if there is none
+    function spotAt(m, place) {
+      const [x, y] = place.split(',').map(Number);
+      let best = -1, bd = 200;
+      for (const i of m.keep) { const w = worldAt(m, i), d = w ? Math.hypot(w[0] - x, w[1] - y) : Infinity; if (d <= bd && (best < 0 || d < bd)) { bd = d; best = i; } }
+      return best;
+    }
+    function restoreFound(list) {
+      found = new Set(); unplaced = [];
+      const exact = new Map();   // item type -> place -> spot number
+      const at = (m, place) => {
+        if (!exact.has(m.id)) exact.set(m.id, new Map(m.keep.map(i => [placeOf(m, i), i])));
+        const i = exact.get(m.id).get(place);
+        return i === undefined ? spotAt(m, place) : i;
+      };
+      let old = 0;
+      for (const k of Array.isArray(list) ? list : []) {
+        const now = /^(.+)@(-?\d{1,9},-?\d{1,9})$/.exec(k), was = now ? null : /^(.+):(\d{1,6})$/.exec(k);
+        if (!now && !was) continue;
+        const m = kindById.get((now || was)[1]);
+        // the old numbers were for the original Gondwa: on another one they'd point at any odd spot
+        const i = !m ? -1 : now ? at(m, now[2]) : curId === 'gondwa' && !data.original ? -1 : +was[2];
+        if (m && m.pts[i]) { found.add(m.id + ':' + i); if (was) old++; } else unplaced.push(k);
+      }
+      return old;
+    }
     function restore() {
       const s = store.get('map.' + curId, null);
       const mine = !!(s && s.v === MAP_STATE_V);
-      found = new Set((s && s.found) || []);
+      const old = restoreFound(s && s.found);
       layers = Object.assign({}, LAYER_DEFAULTS, mine && s.layers);
       enabled = new Set(mine && Array.isArray(s.en) ? s.en.filter(id => kindById.has(id)) : []);
+      if (old) save();   // right away, while the numbers still fit the map
     }
-    function save() { if (curId && data) store.set('map.' + curId, { v: MAP_STATE_V, en: [...enabled], found: [...found], layers }); }
+    function save() {
+      if (!curId || !data) return;
+      const marks = [...found].map(k => { const c = k.lastIndexOf(':'), m = kindById.get(k.slice(0, c)), p = placeOf(m, +k.slice(c + 1)); return p ? `${m.id}@${p}` : k; });
+      store.set('map.' + curId, { v: MAP_STATE_V, en: [...enabled], found: marks.concat(unplaced), layers });
+    }
 
     // ----- build once -----
     function build() {
@@ -4865,6 +4922,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         else if (t === 'measure') setMeasure(!meas.on);
       });
       pop.addEventListener('click', onPopClick);
+      $('#map-note').addEventListener('click', e => { if (e.target.closest('button')) { store.set('map.note', 'gondwa-tlc'); showNote(); focusSafely(canvas); } });
       document.addEventListener('keydown', e => {
         if (e.key !== 'Escape' || !active) return;
         if (meas.on) setMeasure(false);
@@ -4933,7 +4991,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       $('#cat-list').innerHTML = '<p class="note" style="margin:0">Loading items…</p>';
       $('#found-total').textContent = ''; $('#quest-count').textContent = ''; $('#tc-items').textContent = ''; $('#map-facts').innerHTML = '';
       $('#quest-box').innerHTML = '<p class="note" style="margin:0">Loading quests…</p>';
-      $('#map-q').value = ''; hideResults();
+      $('#map-q').value = ''; hideResults(); $('#map-note').hidden = true;
       status((retry ? 'Trying ' : 'Loading ') + MAP_INFO[id].name + '…');
       invalidate();
       PS.map(id).then(d => {
@@ -4953,7 +5011,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
           V.cx = 250; V.cy = 250; V.s = fit;
           if (!ok) toast('The map picture did not load, but the markers still work');
           if (pending) { const t = pending; pending = null; applyTarget(t); }
-          showHint(); invalidate();
+          showHint(); showNote(); invalidate();
         };
         im.onload = () => done(true); im.onerror = () => done(false);
         im.src = lo;
@@ -4979,7 +5037,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       facts.push([total.toLocaleString('en-US'), 'item spots']);
       facts.push([data.markers.length, 'item types']);
       if (data.flights.length) facts.push([data.flights.length, 'flight routes']);
-      $('#map-about').innerHTML = MAP_INFO[curId].blurb;
+      $('#map-about').innerHTML = MAP_INFO[curId].blurb + (data.original ? GONDWA_NOTE : '');
       $('#map-facts').innerHTML = facts.map(([v, k]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
     }
 
@@ -5558,7 +5616,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     function linkFor(t) {
       const base = location.origin + '/maps/' + curId;
       if (!t) return base;
-      if (t.type === 'item') return `${base}/item/${encodeURIComponent(t.kind)}/${t.i}`;
+      if (t.type === 'item') return `${base}/item/${encodeURIComponent(t.kind)}/${placeOf(kindById.get(t.kind), t.i) || t.i}`;
       if (t.type === 'region') return `${base}/region/${encodeURIComponent(t.id)}`;
       if (t.type === 'landmark') return `${base}/landmark/${encodeURIComponent(t.id)}`;
       return base;
@@ -5646,10 +5704,18 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       const keep = () => { if (persist) save(); };
       if (t.type === 'item') {
         const m = kindById.get(t.kind);
-        if (!m || !m.pts[t.i]) { toast('That item is not on this map any more'); return; }
+        if (t.num && curId === 'gondwa' && !data.original) { toast('That link is for the original Gondwa map'); return; }
+        const i = m ? (t.at ? spotAt(m, t.at) : t.i) : -1;
+        if (!m || !m.pts[i]) {
+          // the link still knows the place, so show where the spot was
+          const b = t.at && data.coords.world_bounds, [x, y] = (t.at || '').split(',').map(Number);
+          toast(b ? 'That spot is not on the map any more. This is where it was.' : 'That item is not on this map any more');
+          if (b) { if (m) { enable(m.id); syncChecks(); counts(); } flyTo([(x - b.min_x) / (b.max_x - b.min_x) * 500, (y - b.min_y) / (b.max_y - b.min_y) * 500], Math.max(V.s, fit * 5)); }
+          return;
+        }
         enable(m.id); keep(); syncChecks(); counts();
-        flyTo(m.pts[t.i], Math.max(V.s, fit * 5));
-        openPop({ type: 'item', kind: m.id, i: t.i });
+        flyTo(m.pts[i], Math.max(V.s, fit * 5));
+        openPop({ type: 'item', kind: m.id, i });
       } else if (t.type === 'region') {
         const r = data.regions.find(x => x.id === t.id || x.name.toLowerCase() === String(t.id).toLowerCase());
         if (!r) { toast('That region is not on this map'); return; }
@@ -5876,11 +5942,12 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       h.hidden = false;
       clearTimeout(showHint.t); showHint.t = setTimeout(hideHint, 8000);
     }
+    function showNote() { $('#map-note').hidden = !(data && data.original && store.get('map.note', '') !== 'gondwa-tlc'); }
     function hideHint() { const h = $('#map-hint'); if (h && !h.hidden) { h.hidden = true; store.set('maphint', 1); } }
 
     // ----- public -----
     function parseTarget(p) {
-      if (p[0] === 'item' && p[1]) return { type: 'item', kind: p[1], i: Math.max(0, parseInt(p[2], 10) || 0) };
+      if (p[0] === 'item' && p[1]) return PLACE_RE.test(p[2] || '') ? { type: 'item', kind: p[1], at: p[2] } : { type: 'item', kind: p[1], i: Math.max(0, parseInt(p[2], 10) || 0), num: true };
       if ((p[0] === 'region' || p[0] === 'landmark') && p[1]) return { type: p[0], id: p.slice(1).join('/') };
       if (p[0] === 'kinds' && p[1]) return { type: 'kinds', ids: p[1].split(',').filter(Boolean) };
       // (v34) a quest, from the Discord bot's /quest
@@ -6039,10 +6106,10 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       body: null,
     },
     {
-      slug: 'maps-guide', g: 'world', icon: 'map', title: 'Maps & biomes', kw: 'gondwa panjura riparia biome havens points of interest floodplain characters per map',
+      slug: 'maps-guide', g: 'world', icon: 'map', title: 'Maps & biomes', kw: 'gondwa panjura riparia biome havens points of interest floodplain characters per map gondwa tlc new gondwa rework',
       sum: 'Gondwa, Panjura and Riparia at a glance, with biomes, landmarks and where to start exploring.',
-      facts: ["Panjura: the original 8 × 8 km forest map", "Gondwa: an island world from December 7, 2022", "Riparia: a 5 × 5 km coastal floodplain from December 16, 2025"],
-      src: [['Official wiki: Panjura', 'maps/panjura'], ['Official wiki: Gondwa', 'maps/gondwa'], ['Dev blog: Riparia and Tylosaurus', 'https://pathoftitans.com/blog/riparia-and-tylosaurus-released'], ['Riparia press release', 'https://www.gamespress.com/en-GB/Alderon-Games-Launches-Major-Update-for-Path-of-Titans-Riparia']],
+      facts: ["Panjura: the original 8 × 8 km forest map", "Gondwa: an island world from December 7, 2022, with the first stage of a rebuilt version out since December 24, 2026", "Riparia: a 5 × 5 km coastal floodplain from December 16, 2025"],
+      src: [['Official wiki: Panjura', 'maps/panjura'], ['Official wiki: Gondwa', 'maps/gondwa'], ['Dev blog: Riparia and Tylosaurus', 'https://pathoftitans.com/blog/riparia-and-tylosaurus-released'], ['Riparia press release', 'https://www.gamespress.com/en-GB/Alderon-Games-Launches-Major-Update-for-Path-of-Titans-Riparia'], ['Blog: Allosaurus TLC Released! (Dec 18, 2026)', 'https://pathoftitans.com/blog/allosaurus-tlc-released'], ['Blog: Gondwa TLC Released! (Dec 24, 2026)', 'https://pathoftitans.com/blog/gondwa-tlc-released']],
       body: null,
     },
     {
@@ -6056,7 +6123,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       slug: 'servers', g: 'world', icon: 'server', title: 'Official & community servers', kw: 'official community matchmaking region creator mode hosting mods characters per map transfers platforms cross-play switch',
       sum: 'How official servers and matchmaking work, what changes on community servers, and which platforms can play.',
       facts: ["Each official map keeps its own characters", "Community servers can run mods and their own rules", "Change your matchmaking region in Settings, Gameplay"],
-      src: [['Official wiki: Game Servers', 'game-mechanics/game-servers'], ['Alderon status page', 'https://status.alderongames.com/'], ['Official wiki: Matchmaking', 'game-mechanics/matchmaking'], ['Official wiki: Creator Mode', 'game-mechanics/creator-mode'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Nintendo Switch announcement', 'https://pathoftitans.com/blog/nintendo-switch-announcement'], ['Hotfix 22, 23, 25 and 27, Matchmaking Update test, 200-player test, Early 2027 Roadmap and Patch 55687 notes (official Discord)', 'https://discord.gg/P6t8FGn']],
+      src: [['Official wiki: Game Servers', 'game-mechanics/game-servers'], ['Alderon status page', 'https://status.alderongames.com/'], ['Official wiki: Matchmaking', 'game-mechanics/matchmaking'], ['Official wiki: Creator Mode', 'game-mechanics/creator-mode'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Nintendo Switch announcement', 'https://pathoftitans.com/blog/nintendo-switch-announcement'], ['Hotfix 22, 23, 25 and 27, Matchmaking Update test, 200-player test, Early 2027 Roadmap and Patch 55687 notes (official Discord)', 'https://discord.gg/P6t8FGn'], ['Blog: Allosaurus TLC Released! (Dec 18, 2026)', 'https://pathoftitans.com/blog/allosaurus-tlc-released'], ['Blog: Gondwa TLC Released! (Dec 24, 2026)', 'https://pathoftitans.com/blog/gondwa-tlc-released']],
       body: null,
     },
     {
@@ -8562,7 +8629,15 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   const UPD_DATA = ['Game data on Potservers', 'https://potservers.net'];
   const UPD_BLOG = (t, slug) => ['Dev blog: ' + t, 'https://pathoftitans.com/blog/' + slug];
   const UPD_TLC_BLOG = ['Blog: Allosaurus TLC Released! (Dec 18, 2026)', 'https://pathoftitans.com/blog/allosaurus-tlc-released'];
+  const UPD_GONDWA_BLOG = ['Blog: Gondwa TLC Released! (Dec 24, 2026)', 'https://pathoftitans.com/blog/gondwa-tlc-released'];
   const GAME_UPDATES = [
+    { day: '2026-12-24', t: 'Gondwa TLC', sub: 'First stage',
+      pts: ['The first stage of the rebuilt Gondwa is out and playable. Alderon calls it a revisit of the original map, "expanded and rebuilt from the ground up".',
+        "Alderon's main focus was a better island layout for aquatic dinosaurs and a better-looking landscape. New rivers cut into the land and islands spread out into the sea, and even fully aquatic dinosaurs such as [[Leedsichthys]] and [[Tylosaurus]] can reach the new rivers and lakes.",
+        "Where to find it: the release post doesn't say. On Dec 18 Alderon said the first version would be in the Matchmaking playlist, and that your Gondwa characters can play on it, so you don't need new ones.",
+        'Alderon wants your feedback and suggestions on it. The post says nothing yet about the next stages, new quests or known problems.'],
+      note: "On Dec 24, 2026 the published game data still had the original Gondwa, so that's what the interactive map here showed. No published stat or ability numbers changed.",
+      more: ['/maps/gondwa', 'Gondwa map'], src: [UPD_GONDWA_BLOG, UPD_TLC_BLOG] },
     { day: '2026-12-22', t: 'Hotfix 13', sub: 'Patch 55687', plat: 'Windows, Mac, Linux',
       pts: ['Bug fixes and crash fixes.',
         'Servers have to update to this hotfix to fix iOS builds of the game "not working properly and doing damage". Alderon says updating will take several hours.'],
@@ -8637,7 +8712,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   const UPCOMING = [
     { g: 'Coming next', items: [
       { t: 'Patch 55687 on Switch', st: 'Waiting on approval (Dec 2026)', d: "Patch 55687 came out on Dec 18, 2026 for Windows, Mac, Linux, Android, PlayStation and Xbox, and has since reached iOS: Hotfix 13 (Dec 22) asks servers to update so iOS builds of the game work properly. For Switch, Alderon said the patch was held up by ongoing issues with Nintendo and follows once it's approved.", src: [UPD_DISCORD], more: ['/updates', 'Game updates'] },
-      { t: 'Gondwa TLC', st: 'First playable version "very soon" (Dec 2026)', d: "Alderon's Allosaurus TLC blog post says a first playable version of the Gondwa map TLC will be out very soon, in the Matchmaking playlist. Existing Gondwa characters can play on it, so you won't need new ones. Alderon wants as much feedback as possible and will share more details once it's playable, and says to watch for it this holiday season.", src: [UPD_TLC_BLOG], more: ['/maps/gondwa', 'Gondwa map'] },
+      { t: 'More of the Gondwa TLC', st: 'First stage released (Dec 24, 2026)', d: "Alderon calls the rebuilt Gondwa that came out on Dec 24, 2026 the first stage, and wants feedback and suggestions on it. The release post doesn't say what the next stages bring or when they come.", src: [UPD_GONDWA_BLOG], more: ['/updates#upd-2026-12-24-gondwa-tlc', 'What the first stage has'] },
       { t: 'Server performance', st: 'Still being worked on (Dec 2026)', d: 'Hotfix 16 brought optimizations for 200-player servers, and Hotfix 22 over 100 client and server optimizations for a stress test on Panjura. On Dec 16 Alderon ended the 200-player test on the official servers, moved them back to 150 slots, and said it still has performance optimizations to do. Patch 55687 (Dec 18) brought more server performance improvements.', src: [UPD_DISCORD], more: ['/updates', 'Game updates'] },
     ] },
     { g: 'Being tested now', items: [
@@ -9693,6 +9768,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     ['Start here', '/guides/start-here', TI.start, 'New to the game? Seven short steps', 'new player beginner start first steps how to play basics'],
     ['Which dinosaur should I play?', '/quiz', TI.quiz, 'Five quick questions, three dinosaurs that fit', 'quiz recommend choose suggest'],
     ['Gondwa map', '/maps/gondwa', QS_SVG.map, 'Interactive map', 'maps'],
+    ['Gondwa TLC', '/updates#upd-2026-12-24-gondwa-tlc', TI.hist, 'The rebuilt Gondwa: what Alderon has said so far', 'gondwa tlc new gondwa map rework rebuilt first stage'],
     ['Panjura map', '/maps/panjura', QS_SVG.map, 'Interactive map', 'maps'],
     ['Riparia map', '/maps/riparia', QS_SVG.map, 'Interactive map', 'maps'],
     ['Travel times', '/maps', TI.ruler, 'The map ruler: distance and how long a trip takes', 'distance ruler measure travel time how long'],

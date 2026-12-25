@@ -6,7 +6,14 @@
     <atom:link href="https://potdinos.com/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Path of Titans patches and hotfixes, and every number that changed, from potdinos.com (unofficial fan site).</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 24 Dec 2026 17:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 22:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Gondwa TLC: First stage</title>
+      <link>https://potdinos.com/updates#upd-2026-12-24-gondwa-tlc</link>
+      <guid isPermaLink="false">potdinos-upd-2026-12-24-gondwa-tlc</guid>
+      <pubDate>Thu, 24 Dec 2026 22:00:00 GMT</pubDate>
+      <description>The first stage of the rebuilt Gondwa is out and playable. Alderon calls it a revisit of the original map, "expanded and rebuilt from the ground up". Alderon's main focus was a better island layout for aquatic dinosaurs and a better-looking landscape. New rivers cut into the land and islands spread out into the sea, and even fully aquatic dinosaurs such as Leedsichthys and Tylosaurus can reach the new rivers and lakes. Where to find it: the release post doesn't say. On Dec 18 Alderon said the first version would be in the Matchmaking playlist, and that your Gondwa characters can play on it, so you don't need new ones. Alderon wants your feedback and suggestions on it. The post says nothing yet about the next stages, new quests or known problems.</description>
+    </item>
     <item>
       <title>Dec 24 mod updates · every number that changed</title>
       <link>https://potdinos.com/patch-history#ph-2026-12-24</link>
