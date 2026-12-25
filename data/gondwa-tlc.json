@@ -1,0 +1,39 @@
+{
+ "id": "gondwa-tlc",
+ "name": "Gondwa TLC",
+ "updated_at": "2026-12-25T06:00:00Z",
+ "page_url": null,
+ "own": {"when": "December 24, 2026"},
+ "coordinates": {"size": 500, "origin": "top_left", "world_unit": "cm", "world_bounds": {"min_x": -403446.75, "min_y": -403857.03, "max_x": 403446.75, "max_y": 403857.03}, "meters_per_unit": 16.13787, "meters_per_unit_y": 16.15428},
+ "images": [
+  {"size": 2048, "format": "webp", "url": "/data/gondwa-tlc-2048.webp"},
+  {"size": 2840, "format": "webp", "url": "/data/gondwa-tlc-2840.webp"}
+ ],
+ "markers": [
+  {"id": "homecave", "name": "Home Cave", "category": "in_game_map", "category_name": "On the in-game map", "icon_url": "/data/gondwa-tlc-cave.webp", "count": 16, "points": [[430.61, 19.7], [180.35, 53.74], [255.08, 91.35], [85.71, 128.15], [150.86, 158.15], [63.27, 173.23], [448.57, 172.87], [332.01, 201.4], [47.33, 237.84], [114.07, 280.34], [276.13, 278.75], [383.95, 314.13], [217.04, 363.9], [473.31, 341.0], [317.4, 428.33], [155.78, 475.52]], "world_points": [[291463, -372031], [-112406, -317041], [8195, -256292], [-265127, -196842], [-159994, -148384], [-301349, -124023], [320448, -124596], [132343, -78503], [-327067, -19638], [-219361, 49012], [42176, 46436], [216173, 103601], [-53186, 183996], [360374, 147000], [108766, 288083], [-152055, 364304]]},
+  {"id": "waystone", "name": "Waystone", "category": "in_game_map", "category_name": "On the in-game map", "icon_url": "/data/gondwa-tlc-way.webp", "count": 11, "points": [[361.46, 29.89], [72.62, 101.6], [171.63, 108.2], [405.62, 124.21], [236.96, 235.39], [430.1, 247.77], [467.07, 234.68], [55.17, 347.02], [125.24, 363.31], [309.75, 395.9], [357.73, 379.4]], "world_points": [[179870, -355567], [-286258, -239725], [-126477, -229074], [251132, -203205], [-21050, -23597], [290648, -3595], [350298, -24743], [-314412, 156730], [-201335, 183041], [96431, 235689], [173848, 209037]]}
+ ],
+ "regions": [
+  {"id": "dried-lake", "name": "Dried Lake", "center": [309.15, 322.54], "world_center": [95463, 117175]},
+  {"id": "hoodoo-expanse", "name": "Hoodoo Expanse", "center": [400.62, 183.63], "world_center": [243062, -107221]},
+  {"id": "hunters-thicket", "name": "Hunter's Thicket", "center": [265.32, 66.11], "world_center": [24718, -297062]},
+  {"id": "impact-crater", "name": "Impact Crater", "center": [159.24, 215.23], "world_center": [-146463, -56170]},
+  {"id": "red-island", "name": "Red Island", "center": [213.91, 452.02], "world_center": [-58244, 326356]},
+  {"id": "ripple-beach", "name": "Ripple Beach", "center": [428.52, 380.46], "world_center": [288095, 210745]},
+  {"id": "sanctuary-isle", "name": "Sanctuary Isle", "center": [61.8, 105.02], "world_center": [-303722, -234209]},
+  {"id": "savanna-grassland", "name": "Savanna Grassland", "center": [386.8, 70.95], "world_center": [220759, -289241]},
+  {"id": "seagrass-bay", "name": "Seagrass Bay", "center": [442.78, 109.68], "world_center": [311109, -226672]},
+  {"id": "sharptooth-marsh", "name": "Sharptooth Marsh", "center": [249.91, 250.26], "world_center": [-142, 427]},
+  {"id": "stego-mountain", "name": "Stego Mountain", "center": [413.64, 287.85], "world_center": [264087, 61147]},
+  {"id": "sweetwater-trench", "name": "Sweetwater Trench", "center": [362.59, 374.47], "world_center": [181693, 201075]},
+  {"id": "the-maw", "name": "The Maw", "center": [346.04, 118.57], "world_center": [154986, -212309]},
+  {"id": "triad-falls", "name": "Triad Falls", "center": [77.46, 276.06], "world_center": [-278435, 42092]},
+  {"id": "twisted-shallows", "name": "Twisted Shallows", "center": [157.31, 80.46], "world_center": [-149588, -273883]},
+  {"id": "volcano-ridge", "name": "Volcano Ridge", "center": [250.7, 164.44], "world_center": [1136, -138221]},
+  {"id": "whistling-columns", "name": "Whistling Columns", "center": [208.8, 376.76], "world_center": [-66483, 204773]},
+  {"id": "white-cliffs", "name": "White Cliffs", "center": [68.31, 204.84], "world_center": [-293209, -72950]},
+  {"id": "young-grove", "name": "Young Grove", "center": [74.65, 351.94], "world_center": [-282981, 164671]}
+ ],
+ "landmarks": [],
+ "flight_paths": []
+}
