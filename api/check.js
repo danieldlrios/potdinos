@@ -4,8 +4,8 @@
 // "stats changed" date misses some changes, so this looks at the values themselves. It only reads: nothing on the
 // site changes. /api/check is a page with a button; /api/check?part=1 (to 7) answers one part as plain text.
 // (v39) &kinds=1 also compares what kind of number each one is (damage, bleed, a condition...), which decides how the fight
-// pages use it. ?maps=1 looks at the maps: is Potservers' Gondwa still the one from before the TLC, does it have a map this
-// site doesn't, and what is on each (?maps=short gives only the first part). (v39) ?pages=1 asks the site for a few pages the way a phone and a search engine do, and says who gets which copy.
+// pages use it. (v41) ?maps=1 looks at the maps: does Potservers have one this site doesn't (the Gondwa TLC!), and what is on
+// each (?maps=short gives only the first part). (v39) ?pages=1 asks the site for a few pages the way a phone and a search engine do, and says who gets which copy.
 // The roster is split so one part is under 30 requests, and an answer is kept for four minutes, so this can't be
 // used to flood Potservers (it allows 120 requests a minute).
 const crypto = require('crypto');
@@ -167,12 +167,12 @@ async function pagesText() {
   return pagesMem.txt;
 }
 
-// ---------- the maps (v40) ----------
-// The site reads its maps live, so a new one shows by itself; what needs an update then are the texts about it.
+// ---------- the maps (v41) ----------
+// The site reads Potservers' maps live, so a refresh shows by itself; a new map doesn't, and needs a site update.
 let mapsMem = null;
 async function mapsRead() {
   if (mapsMem && Date.now() - mapsMem.at < KEEP) return mapsMem.val;
-  const got = await Promise.all(L.MAP_IDS.map(id => ask(`${API}/maps/${id}`).then(j => ({ id, raw: j.data, d: L.normalizeMap(id, j.data) }), () => ({ id }))));
+  const got = await Promise.all(L.FULL_MAPS.map(id => ask(`${API}/maps/${id}`).then(j => ({ id, raw: j.data, d: L.normalizeMap(id, j.data) }), () => ({ id }))));
   let offered = null;
   try {
     // the ids that the map address takes, from Potservers' own description of its API
@@ -181,17 +181,14 @@ async function mapsRead() {
   } catch (e) { /* the maps themselves still get checked */ }
   const n = v => v.toLocaleString('en-US'), names = a => [...new Set(a.map(x => x.name))].sort((p, q) => p.localeCompare(q));
   const top = [`Potservers' maps, read at ${new Date().toISOString().slice(0, 19)}Z.`], more = [];
-  const extra = (offered || []).filter(x => !L.MAP_IDS.includes(x));
-  if (extra.length) top.push(`NEW ON POTSERVERS: ${extra.join(', ')}. The site doesn't show ${extra.length === 1 ? 'it' : 'them'} yet.`);
-  else if (offered && offered.length) top.push(`It offers the same maps as this site: ${offered.join(', ')}.`);
+  const extra = (offered || []).filter(x => !L.FULL_MAPS.includes(x));
+  if (extra.length) top.push(`NEW ON POTSERVERS: ${extra.join(', ')}. Time for a site update.`);
+  else if (offered && offered.length) top.push(`Nothing new: it has ${offered.join(', ')}, and no Gondwa TLC yet.`);
+  else top.push("Its list of maps couldn't be read. Try again in a minute.");
   for (const m of got) {
     if (!m.d || !m.d.markers.length) { top.push(`${L.MAP_NAMES[m.id]}: no answer. Try again in a minute.`); continue; }
     const d = m.d, c = d.coords || {}, b = c.world_bounds, img = /[?&]v=([\w-]+)/.exec(((m.raw.images || [])[0] || {}).url || '');
-    if (m.id === 'gondwa') {
-      const k = L.originalSpots(d.markers), of = Object.keys(L.GONDWA_ORIGINAL).length;
-      top.push(d.original ? `Gondwa: still the original map (${k} of ${of} known spots are where they were). The Gondwa TLC isn't in the data yet.`
-        : `GONDWA HAS CHANGED: only ${k} of ${of} known spots of the original map are still there, so this is probably the Gondwa TLC. Time for a site update.`);
-    } else top.push(`${d.name}: fine, last refreshed ${String(m.raw.updated_at || 'at an unknown time').slice(0, 10)}.`);
+    top.push(`${d.name}: fine, last refreshed ${String(m.raw.updated_at || 'at an unknown time').slice(0, 10)}.`);
     more.push('', `${d.name}: refreshed ${m.raw.updated_at || 'at an unknown time'}${b ? `, ${((b.max_x - b.min_x) / 1e5).toFixed(2)} x ${((b.max_y - b.min_y) / 1e5).toFixed(2)} km` : ''}${img ? `, picture ${img[1]}` : ''}.`,
       `${n(d.regions.length)} regions, ${n(d.landmarks.length)} landmarks, ${n(d.markers.length)} item types, ${n(d.markers.reduce((s, x) => s + x.pts.length, 0))} spots, ${n((m.raw.flight_paths || []).length)} flight routes.`,
       `Regions (middle, in map units of 500): ${d.regions.slice().sort((p, q) => p.name.localeCompare(q.name)).map(r => `${r.name} ${Math.round(r.c[0])},${Math.round(r.c[1])}`).join('; ')}`,
@@ -199,7 +196,7 @@ async function mapsRead() {
       `Items: ${d.markers.slice().sort((p, q) => p.name.localeCompare(q.name)).map(x => `${x.name} ${x.pts.length}`).join('; ')}`);
   }
   const val = { top, more };
-  if (got.every(m => m.d)) mapsMem = { at: Date.now(), val };
+  if (got.every(m => m.d) && offered) mapsMem = { at: Date.now(), val };
   return val;
 }
 
@@ -210,7 +207,7 @@ function pageHTML(nonce) {
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:820px;margin:0 auto;padding:24px 16px 60px}h1{margin:0 0 6px;font-size:28px}p{margin:0 0 12px}.n{color:var(--ink2);font-size:14px}
 button{font:600 15px system-ui,sans-serif;min-height:42px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}button.p{background:var(--accent);border-color:var(--accent);color:var(--bg)}button:disabled{opacity:.55;cursor:default}
 .b{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}progress{accent-color:var(--accent);width:100%;height:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:60px}#s{font-weight:600}</style></head>
-<body><main><h1>Data check</h1><p>Compares every number and ability text on potdinos.com with the current game data on Potservers. It only reads; nothing on the site changes. A full check takes about two minutes, because Potservers limits how fast it can be asked. <b>Check the maps</b> says whether Potservers has the new Gondwa (the TLC) yet, or any other new map.</p>
+<body><main><h1>Data check</h1><p>Compares every number and ability text on potdinos.com with the current game data on Potservers. It only reads; nothing on the site changes. A full check takes about two minutes, because Potservers limits how fast it can be asked. <b>Check the maps</b> says whether Potservers has the Gondwa TLC, or any other new map, yet.</p>
 <div class="b"><button class="p" id="go">Check every dinosaur</button><button id="off">Official ones only</button><button id="maps">Check the maps</button><button id="copy" disabled>Copy report</button><button id="save" disabled>Save full report</button></div>
 <p id="s" role="status">Not started.</p><progress id="pr" max="1" value="0"></progress><pre id="o" tabindex="0" aria-label="Report"></pre>
 <p class="n">Each line reads: what the site has -&gt; what Potservers has. If something changed, copy the report or save the file and send it to whoever updates the site. <a href="/">Back to the site</a></p></main>

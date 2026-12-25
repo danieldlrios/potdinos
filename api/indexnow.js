@@ -35,7 +35,7 @@ async function run() {
   if (!all.length || !newest) return { ok: false, t: "The site's list of pages (sitemap.xml) couldn't be read. Try again in a minute." };
   const last = await lastSent(), h = crypto.createHash('sha1').update(JSON.stringify(all)).digest('hex').slice(0, 16);
   if (last && last.h === h) return { ok: true, t: `Nothing new to send. Bing and the other IndexNow search engines already have every page that changed up to ${day(newest)}.` };
-  // (v40) a second update on the same day has a time in the sitemap ("2026-12-24T22:00:00Z"), which sorts after the plain
+  // (v41) a second update on the same day has a time in the sitemap ("2026-12-25T05:00:00Z"), which sorts after the plain
   // date, so only its pages go out; when nothing is newer than the last time, everything from that day does
   const newer = last ? all.filter(p => p[1] > last.d) : all;
   const list = (newer.length ? newer : all.filter(p => p[1] >= last.d)).map(p => p[0]).slice(0, 10000);

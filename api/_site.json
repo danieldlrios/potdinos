@@ -246,7 +246,7 @@
    1
   ]
  ],
- "homeDesc": "Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.",
+ "homeDesc": "Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, the new Gondwa TLC, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.",
  "guides": {
   "start-here": {
    "t": "Start here: your first days",
@@ -318,7 +318,7 @@
   },
   "maps-guide": {
    "t": "Maps & biomes",
-   "s": "Gondwa, Panjura and Riparia at a glance, with biomes, landmarks and where to start exploring."
+   "s": "Gondwa, the new Gondwa TLC, Panjura and Riparia at a glance, with biomes, landmarks and where to start exploring."
   },
   "wildlife": {
    "t": "AI wildlife & fish",
@@ -345,6 +345,10 @@
   "gondwa": {
    "name": "Gondwa",
    "desc": "Interactive map of Gondwa in Path of Titans: regions, landmarks, flight paths, every resource and quest spot, with search, found tracking and teleport coordinates."
+  },
+  "gondwa-tlc": {
+   "name": "Gondwa TLC",
+   "desc": "Interactive map of the Gondwa TLC, the rebuilt Gondwa in Path of Titans: its 19 regions, 16 Home Caves and 11 Waystones, with coordinates and travel times."
   },
   "panjura": {
    "name": "Panjura",
@@ -379,18 +383,40 @@
  "updates": [
   {
    "day": "2026-12-24",
+   "t": "Hotpatch",
+   "sub": "Gondwa TLC",
+   "pts": [
+    "Bug fixes for the Gondwa TLC map.",
+    "A fix for Riparia crashing.",
+    "Servers have to restart to get the patch, and players may have to restart their game too."
+   ],
+   "more": [
+    "/maps/gondwa-tlc",
+    "Gondwa TLC map"
+   ],
+   "src": [
+    [
+     "Notes on the official Path of Titans Discord",
+     "https://discord.gg/P6t8FGn"
+    ]
+   ]
+  },
+  {
+   "day": "2026-12-24",
    "t": "Gondwa TLC",
    "sub": "First stage",
+   "plat": "PC, mobile and consoles",
    "pts": [
-    "The first stage of the rebuilt Gondwa is out and playable. Alderon calls it a revisit of the original map, \"expanded and rebuilt from the ground up\".",
+    "A new map to play next to the original Gondwa, which is still there: the first stage of a rebuilt Gondwa, \"expanded and rebuilt from the ground up\".",
     "Alderon's main focus was a better island layout for aquatic dinosaurs and a better-looking landscape. New rivers cut into the land and islands spread out into the sea, and even fully aquatic dinosaurs such as [[Leedsichthys]] and [[Tylosaurus]] can reach the new rivers and lakes.",
-    "Where to find it: the release post doesn't say. On Dec 18 Alderon said the first version would be in the Matchmaking playlist, and that your Gondwa characters can play on it, so you don't need new ones.",
-    "Alderon wants your feedback and suggestions on it. The post says nothing yet about the next stages, new quests or known problems."
+    "Your Gondwa characters can play on it, so you don't need new ones. Before the release Alderon said it would be in the Matchmaking playlist. Players also report it from single-player.",
+    "The in-game map names 19 regions and shows 16 Home Caves and 11 Waystones. Twisted Shallows and Volcano Ridge are new names, while many of the original's regions, such as Rainbow Hills, Dark Woods, Green Valley and Big Quill Lake, aren't on it. Players also point out that Impact Crater has water in it again.",
+    "Alderon wants feedback and suggestions on it."
    ],
-   "note": "On Dec 24, 2026 the published game data still had the original Gondwa, so that's what the interactive map here showed. No published stat or ability numbers changed.",
+   "note": "No published stat or ability numbers changed.",
    "more": [
-    "/maps/gondwa",
-    "Gondwa map"
+    "/maps/gondwa-tlc",
+    "Gondwa TLC map"
    ],
    "src": [
     [
@@ -398,8 +424,20 @@
      "https://pathoftitans.com/blog/gondwa-tlc-released"
     ],
     [
+     "Path of Titans on X (Dec 24, 2026)",
+     "https://x.com/pathoftitans/status/2136199915462070705"
+    ],
+    [
      "Blog: Allosaurus TLC Released! (Dec 18, 2026)",
      "https://pathoftitans.com/blog/allosaurus-tlc-released"
+    ],
+    [
+     "Players' posts on Alderon's feedback site",
+     "https://feedback.pathoftitans.com/"
+    ],
+    [
+     "Players' reports on Alderon's bug tracker",
+     "https://bugtracker.alderongames.com/"
     ]
    ]
   },
@@ -755,8 +793,8 @@
       ]
      ],
      "more": [
-      "/updates#upd-2026-12-24-gondwa-tlc",
-      "What the first stage has"
+      "/maps/gondwa-tlc",
+      "Gondwa TLC map"
      ]
     },
     {
@@ -1246,7 +1284,7 @@
    "g": "start-here",
    "gt": "Start here: your first days",
    "h": "7. Find your way around",
-   "md": "Official servers run three maps, Panjura, Gondwa and Riparia, and each keeps its own characters. Community servers can run mods and their own rules. The [interactive maps](https://potdinos.com/maps) show every resource and quest spot. See [Maps & biomes](https://potdinos.com/guides/maps-guide) and [Official & community servers](https://potdinos.com/guides/servers)."
+   "md": "Official servers run Panjura, Gondwa, Riparia and, since December 24, 2026, the Gondwa TLC, a rebuilt Gondwa next to the original. Each map keeps its own characters, except that your Gondwa characters also play on the Gondwa TLC. Community servers can run mods and their own rules. The [interactive maps](https://potdinos.com/maps) show every resource and quest spot (on the Gondwa TLC, for now, its regions, Home Caves and Waystones). See [Maps & biomes](https://potdinos.com/guides/maps-guide) and [Official & community servers](https://potdinos.com/guides/servers)."
   },
   {
    "g": "growth",
@@ -1258,7 +1296,7 @@
    "g": "growth",
    "gt": "Growth & life stages",
    "h": "How growth works",
-   "md": "- Growth comes from finishing quests. Most quests pay 30 seconds of growth, and each stage takes roughly 50 of them.\n- The growth bar is split into five segments of about 10 quests each, so you can always see how close the next stage is.\n- Health and combat weight jump up when you reach a new stage. Stamina and speed improve gradually as the bar fills.\n- Younger dinosaurs take up fewer group slots, which makes it easier to tag along with friends.\n- On official servers each map keeps its own characters: a dinosaur grown on Gondwa can't be played on Panjura or Riparia, so you start a new one there from a hatchling. Alderon plans Character Transfers to fix this, but in mid-2026 it paused that work until its Chat Update ships.\n\nThe guide on potdinos.com has a growth planner: about how many quests are left until your next stage, or until you are an adult."
+   "md": "- Growth comes from finishing quests. Most quests pay 30 seconds of growth, and each stage takes roughly 50 of them.\n- The growth bar is split into five segments of about 10 quests each, so you can always see how close the next stage is.\n- Health and combat weight jump up when you reach a new stage. Stamina and speed improve gradually as the bar fills.\n- Younger dinosaurs take up fewer group slots, which makes it easier to tag along with friends.\n- On official servers each map keeps its own characters: a dinosaur grown on Gondwa can't be played on Panjura or Riparia, so you start a new one there from a hatchling. The Gondwa TLC, the rebuilt Gondwa, is the exception: it takes your Gondwa characters. Alderon plans Character Transfers to fix this, but in mid-2026 it paused that work until its Chat Update ships.\n\nThe guide on potdinos.com has a growth planner: about how many quests are left until your next stage, or until you are an adult."
   },
   {
    "g": "growth",
@@ -1582,7 +1620,7 @@
    "g": "waystones",
    "gt": "Waystones",
    "h": "Waystones",
-   "md": "Waystones are stones carved with glowing green runes that let you bring a friend to you. The official wiki puts five on a map: one near each corner and one in the middle."
+   "md": "Waystones are stones carved with glowing green runes that let you bring a friend to you. The official wiki puts five on a map: one near each corner and one in the middle. The in-game map shows them as green circles, and on the Gondwa TLC it shows [eleven](https://potdinos.com/maps/gondwa-tlc/kinds/waystone)."
   },
   {
    "g": "waystones",
@@ -1636,7 +1674,7 @@
    "g": "maps-guide",
    "gt": "Maps & biomes",
    "h": "Maps & biomes",
-   "md": "- **Panjura**: The original forest map, 8 × 8 km. [Open the map →](https://potdinos.com/maps/panjura)\n- **Gondwa**: An island world released on December 7, 2022. The first stage of a rebuilt version, the Gondwa TLC, came out on December 24, 2026. [Open the map →](https://potdinos.com/maps/gondwa)\n- **Riparia**: A 5 × 5 km coastal floodplain released on December 16, 2025. [Open the map →](https://potdinos.com/maps/riparia)\n\nOn official servers each map keeps its own characters, so you grow a separate dinosaur for each one. See [Servers](https://potdinos.com/guides/servers)."
+   "md": "- **Panjura**: The original forest map, 8 × 8 km. [Open the map →](https://potdinos.com/maps/panjura)\n- **Gondwa**: An island world released on December 7, 2022. [Open the map →](https://potdinos.com/maps/gondwa)\n- **Gondwa TLC**: A rebuilt Gondwa, playable next to the original since December 24, 2026. [Open the map →](https://potdinos.com/maps/gondwa-tlc)\n- **Riparia**: A 5 × 5 km coastal floodplain released on December 16, 2025. [Open the map →](https://potdinos.com/maps/riparia)\n\nOn official servers each map keeps its own characters, so you grow a separate dinosaur for each one. Only the Gondwa TLC takes the ones you already have, from Gondwa. See [Servers](https://potdinos.com/guides/servers)."
   },
   {
    "g": "maps-guide",
@@ -1648,19 +1686,25 @@
    "g": "maps-guide",
    "gt": "Maps & biomes",
    "h": "Gondwa",
-   "md": "Once called \"the island map\", Gondwa was a crowdfunding stretch goal named after the ancient supercontinent Gondwana. It launched alongside the game's first fully aquatic and first flying dinosaurs. Expect jagged red rocks, orange deserts, green grasslands, salt flats and rainbow-striped mountains, linked by rivers, plus kelp forests and reefs offshore. Gondwa has no havens.\n\nNotable spots include Big Quill Lake, Hot Springs, Stego Mountain, Salt Flats, Rainbow Hills, Volcano Bay, Red Reef and the Kelp Forest.\n\n**The Gondwa TLC** is a rebuilt version of this map. Its first stage came out on December 24, 2026: \"expanded and rebuilt from the ground up\", with new rivers cutting into the land, islands spreading out into the sea and a layout that suits aquatic dinosaurs better. The release post doesn't say where to find it, but on December 18 Alderon said it would be in the Matchmaking playlist and that your existing Gondwa characters can play on it. Everything above is about the original map: Alderon hasn't listed the places on the new one. See [Game updates](https://potdinos.com/updates#upd-2026-12-24-gondwa-tlc)."
+   "md": "Once called \"the island map\", Gondwa was a crowdfunding stretch goal named after the ancient supercontinent Gondwana. It launched alongside the game's first fully aquatic and first flying dinosaurs. Expect jagged red rocks, orange deserts, green grasslands, salt flats and rainbow-striped mountains, linked by rivers, plus kelp forests and reefs offshore. Gondwa has no havens.\n\nNotable spots include Big Quill Lake, Hot Springs, Stego Mountain, Salt Flats, Rainbow Hills, Volcano Bay, Red Reef and the Kelp Forest."
+  },
+  {
+   "g": "maps-guide",
+   "gt": "Maps & biomes",
+   "h": "Gondwa TLC",
+   "md": "A rebuilt version of Gondwa that you can play next to the original. Its first stage came out on December 24, 2026: \"expanded and rebuilt from the ground up\", with new rivers cutting into the land, islands spreading out into the sea and a layout that suits aquatic dinosaurs better. Your Gondwa characters can play on it.\n\nThe in-game map names 19 regions: Dried Lake, Hoodoo Expanse, Hunter's Thicket, Impact Crater, Red Island, Ripple Beach, Sanctuary Isle, Savanna Grassland, Seagrass Bay, Sharptooth Marsh, Stego Mountain, Sweetwater Trench, The Maw, Triad Falls, Twisted Shallows, Volcano Ridge, Whistling Columns, White Cliffs and Young Grove. Twisted Shallows and Volcano Ridge are new names, and The Maw and Sweetwater Trench were landmarks on the original. The other 15 are regions of the original too. Many of the original's regions, such as Rainbow Hills, Dark Woods, Green Valley, Green Hills, Grand Plains and Big Quill Lake, aren't on the new map.\n\nIt also shows 16 Home Caves and 11 Waystones: see where they are on the [Gondwa TLC map](https://potdinos.com/maps/gondwa-tlc/kinds/homecave,waystone). Resources, landmarks and quests aren't on that map yet, because the data isn't out. Alderon calls this the first stage and wants feedback on it."
   },
   {
    "g": "maps-guide",
    "gt": "Maps & biomes",
    "h": "Riparia",
-   "md": "The newest map, 5 × 5 km, is a coastal floodplain where ocean water cuts through rivers, islands and shorelines, so land, sea and air dinosaurs keep running into each other. It has seven biomes, with redwood and cedar forests, the curling roots of the Twisted Forest, canyons, tunnels and flooded caves, plus narrow land bridges between islands. Landmarks include Three Horn Peak, Cliff Edge Falls, Big Tree Overlook, Steep Run, Redwood Lake, the Volcano Islands, the Mudflats, and the Wind Tunnels and Dry Fang Canyon, which are built for flyers. It arrived with the [[Tylosaurus]]."
+   "md": "Riparia, 5 × 5 km, is a coastal floodplain where ocean water cuts through rivers, islands and shorelines, so land, sea and air dinosaurs keep running into each other. It has seven biomes, with redwood and cedar forests, the curling roots of the Twisted Forest, canyons, tunnels and flooded caves, plus narrow land bridges between islands. Landmarks include Three Horn Peak, Cliff Edge Falls, Big Tree Overlook, Steep Run, Redwood Lake, the Volcano Islands, the Mudflats, and the Wind Tunnels and Dry Fang Canyon, which are built for flyers. It arrived with the [[Tylosaurus]]."
   },
   {
    "g": "maps-guide",
    "gt": "Maps & biomes",
    "h": "Trees and cover",
-   "md": "Trees and bushes are also hiding places. Trees are solid, so flyers can crash into them, while [[Megalania]] and [[Microraptor]] can climb some cliffs and trees.\n\nThe [Maps tab](https://potdinos.com/maps) shows every region, landmark, resource and quest location for all three maps, with search and found-tracking."
+   "md": "Trees and bushes are also hiding places. Trees are solid, so flyers can crash into them, while [[Megalania]] and [[Microraptor]] can climb some cliffs and trees.\n\nThe [Maps tab](https://potdinos.com/maps) shows every region, landmark, resource and quest location for Gondwa, Panjura and Riparia, with search and found-tracking, plus the regions, Home Caves and Waystones of the Gondwa TLC."
   },
   {
    "g": "wildlife",
@@ -1690,7 +1734,7 @@
    "g": "servers",
    "gt": "Official & community servers",
    "h": "Official & community servers",
-   "md": "- **Official servers**: Run by Alderon Games and reached through Multiplayer, with servers in several regions. No mods and no custom settings. Your characters are shared between official servers, but each map (Panjura, Gondwa, Riparia) has its own characters.\n- **Community servers**: Run by players. They can add mods (new maps, dinosaurs, stats and game modes), set rules and a message of the day, and appoint admins. Characters stay on the server where you made them."
+   "md": "- **Official servers**: Run by Alderon Games and reached through Multiplayer, with servers in several regions. No mods and no custom settings. Your characters are shared between official servers, but each map (Panjura, Gondwa, Riparia) has its own characters. The Gondwa TLC takes your Gondwa ones.\n- **Community servers**: Run by players. They can add mods (new maps, dinosaurs, stats and game modes), set rules and a message of the day, and appoint admins. Characters stay on the server where you made them."
   },
   {
    "g": "servers",
@@ -1702,7 +1746,7 @@
    "g": "servers",
    "gt": "Official & community servers",
    "h": "What's being worked on",
-   "md": "- **Character Transfers**, so one dinosaur can play on every official map. In mid-2026 Alderon paused this until its Chat Update ships. Its early 2027 roadmap (Dec 2026) lists server transfers among the things already being worked on.\n- **The Matchmaking Update**, which Alderon is aiming to give a dedicated solo mode and an option to limit megapacking, is in early testing in North America only. In the test you can only group with the players you grouped with in the lobby before starting; other players don't appear on the player list, chat is turned off, and group markers show from any distance. Alderon calls it an early, unfinished version, suggests it for solo players and groups looking for a fairer fight, and notes that \"helping / debuffing anyone on Rhampy or Micro isn't against the rules\" there. It isn't on Nintendo Switch yet. Hotfix 22 (Nov 29, 2026) was used for limited tests of early versions of its lobby system; Hotfixes 23, 25 and 27 (the last on Dec 1, 2026) fixed group name tags going missing after death, added name tags in the lobby and a button to copy an invite code, and fixed more name tag bugs. On Dec 16, 2026 Alderon said the update is designed to create a more balanced ecosystem, and that it's happy to revisit 200-player servers or more once it ships. Its early 2027 roadmap lists grouping, matchmaking and solo play among the fixes already being worked on, to answer common feedback about megapacking and revenge killing.\n- **The Gondwa TLC**, a rebuilt version of Gondwa. Its first stage came out on December 24, 2026, and Alderon wants feedback and suggestions on it. On December 18 Alderon said it would be in the Matchmaking playlist and that your existing Gondwa characters can play on it, so you don't need new ones.\n- **Performance and a Panjura stress test:** Hotfix 22 (Nov 29, 2026) brought over 100 optimizations for client and server performance, and Alderon said it would use it for the stress test on Panjura that it had mentioned earlier. Hotfix 25 added more server performance optimizations, and Hotfix 27 (Dec 1, 2026, for Windows, Mac, Linux, Xbox One and Xbox Series) brought crash fixes and further server performance optimizations. The official servers ran a 200-player test until Dec 16, 2026, when Alderon ended it and moved every map back to 150 player slots: some maps were only designed for 100 players, others can feel empty at 200, and players said the high count made it hard to grow. Alderon says it still has performance optimizations to do, and Patch 55687 (Dec 18, 2026) brought more server performance improvements.\n- **Easier self-hosting:** start a single-player game and invite friends straight from your friends list, being tested on several platforms in August 2026. The early 2027 roadmap says easier server hosting is already being worked on, along with improved friends lists."
+   "md": "- **Character Transfers**, so one dinosaur can play on every official map. In mid-2026 Alderon paused this until its Chat Update ships. Its early 2027 roadmap (Dec 2026) lists server transfers among the things already being worked on.\n- **The Matchmaking Update**, which Alderon is aiming to give a dedicated solo mode and an option to limit megapacking, is in early testing in North America only. In the test you can only group with the players you grouped with in the lobby before starting; other players don't appear on the player list, chat is turned off, and group markers show from any distance. Alderon calls it an early, unfinished version, suggests it for solo players and groups looking for a fairer fight, and notes that \"helping / debuffing anyone on Rhampy or Micro isn't against the rules\" there. It isn't on Nintendo Switch yet. Hotfix 22 (Nov 29, 2026) was used for limited tests of early versions of its lobby system; Hotfixes 23, 25 and 27 (the last on Dec 1, 2026) fixed group name tags going missing after death, added name tags in the lobby and a button to copy an invite code, and fixed more name tag bugs. On Dec 16, 2026 Alderon said the update is designed to create a more balanced ecosystem, and that it's happy to revisit 200-player servers or more once it ships. Its early 2027 roadmap lists grouping, matchmaking and solo play among the fixes already being worked on, to answer common feedback about megapacking and revenge killing.\n- **The Gondwa TLC**, a rebuilt Gondwa next to the original. Its first stage came out on December 24, 2026, and Alderon wants feedback and suggestions on it. Before the release Alderon said it would be in the Matchmaking playlist and that your Gondwa characters can play on it.\n- **Performance and a Panjura stress test:** Hotfix 22 (Nov 29, 2026) brought over 100 optimizations for client and server performance, and Alderon said it would use it for the stress test on Panjura that it had mentioned earlier. Hotfix 25 added more server performance optimizations, and Hotfix 27 (Dec 1, 2026, for Windows, Mac, Linux, Xbox One and Xbox Series) brought crash fixes and further server performance optimizations. The official servers ran a 200-player test until Dec 16, 2026, when Alderon ended it and moved every map back to 150 player slots: some maps were only designed for 100 players, others can feel empty at 200, and players said the high count made it hard to grow. Alderon says it still has performance optimizations to do, and Patch 55687 (Dec 18, 2026) brought more server performance improvements.\n- **Easier self-hosting:** start a single-player game and invite friends straight from your friends list, being tested on several platforms in August 2026. The early 2027 roadmap says easier server hosting is already being worked on, along with improved friends lists."
   },
   {
    "g": "servers",

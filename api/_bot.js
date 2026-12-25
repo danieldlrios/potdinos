@@ -21,7 +21,8 @@ const ADD_ACCOUNT = id => `https://discord.com/oauth2/authorize?client_id=${id}&
 const DINO_OPT = (name, description, required = true) => ({ type: 3, name, description, required, autocomplete: true, max_length: 60 });
 const STAGE_OPT = name => ({ type: 4, name, description: 'Growth stage (default Adult)', required: false, choices: L.STAGES.map((s, i) => ({ name: s, value: i + 1 })) });
 const COUNT_OPT = name => ({ type: 4, name, description: 'How many of them (1 to 10, default 1)', required: false, min_value: 1, max_value: 10 });
-const MAP_OPT = (required, description) => ({ type: 3, name: 'map', description, required, choices: L.MAP_IDS.map(id => ({ name: L.MAP_NAMES[id], value: id })) });
+// (v41) all: the Gondwa TLC too, which has no resources or quests yet; for /where and /travel
+const MAP_OPT = (required, description, all) => ({ type: 3, name: 'map', description, required, choices: (all ? L.MAP_IDS : L.FULL_MAPS).map(id => ({ name: L.MAP_NAMES[id], value: id })) });
 const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
 const ATTACK_OPT = (name, description) => ({ type: 3, name, description, required: false, autocomplete: true, max_length: 100 });
 // (v35) Fight conditions, like the site's: how many attacks land, where hits land, and an ambush
@@ -127,11 +128,11 @@ const COMMANDS = [
     ...QUIZ_Q.map(([k, q, opts]) => ({ type: 3, name: k, description: q, required: true, choices: opts.map(([v, t, h]) => ({ name: h ? `${t} (${hintCase(h)})` : t, value: v })) })),
     { type: 5, name: 'mods', description: 'Include modded dinosaurs (default: official only, unless /settings changed it)', required: false }] },
   { name: 'modpack', description: 'A mod pack\'s dinosaurs, author, version, Mod IDs and server config (potdinos.com)', options: [{ type: 3, name: 'name', description: 'Mod pack or mod name', required: true, autocomplete: true, max_length: 60 }] },
-  { name: 'where', description: 'Find a region, landmark or resource on Gondwa, Panjura or Riparia (potdinos.com maps)', options: [
+  { name: 'where', description: 'Find a region, landmark or resource on Gondwa, Gondwa TLC, Panjura or Riparia (potdinos.com maps)', options: [
     { type: 3, name: 'place', description: 'A region, landmark or resource (berries, fish…)', required: true, autocomplete: true, max_length: 60 },
-    MAP_OPT(false, 'Only this map (optional)')] },
+    MAP_OPT(false, 'Only this map (optional)', true)] },
   { name: 'travel', description: 'How long a trip between two places takes for a dinosaur (potdinos.com maps)', options: [
-    MAP_OPT(true, 'Which map'),
+    MAP_OPT(true, 'Which map', true),
     { type: 3, name: 'from', description: 'Starting region or landmark', required: true, autocomplete: true, max_length: 60 },
     { type: 3, name: 'to', description: 'Where you\'re going', required: true, autocomplete: true, max_length: 60 },
     DINO_OPT('dino', 'The dinosaur that travels')] },
@@ -1057,8 +1058,8 @@ function helpAnswer(appId) {
 }
 
 // ---------- maps: /where and /travel ----------
-// (v40) the small print under a map answer: it says so while the map data has the Gondwa from before the TLC
-const mapFoot = (...maps) => ({ text: `${NAME} · map data via Potservers${maps.some(d => d && d.original) ? " · this is the original Gondwa, the TLC version isn't in the data yet" : ''}` });
+// the small print under a map answer
+const mapFoot = d => ({ text: `${NAME} · ${d && d.own ? "from the in-game map, positions good to about 20 m" : 'map data via Potservers'}` });
 async function loadedMaps(ids, ms) {
   const got = await Promise.all(ids.map(id => Promise.race([L.mapData(id), new Promise(r => setTimeout(() => r(null), ms))]).catch(() => null)));
   return got.filter(Boolean);
@@ -1069,34 +1070,37 @@ function placesOf(d, kinds) {
   if (kinds) for (const m of d.markers) out.push({ d, t: 'k', id: m.id, name: m.name, x: m, what: `${m.pts.length} spot${m.pts.length === 1 ? '' : 's'}` });
   return out;
 }
+const flat = t => String(t || '').toLowerCase().replace(/[\s'’-]+/g, '');   // (v41) names without spaces and apostrophes
 function suggestPlaces(maps, q, kinds) {
-  const s = String(q || '').trim().toLowerCase();
+  const s = flat(q);
   let all = [];
   for (const d of maps) all = all.concat(placesOf(d, kinds));
-  const hit = (s ? all.filter(p => p.name.toLowerCase().includes(s)) : all)
-    .sort((a, b) => (s ? b.name.toLowerCase().startsWith(s) - a.name.toLowerCase().startsWith(s) : 0) || a.name.localeCompare(b.name) || L.MAP_IDS.indexOf(a.d.id) - L.MAP_IDS.indexOf(b.d.id));
+  const hit = (s ? all.filter(p => flat(p.name).includes(s)) : all)
+    .sort((a, b) => (s ? flat(b.name).startsWith(s) - flat(a.name).startsWith(s) : 0) || a.name.localeCompare(b.name) || L.MAP_IDS.indexOf(a.d.id) - L.MAP_IDS.indexOf(b.d.id));
   return hit.slice(0, 25).map(p => ({ name: `${p.name} (${p.d.name}, ${p.what})`.slice(0, 100), value: `${p.d.id}|${p.t}|${p.id}`.slice(0, 100) }));
 }
 // a place picked from the list ("gondwa|r|hoodoo-hills") or typed by name
 function findPlaces(maps, q, kinds) {
   const v = String(q || '').trim();
-  const m = /^([a-z]+)\|([rlk])\|(.{1,80})$/.exec(v);
+  const m = /^([a-z-]+)\|([rlk])\|(.{1,80})$/.exec(v);
   if (m) {
     const d = maps.find(x => x.id === m[1]);
     const p = d && placesOf(d, kinds).find(x => x.t === m[2] && x.id === m[3]);
     return p ? [p] : [];
   }
-  const s = v.toLowerCase();
+  const s = flat(v);
   if (!s) return [];
   let all = [];
   for (const d of maps) all = all.concat(placesOf(d, kinds));
-  for (const test of [p => p.name.toLowerCase() === s, p => p.name.toLowerCase().startsWith(s), p => p.name.toLowerCase().includes(s)]) {
+  for (const test of [p => flat(p.name) === s, p => flat(p.name).startsWith(s), p => flat(p.name).includes(s)]) {
     const hit = all.filter(test);
     if (hit.length) return hit;
   }
   return [];
 }
 const mapPath = p => `/maps/${p.d.id}/${p.t === 'r' ? 'region' : p.t === 'l' ? 'landmark' : 'kinds'}/${encodeURIComponent(p.id)}`;
+// (v41) positions from our own map have no height, so there is nothing to teleport to
+const aboutLine = w => w ? [`Coordinates: about ${L.worldText(w.slice(0, 2).map(n => Math.round(n / 1000) * 1000 || 0))}`] : [];
 const coordLines = w => w ? [`Coordinates: ${L.worldText(w)}`, `For /teleport on servers that allow it: \`${L.teleportText(w)}\``] : [];
 async function whereAnswer(data) {
   const want = opt(data, 'map');
@@ -1108,7 +1112,7 @@ async function whereAnswer(data) {
   const p = hits[0], d = p.d;
   if (p.t === 'k') {
     // a resource: every map that has it (or the one asked for), with the regions that have the most spots
-    const kinds = hits.filter(h => h.t === 'k' && h.name === p.name);
+    const kinds = hits.filter(h => h.t === 'k' && flat(h.name) === flat(p.name));
     const fields = kinds.map(k => {
       const cnt = new Map();
       for (const pt of k.x.pts) { const r = L.regionAt(k.d, pt); if (r) cnt.set(r.name, (cnt.get(r.name) || 0) + 1); }
@@ -1116,11 +1120,11 @@ async function whereAnswer(data) {
       return { name: `${k.d.name}: ${k.x.pts.length} spot${k.x.pts.length === 1 ? '' : 's'}`, value: `${most.length ? `Most in ${most.join(', ')}. ` : ''}[Show them on the map](${ORIGIN}${mapPath(k)})` };
     });
     return { data: { embeds: [{ title: plain(p.name), url: ORIGIN + mapPath(p), color: COLORS.amber,
-      description: `${plain(p.x.catName)} on ${L.and(kinds.map(k => k.d.name))}. The map link turns this layer on, with search and found tracking.`, fields, footer: mapFoot(...kinds.map(k => k.d)) }] } };
+      description: `${plain(p.x.catName)} on ${L.and(kinds.map(k => k.d.name))}. The map link turns this layer on, with search and found tracking.`, fields, footer: kinds.some(k => k.d.own) && kinds.some(k => !k.d.own) ? { text: `${NAME} · map data via Potservers; ${kinds.find(k => k.d.own).d.name} from the in-game map` } : mapFoot(d) }] } };
   }
   const lines = [];
   if (p.t === 'r') {
-    lines.push(`A region of ${d.name}.`, ...coordLines(p.x.w));
+    lines.push(`A region of ${d.own ? 'the ' : ''}${d.name}.`, ...(d.own ? aboutLine(p.x.w) : coordLines(p.x.w)));
     const lms = d.landmarks.filter(l => p.x.poly.length > 2 && L.regionAt(d, l.p) === p.x).map(l => plain(l.name));
     if (lms.length) lines.push(`Landmarks here: ${lms.join(', ')}`);
     const res = d.markers.map(m => [m.name, m.pts.filter(pt => L.regionAt(d, pt) === p.x).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 8);
@@ -1129,7 +1133,9 @@ async function whereAnswer(data) {
     const r = L.regionAt(d, p.x.p);
     lines.push(`A landmark ${r ? `in ${plain(r.name)}, ` : ''}on ${d.name}.`, ...coordLines(p.x.w));
   }
+  const also = hits.slice(1).filter(h => h.t === p.t && h.d !== d && flat(h.name) === flat(p.name));   // (v41) Gondwa and the Gondwa TLC share many names
   lines.push('', `[Open it on the ${d.name} map](${ORIGIN}${mapPath(p)})`);
+  if (also.length) lines.push(`Also on: ${also.map(h => `[${h.d.name}](${ORIGIN}${mapPath(h)})`).join(', ')}`);
   return { data: { embeds: [{ title: `${plain(p.name)} · ${d.name}`, url: ORIGIN + mapPath(p), color: COLORS.amber, description: lines.join('\n'), footer: mapFoot(d) }] } };
 }
 function tripTime(m, plan) {
@@ -1139,7 +1145,7 @@ function tripTime(m, plan) {
 }
 async function travelAnswer(data) {
   const id = opt(data, 'map');
-  if (!L.MAP_IDS.includes(id)) return { private: 'Pick a map: Gondwa, Panjura or Riparia.' };
+  if (!L.MAP_IDS.includes(id)) return { private: 'Pick a map: Gondwa, Gondwa TLC, Panjura or Riparia.' };
   const e = find(opt(data, 'dino'));
   if (!e) return notFound(opt(data, 'dino'));
   const maps = await loadedMaps([id], 8000);
@@ -1172,6 +1178,7 @@ async function travelAnswer(data) {
 
 // ---------- (v30) /nest: a dinosaur's nest materials and where the most of each are ----------
 async function nestAnswer(base, e, mapId) {
+  if (L.OWN_MAPS.includes(mapId)) return { private: `The nest materials on the ${L.MAP_NAMES[mapId]} aren't out yet. Pick Gondwa, Panjura or Riparia.` };
   if (!L.MAP_IDS.includes(mapId)) return { private: 'Pick a map: Gondwa, Panjura or Riparia.' };
   const c = await L.full(base, e.h);
   const mats = (c.nest || []).filter(Boolean);
@@ -1195,7 +1202,7 @@ async function nestAnswer(base, e, mapId) {
   const kinds = `/maps/${d.id}/kinds/${mats.map(encodeURIComponent).join(',')}`;
   return { data: { embeds: [{ title: `${c.n}'s nest on ${d.name}`, url: ORIGIN + kinds, color: tone(c),
     description: `${plain(c.n)}'s nest needs ${L.and(mats.map(id => plain(nameOf(id).toLowerCase())))}. The regions with the most of each on ${d.name}, and the center of the best one for /teleport on servers that allow it.\n\n[Show them all on the ${d.name} map](${ORIGIN}${kinds})`,
-    fields, thumbnail: icon ? { url: icon } : undefined, footer: mapFoot(d) }] } };
+    fields, thumbnail: icon ? { url: icon } : undefined, footer: { text: `${NAME} · map data via Potservers` } }] } };
 }
 
 // ---------- (v30) /search: one box for everything, like the site's search ----------
@@ -1205,7 +1212,7 @@ const PAGES = [['Records', '/records', 'records'], ['Ability finder', '/abilitie
   ['Game updates', '/updates', 'updates'], ["What's coming", '/upcoming', 'upcoming'], ['Mod packs', '/mods', 'mods'],
   ['Server mod list', '/server-mods', 'server-mods'], ['Quiz: which dinosaur should I play?', '/quiz', 'quiz'], ['Tools', '/tools', 'tools'],
   ['Discord bot', '/discord', 'discord'], ['Guides', '/guides', 'guides'], ['Credits and legal', '/credits', 'credits'], ['Contact', '/contact', 'contact'],
-  ['Gondwa map', '/maps/gondwa', 'm:gondwa'], ['Panjura map', '/maps/panjura', 'm:panjura'], ['Riparia map', '/maps/riparia', 'm:riparia']];
+  ['Gondwa map', '/maps/gondwa', 'm:gondwa'], ['Gondwa TLC map', '/maps/gondwa-tlc', 'm:gondwa-tlc'], ['Panjura map', '/maps/panjura', 'm:panjura'], ['Riparia map', '/maps/riparia', 'm:riparia']];
 // (v32) the game's plural markup that Potservers keeps in a few texts: "2 2|plural(one=stack,other=stacks)" reads "2 stacks"
 function plainPlural(t) {
   const pick = (n, one, other) => Number(n) === 1 ? one : other;

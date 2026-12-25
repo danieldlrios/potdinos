@@ -76,9 +76,14 @@ async function abilitiesHTML(base) {
 }
 async function mapHTML(id) {
   const d = await L.mapData(id, 3500), name = L.MAP_NAMES[id];
+  // (v41) a map of our own: every region, Home Cave and Waystone with its place
+  if (d.own) {
+    const b = d.coords.world_bounds, at = p => esc(L.worldText([b.min_x + p[0] / 500 * (b.max_x - b.min_x), b.min_y + p[1] / 500 * (b.max_y - b.min_y)].map(n => Math.round(n / 1000) * 1000 || 0)));
+    return `<p>The ${name} is a rebuilt Gondwa that you can play next to the <a href="/maps/gondwa">original Gondwa</a> since December 24, 2026.</p><h2>Regions of the ${name}</h2><ul>${d.regions.slice().sort((p, q) => p.name.localeCompare(q.name)).map(r => `<li>${esc(r.name)}: about ${at(r.c)}</li>`).join('')}</ul>${d.markers.map(m => `<h2>${esc(m.name.replace('Homecave', 'Home Cave'))}s on the ${name}</h2><ul>${m.pts.map(p => `<li>About ${at(p)}</li>`).join('')}</ul>`).join('')}
+<p>The picture, names and icons come from screenshots of the in-game map taken on ${esc(d.own.when)}, so positions are good to about 20 meters. Resources, landmarks and quests aren't out for this map yet. <a href="/updates">What Alderon has said about it</a></p>`;
+  }
   const names = a => esc([...new Set(a.map(x => x.name).filter(Boolean))].sort((p, q) => p.localeCompare(q)).join(', '));
-  const orig = d.original ? `<p><b>This is the original Gondwa.</b> The first stage of a rebuilt version, the Gondwa TLC, came out on December 24, 2026. The game data behind this map doesn't have it yet. <a href="/updates">About the Gondwa TLC</a></p>` : '';
-  return `${orig}<h2>Regions of ${name}</h2><p>${names(d.regions)}.</p>${d.landmarks.length ? `<h2>Landmarks on ${name}</h2><p>${names(d.landmarks)}.</p>` : ''}<h2>Resources and items on the map</h2><p>${names(d.markers)}.</p>`;
+  return `<h2>Regions of ${name}</h2><p>${names(d.regions)}.</p>${d.landmarks.length ? `<h2>Landmarks on ${name}</h2><p>${names(d.landmarks)}.</p>` : ''}<h2>Resources and items on the map</h2><p>${names(d.markers)}.</p>`;
 }
 // who can clamp, pounce on or grapple an adult, and what it can take itself (like /grab)
 async function grabHTML(base, h) {
