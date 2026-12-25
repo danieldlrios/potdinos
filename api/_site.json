@@ -378,6 +378,32 @@
  },
  "updates": [
   {
+   "day": "2026-12-24",
+   "t": "Gondwa TLC",
+   "sub": "First stage",
+   "pts": [
+    "The first stage of the rebuilt Gondwa is out and playable. Alderon calls it a revisit of the original map, \"expanded and rebuilt from the ground up\".",
+    "Alderon's main focus was a better island layout for aquatic dinosaurs and a better-looking landscape. New rivers cut into the land and islands spread out into the sea, and even fully aquatic dinosaurs such as [[Leedsichthys]] and [[Tylosaurus]] can reach the new rivers and lakes.",
+    "Where to find it: the release post doesn't say. On Dec 18 Alderon said the first version would be in the Matchmaking playlist, and that your Gondwa characters can play on it, so you don't need new ones.",
+    "Alderon wants your feedback and suggestions on it. The post says nothing yet about the next stages, new quests or known problems."
+   ],
+   "note": "On Dec 24, 2026 the published game data still had the original Gondwa, so that's what the interactive map here showed. No published stat or ability numbers changed.",
+   "more": [
+    "/maps/gondwa",
+    "Gondwa map"
+   ],
+   "src": [
+    [
+     "Blog: Gondwa TLC Released! (Dec 24, 2026)",
+     "https://pathoftitans.com/blog/gondwa-tlc-released"
+    ],
+    [
+     "Blog: Allosaurus TLC Released! (Dec 18, 2026)",
+     "https://pathoftitans.com/blog/allosaurus-tlc-released"
+    ]
+   ]
+  },
+  {
    "day": "2026-12-22",
    "t": "Hotfix 13",
    "sub": "Patch 55687",
@@ -719,18 +745,18 @@
      ]
     },
     {
-     "t": "Gondwa TLC",
-     "st": "First playable version \"very soon\" (Dec 2026)",
-     "d": "Alderon's Allosaurus TLC blog post says a first playable version of the Gondwa map TLC will be out very soon, in the Matchmaking playlist. Existing Gondwa characters can play on it, so you won't need new ones. Alderon wants as much feedback as possible and will share more details once it's playable, and says to watch for it this holiday season.",
+     "t": "More of the Gondwa TLC",
+     "st": "First stage released (Dec 24, 2026)",
+     "d": "Alderon calls the rebuilt Gondwa that came out on Dec 24, 2026 the first stage, and wants feedback and suggestions on it. The release post doesn't say what the next stages bring or when they come.",
      "src": [
       [
-       "Blog: Allosaurus TLC Released! (Dec 18, 2026)",
-       "https://pathoftitans.com/blog/allosaurus-tlc-released"
+       "Blog: Gondwa TLC Released! (Dec 24, 2026)",
+       "https://pathoftitans.com/blog/gondwa-tlc-released"
       ]
      ],
      "more": [
-      "/maps/gondwa",
-      "Gondwa map"
+      "/updates#upd-2026-12-24-gondwa-tlc",
+      "What the first stage has"
      ]
     },
     {
@@ -1610,7 +1636,7 @@
    "g": "maps-guide",
    "gt": "Maps & biomes",
    "h": "Maps & biomes",
-   "md": "- **Panjura**: The original forest map, 8 × 8 km. [Open the map →](https://potdinos.com/maps/panjura)\n- **Gondwa**: An island world released on December 7, 2022. [Open the map →](https://potdinos.com/maps/gondwa)\n- **Riparia**: A 5 × 5 km coastal floodplain released on December 16, 2025. [Open the map →](https://potdinos.com/maps/riparia)\n\nOn official servers each map keeps its own characters, so you grow a separate dinosaur for each one. See [Servers](https://potdinos.com/guides/servers)."
+   "md": "- **Panjura**: The original forest map, 8 × 8 km. [Open the map →](https://potdinos.com/maps/panjura)\n- **Gondwa**: An island world released on December 7, 2022. The first stage of a rebuilt version, the Gondwa TLC, came out on December 24, 2026. [Open the map →](https://potdinos.com/maps/gondwa)\n- **Riparia**: A 5 × 5 km coastal floodplain released on December 16, 2025. [Open the map →](https://potdinos.com/maps/riparia)\n\nOn official servers each map keeps its own characters, so you grow a separate dinosaur for each one. See [Servers](https://potdinos.com/guides/servers)."
   },
   {
    "g": "maps-guide",
@@ -1622,7 +1648,7 @@
    "g": "maps-guide",
    "gt": "Maps & biomes",
    "h": "Gondwa",
-   "md": "Once called \"the island map\", Gondwa was a crowdfunding stretch goal named after the ancient supercontinent Gondwana. It launched alongside the game's first fully aquatic and first flying dinosaurs. Expect jagged red rocks, orange deserts, green grasslands, salt flats and rainbow-striped mountains, linked by rivers, plus kelp forests and reefs offshore. Gondwa has no havens.\n\nNotable spots include Big Quill Lake, Hot Springs, Stego Mountain, Salt Flats, Rainbow Hills, Volcano Bay, Red Reef and the Kelp Forest.\n\nA reworked Gondwa is on its way. In December 2026 Alderon said a playable first version comes \"very soon\" to the Matchmaking playlist, and that existing Gondwa characters can play on it. See [What's coming](https://potdinos.com/upcoming)."
+   "md": "Once called \"the island map\", Gondwa was a crowdfunding stretch goal named after the ancient supercontinent Gondwana. It launched alongside the game's first fully aquatic and first flying dinosaurs. Expect jagged red rocks, orange deserts, green grasslands, salt flats and rainbow-striped mountains, linked by rivers, plus kelp forests and reefs offshore. Gondwa has no havens.\n\nNotable spots include Big Quill Lake, Hot Springs, Stego Mountain, Salt Flats, Rainbow Hills, Volcano Bay, Red Reef and the Kelp Forest.\n\n**The Gondwa TLC** is a rebuilt version of this map. Its first stage came out on December 24, 2026: \"expanded and rebuilt from the ground up\", with new rivers cutting into the land, islands spreading out into the sea and a layout that suits aquatic dinosaurs better. The release post doesn't say where to find it, but on December 18 Alderon said it would be in the Matchmaking playlist and that your existing Gondwa characters can play on it. Everything above is about the original map: Alderon hasn't listed the places on the new one. See [Game updates](https://potdinos.com/updates#upd-2026-12-24-gondwa-tlc)."
   },
   {
    "g": "maps-guide",
@@ -1676,7 +1702,7 @@
    "g": "servers",
    "gt": "Official & community servers",
    "h": "What's being worked on",
-   "md": "- **Character Transfers**, so one dinosaur can play on every official map. In mid-2026 Alderon paused this until its Chat Update ships. Its early 2027 roadmap (Dec 2026) lists server transfers among the things already being worked on.\n- **The Matchmaking Update**, which Alderon is aiming to give a dedicated solo mode and an option to limit megapacking, is in early testing in North America only. In the test you can only group with the players you grouped with in the lobby before starting; other players don't appear on the player list, chat is turned off, and group markers show from any distance. Alderon calls it an early, unfinished version, suggests it for solo players and groups looking for a fairer fight, and notes that \"helping / debuffing anyone on Rhampy or Micro isn't against the rules\" there. It isn't on Nintendo Switch yet. Hotfix 22 (Nov 29, 2026) was used for limited tests of early versions of its lobby system; Hotfixes 23, 25 and 27 (the last on Dec 1, 2026) fixed group name tags going missing after death, added name tags in the lobby and a button to copy an invite code, and fixed more name tag bugs. On Dec 16, 2026 Alderon said the update is designed to create a more balanced ecosystem, and that it's happy to revisit 200-player servers or more once it ships. Its early 2027 roadmap lists grouping, matchmaking and solo play among the fixes already being worked on, to answer common feedback about megapacking and revenge killing.\n- **Performance and a Panjura stress test:** Hotfix 22 (Nov 29, 2026) brought over 100 optimizations for client and server performance, and Alderon said it would use it for the stress test on Panjura that it had mentioned earlier. Hotfix 25 added more server performance optimizations, and Hotfix 27 (Dec 1, 2026, for Windows, Mac, Linux, Xbox One and Xbox Series) brought crash fixes and further server performance optimizations. The official servers ran a 200-player test until Dec 16, 2026, when Alderon ended it and moved every map back to 150 player slots: some maps were only designed for 100 players, others can feel empty at 200, and players said the high count made it hard to grow. Alderon says it still has performance optimizations to do, and Patch 55687 (Dec 18, 2026) brought more server performance improvements.\n- **Easier self-hosting:** start a single-player game and invite friends straight from your friends list, being tested on several platforms in August 2026. The early 2027 roadmap says easier server hosting is already being worked on, along with improved friends lists."
+   "md": "- **Character Transfers**, so one dinosaur can play on every official map. In mid-2026 Alderon paused this until its Chat Update ships. Its early 2027 roadmap (Dec 2026) lists server transfers among the things already being worked on.\n- **The Matchmaking Update**, which Alderon is aiming to give a dedicated solo mode and an option to limit megapacking, is in early testing in North America only. In the test you can only group with the players you grouped with in the lobby before starting; other players don't appear on the player list, chat is turned off, and group markers show from any distance. Alderon calls it an early, unfinished version, suggests it for solo players and groups looking for a fairer fight, and notes that \"helping / debuffing anyone on Rhampy or Micro isn't against the rules\" there. It isn't on Nintendo Switch yet. Hotfix 22 (Nov 29, 2026) was used for limited tests of early versions of its lobby system; Hotfixes 23, 25 and 27 (the last on Dec 1, 2026) fixed group name tags going missing after death, added name tags in the lobby and a button to copy an invite code, and fixed more name tag bugs. On Dec 16, 2026 Alderon said the update is designed to create a more balanced ecosystem, and that it's happy to revisit 200-player servers or more once it ships. Its early 2027 roadmap lists grouping, matchmaking and solo play among the fixes already being worked on, to answer common feedback about megapacking and revenge killing.\n- **The Gondwa TLC**, a rebuilt version of Gondwa. Its first stage came out on December 24, 2026, and Alderon wants feedback and suggestions on it. On December 18 Alderon said it would be in the Matchmaking playlist and that your existing Gondwa characters can play on it, so you don't need new ones.\n- **Performance and a Panjura stress test:** Hotfix 22 (Nov 29, 2026) brought over 100 optimizations for client and server performance, and Alderon said it would use it for the stress test on Panjura that it had mentioned earlier. Hotfix 25 added more server performance optimizations, and Hotfix 27 (Dec 1, 2026, for Windows, Mac, Linux, Xbox One and Xbox Series) brought crash fixes and further server performance optimizations. The official servers ran a 200-player test until Dec 16, 2026, when Alderon ended it and moved every map back to 150 player slots: some maps were only designed for 100 players, others can feel empty at 200, and players said the high count made it hard to grow. Alderon says it still has performance optimizations to do, and Patch 55687 (Dec 18, 2026) brought more server performance improvements.\n- **Easier self-hosting:** start a single-player game and invite friends straight from your friends list, being tested on several platforms in August 2026. The early 2027 roadmap says easier server hosting is already being worked on, along with improved friends lists."
   },
   {
    "g": "servers",

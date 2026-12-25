@@ -1057,6 +1057,8 @@ function helpAnswer(appId) {
 }
 
 // ---------- maps: /where and /travel ----------
+// (v40) the small print under a map answer: it says so while the map data has the Gondwa from before the TLC
+const mapFoot = (...maps) => ({ text: `${NAME} · map data via Potservers${maps.some(d => d && d.original) ? " · this is the original Gondwa, the TLC version isn't in the data yet" : ''}` });
 async function loadedMaps(ids, ms) {
   const got = await Promise.all(ids.map(id => Promise.race([L.mapData(id), new Promise(r => setTimeout(() => r(null), ms))]).catch(() => null)));
   return got.filter(Boolean);
@@ -1114,7 +1116,7 @@ async function whereAnswer(data) {
       return { name: `${k.d.name}: ${k.x.pts.length} spot${k.x.pts.length === 1 ? '' : 's'}`, value: `${most.length ? `Most in ${most.join(', ')}. ` : ''}[Show them on the map](${ORIGIN}${mapPath(k)})` };
     });
     return { data: { embeds: [{ title: plain(p.name), url: ORIGIN + mapPath(p), color: COLORS.amber,
-      description: `${plain(p.x.catName)} on ${L.and(kinds.map(k => k.d.name))}. The map link turns this layer on, with search and found tracking.`, fields, footer: { text: `${NAME} · map data via Potservers` } }] } };
+      description: `${plain(p.x.catName)} on ${L.and(kinds.map(k => k.d.name))}. The map link turns this layer on, with search and found tracking.`, fields, footer: mapFoot(...kinds.map(k => k.d)) }] } };
   }
   const lines = [];
   if (p.t === 'r') {
@@ -1128,7 +1130,7 @@ async function whereAnswer(data) {
     lines.push(`A landmark ${r ? `in ${plain(r.name)}, ` : ''}on ${d.name}.`, ...coordLines(p.x.w));
   }
   lines.push('', `[Open it on the ${d.name} map](${ORIGIN}${mapPath(p)})`);
-  return { data: { embeds: [{ title: `${plain(p.name)} · ${d.name}`, url: ORIGIN + mapPath(p), color: COLORS.amber, description: lines.join('\n'), footer: { text: `${NAME} · map data via Potservers` } }] } };
+  return { data: { embeds: [{ title: `${plain(p.name)} · ${d.name}`, url: ORIGIN + mapPath(p), color: COLORS.amber, description: lines.join('\n'), footer: mapFoot(d) }] } };
 }
 function tripTime(m, plan) {
   if (!plan || !(plan.fast > 0)) return null;
@@ -1165,7 +1167,7 @@ async function travelAnswer(data) {
   }
   return { data: { embeds: [{ title: `${plain(A.name)} → ${plain(B.name)} · ${d.name}`, url: ORIGIN + mapPath(B), color: tone(e),
     description: `${m == null ? 'Distance unknown' : `**${fmtNum(Math.round(m))} m** in a straight line`} for ${plain(e.n)}.\n\n${rows.join('\n') || 'No speed numbers for this dinosaur.'}\n\nAdult speeds on flat ground; hills, water and detours add time. Region trips run center to center.\n[Measure any trip on the ${d.name} map](${ORIGIN}/maps/${d.id})`,
-    footer: { text: `${NAME} · map data via Potservers` } }] } };
+    footer: mapFoot(d) }] } };
 }
 
 // ---------- (v30) /nest: a dinosaur's nest materials and where the most of each are ----------
@@ -1193,7 +1195,7 @@ async function nestAnswer(base, e, mapId) {
   const kinds = `/maps/${d.id}/kinds/${mats.map(encodeURIComponent).join(',')}`;
   return { data: { embeds: [{ title: `${c.n}'s nest on ${d.name}`, url: ORIGIN + kinds, color: tone(c),
     description: `${plain(c.n)}'s nest needs ${L.and(mats.map(id => plain(nameOf(id).toLowerCase())))}. The regions with the most of each on ${d.name}, and the center of the best one for /teleport on servers that allow it.\n\n[Show them all on the ${d.name} map](${ORIGIN}${kinds})`,
-    fields, thumbnail: icon ? { url: icon } : undefined, footer: { text: `${NAME} · map data via Potservers` } }] } };
+    fields, thumbnail: icon ? { url: icon } : undefined, footer: mapFoot(d) }] } };
 }
 
 // ---------- (v30) /search: one box for everything, like the site's search ----------

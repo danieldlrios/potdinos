@@ -19,13 +19,13 @@ async function pages() {
   if (!r.ok) throw new Error('sitemap ' + r.status);
   const out = [];
   for (const m of (await r.text()).matchAll(/<url>([\s\S]*?)<\/url>/g)) {
-    const loc = (/<loc>([^<]+)<\/loc>/.exec(m[1]) || [])[1], mod = (/<lastmod>(\d{4}-\d\d-\d\d)/.exec(m[1]) || [])[1] || '';
+    const loc = (/<loc>([^<]+)<\/loc>/.exec(m[1]) || [])[1], mod = (/<lastmod>(\d{4}-\d\d-\d\d(?:T[\d:.]+Z)?)</.exec(m[1]) || [])[1] || '';
     if (loc && loc.startsWith(`https://${HOST}/`)) out.push([loc.trim().replace(/&amp;/g, '&'), mod]);
   }
   return out;
 }
 // what went out last: { d: the newest change in it, h: a fingerprint of the whole list }, so a second update on the same day still counts
-const mark = v => { try { const j = JSON.parse(v); return j && /^\d{4}-\d\d-\d\d$/.test(j.d) ? j : null; } catch (e) { return null; } };
+const mark = v => { try { const j = JSON.parse(v); return j && /^\d{4}-\d\d-\d\d(?:T[\d:.]+Z)?$/.test(j.d) ? j : null; } catch (e) { return null; } };
 const lastSent = async () => { if (STORE.on()) { try { return mark(await STORE.raw(['GET', STORE.key('indexnow', 'last')])) || SENT.v; } catch (e) { /* this copy's own memory, then */ } } return SENT.v; };
 async function remember(v) { SENT.v = v; if (STORE.on()) { try { await STORE.raw(['SET', STORE.key('indexnow', 'last'), JSON.stringify(v)]); } catch (e) { /* it would only send the same list again */ } } }
 const WHY = { 400: 'it found a mistake in the request', 403: `it couldn't read the key file (https://${HOST}/${KEY}.txt). Check that this file is on the site`, 422: "it didn't accept the addresses", 429: 'it asked to wait. Try again tomorrow' };
@@ -35,7 +35,10 @@ async function run() {
   if (!all.length || !newest) return { ok: false, t: "The site's list of pages (sitemap.xml) couldn't be read. Try again in a minute." };
   const last = await lastSent(), h = crypto.createHash('sha1').update(JSON.stringify(all)).digest('hex').slice(0, 16);
   if (last && last.h === h) return { ok: true, t: `Nothing new to send. Bing and the other IndexNow search engines already have every page that changed up to ${day(newest)}.` };
-  const list = all.filter(p => !last || p[1] >= last.d).map(p => p[0]).slice(0, 10000);
+  // (v40) a second update on the same day has a time in the sitemap ("2026-12-24T22:00:00Z"), which sorts after the plain
+  // date, so only its pages go out; when nothing is newer than the last time, everything from that day does
+  const newer = last ? all.filter(p => p[1] > last.d) : all;
+  const list = (newer.length ? newer : all.filter(p => p[1] >= last.d)).map(p => p[0]).slice(0, 10000);
   if (SENT.at && Date.now() - SENT.at < 60e3) return { ok: true, t: 'The list went out a moment ago.' };
   SENT.at = Date.now();
   let st = 0;

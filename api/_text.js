@@ -77,7 +77,8 @@ async function abilitiesHTML(base) {
 async function mapHTML(id) {
   const d = await L.mapData(id, 3500), name = L.MAP_NAMES[id];
   const names = a => esc([...new Set(a.map(x => x.name).filter(Boolean))].sort((p, q) => p.localeCompare(q)).join(', '));
-  return `<h2>Regions of ${name}</h2><p>${names(d.regions)}.</p>${d.landmarks.length ? `<h2>Landmarks on ${name}</h2><p>${names(d.landmarks)}.</p>` : ''}<h2>Resources and items on the map</h2><p>${names(d.markers)}.</p>`;
+  const orig = d.original ? `<p><b>This is the original Gondwa.</b> The first stage of a rebuilt version, the Gondwa TLC, came out on December 24, 2026. The game data behind this map doesn't have it yet. <a href="/updates">About the Gondwa TLC</a></p>` : '';
+  return `${orig}<h2>Regions of ${name}</h2><p>${names(d.regions)}.</p>${d.landmarks.length ? `<h2>Landmarks on ${name}</h2><p>${names(d.landmarks)}.</p>` : ''}<h2>Resources and items on the map</h2><p>${names(d.markers)}.</p>`;
 }
 // who can clamp, pounce on or grapple an adult, and what it can take itself (like /grab)
 async function grabHTML(base, h) {

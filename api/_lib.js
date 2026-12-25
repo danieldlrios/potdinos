@@ -275,6 +275,12 @@ function mapPoint(p) {
   if (typeof p === 'object' && 'x' in p) return [+p.x, +p.y];
   return null;
 }
+// (v40) The Gondwa TLC came out on Dec 24, 2026, and Potservers still had the original map. These spots are the original's (the
+// same on Nov 19 and Dec 24, 2026): when Potservers puts in the new map they stop matching, and the notes about it go away by
+// themselves. index.html has the same list.
+const GONDWA_ORIGINAL = { Acorn: [198.91, 253.46], Anemone: [15.83, 129.86], 'Ant Hill': [102.98, 252.61], Armillaria: [181.1, 114.66], Banana: [315.04, 85.93], Bones: [24.24, 288.68], Branches: [7.36, 286.64] };
+const originalSpots = markers => markers.filter(m => { const s = Object.prototype.hasOwnProperty.call(GONDWA_ORIGINAL, m.name) && GONDWA_ORIGINAL[m.name]; return s && m.pts.some(p => Math.abs(p[0] - s[0]) < 0.05 && Math.abs(p[1] - s[1]) < 0.05); }).length;
+const isOriginalGondwa = (id, markers) => id === 'gondwa' && originalSpots(markers) >= 4;
 function polyArea(poly) { let a = 0; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) a += (poly[j][0] + poly[i][0]) * (poly[j][1] - poly[i][1]); return Math.abs(a / 2); }
 function normalizeMap(id, d) {
   if (!d || typeof d !== 'object') return null;
@@ -294,7 +300,7 @@ function normalizeMap(id, d) {
   }).filter(r => r.id && r.c);
   const landmarks = (Array.isArray(d.landmarks) ? d.landmarks : []).map(l => ({ id: str(l.id), name: str(l.name || l.id), p: sc(l.position), w: Array.isArray(l.world_position) ? l.world_position : null }))
     .filter(l => l.id && l.p);
-  return { id, name: MAP_NAMES[id] || str(d.name), coords: d.coordinates || {}, markers, regions, landmarks };   // (v30) the site's own map names
+  return { id, name: MAP_NAMES[id] || str(d.name), coords: d.coordinates || {}, markers, regions, landmarks, original: isOriginalGondwa(id, markers) };   // (v30) the site's own map names
 }
 function mapData(id, ms) {
   if (!MAP_IDS.includes(id)) return Promise.reject(new Error('unknown map'));
@@ -356,5 +362,5 @@ function teleportText(w) {
 }
 
 module.exports = { Fight, NAME, ORIGIN, mem, selfBase, getText, getJSON, site, byH, modSlug, mods, abilities, full, icons, curves, esc, fmtNum, pct, secs, HAB, dietName, STAGES, and, topSpeed, gameSpeed, abilityCount, dinoDesc, fighter, who, verdict, groups, sideWho, groupVerdict, groupSlots,
-  fightMatch, playBracket, bracket, randomField, modKey, modPacks, packAuthors, history, latestUpdate, MAP_IDS, MAP_NAMES, mapData, mapMetres, regionAt, worldText, teleportText,
+  fightMatch, playBracket, bracket, randomField, modKey, modPacks, packAuthors, history, latestUpdate, MAP_IDS, MAP_NAMES, mapData, normalizeMap, originalSpots, GONDWA_ORIGINAL, mapMetres, regionAt, worldText, teleportText,
   CTX, ctx, speedUnit, speedVal, speedTxt, picture, rankRows, statTxt, conds, condQuery, condOn, condText, oddsText, SKILL_K, skillCode, tourOpts, tourQuery };
