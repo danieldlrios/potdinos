@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ry91zUb0rMUaVM/PPF8YWLxaYUJezsduKpLKFpqr4U=' 'sha256-74Bkna0xqNrKNfKY937qruFRn8oavcR1+CCT9IsC8FE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ry91zUb0rMUaVM/PPF8YWLxaYUJezsduKpLKFpqr4U=' 'sha256-JV+F2I63YMyd9jeGGgyU/31ifccQgtOsiPOhUA/xiE8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaur stats, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, the new Gondwa TLC, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -722,6 +722,7 @@ details.cat .kinds { padding: 0 0 6px 16px; }
 .map-hint[hidden] { display: none; }
 .map-status { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; color: #e9efe9; background: rgba(14, 22, 18, .55); font-size: 15px; text-align: center; padding: 20px; transition: opacity .35s var(--ease); }
 .map-status[hidden] { display: none; }
+.map-stage.busy .map-switch { z-index: 5; }   /* (v44) over the message, so that another map can be chosen */
 .map-status .spin { width: 30px; height: 30px; border-radius: 50%; border: 3px solid rgba(255,255,255,.2); border-top-color: #fff; animation: spin .9s linear infinite; margin: 0 auto 10px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .map-pop { position: absolute; z-index: 5; width: min(290px, calc(100% - 24px)); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px;
@@ -740,6 +741,7 @@ details.cat .kinds { padding: 0 0 6px 16px; }
 .map-pop { max-height: calc(100% - 46px); overflow-y: auto; overscroll-behavior: contain; }   /* (v42) always room for the spot itself */
 .map-results .ty { flex: none; }
 @media (min-width: 861px) { .map-results button[data-r="spot"] .ty { display: none; } }
+.map-results small { display: block; font-size: 12px; color: var(--ink-2); }
 .map-near { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 10px; }
 .map-near button { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 3px 9px 3px 5px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer; text-align: left; }
 .map-near button small { color: var(--ink-2); font-size: 12px; }
@@ -747,6 +749,8 @@ details.cat .kinds { padding: 0 0 6px 16px; }
 .map-near.rows button { border-radius: 9px; padding: 5px 8px 5px 6px; gap: 8px; }
 .map-near img { width: 18px; height: 18px; object-fit: contain; flex: none; }
 .map-near i { margin: 3px !important; flex: none; }
+.map-near.all { max-height: 150px; overflow-y: auto; overscroll-behavior: contain; }   /* (v44) a region can have dozens of item types: a few rows, and the rest by scrolling */
+@media (max-height: 520px) { .map-near.all { max-height: 92px; } }
 @media (hover: hover) { .map-near button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); } }
 @media (pointer: coarse) { .map-near button { min-height: 32px; } }
 .map-pop .px { position: absolute; right: 8px; top: 8px; width: 26px; height: 26px; border-radius: 8px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; font-size: 18px; line-height: 1; }
@@ -761,6 +765,10 @@ details.cat .kinds { padding: 0 0 6px 16px; }
 .map-results .ty { margin-left: auto; font-size: 11.5px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
 .map-results .none { padding: 10px; color: var(--ink-2); font-size: 13.5px; }
 .quest-list { display: grid; gap: 4px; }
+.quest-list small { display: block; font-size: 12px; color: var(--ink-2); }
+.quest-in { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; margin: 0 0 10px; font-size: 13.5px; }
+.quest-in .sel { width: 100%; min-width: 0; }
+#quest-card-slot:not(:empty) { margin-bottom: 14px; }
 .quest-list button { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; text-align: left; padding: 7px 8px; border-radius: 8px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; }
 @media (hover: hover) { .quest-list button:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); } }
 .quest-list .qt { font-size: 11px; color: var(--ink-2); text-transform: capitalize; }
@@ -1099,8 +1107,6 @@ table.data th:first-child, table.data td:first-child { box-shadow: inset -1px 0 
   .map-shell { min-height: 200px; }
   .map-tools { grid-auto-flow: column; }
   .map-switch, .map-shell.side-closed .map-switch { right: 246px; }
-  .map-shell.own-map .map-tools { gap: 5px; } .map-shell.own-map .map-tools button { width: 36px; height: 36px; }
-  .map-shell.own-map .map-switch, .map-shell.own-map.side-closed .map-switch { right: 257px; }
   .map-side { height: calc(100svh - 10px); }
   .side-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding-top: 18px; padding-right: 66px; }
   .side-top { padding-right: 0; }
@@ -1748,25 +1754,7 @@ html.fonts-wait .hero-copy > *, html.fonts-wait .hero-tiles > * { animation-play
 .map-measure dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .map-measure dd small { display: block; font-weight: 400; font-size: 11.5px; color: var(--ink-2); }
 .map-measure .mm-n { font-size: 11.5px; }
-/* (v43) the Add a spot box, in the ruler's place */
-.map-spot { width: min(330px, calc(100% - 76px)); max-height: calc(100% - 74px); }
-.map-spot code { font-size: 12.5px; }
-.map-spot .mm-d { margin: 10px 0 0; }
-.map-spot input { width: 100%; min-width: 0; font: inherit; font-size: 16px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-height: 38px; }
-.map-spot input::placeholder { color: var(--ink-2); opacity: 1; }
-.sp-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-.sp-list[hidden] { display: none; }
-.sp-list button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 5px 11px; min-height: 30px; font: inherit; font-size: 12.5px; cursor: pointer; }
-@media (hover: hover) { .sp-list button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); } }
-.sp-go { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.sp-go .btn { padding: 7px 12px; font-size: 13.5px; }
-.map-spot .sp-bad, .map-spot .sp-good { color: var(--ink); font-weight: 600; font-size: 12.5px; }
-.map-spot .sp-good::before { content: "✓ "; }
-.map-shell.adding .map-fab, .map-shell.adding .map-hint { visibility: hidden; }
-@media (max-width: 760px) { .map-measure { left: 8px; right: 8px; width: auto; bottom: 8px; max-height: 55%; } .map-spot { max-height: calc(100% - 70px); padding: 10px 12px; } .map-spot .mm-d { margin-top: 7px; } .map-spot .mm-d span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .sp-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px; } .sp-list::-webkit-scrollbar { display: none; } .sp-list button { white-space: nowrap; flex: none; } .sp-go { margin-top: 8px; } }
-@media (max-height: 520px) { .map-shell.adding .map-switch { visibility: hidden; } .map-spot > p:not(.mm-n), .map-spot .sp-std { display: none; } .map-spot .mm-d { margin-top: 6px; } .sp-go { margin-top: 6px; } }
-@media (min-width: 560px) and (max-width: 760px) and (max-height: 520px), (min-width: 761px) and (max-height: 430px) { .map-spot { left: 8px; right: auto; top: 8px; bottom: 8px; width: 330px; max-height: none; } }
+@media (max-width: 760px) { .map-measure { left: 8px; right: 8px; width: auto; bottom: 8px; max-height: 55%; } }
 #map-switch.has-thumb { position: absolute; }   /* the sliding thumb needs a positioned parent; keep the switch absolutely placed (v15 fix: on phones it ran under the map buttons) */
 
 /* compare 2 to 5 dinosaurs */
@@ -2326,7 +2314,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       <a class="tile-big" href="/maps" style="--tone:var(--herb)">
         <svg class="tb-art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
         <span class="tb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>
-        <span class="tb-body"><span class="tb-k">Maps</span><span class="tb-d">Gondwa, Panjura and Riparia with resources, landmarks and quests, and the new Gondwa TLC.</span><span class="tb-stat">4 maps · search · found tracking</span></span>
+        <span class="tb-body"><span class="tb-k">Maps</span><span class="tb-d">Gondwa, the new Gondwa TLC, Panjura and Riparia with resources, landmarks and quests.</span><span class="tb-stat">4 maps · search · found tracking</span></span>
         <span class="tb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         <span class="sr-only">Open the maps</span>
       </a>
@@ -2486,7 +2474,6 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
               <li><b>Show more:</b> a new visit shows only the region names. Switch on Landmarks, Flights or any item types in the Items tab. <b>Add all</b> switches every filter on at once and <b>Remove all</b> switches everything off. Your choices are saved on this device for each map.</li>
               <li><b>Details:</b> click or tap any icon, landmark or region name.</li>
               <li><b>Where am I?</b> Type <code>/mapbug</code> in the game's chat: it copies your position. Paste it in the search box here to see the spot and what is near it. “Copy link” then gives a link to that spot to send to a friend.</li>
-              <li id="tip-spot"><b>Add a spot:</b> on the Gondwa TLC, tap the pin button, paste your position (several at once work too) and say what is there. It shows on your own map right away, and “Add for everyone” sends it in, so that it can go on everyone's map after a check.</li>
               <li><b>Progress:</b> “Mark as found” saves on this device, and “Hide found” clears those spots from view.</li>
               <li><b>Travel time:</b> tap the ruler, then two spots, to see the distance and how long the trip takes for any dinosaur.</li>
               <li><b>Share:</b> “Copy link” opens the map at that exact spot; “Copy coords” gives the in-game position for admin teleports.</li>
@@ -2506,11 +2493,9 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
           <button type="button" data-tool="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
           <button type="button" data-tool="reset" aria-label="Show the whole map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></button>
           <button type="button" data-tool="measure" aria-label="Measure distance and travel time" aria-pressed="false" title="Measure distance and travel time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.5L16.5 4 20 7.5 7.5 20z"/><path d="M8 12.5l1.8 1.8M10.8 9.7l1.8 1.8M13.6 6.9l1.8 1.8"/></svg></button>
-          <button type="button" data-tool="spot" aria-label="Add a spot" aria-pressed="false" title="Add a spot" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4.500-5-7-8.300-7-11.500a7 7 0 0 1 14 0C19 12.700 16.500 16 12 21z"/><path d="M12 6.700v5.600M9.200 9.500h5.600"/></svg></button>
           <button type="button" data-tool="full" aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
         </div>
         <div class="map-measure" id="map-measure" role="region" aria-label="Distance and travel time" aria-live="polite" hidden></div>
-        <div class="map-measure map-spot" id="map-spot" role="region" aria-label="Add a spot" hidden></div>
         <div class="map-coords" id="map-coords" hidden></div>
         <div class="map-hint" id="map-hint" hidden></div>
         <div class="map-pop" id="map-pop" role="dialog" aria-live="polite" hidden></div>
@@ -2979,7 +2964,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         <dt>Diet</dt><dd class="diet-${c.d}">${dietName(c.d)}</dd>
         <dt>Habitat</dt><dd>${HAB_LABEL[c.hab]}${c.aq && c.hab !== 'aquatic' ? ' (can dive)' : ''}</dd>
         <dt>Group slots</dt><dd>${c.gs}</dd>
-        ${c.nest && c.nest.length ? `<dt>Nest materials</dt><dd>${esc(c.nest.map(n => n[0].toUpperCase() + n.slice(1)).join(', '))}<br><a class="mat-link" href="/maps/${itemMap()}/kinds/${c.nest.map(encodeURIComponent).join(',')}">Find them on the map →</a></dd>` : ''}
+        ${c.nest && c.nest.length ? `<dt>Nest materials</dt><dd>${esc(c.nest.map(n => n[0].toUpperCase() + n.slice(1)).join(', '))}<br><a class="mat-link" href="/maps/${mapPref()}/kinds/${c.nest.map(encodeURIComponent).join(',')}">Find them on the map →</a></dd>` : ''}
         <dt>Stats last changed</dt><dd>${fmtDate(c.chg)}</dd>
       </dl></div>`;
 
@@ -3473,6 +3458,89 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     return `<img class="${cls}${target}" src="${esc(url)}" alt="" loading="lazy" decoding="async" data-dxok="${esc(okCls)}" data-dxp="${onParent ? 1 : 0}"${extra || ''}>`;
   }
 
+  // (v44) What this site adds to one of Potservers' maps (data/<map>-extra.json): filters for lakes, caves, land bridges and so on,
+  // names for the Waystones and Home Caves, and the regions' names in commands. Should Potservers not have the Waystones, Home Caves,
+  // a region or a landmark, ours fill in. The same code is in index.html and api/_lib.js.
+  function addExtras(d, x) {
+    const c = (d && d.coordinates) || {}, b = c.world_bounds;
+    if (!x || !b || !Array.isArray(d.markers)) return d;
+    const size = +c.size || 500, kx = size / (b.max_x - b.min_x), ky = size / (b.max_y - b.min_y);
+    const unit = w => [(w[0] - b.min_x) * kx, (w[1] - b.min_y) * ky], pt = p => (Array.isArray(p) ? [+p[0], +p[1]] : p && typeof p === 'object' && 'x' in p ? [+p.x, +p.y] : null);
+    const meters = (p, q) => Math.hypot((p[0] - q[0]) / kx, (p[1] - q[1]) / ky) / 100, flat = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/s$/, '');
+    const compass = (p, q) => ['east', 'southeast', 'south', 'southwest', 'west', 'northwest', 'north', 'northeast'][Math.round(Math.atan2(q[1] - p[1], q[0] - p[0]) / Math.PI * 4 + 8) % 8];
+    const mine = new Map((x.regions || []).map(r => [flat(r[0]), r])), theirR = d.regions || [], haveR = new Set(theirR.map(r => flat(r.name)));
+    const regions = theirR.map(r => { const m = mine.get(flat(r.name)); return m && m[3] ? Object.assign({}, r, { server_name: m[3] }) : r; }).concat((x.regions || []).filter(r => r[1] != null && !haveR.has(flat(r[0])))
+      .map(r => ({ id: r[0].toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '_'), name: r[0], center: unit([r[1], r[2]]), world_center: [r[1], r[2]], polygon: [], server_name: r[3], rough: true })));
+    const R = regions.map(r => {
+      const poly = (r.polygon || []).map(pt).filter(Boolean), xs = poly.map(p => p[0]), ys = poly.map(p => p[1]);
+      let a = 0; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) a += (poly[j][0] + poly[i][0]) * (poly[j][1] - poly[i][1]);
+      const box = poly.length > 2 ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : null;
+      return { name: String(r.name || r.id), poly, a: Math.abs(a / 2), box, c: pt(r.center) || (box && [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2]) };
+    }).filter(r => r.c);
+    const inside = (p, r) => { let n = false; for (let i = 0, j = r.poly.length - 1; i < r.poly.length; j = i++) { const v = r.poly[i], w = r.poly[j]; if ((v[1] > p[1]) !== (w[1] > p[1]) && p[0] < (w[0] - v[0]) * (p[1] - v[1]) / (w[1] - v[1]) + v[0]) n = !n; } return n; };
+    const regionOf = p => R.filter(r => r.box && inside(p, r)).sort((q, r) => q.a - r.a)[0] || null;
+    // the closest pairs of two lists of places first, each place once: for every place of the first list the number of its partner, or -1
+    const pairUp = (A, B, max) => {
+      const all = [], of = A.map(() => -1), taken = new Set();
+      A.forEach((p, i) => { if (p) B.forEach((q, j) => { const m = q ? meters(p, q) : Infinity; if (m <= max) all.push([m, i, j]); }); });
+      for (const [, i, j] of all.sort((p, q) => p[0] - q[0])) if (of[i] < 0 && !taken.has(j)) { of[i] = j; taken.add(j); }
+      return of;
+    };
+    const used = new Set(), free = n => { let k = 2, m = n; while (used.has(m)) m = `${n} ${k++}`; used.add(m); return m; };
+    // a name from the region: "Triad Falls, north pond", or "Pond north of Triad Falls" outside of every region
+    const nameAt = (p, what) => {
+      const r = regionOf(p);
+      if (r) return free(Math.hypot(p[0] - r.c[0], p[1] - r.c[1]) > 0.15 * Math.max(r.box[2] - r.box[0], r.box[3] - r.box[1]) ? `${r.name}, ${compass(r.c, p)} ${what}` : `${r.name} ${what}`);
+      const q = R.slice().sort((s, t) => meters(s.c, p) - meters(t.c, p))[0], N = what.charAt(0).toUpperCase() + what.slice(1);
+      return free(q ? `${N} ${compass(q.c, p)} of ${q.name}` : N);
+    };
+    const theirs = new Set(d.markers.map(m => flat(m.name))), ids = new Set(d.markers.map(m => String(m.id)));
+    // Potservers' Waystones and Home Caves are exact; ours are read off the in-game map, so the closest one gets the name
+    const markers = d.markers.map(m => {
+      const t = (x.places || []).find(q => flat(q.name) === flat(m.name));
+      if (!t) return m;
+      const pts = (m.points || []).map(pt), of = pairUp(pts, t.spots.map(unit), t.within), s = of.map(j => (j < 0 ? null : t.spots[j]));
+      const names = pts.map((p, i) => (s[i] && s[i][2] ? free(s[i][2]) : ''));
+      pts.forEach((p, i) => { if (p && !names[i]) names[i] = nameAt(p, s[i] ? s[i][3] : t.spots[0][3]); });
+      return Object.assign({}, m, { names, notes: s.map(v => (v && v[4]) || ''), one: m.name, within: t.within });
+    });
+    const kind = (k, pts, names, note) => ({ id: ids.has(k.id) ? 'own-' + k.id : k.id, name: k.name, one: k.one || k.name, category: k.category, category_name: k.category_name, icon_url: k.icon_url, words: k.words || '', about: k.about || '',
+      count: pts.length, points: pts, world_points: k.spots.map(s => [s[0], s[1]]), names, notes: k.spots.map(s => s[note] || ''), rough: true, sign: true });
+    const places = d.landmarks || [], own = (x.markers || []).filter(k => !k.not.concat(k.name).some(n => theirs.has(flat(n)))).map(k => {
+      const pts = k.spots.map(unit), like = new RegExp(k.named, 'i'), L = places.filter(l => like.test(l.name)), of = pairUp(pts, L.map(l => pt(l.position)), 120);
+      // a landmark of the game right there lends its name; then our own names, where they fit the region; then names from the region
+      const names = of.map(j => (j < 0 ? '' : free(String(L[j].name))));
+      k.spots.forEach((s, i) => { const r = !names[i] && s[3] ? regionOf(pts[i]) : null; if (!names[i] && (!r || flat(r.name) === flat(s[3]))) names[i] = free(s[2]); });
+      k.spots.forEach((s, i) => { if (!names[i]) names[i] = nameAt(pts[i], s[4]); });
+      return kind(k, pts, names, 5);
+    });
+    const spare = (x.places || []).filter(t => !theirs.has(flat(t.name))).map(t => { const pts = t.spots.map(unit); return kind(t, pts, t.spots.map((s, i) => (s[2] ? free(s[2]) : nameAt(pts[i], s[3]))), 4); });
+    const known = new Set(places.concat(theirR).map(p => flat(p.name)));
+    return Object.assign({}, d, {
+      markers: spare.concat(own, markers), regions,
+      landmarks: places.concat((x.landmarks || []).filter(l => !known.has(flat(l.name))).map(l => ({ id: l.id, name: l.name, position: unit(l.at), radius: 0, world_position: l.at, note: l.note, rough: true }))),
+      extra: { old: x.old || null },
+    });
+  }
+
+  // (v44) Where a quest is. Potservers' quest list has a name, a type and a map, and many quests share all three ("Algae" ten times on the
+  // Gondwa TLC). Their ids say more: ..._group_any_young_grove_bp_quest_gondwa_young_grove_gather_algae is a group quest in Young Grove. Some
+  // ids have an older name of the place; QUEST_OLD has the region that such a quest's own entry gives (looked up on Dec 26, 2026).
+  // find: a function from a region's plain name to the region. The same code is in index.html and api/_bot.js.
+  const QUEST_OLD = {
+    gondwa: { hoodoohill: 'Hoodoo Expanse', grasslandlake: 'Green Valley', tyrantsgorge: 'Hunters Thicket', worldsedgefall: 'Triad Falls' },
+    panjura: { ampitheaterlake: 'Amphitheater Lake', riverlandpeak2: 'Riverland Peak' },
+    riparia: { treeoverlook: 'Big Tree Overlook', lignite: 'Stillwater Bog', ligniteforest: 'Stillwater Bog', sandaria: 'Dry Fang Canyon', mudflatsvenule: 'Mudflats', redwoodmeander: 'Redwoods', windtunnelexpres: 'Wind Tunnels' },
+  };
+  const plainPlace = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/s$/, '');
+  function questWhere(q, map, find) {
+    const id = String(q.id), old = QUEST_OLD[map] || {};
+    const at = [/_bp_quest_(?:(?:riparia|gondwa|panjura|island)_)?(\w+?)_(?:gather|deliver)_/, /_(?:group_any|local_world)_(\w+?)_bp_quest_/].map(re => (re.exec(id) || [])[1]).concat(q.name).map(plainPlace).filter(Boolean);
+    let r = null;
+    if (map) for (const k of at) r = r || (old[k] && find(plainPlace(old[k]))) || find(k) || null;
+    return { r, how: [/_group_any_/.test(id) ? 'Group' : /_local_world_/.test(id) ? 'Local world' : '', (/_(aquatic|flyer)(?:_|$)/.exec(id) || [])[1]].filter(Boolean).join(', ') };
+  }
+
   // ---------- Potservers API (direct, with a same-site proxy fallback) ----------
   const PS = (() => {
     const BASE = 'https://potservers.net/api/v1';
@@ -3506,13 +3574,21 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       return p;
     }
     const HOUR = 36e5;
+    // (v44) a map with places of our own: Potservers' data and ours in one. If ours can't load, Potservers' alone, and it is tried again next time
+    const psId = id => (MAP_INFO[id] && MAP_INFO[id].ps) || id, mixed = new WeakMap();
+    function map(id) {
+      const p = get('/maps/' + encodeURIComponent(psId(id)), HOUR);
+      if (!MAP_INFO[id] || !MAP_INFO[id].extra) return p;
+      if (!mixed.has(p)) mixed.set(p, Promise.all([p, getJSON(id + '-extra').catch(() => null)]).then(([d, x]) => { if (!x) mixed.delete(p); return addExtras(d, x); }));
+      return mixed.get(p);
+    }
     return {
       dinos: () => get('/dinos', HOUR),
       dino: id => get('/dinos/' + encodeURIComponent(id), HOUR),
-      map: id => MAP_INFO[id] && MAP_INFO[id].own ? getJSON(id) : get('/maps/' + encodeURIComponent(id), HOUR),   // (v41) data/gondwa-tlc.json
+      map, psId,
       quests: () => get('/quests', HOUR),
       quest: id => get('/quests/' + encodeURIComponent(id), HOUR),
-      img: (id, size, fmt) => `${BASE}/maps/${encodeURIComponent(id)}/image?size=${size}&format=${fmt}`,
+      img: (id, size, fmt) => `${BASE}/maps/${encodeURIComponent(psId(id))}/image?size=${size}&format=${fmt}`,
     };
   })();
 
@@ -3673,14 +3749,15 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
           <p>Path of Titans, its logo, dinosaurs, maps, ability names, icons, character art and other game content are trademarks or copyrights of Alderon Games Pty Ltd. Modded dinosaurs, their names and their artwork belong to their mod creators. They appear here only to identify and describe them.</p></section>
         <section class="legal-card"><h3>Where everything comes from</h3><ul>
           <li><b>Stats, ability text, growth curves, maps and quests:</b> the <a href="https://potservers.net" target="_blank" rel="noopener">Potservers</a> public API, an unofficial community project that reads them from the game files. Credited as its terms ask.</li>
-          <li><b>Gondwa TLC map:</b> screenshots of the in-game map (&copy; Alderon Games), the game servers' own lists of Waystones, places and quests as <a href="https://www.nexlinkcore.com/guides/path-of-titans/maps-info/path-of-titans-gondwatlc" target="_blank" rel="noopener">NexLink Core</a> published them, and players' reports on <a href="https://bugtracker.alderongames.com/" target="_blank" rel="noopener">Alderon's bug tracker</a>, because Potservers doesn't have this map yet. Spots that players add on the map themselves are checked before they go on everyone's map. The signs for lakes, caves and resources are drawn for this site.</li>
+          <li><b>Map item icons:</b> from Potservers. Icons by Delapouite, Lorc, Sbed, Skoll, Zeromancer, Guard13007 and Lord Berandas from <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, used under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>.</li>
+          <li><b>Extra places on the Gondwa TLC map:</b> its lakes and ponds, hot springs, waterfalls, tunnels, caves, land bridges and tar pits come from the in-game map (&copy; Alderon Games) and from players' reports on <a href="https://bugtracker.alderongames.com/" target="_blank" rel="noopener">Alderon's bug tracker</a>. The Waystones' names and the regions' names in commands come from the game servers' own lists, as <a href="https://www.nexlinkcore.com/guides/path-of-titans/maps-info/path-of-titans-gondwatlc" target="_blank" rel="noopener">NexLink Core</a> published them. The signs of these places are drawn for this site.</li>
           <li><b>Dinosaur pictures and ability icons:</b> the in-game character icons and ability icons from Path of Titans and its mods, served by Potservers. They are game artwork (&copy; Alderon Games and the mod creators), shown only to identify each dinosaur and ability. No outside photos or paleoart are used.</li>
           <li><b>Guides:</b> written for this site and checked against Alderon's official dev blogs and patch posts, the official <a href="https://pathoftitans.wiki/pot" target="_blank" rel="noopener">Path of Titans Wiki</a>, the community Path of Titans wiki and current game data. Every guide links its sources.</li>
           <li><b>Design, forest background illustration, site icons and calculators:</b> made for this site.</li></ul></section>
         <section class="legal-card"><h3>Accuracy</h3>
           <p>Numbers come from game data and can change with patches, live hotfixes and server settings. The home page shows the latest game update, and each guide says when it was last checked. Everything here is provided as is, without warranty of any kind.</p></section>
         <section class="legal-card"><h3>Privacy</h3>
-          <p>There are no accounts. Your favorites, map marks, the spots you add to a map, server mod list and settings stay in your own browser. If you tap “Add for everyone”, the site also saves what you added, its position and the day, but nothing about you. To count visits and see how fast pages load, the site uses Vercel Web Analytics and Speed Insights, which use no cookies and don't identify you. Game data and pictures load from Potservers. If you turn on notifications (on Game updates), the site keeps your browser's push address with your choices, and your favorites list if you want notifications about them, until you turn notifications off. The Discord bot only sees the commands people send it, and keeps only what people ask it to save: a main dinosaur from /main, stored with that person's Discord user ID, and a server's /settings and /servermods choices, stored with the server's ID. /main clear and /settings reset delete them. If a server turns scores on, the bot also keeps each /trivia and /guess winner's Discord user ID there with their number of wins, and for update posts (/alerts) it keeps the webhook Discord made in the chosen channel until it's removed.</p></section>
+          <p>There are no accounts. Your favorites, map marks, server mod list and settings stay in your own browser. To count visits and see how fast pages load, the site uses Vercel Web Analytics and Speed Insights, which use no cookies and don't identify you. Game data and pictures load from Potservers. If you turn on notifications (on Game updates), the site keeps your browser's push address with your choices, and your favorites list if you want notifications about them, until you turn notifications off. The Discord bot only sees the commands people send it, and keeps only what people ask it to save: a main dinosaur from /main, stored with that person's Discord user ID, and a server's /settings and /servermods choices, stored with the server's ID. /main clear and /settings reset delete them. If a server turns scores on, the bot also keeps each /trivia and /guess winner's Discord user ID there with their number of wins, and for update posts (/alerts) it keeps the webhook Discord made in the chosen channel until it's removed.</p></section>
         <section class="legal-card"><h3>Corrections and removals</h3>
           <p>If you own something shown here and want it credited differently or taken down, or you spot a mistake, message <b>uzzislayerz</b> on Discord (in game: Uzzi) and it will be fixed quickly.</p>
           <button class="btn primary" type="button" data-copy-discord>Copy Discord username</button></section>
@@ -4548,7 +4625,6 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     goals(); draw();
   }
   function mapPref() { return store.get('map.last', 'gondwa'); }
-  function itemMap() { const id = mapPref(); return MAP_INFO[id] && MAP_INFO[id].own ? 'gondwa' : id; }   // (v41) the map for "Find them on the map": one with item spots
   function widgetNest(el) {
     const list = sortedScope();
     el.innerHTML = `<div class="calc"><h3 class="calc-h">What does my dinosaur's nest need?</h3>
@@ -4562,7 +4638,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         if (state.byHash[sel.value] !== c) return;
         const mats = full.nest || [];
         out.innerHTML = mats.length
-          ? mats.map(m => `<span>${esc(m[0].toUpperCase() + m.slice(1))}</span>`).join('') + `<a class="mat-link" href="/maps/${itemMap()}/kinds/${mats.map(encodeURIComponent).join(',')}">Find them on the map →</a>`
+          ? mats.map(m => `<span>${esc(m[0].toUpperCase() + m.slice(1))}</span>`).join('') + `<a class="mat-link" href="/maps/${mapPref()}/kinds/${mats.map(encodeURIComponent).join(',')}">Find them on the map →</a>`
           : '<span>No nest materials listed for this dinosaur.</span>';
       }, () => { out.innerHTML = '<span>Could not load this dinosaur. Try again.</span>'; });
     };
@@ -4786,18 +4862,18 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
 
   // ---------- interactive maps ----------
   const MAP_IDS = ['gondwa', 'gondwa-tlc', 'panjura', 'riparia'];
-  // own: not from Potservers but from files on this site (data/<id>.json, in the same format, and its pictures). The Gondwa
-  // TLC came out on Dec 24, 2026 and Potservers doesn't have it yet, so its picture, place names, Home Caves, Waystones,
-  // lakes and ponds come from screenshots of the in-game map, and caves, quest spots and single resources from players' bug reports
-  // (v42). When Potservers adds it (/api/check?maps=1 says so), take `own` out, point PS.map at its id and delete the files.
+  // ps: the map's id on Potservers, where it isn't the one in this site's addresses. extra: this site adds places of its own to
+  // Potservers' data, from data/<id>-extra.json (see addExtras). The Gondwa TLC came out on Dec 24, 2026 and Potservers has it since
+  // Dec 25; until v43 its whole map came from the in-game map and players' reports. What Potservers doesn't have is still ours: lakes and
+  // ponds, hot springs, waterfalls, tunnels, caves, land bridges, tar pits, and names for the Waystones and Home Caves.
   const MAP_INFO = {
     gondwa: { name: 'Gondwa', sub: 'Island continent', blurb: '<b>Gondwa</b> is an island world named after the ancient supercontinent Gondwana: red rock canyons, sandy deserts, salt flats, grassy plains and striped "rainbow" hills. It arrived on December 7, 2022.' },
-    'gondwa-tlc': { name: 'Gondwa TLC', sub: 'The rebuilt Gondwa', own: true, blurb: 'The <b>Gondwa TLC</b> is a rebuilt Gondwa that you can play next to the original since December 24, 2026: expanded, with new rivers, islands spreading out into the sea and a layout that suits aquatic dinosaurs better. Alderon calls it the first stage.' },
+    'gondwa-tlc': { name: 'Gondwa TLC', sub: 'The rebuilt Gondwa', ps: 'gondwa_tlc', extra: true, blurb: 'The <b>Gondwa TLC</b> is a rebuilt Gondwa that you can play next to the original since December 24, 2026: expanded, with new rivers, islands spreading out into the sea and a layout that suits aquatic dinosaurs better. Alderon calls it the first stage.' },
     panjura: { name: 'Panjura', sub: 'The original map', blurb: '<b>Panjura</b> is the forest map Path of Titans launched with: redwood, spruce and broadleaf woods, open grassland, swamps and deep lakes, with water in every part of the map.' },
     riparia: { name: 'Riparia', sub: 'Coastal floodplain', blurb: '<b>Riparia</b> is a 5 × 5 km coastal floodplain added on December 16, 2025, with redwood and cedar forests, canyons, rivers, tunnels and flooded caves spread across seven biomes.' },
   };
-  // (v41) under the blurb of a map of our own: where it comes from
-  const OWN_NOTE = d => ` <br><br><b>How this map was made:</b> Potservers, where the other maps come from, doesn't have this one yet. The picture, the ${d.regions.length} region names, the Home Caves, Waystones, lakes and ponds come from screenshots of the in-game map taken on ${esc(d.own.when)}, so positions are good to about 20 meters. The names of the Waystones and the quests are the game servers' own, from a list by <a href="https://www.nexlinkcore.com/guides/path-of-titans/maps-info/path-of-titans-gondwatlc" target="_blank" rel="noopener">NexLink Core</a>. Caves, tunnels, a few ponds, quest spots and single resources come from players' reports on <a href="https://bugtracker.alderongames.com/" target="_blank" rel="noopener">Alderon's bug tracker</a>, so there is more out there than you see here. The complete item data isn't out yet, and it will be added once it is. Until then you can add spots yourself: tap the pin button on the map. <a href="/updates">What Alderon says about the map</a>`;
+  // (v44) under the blurb of a map with places of our own: what comes from where
+  const EXTRA_NOTE = ` <br><br><b>Where this map comes from:</b> the items, regions, landmarks and quests are Potservers' data from the game files, like on the other maps. Lakes and ponds, hot springs, waterfalls, tunnels, caves, land bridges and tar pits are added by this site, from the in-game map and from players' reports on <a href="https://bugtracker.alderongames.com/" target="_blank" rel="noopener">Alderon's bug tracker</a>: they are good to about 20 meters, and there can be more than the map shows. The Waystones' names are the game servers' own, from a list by <a href="https://www.nexlinkcore.com/guides/path-of-titans/maps-info/path-of-titans-gondwatlc" target="_blank" rel="noopener">NexLink Core</a>.`;
   const SHARE_LABEL = { personal: 'Personal', group: 'Group', local_world: 'Local world', survival: 'Survival' };
 
   const MapUI = (() => {
@@ -4820,15 +4896,10 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     let hideFound = !!store.get('map.hideFound', false);
     let sel = null, hover = null, hlRegion = null, labelBoxes = [];
     const meas = { on: false, a: null, b: null };   // the ruler: distance and travel time between two spots
-    // (v43) "Add a spot" on a map of our own: the visitor's spots are kept in this browser and show as filters in a group of
-    // their own. "Add for everyone" also sends the item and the position to api/spots.js, for the next version of the map.
-    const spot = { on: false, at: [], tap: false, busy: false };   // at: the positions in the box; tap: picked on the map, so only about right
-    let mine = [];   // the open map's own spots: { k: 'Acorn', w: [x, y], sent, exact }
-    const MINE_MAX = 500, SEND_MAX = 25;   // the second as in api/spots.js
-    const SPOT_KINDS = "Abyssal Clay|Acorn|Albino Critter Quest|Algae|Amanita|Amber|Ammonites|Anemone|Ant Hill|Armillaria|Banana|Barnacle|Berries|Bleached Corals|Bloodstones|Blue Lichen|Bones|Branches|Burrow|Butterflies|Button Mushroom|Cactus|Canna Flower|Carrion|Cave|Cave Mushrooms|Chanterelle Mushroom|Charred Wood|Cicada|Cinnabar Moth|Citrine Quartz|Clam, Scallop & Conch|Clay Deposit|Clinging Lichens|Coal|Coastal Lichen|Colorful Shell|Copper|Coral Chunks|Crayfish Molt|Critter quest|Cuttlefish Bone|Daisies|Deadly Fungus|Death Cap|Decaying Tree|Deepsea Crags|Deepsea Spires|Delivery Point|Diseased Fish|Dragonfly Shed|Dried Kelp|Emerald|Feathers|Fish|Fish Bones|Fool's Gold|Frogspawn|Geode|Glow Mushrooms|Glow Starfish|Golden Plateau|Granite|Grubs|Home Cave|Hot Air Column|Hot spring|Jellyfish|Kelp|Kelp Piles|King Stag Beetle|Krill Feeding Area|Lake or pond|Lake Sponge|Lake Tangle Weed|Lakeweed|Land bridge|Lily|Limpet|Longhorn Beetle|Lookout Point|Lychee|Marking Tree|Melon|Mica|Milk Cap Mushroom|Monkey Puzzle Cone|Mosquitoes|Moss Ball|Mossy Bed|Moth Cocoon|Mud|NPC Nest|Nypa Seed|Obsidian Chunk|Opal Chunk|Other quest|Pearl|Pearlescent Shells|Peeling Bark|Periwinkle|Pinecone|Pink Yarrow|Quest NPC|Rafflesia|Red Ginger|Reeds|Rock|Roots|Russula|Salt Rock|Sand Dollars|Scarab Beetle|Seashells|Shark Egg|Shark Teeth|Shelf Mushroom|Snagged Fur|Snake Shed|Snakeweed|Spiny Conch|Starfish|Sticky Tar|Stirring Den|Succulents|Sunburst Lichen|Tar pit|Termite Mound|Tiger Nuts|Tree Sap|Turtle Shell|Undersea Minerals|Underwater tunnel|Wasp Nest|Water Lilies|Water Restore Point|Waterfall|Waterlogged Peat Moss|Waystone|Wind Blown Branches|Wind Carved Stone|Yarrow|Yellow Coneflowers".split('|');
-    const MINE_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='21.5' fill='%232a2320'/%3E%3Ccircle cx='24' cy='24' r='18.5' fill='%23f2c14e'/%3E%3Cpath fill='%231b1407' d='M24 11.5l3.8 8 8.700 1.100-6.400 6 1.700 8.700-7.800-4.300-7.800 4.300 1.700-8.700-6.400-6 8.700-1.100z'/%3E%3C/svg%3E";
     let raf = 0, anim = null, inertia = null, pending = null, active = false;
     let allQuests = null, questsTok = 0, loadState = 'idle', pendingQuest = null;
+    let questIn = '';            // (v44) the region whose quests the list shows, or '' for all of them
+    const questAt = new Map();   // (v44) quest id -> where it is (see questPlace)
     const COARSE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
     // (v39) where the panel is a sheet over the page instead of a column beside the map (the same query as in the styles)
     const SHEET = window.matchMedia ? window.matchMedia('(max-width: 860px), (max-width: 1000px) and (max-height: 520px) and (pointer: coarse)') : { matches: false };
@@ -4862,26 +4933,23 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       const markers = (d.markers || []).map(m => ({
         id: String(m.id), name: m.name || String(m.id), cat: m.category || 'other', catName: m.category_name || m.category || 'Other',
         icon: m.icon_url || null, pts: (m.points || []).map(sc), w: Array.isArray(m.world_points) ? m.world_points : null,
-        // (v42) on a map of our own every spot has a name, sometimes a note, and the region it is in or next to
-        names: m.names || null, notes: m.notes || [], near: m.near || [], one: m.one || m.name || String(m.id), words: m.words || '', fact: m.fact || '', about: m.about || '',
+        // (v42) spots with a name of their own, and sometimes a note. (v44) rough: read off the in-game map, good to about 20 meters; sign: our own
+        // round icon; within: found marks and links from before v44 can be this many meters off
+        names: m.names || null, notes: m.notes || [], one: m.one || m.name || String(m.id), words: m.words || '', about: m.about || '', rough: !!m.rough, sign: !!m.sign, within: +m.within || 2,
       })).map(m => { m.keep = m.pts.map((p, i) => p ? i : -1).filter(i => i >= 0); return m; }).filter(m => m.keep.length);
       const regions = (d.regions || []).map(r => {
         const poly = (r.polygon || []).map(sc).filter(Boolean);
         const c = sc(r.center) || (poly.length ? [bbox(poly)[0] / 2 + bbox(poly)[2] / 2, bbox(poly)[1] / 2 + bbox(poly)[3] / 2] : null);
-        return { id: String(r.id), name: r.name || String(r.id), c, poly, a: poly.length > 2 ? area(poly) : 0, bb: poly.length ? bbox(poly) : null, wc: r.world_center || null, url: r.page_url || null, tp: r.server_name || '', also: r.also || [] };
+        return { id: String(r.id), name: r.name || String(r.id), c, poly, a: poly.length > 2 ? area(poly) : 0, bb: poly.length > 2 ? bbox(poly) : null, wc: r.world_center || null, url: r.page_url || null, tp: r.server_name || '', rough: !!r.rough };
       }).filter(r => r.c);
-      const landmarks = (d.landmarks || []).map(l => ({ id: String(l.id), name: l.name || String(l.id), p: sc(l.position), r: (+l.radius || 0) * k, w: l.world_position || null, url: l.page_url || null, note: l.note || '' })).filter(l => l.p);
+      const landmarks = (d.landmarks || []).map(l => ({ id: String(l.id), name: l.name || String(l.id), p: sc(l.position), r: (+l.radius || 0) * k, w: l.world_position || null, url: l.page_url || null, note: l.note || '', rough: !!l.rough })).filter(l => l.p);
       const flights = (d.flight_paths || []).map((f, i) => {
         const route = (f.route || []).map(sc).filter(Boolean);
         return { id: String(i), name: f.name || 'Flight path', type: f.type, start: sc(f.start) || route[0] || null, route, w: f.world_start || null };
       }).filter(f => f.start);
-      return { name: d.name || MAP_INFO[curId].name, page: d.page_url || null, coords: d.coordinates || {}, images: d.images || [], markers, regions, landmarks, flights, quests: Array.isArray(d.quests) ? d.quests : [], old: [], own: MAP_INFO[curId].own ? d.own || {} : null };
+      return { name: d.name || MAP_INFO[curId].name, page: d.page_url || null, coords: d.coordinates || {}, images: d.images || [], markers, regions, landmarks, flights, regionBy: new Map(regions.flatMap(r => [[plainPlace(r.id), r], [plainPlace(r.name), r]])), old: [], oldMap: (d.extra && d.extra.old) || '' };
     }
     function pickImage(size, formats) {
-      if (data.own) {   // (v41) our own map: the smallest picture that is large enough
-        const a = data.images.filter(x => x.url).sort((p, q) => p.size - q.size);
-        return (a.find(x => x.size >= size) || a[a.length - 1] || {}).url || null;
-      }
       for (const fmt of formats) { const m = data.images.find(x => +x.size === size && x.format === fmt && x.url); if (m) return m.url; }
       return null;
     }
@@ -4897,8 +4965,8 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       const n = x => Math.round(x).toLocaleString('en-US');
       return `X ${n(w[0])} · Y ${n(w[1])}${w.length > 2 && w[2] != null ? ' · Z ' + n(w[2]) : ''}`;
     }
-    // (v41) positions read off our own map's picture are good to about 20 metres, so they are rounded to 10
-    const aboutW = w => data.own && w ? 'About ' + fmtW(w.slice(0, 2).map(n => Math.round(n / 1000) * 1000 || 0)) : fmtW(w);
+    // (v41) positions read off the in-game map are good to about 20 meters, so they are rounded to 10
+    const aboutW = (w, rough) => rough && w ? 'About ' + fmtW(w.slice(0, 2).map(n => Math.round(n / 1000) * 1000 || 0)) : fmtW(w);
     function teleportText(w) {
       if (!w) return '';
       const r = x => Math.round(x);
@@ -4912,45 +4980,15 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     const PLACE_RE = /^-?\d{1,9},-?\d{1,9}$/;
     const worldAt = (m, i) => { const w = m.w && m.w[i]; return Array.isArray(w) && isFinite(w[0]) && isFinite(w[1]) ? w : worldOf(m.pts[i][0], m.pts[i][1]); };
     const placeOf = (m, i) => { const w = m && m.pts[i] ? worldAt(m, i) : null; return w ? `${Math.round(w[0])},${Math.round(w[1])}` : null; };
-    // the number of the nearest spot of this type to a place, at most 2 m away; -1 if there is none
+    // the number of the nearest spot of this type to a place, at most 2 m away (m.within); -1 if there is none
     function spotAt(m, place) {
       const [x, y] = place.split(',').map(Number);
-      let best = -1, bd = 200;
+      let best = -1, bd = m.within * 100;
       for (const i of m.keep) { const w = worldAt(m, i), d = w ? Math.hypot(w[0] - x, w[1] - y) : Infinity; if (d <= bd && (best < 0 || d < bd)) { bd = d; best = i; } }
       return best;
     }
-    // (v42) the Home Caves and Waystones in the sea have a filter of their own; marks and links from v41 still find them
-    const twin = m => (data.own && m && kindById.get(m.id + '-sea')) || null;
-    // (v43) the visitor's own spots of this map, without the ones that are on the map for everyone by now
-    const kindKey = s => flat(s).replace(/s$/, '');
-    function readMine() {
-      const all = store.get('map.mine', null), a = all && all[curId], b = data.coords.world_bounds;
-      mine = (data.own && Array.isArray(a) ? a : []).filter(s => Array.isArray(s) && typeof s[0] === 'string' && s[0] && b && s[1] > b.min_x && s[1] < b.max_x && s[2] > b.min_y && s[2] < b.max_y).slice(0, MINE_MAX)
-        .map(s => ({ k: s[0].slice(0, 40), w: [Math.round(s[1]), Math.round(s[2])], sent: !!s[3], exact: !!s[4] }));
-      const n = mine.length;
-      mine = mine.filter(s => !data.markers.some(m => !m.mine && (kindKey(m.name) === kindKey(s.k) || kindKey(m.one) === kindKey(s.k)) && m.keep.some(i => Math.hypot(worldAt(m, i)[0] - s.w[0], worldAt(m, i)[1] - s.w[1]) < 1500)));
-      if (mine.length !== n) saveMine();
-    }
-    const packMine = s => [s.k, s.w[0], s.w[1], s.sent ? 1 : 0, s.exact ? 1 : 0];
-    function saveMine() {
-      const all = Object.assign({}, store.get('map.mine', null));
-      if (mine.length) all[curId] = mine.map(packMine); else delete all[curId];
-      store.set('map.mine', all);
-    }
-    function addMine() {
-      data.markers = data.markers.filter(m => !m.mine);
-      const by = new Map();
-      mine.forEach((s, i) => { const k = kindKey(s.k); if (!by.has(k)) by.set(k, []); by.get(k).push(i); });
-      const kinds = [...by].map(([key, ix]) => {
-        const name = mine[ix[0]].k, like = data.markers.find(m => kindKey(m.name) === key || kindKey(m.one) === key);
-        return { id: 'mine-' + key, name, cat: 'mine', catName: 'Added by you', icon: like && like.icon ? like.icon : MINE_ICON, pts: ix.map(i => unitsOf(mine[i].w)), w: ix.map(i => mine[i].w),
-          names: ix.map(() => name), notes: ix.map(i => mine[i].sent ? "Sent in. After a check it can go on everyone's map." : 'Only on this device.'), near: [], one: 'Added by you', words: '', fact: '', about: '', keep: ix.map((x, j) => j), mine: ix };
-      }).sort((a, b) => a.name.localeCompare(b.name));
-      data.markers = kinds.concat(data.markers);
-      kindById = new Map(data.markers.map(m => [m.id, m]));
-      drawOrder = data.markers.slice().sort((a, b) => b.keep.length - a.keep.length);
-    }
-    function mineChanged() { saveMine(); addMine(); enabled = new Set([...enabled].filter(id => kindById.has(id))); save(); buildSide(); invalidate(); }
+    // (v44) an item type by its id. On the Gondwa TLC the Home Caves and Waystones in the sea had filters of their own before v44; their marks and links still work
+    const kindOf = id => kindById.get(id) || kindById.get(String(id).replace(/-sea$/, '')) || null;
     function restoreFound(list) {
       found = new Set(); unplaced = [];
       const exact = new Map();   // item type -> place -> spot number
@@ -4963,9 +5001,8 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       for (const k of Array.isArray(list) ? list : []) {
         const now = /^(.+)@(-?\d{1,9},-?\d{1,9})$/.exec(k), was = now ? null : /^(.+):(\d{1,6})$/.exec(k);
         if (!now && !was) continue;
-        let m = kindById.get((now || was)[1]), i = !m ? -1 : now ? at(m, now[2]) : +was[2];
-        if (now && i < 0 && twin(m)) { m = twin(m); i = at(m, now[2]); if (i >= 0) old++; }
-        if (m && m.pts[i]) { found.add(m.id + ':' + i); if (was) old++; } else unplaced.push(k);
+        const m = kindOf((now || was)[1]), i = !m ? -1 : now ? at(m, now[2]) : +was[2];
+        if (m && m.pts[i]) { found.add(m.id + ':' + i); if (was || k !== `${m.id}@${placeOf(m, i)}`) old++; } else unplaced.push(k);
       }
       return old;
     }
@@ -4974,7 +5011,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       const mine = !!(s && s.v === MAP_STATE_V);
       const old = restoreFound(s && s.found);
       layers = Object.assign({}, LAYER_DEFAULTS, mine && s.layers);
-      enabled = new Set(mine && Array.isArray(s.en) ? s.en.filter(id => kindById.has(id)) : []);
+      enabled = new Set((mine && Array.isArray(s.en) ? s.en : []).map(kindOf).filter(Boolean).map(m => m.id));
       if (old) save();   // right away, while the numbers still fit the map
     }
     function save() {
@@ -5005,13 +5042,11 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         else if (t === 'reset') flyView({ cx: 250, cy: 250, s: fit });
         else if (t === 'full') setFull(!shell.classList.contains('full'));
         else if (t === 'measure') setMeasure(!meas.on);
-        else if (t === 'spot') setSpot(!spot.on);
       });
       pop.addEventListener('click', onPopClick);
       document.addEventListener('keydown', e => {
         if (e.key !== 'Escape' || !active) return;
         if (meas.on) setMeasure(false);
-        else if (spot.on) setSpot(false);
         else if (shell.classList.contains('sheet-open')) closeSheet();
         else if (sel) closePop(true);
         else if (shell.classList.contains('full')) setFull(false);
@@ -5053,6 +5088,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     // ----- loading -----
     function status(msg) {
       const el = $('#map-status');
+      stage.classList.toggle('busy', msg !== null);
       if (msg === null) { el.hidden = true; return; }
       el.hidden = false;
       if (msg === 'error') {
@@ -5064,32 +5100,27 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       // after the first drawing only the pressed state changes, so the tapped button keeps focus and the thumb glides
       const sw = $('#map-switch'), btns = sw.querySelectorAll('button[data-map]');
       if (btns.length === MAP_IDS.length) { btns.forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-map') === curId))); return; }
-      sw.innerHTML = MAP_IDS.map(id => `<button type="button" data-map="${id}" aria-pressed="${id === curId}" title="${MAP_INFO[id].name}: ${MAP_INFO[id].sub}"><span class="th" style="background-image:url('${MAP_INFO[id].own ? `/data/${id}-96.webp` : PS.img(id, 400, 'jpeg')}')"></span><span class="nm">${MAP_INFO[id].name}</span></button>`).join('');
+      sw.innerHTML = MAP_IDS.map(id => `<button type="button" data-map="${id}" aria-pressed="${id === curId}" title="${MAP_INFO[id].name}: ${MAP_INFO[id].sub}"><span class="th" style="background-image:url('${PS.img(id, 400, 'jpeg')}')"></span><span class="nm">${MAP_INFO[id].name}</span></button>`).join('');
     }
     function load(id, retry) {
       const tok = ++loadTok;
       loadState = 'loading';
       curId = id; store.set('map.last', id);
-      data = null; sel = null; hover = null; hlRegion = null; imgLo = imgHi = null; hiState = 0;
+      data = null; sel = null; hover = null; hlRegion = null; imgLo = imgHi = null; hiState = 0; questIn = ''; questAt.clear();
       meas.a = meas.b = null; if (meas.on) renderMeasure();
-      if (spot.on) setSpot(false);
-      document.querySelector('.map-tools [data-tool="spot"]').hidden = !MAP_INFO[id].own; shell.classList.toggle('own-map', !!MAP_INFO[id].own);   // (v43)
       closePop(false); renderSwitch();
       $('#map-about').innerHTML = MAP_INFO[id].blurb;
       $('#cat-list').innerHTML = '<p class="note" style="margin:0">Loading items…</p>';
       $('#found-total').textContent = ''; $('#quest-count').textContent = ''; $('#tc-items').textContent = ''; $('#map-facts').innerHTML = '';
       $('#quest-box').innerHTML = '<p class="note" style="margin:0">Loading quests…</p>';
       $('#map-q').value = ''; hideResults();
-      const own = MAP_INFO[id].own, src = $('#map-src'), by = $('#map-by');
-      if (!load.src) load.src = [src.innerHTML, by.innerHTML];
-      src.innerHTML = own ? 'The picture is the in-game map (© Alderon Games). This is an unofficial map; spots can move with game updates.' : load.src[0];
-      by.innerHTML = own ? 'Data and images: the in-game map' : load.src[1];
       status((retry ? 'Trying ' : 'Loading ') + MAP_INFO[id].name + '…');
       invalidate();
       PS.map(id).then(d => {
         if (tok !== loadTok) return;
         data = normalize(d);
-        readMine(); addMine();   // (v43) also fills kindById and drawOrder
+        kindById = new Map(data.markers.map(m => [m.id, m]));
+        drawOrder = data.markers.slice().sort((a, b) => b.keep.length - a.keep.length);
         restore(); buildSide(); aboutLine(); loadQuests();
         if (layers.old) loadOld();
         const lo = pickImage(2048, ['jpeg', 'webp', 'avif']) || PS.img(id, 2048, 'jpeg');
@@ -5107,7 +5138,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         };
         im.onload = () => done(true); im.onerror = () => done(false);
         im.src = lo;
-      }).catch(err => { if (tok !== loadTok) return; loadState = 'error'; console.error(err); status('error'); });
+      }).catch(err => { if (tok !== loadTok) return; loadState = 'error'; console.error(err); status('error'); $('#cat-list').innerHTML = $('#quest-box').innerHTML = '<p class="note" style="margin:0">This map could not load.</p>'; });
     }
     function loadHi() {
       if (hiState || !data) return;
@@ -5124,13 +5155,14 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     const flat = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
     let oldWait = null;
     function loadOld() {
-      if (!data || !data.own || !data.own.old) return Promise.resolve(false);
+      if (!data || !data.oldMap) return Promise.resolve(false);
       if (data.old.length) return Promise.resolve(true);
       if (oldWait) return oldWait;
       const mine = data, have = new Set(mine.regions.map(r => flat(r.name)));
-      oldWait = PS.map(mine.own.old).then(d => {
+      const b = mine.coords.world_bounds, here = r => (r.wc && b ? [(r.wc[0] - b.min_x) / (b.max_x - b.min_x) * 500, (r.wc[1] - b.min_y) / (b.max_y - b.min_y) * 500] : r.c);   // by its place in the world
+      oldWait = PS.map(mine.oldMap).then(d => {
         oldWait = null;
-        mine.old = normalize(d).regions.filter(r => !have.has(flat(r.name))).map(r => ({ id: r.id, name: r.name, c: r.c, wc: r.wc }));
+        mine.old = normalize(d).regions.filter(r => !have.has(flat(r.name))).map(r => ({ id: r.id, name: r.name, c: here(r), wc: r.wc }));
         if (data === mine) invalidate();
         return mine.old.length > 0;
       }, () => { oldWait = null; return false; });
@@ -5143,14 +5175,9 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       if (b) facts.push([`${((b.max_x - b.min_x) / 100000).toFixed(1)} × ${((b.max_y - b.min_y) / 100000).toFixed(1)} km`, 'map size']);
       if (data.regions.length) facts.push([data.regions.length, 'regions']);
       if (data.landmarks.length) facts.push([data.landmarks.length, 'landmarks']);
-      if (data.own) {
-        const by = new Map();
-        for (const m of data.markers) { if (m.mine) continue; const k = m.fact || 'other places'; by.set(k, (by.get(k) || 0) + m.keep.length); }
-        by.forEach((n, k) => facts.push([n, k]));
-      }
-      else facts.push([total.toLocaleString('en-US'), 'item spots'], [data.markers.length, 'item types']);
+      facts.push([total.toLocaleString('en-US'), 'item spots'], [data.markers.length, 'item types']);
       if (data.flights.length) facts.push([data.flights.length, 'flight routes']);
-      $('#map-about').innerHTML = MAP_INFO[curId].blurb + (data.own ? OWN_NOTE(data) : '');
+      $('#map-about').innerHTML = MAP_INFO[curId].blurb + (data.markers.some(m => m.rough) ? EXTRA_NOTE : '');
       $('#map-facts').innerHTML = facts.map(([v, k]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
     }
 
@@ -5166,23 +5193,22 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         byCat.get(mk.cat).kinds.push(mk);
       }
       cats = [...byCat.values()];
-      if (!data.own) {   // (v42) our own map file has the order that is most useful
-        cats.sort((x, y) => x.name.localeCompare(y.name));
-        cats.forEach(c => c.kinds.sort((x, y) => x.name.localeCompare(y.name)));
-      }
+      // by name, but the lakes, caves and so on that only this site has come first, in the order of our file (v44)
+      const ours = c => c.kinds.some(k => k.sign);
+      cats.sort((x, y) => ours(y) - ours(x) || (ours(x) ? 0 : x.name.localeCompare(y.name)));
+      cats.forEach(c => { if (!ours(c)) c.kinds.sort((x, y) => x.name.localeCompare(y.name)); });
       const openState = store.get('map.cats', {});
       $('#cat-list').innerHTML = cats.map(c => {
-        const open = c.id in openState ? !!openState[c.id] : !!data.own || c.kinds.some(k => enabled.has(k.id));   // (v42) the Gondwa TLC's short list starts open
+        const open = c.id in openState ? !!openState[c.id] : c.kinds.some(k => enabled.has(k.id));
         return `<div class="cat${open ? '' : ' closed'}" data-cat="${esc(c.id)}">
           <div class="cat-h"><button type="button" class="cat-x" aria-expanded="${open}" aria-controls="${catDomId(c.id)}"><span class="chev" aria-hidden="true"></span><span class="cn">${esc(c.name)}</span><span class="on" data-on="${esc(c.id)}"></span></button>
           <button type="button" class="cat-sw" data-catall="${esc(c.id)}" aria-pressed="false" title="Show or hide every ${esc(c.name)} item"><span class="sr-only">Show every ${esc(c.name)} item</span></button></div>
           <div class="cat-b" id="${catDomId(c.id)}">${c.kinds.map(k => `<button type="button" class="krow" data-kind="${esc(k.id)}" aria-pressed="${enabled.has(k.id)}"><span class="sw">${iconHTML(k)}</span><span class="nm">${esc(k.name)}</span><span class="ct" data-ct="${esc(k.id)}"></span></button>`).join('')}</div></div>`;
       }).join('') || '<p class="note" style="margin:0">No items listed for this map.</p>';
-      if (data.own) $('#cat-list').insertAdjacentHTML('beforeend', '<p class="note" style="margin:10px 0 0">The full item data of this map isn\'t out yet. The quest spots and resources here are only the ones that players have reported so far.</p><button class="chipbtn" type="button" data-act="spot" style="margin:8px 0 2px">Add a spot</button>');
       syncChecks(); counts();
     }
     function syncChecks() {
-      document.querySelectorAll('#map-side .lpill[data-layer]').forEach(b => { const l = b.getAttribute('data-layer'); b.hidden = l === 'old' ? !(data.own && data.own.old) : !data[l].length; b.setAttribute('aria-pressed', String(!!layers[l])); });
+      document.querySelectorAll('#map-side .lpill[data-layer]').forEach(b => { const l = b.getAttribute('data-layer'); b.hidden = l === 'old' ? !data.oldMap : !data[l].length; b.setAttribute('aria-pressed', String(!!layers[l])); });
       document.querySelectorAll('#cat-list .krow[data-kind]').forEach(b => b.setAttribute('aria-pressed', String(enabled.has(b.getAttribute('data-kind')))));
       for (const c of cats) {
         const sw = document.querySelector(`#cat-list [data-catall="${CSS.escape(c.id)}"]`);
@@ -5231,7 +5257,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       if (!open && document.activeElement && $('#map-side').contains(document.activeElement)) $('#side-open').focus({ preventScroll: true });
       setTimeout(resize, 450);
     }
-    function showOld() { loadOld().then(ok => { if (!ok && data && data.own) toast("The original Gondwa's names couldn't load. Try again in a moment."); }); }
+    function showOld() { loadOld().then(ok => { if (!ok && data && data.oldMap) toast("The original Gondwa's names couldn't load. Try again in a moment."); }); }
     function wireSide() {
       const side = $('#map-side');
       side.addEventListener('click', e => {
@@ -5254,13 +5280,12 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         const act = t.closest('[data-act]');
         if (act && data) {
           const a = act.getAttribute('data-act');
-          if (a === 'spot') { closeSheet(); setSpot(true); return; }   // (v43)
           if (a === 'found') { hideFound = !hideFound; store.set('map.hideFound', hideFound); }
           else {
             // (v39) Add all and Remove all cover every filter: the map's layers as well as the item types
             const on = a === 'all';
             for (const k in LAYER_DEFAULTS) layers[k] = on;
-            layers.old = on && !!(data.own && data.own.old);   // (v42) only the Gondwa TLC has the original's names
+            layers.old = on && !!data.oldMap;   // (v42) only the Gondwa TLC has the original's names
             if (on) { data.markers.forEach(mk => enabled.add(mk.id)); loadOld(); } else enabled.clear();
             if (!on) closePop(true);
           }
@@ -5274,6 +5299,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         const qa = t.closest('[data-qa]');
         if (qa) { questAction(qa); return; }
       });
+      side.addEventListener('change', e => { if (e.target.id === 'quest-in') { questIn = e.target.value; listQuests(); } });   // (v44) the menu itself stays as it is
       side.addEventListener('keydown', e => {
         const tab = e.target.closest('[role="tab"]');
         if (!tab || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
@@ -5388,12 +5414,9 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         if (mk.names) for (const i of mk.keep) if (mk.names[i]) pool.push({ t: 'spot', id: mk.id + ':' + i, name: mk.names[i], label: mk.one, m: mk });
       }
       for (const r of data.regions) pool.push({ t: 'region', id: r.id, name: r.name, label: 'Region' });
-      for (const r of data.regions) for (const n of r.also) pool.push({ t: 'region', id: r.id, name: `${n} at ${r.name}`, label: 'Spot unknown' });   // players report it, without coordinates
       for (const l of data.landmarks) pool.push({ t: 'landmark', id: l.id, name: l.name, label: 'Landmark' });
-      for (const qq of mapQuests()) pool.push({ t: 'quest', id: qq.id, name: qq.name, label: 'Quest', late: !!qq.region });
+      for (const qq of mapQuests()) { const at = questPlace(qq); pool.push({ t: 'quest', id: qq.id, name: qq.name, label: 'Quest', sub: at.text, alt: `${qq.name} ${at.text}` }); }   // (v44) with the region, and whether it is for a group
       for (const r of data.old) pool.push({ t: 'old', id: r.id, name: r.name, label: 'Original Gondwa' });
-      // (v43) what the other maps have and this one doesn't know a spot of yet: leads to "Add a spot"
-      if (data.own) { const has = new Set(data.markers.flatMap(m => [kindKey(m.name), kindKey(m.one)])); for (const k of SPOT_KINDS) if (k !== 'Other quest' && !has.has(kindKey(k))) pool.push({ t: 'add', id: k, name: k, label: 'No spot known yet' }); }
       const hits = pool.map(it => {
         const n = plainText(it.name), i = n.indexOf(q), alt = it.alt ? plainText(it.alt) : '';
         let s = i === 0 ? 0 : i > 0 && /\W/.test(n[i - 1]) ? 1 : i > 0 ? 2 : -1;
@@ -5401,13 +5424,13 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         if (s < 0 && words.length > 1 && words.every(w => n.includes(w))) s = 2.5;
         if (s < 0 && alt && words.every(w => alt.includes(w))) s = 3;
         if (s < 0) return null;
-        return { it, s: it.t === 'kind' ? s - 0.4 : it.t === 'add' ? s + 5 : it.t === 'old' ? s + 4 : it.late ? s + 3 : s };   // a filter before its single spots; quests named after a region, then names of the original last
-      }).filter(Boolean).sort((x, y) => x.s - y.s || x.it.name.localeCompare(y.it.name)).slice(0, data.own ? 40 : 16);
-      const sign = { region: '◇', landmark: '◆', quest: '!', old: '◇', add: '+' };
-      box.innerHTML = hits.length ? hits.map(({ it }) => `<button type="button" role="option" data-r="${it.t}" data-id="${esc(it.id)}">${it.m ? iconHTML(it.m) : `<span style="width:20px;display:inline-grid;place-items:center">${sign[it.t]}</span>`}<span>${esc(it.name)}</span><span class="ty">${esc(it.label)}</span></button>`).join('')
+        return { it, s: it.t === 'kind' ? s - (it.m.sign ? 0.45 : 0.4) : it.t === 'old' ? s + 4 : it.t === 'quest' && s === 3 ? 6 : s };   // a filter before its single spots, our lakes before Lake Sponge; the quests of a region that was asked for, then names of the original last
+      }).filter(Boolean).sort((x, y) => x.s - y.s || x.it.name.localeCompare(y.it.name) || String(x.it.sub || '').localeCompare(String(y.it.sub || ''))).slice(0, 40);
+      const sign = { region: '◇', landmark: '◆', quest: '!', old: '◇' };
+      box.innerHTML = hits.length ? hits.map(({ it }) => `<button type="button" role="option" data-r="${it.t}" data-id="${esc(it.id)}">${it.m ? iconHTML(it.m) : `<span style="width:20px;display:inline-grid;place-items:center">${sign[it.t]}</span>`}<span>${esc(it.name)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span><span class="ty">${esc(it.label)}</span></button>`).join('')
         : `<div class="none">Nothing called “${esc(raw.trim())}” on ${esc(MAP_INFO[curId].name)}.</div>`;
       box.hidden = false;
-      if (data.own && data.own.old && !data.old.length && q.length >= 3) loadOld().then(ok => { const f = $('#map-q'); if (ok && f.value === raw && !box.hidden) search(raw); });
+      if (data.oldMap && !data.old.length && q.length >= 3) loadOld().then(ok => { const f = $('#map-q'); if (ok && f.value === raw && !box.hidden) search(raw); });
     }
     function pickResult(type, id) {
       hideResults();
@@ -5420,47 +5443,60 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       } else if (type === 'quest') { setTab('quests'); openQuest(id); }
       else if (type === 'spot') { const c = id.lastIndexOf(':'); applyTarget({ type: 'item', kind: id.slice(0, c), i: +id.slice(c + 1) }, true); closeSheet(); }
       else if (type === 'pin') { applyTarget({ type: 'pin', at: id }); closeSheet(); }
-      else if (type === 'add') { closeSheet(); setSpot(true, null, id); }   // (v43)
       else { applyTarget({ type, id }, true); closeSheet(); }
     }
 
     // ----- quests -----
-    function mapQuests() { return data && data.own ? data.quests : (allQuests || []).filter(q => q.map === curId); }
+    function mapQuests() { const id = PS.psId(curId); return (allQuests || []).filter(q => q.map === id); }
+    // (v44) the region a quest is in, if its id says so, and whether it is for a group (see questWhere)
+    function questPlace(q) {
+      if (questAt.has(q.id)) return questAt.get(q.id);
+      const { r, how } = questWhere(q, q.map ? curId : '', k => data.regionBy.get(k));
+      const at = { r, how, text: [r && flat(r.name) !== flat(q.name) && r.name, how].filter(Boolean).join(' · ') };
+      questAt.set(q.id, at);
+      return at;
+    }
+    const questsOf = r => mapQuests().filter(q => questPlace(q).r === r), questsBtn = n => `<button class="btn" type="button" data-pa="quests">Quests (${n})</button>`;
     function loadQuests(retry) {
       const tok = ++questsTok;
       if (retry) $('#quest-box').innerHTML = '<p class="note" style="margin:0">Loading quests…</p>';
       PS.quests().then(list => {
-        if (tok !== questsTok) return;
+        if (tok !== questsTok || !data) return;   // (v44) not while another map loads: that one asks again
         allQuests = Array.isArray(list) ? list : [];
         renderQuests();
       }).catch(() => {
         if (tok !== questsTok) return;
-        if (data && data.own) { allQuests = []; renderQuests(); return; }   // (v42) our own map brings its own list
         $('#quest-box').innerHTML = '<p class="note" style="margin:0 0 8px">Quests could not load.</p><button class="chipbtn" type="button" id="quest-retry">Try again</button>';
       });
     }
     function renderQuests() {
-      const mine = mapQuests(), any = (allQuests || []).filter(q => !q.map);
-      $('#quest-count').textContent = mine.length ? String(mine.length) : '';
+      const all = mapQuests();
+      $('#quest-count').textContent = all.length ? String(all.length) : '';
       const qf = $('#map-facts');
-      if (qf && mine.length && !qf.querySelector('[data-qf]')) qf.insertAdjacentHTML('beforeend', `<div data-qf><b>${mine.length}</b><span>quests here</span></div>`);
-      const groups = new Map();
-      for (const q of mine) { const k = q.type || 'other'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(q); }
-      const cap = s => String(s).replace(/_/g, ' ').replace(/^\w/, ch => ch.toUpperCase());
-      const block = (title, list) => `<details class="cat"><summary><span>${esc(title)}</span><span class="on">${list.length}</span></summary><div class="kinds quest-list">${list.map(q => `<button type="button" data-quest="${esc(q.id)}"><span>${esc(q.name)}</span></button>`).join('')}</div></details>`;
-      const html = [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, list]) => block(k === 'reported' ? 'Reported by players' : cap(k), list)).join('')
-        + (any.length ? block('Can appear on any map', any) : '');   // (v43) "reported" are the quests that players describe
-      $('#quest-box').innerHTML = `<div id="quest-card-slot"></div>${data && data.own ? '<p class="note" style="margin:0 0 8px">The first visits and hunts come from the game servers\' own list. The others are quests that players describe in their bug reports, so there are surely more.</p>' : ''}` + (html || (data && data.own ? '' : '<p class="note" style="margin:0">No quests listed for this map.</p>'));
+      if (qf && all.length && !qf.querySelector('[data-qf]')) qf.insertAdjacentHTML('beforeend', `<div data-qf><b>${all.length}</b><span>quests here</span></div>`);
+      // (v44) the quests of one region only
+      const at = new Map();
+      for (const q of all) { const r = questPlace(q).r; if (r) at.set(r.id, (at.get(r.id) || 0) + 1); }
+      if (!at.has(questIn)) questIn = '';
+      const pick = at.size > 1 ? `<label class="quest-in"><span>Region</span><select class="sel" id="quest-in"><option value="">All regions (${all.length})</option>${data.regions.filter(r => at.has(r.id)).sort((a, b) => a.name.localeCompare(b.name)).map(r => `<option value="${esc(r.id)}"${r.id === questIn ? ' selected' : ''}>${esc(r.name)} (${at.get(r.id)})</option>`).join('')}</select></label>` : '';
+      $('#quest-box').innerHTML = `<div id="quest-card-slot"></div>${pick}<div id="quest-groups"></div>`;
+      listQuests();
+      // a region's pop-up that opened before the list was here
+      if (sel && sel.type === 'region' && !pop.hidden && !pop.querySelector('[data-pa="quests"]')) {
+        const r = data.regions.find(x => x.id === sel.id), n = r ? questsOf(r).length : 0, a = pop.querySelector('[data-pa="link"]');
+        if (n && a) { a.insertAdjacentHTML('afterend', questsBtn(n)); placePop(); }
+      }
       if (pendingQuest) { const id = pendingQuest; pendingQuest = null; openQuest(id); }
     }
-    // (v42) a quest of our own map: only its name and kind are known
-    function ownQuest(q) {
-      const r = q.region && data.regions.find(x => x.id === q.region), hunt = q.type === 'hunting';
-      if (q.type === 'reported') return `<div class="quest-card"><h3>${esc(q.name)}</h3><div class="meta">Reported by players</div><p>${esc(q.text)} <a href="/guides/quests">How quests work</a></p>
-        <div class="pa">${q.at ? `<button class="btn primary" type="button" data-qa="spot" data-kind="${esc(q.kind)}" data-at="${esc(q.at)}">Show the spot</button>` : ''}${r ? `<button class="btn${q.at ? '' : ' primary'}" type="button" data-qa="region" data-id="${esc(r.id)}">Go to ${esc(r.name)}</button>` : ''}<button class="btn" type="button" data-qa="close">Close</button></div></div>`;
-      const text = hunt ? (q.critter ? `Hunt ${/^[AEIOU]/.test(q.critter) ? 'an' : 'a'} ${esc(q.critter)}, one of the game's critters.` : 'Hunt any of the game\'s critters.') : `Your first visit to ${esc(q.name)} with a dinosaur. Discovery quests pay 90 seconds of growth and 100 Marks.${r ? '' : q.text ? ' ' + esc(q.text) : ' The in-game map we have doesn\'t show this place, so nobody has pinned it down yet.'}`;
-      return `<div class="quest-card"><h3>${esc(q.name)}</h3><div class="meta">${esc(cap0(q.type))}</div><p>${text} <a href="/guides/${hunt ? 'wildlife' : 'quests'}">${hunt ? 'About critters' : 'How quests work'}</a></p>
-        <div class="pa">${q.at ? `<button class="btn primary" type="button" data-qa="spot" data-kind="${esc(q.kind)}" data-at="${esc(q.at)}">${esc(q.go || 'Show the spot')}</button>` : ''}${q.spots ? `<button class="btn primary" type="button" data-qa="items" data-kinds="${esc(q.spots)}">Show its quest spots</button>` : ''}${r ? `<button class="btn primary" type="button" data-qa="region" data-id="${esc(r.id)}">Go to ${esc(r.name)}</button>` : ''}<button class="btn" type="button" data-qa="close">Close</button></div></div>`;
+    function listQuests() {
+      const box = $('#quest-groups'); if (!box) return;
+      const mine = mapQuests().filter(q => !questIn || (questPlace(q).r || {}).id === questIn), any = questIn ? [] : (allQuests || []).filter(q => !q.map);
+      const groups = new Map();
+      for (const q of mine) { const k = q.type || 'other'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(q); }
+      const text = q => (q.map ? questPlace(q)[questIn ? 'how' : 'text'] : ''), row = q => `<button type="button" data-quest="${esc(q.id)}"><span>${esc(q.name)}${text(q) ? `<small>${esc(text(q))}</small>` : ''}</span></button>`;
+      const block = (title, list) => `<details class="cat"${questIn ? ' open' : ''}><summary><span>${esc(title)}</span><span class="on">${list.length}</span></summary><div class="kinds quest-list">${list.slice().sort((a, b) => a.name.localeCompare(b.name) || text(a).localeCompare(text(b))).map(row).join('')}</div></details>`;
+      box.innerHTML = [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, list]) => block(cap0(k), list)).join('')
+        + (any.length ? block('Can appear on any map', any) : '') || '<p class="note" style="margin:0">No quests listed for this map.</p>';
     }
     function openQuest(id) {
       const slot = $('#quest-card-slot');
@@ -5468,8 +5504,6 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       if (SHEET.matches) { if (!shell.classList.contains('sheet-open')) openSheet(); }
       else if (shell.classList.contains('side-closed')) setSide(true);
       setTab('quests');
-      const mineQ = data && data.own && data.quests.find(q => q.id === id);
-      if (mineQ) { slot.innerHTML = ownQuest(mineQ); return; }
       slot.innerHTML = '<div class="quest-card"><p class="note" style="margin:0">Loading quest…</p></div>';
       PS.quest(id).then(q => {
         const kinds = new Set();
@@ -5482,16 +5516,23 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         const region = q.location && q.location.region_id && data && data.regions.find(r => r.id === String(q.location.region_id));
         const meta = [q.type && cap0(q.type), q.share && (SHARE_LABEL[q.share] || q.share), q.location && q.location.name, q.mod && 'Mod quest'].filter(Boolean).map(esc).join(' · ');
         slot.innerHTML = `<div class="quest-card"><h3>${esc(q.name)}</h3><div class="meta">${meta}</div>${q.description ? `<p>${esc(q.description)}</p>` : ''}${tasks ? `<ul>${tasks}</ul>` : ''}
-          <div class="pa">${onMap.length ? `<button class="btn primary" type="button" data-qa="items" data-kinds="${esc(onMap.join(','))}">Show items on map</button>` : ''}${region ? `<button class="btn" type="button" data-qa="region" data-id="${esc(region.id)}">Go to ${esc(region.name)}</button>` : ''}<button class="btn" type="button" data-qa="close">Close</button></div></div>`;
-      }).catch(() => { slot.innerHTML = '<div class="quest-card"><p class="note" style="margin:0">This quest could not load. Try again in a moment.</p></div>'; });
+          <div class="pa">${onMap.length ? `<button class="btn primary" type="button" data-qa="items" data-kinds="${esc(onMap.join(','))}"${region ? ` data-in="${esc(region.id)}"` : ''}>Show items on map</button>` : ''}${region ? `<button class="btn" type="button" data-qa="region" data-id="${esc(region.id)}">Go to ${esc(region.name)}</button>` : ''}<button class="btn" type="button" data-qa="close">Close</button></div></div>`;
+      }).catch(e => { slot.innerHTML = `<div class="quest-card"><p class="note" style="margin:0">${e && e.status === 404 ? 'This quest is not in the list any more. The quests of this map are below.' : 'This quest could not load. Try again in a moment.'}</p></div>`; });
+    }
+    // (v44) the quests of one region, from its pop-up
+    function showQuests(id) {
+      closePop(true);
+      if (SHEET.matches) { if (!shell.classList.contains('sheet-open')) openSheet(); }
+      else if (shell.classList.contains('side-closed')) setSide(true);
+      questIn = id; renderQuests(); setTab('quests');
+      if (!COARSE) setTimeout(() => focusField($('#quest-in'), null), 60);
     }
     const cap0 = s => String(s || '').replace(/_/g, ' ').replace(/^\w/, ch => ch.toUpperCase());
     function questAction(b) {
       const a = b.getAttribute('data-qa');
       if (a === 'close') { $('#quest-card-slot').innerHTML = ''; return; }
       closeSheet();
-      if (a === 'items') applyTarget({ type: 'kinds', ids: b.getAttribute('data-kinds').split(',') }, true);
-      else if (a === 'spot') applyTarget({ type: 'item', kind: b.getAttribute('data-kind'), at: b.getAttribute('data-at') }, true);   // (v43)
+      if (a === 'items') applyTarget({ type: 'kinds', ids: b.getAttribute('data-kinds').split(','), region: b.getAttribute('data-in') }, true);
       else if (a === 'region') applyTarget({ type: 'region', id: b.getAttribute('data-id') }, true);
     }
 
@@ -5584,7 +5625,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       if (layers.flights) drawFlights();
       if (layers.landmarks) drawLandmarks();
       if (dots) { if (layers.regions) drawRegionNames(); } else drawIcons(items.list);
-      drawMeasure(); drawSpot();
+      drawMeasure();
       drawSelection();
       if (hover && !COARSE) drawHover();
       placePop();
@@ -5613,8 +5654,8 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         const text = r.name.toUpperCase();
         const w = ctx.measureText(text).width + 10, h = size + 6;
         const at = dy => [x - w / 2, y + dy - h / 2, x + w / 2, y + dy + h / 2], free = b => !labelBoxes.some(o => !(b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3]));
-        // (v41) the Gondwa TLC has so few names that a phone can show them all: one in the way of another moves a line down or up
-        const box = (data.own ? [0, h, -h] : [0]).map(at).find(free);
+        // (v41) a map with few regions has room for all of their names, even on a phone: one in the way of another moves a line down or up
+        const box = (data.regions.length <= 30 ? [0, h, -h] : [0]).map(at).find(free);
         if (!box) continue;
         labelBoxes.push(box.concat([r.id]));
         if (namesOnTop) { ctx.fillStyle = 'rgba(8, 14, 11, .72)'; ctx.fillRect(box[0], box[1], w, h); }
@@ -5718,12 +5759,12 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         const im = iconImg(m.icon);
         ctx.beginPath();
         for (let j = 0; j < vis.length; j += 3) { ctx.moveTo(vis[j] + r, vis[j + 1]); ctx.arc(vis[j], vis[j + 1], r, 0, Math.PI * 2); }
-        ctx.fillStyle = 'rgba(10, 16, 13, .58)'; if (!data.own || !im) ctx.fill();   // (v41) the icons of the in-game map have a dark edge of their own
+        ctx.fillStyle = 'rgba(10, 16, 13, .58)'; if (!m.sign || !im) ctx.fill();   // (v41) our own signs have a dark edge already
         for (let j = 0; j < vis.length; j += 3) {
           const x = vis[j], y = vis[j + 1], isF = !!f && f.has(vis[j + 2]);
           ctx.globalAlpha = isF ? 0.4 : 1;
           if (im) {
-            const iw = im.naturalWidth || 1, ih = im.naturalHeight || 1, k = Math.min(sz / iw, sz / ih) * (data.own ? 1.2 : 0.86);
+            const iw = im.naturalWidth || 1, ih = im.naturalHeight || 1, k = Math.min(sz / iw, sz / ih) * (m.sign ? 1.2 : 0.86);
             ctx.drawImage(im, x - iw * k / 2, y - ih * k / 2, iw * k, ih * k);
           } else {
             ctx.beginPath(); ctx.arc(x, y, half * 0.55, 0, Math.PI * 2); ctx.fillStyle = `hsl(${hue(m.cat)} 65% 58%)`; ctx.fill();
@@ -5805,7 +5846,6 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     function linkFor(t) {
       const base = location.origin + '/maps/' + curId;
       if (!t) return base;
-      if (t.type === 'item' && kindById.get(t.kind) && kindById.get(t.kind).mine) return `${base}/at/${placeOf(kindById.get(t.kind), t.i)}`;   // (v43) nobody else has this spot
       if (t.type === 'item') return `${base}/item/${encodeURIComponent(t.kind)}/${placeOf(kindById.get(t.kind), t.i) || t.i}`;
       if (t.type === 'region') return `${base}/region/${encodeURIComponent(t.id)}`;
       if (t.type === 'landmark') return `${base}/landmark/${encodeURIComponent(t.id)}`;
@@ -5829,10 +5869,15 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       }
       return rows.length ? `<div class="map-near rows" role="group" aria-label="Nearest">${rows.join('')}</div>` : '';
     }
-    // the region a spot is in (by its outline), or else the one whose name is closest
-    function regionNear(p) {
+    // (v44) the region a spot is in: the smallest one whose outline holds it
+    function regionAt(p) {
       const inside = poly => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-      const into = data.regions.filter(r => r.poly.length > 2 && inside(r.poly)).sort((a, b) => a.a - b.a)[0];
+      return data.regions.filter(r => r.bb && p[0] >= r.bb[0] && p[0] <= r.bb[2] && p[1] >= r.bb[1] && p[1] <= r.bb[3] && inside(r.poly)).sort((a, b) => a.a - b.a)[0] || null;
+    }
+    const spotsIn = (m, r) => (r.bb ? m.keep.filter(i => { const p = m.pts[i]; return p[0] >= r.bb[0] && p[0] <= r.bb[2] && p[1] >= r.bb[1] && p[1] <= r.bb[3] && regionAt(p) === r; }) : []);
+    // that region, or else the one whose name is closest
+    function regionNear(p) {
+      const into = regionAt(p);
       if (into) return 'In ' + into.name;
       const r = data.regions.slice().sort((a, b) => Math.hypot(a.c[0] - p[0], a.c[1] - p[1]) - Math.hypot(b.c[0] - p[0], b.c[1] - p[1]))[0];
       return r ? 'Closest region name: ' + r.name : 'Spot on the map';
@@ -5845,22 +5890,24 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       if (t.type === 'item') {
         const m = kindById.get(t.kind); if (!m) return;
         const w = (m.w && m.w[t.i]) || worldOf(m.pts[t.i][0], m.pts[t.i][1]);
-        const isF = found.has(m.id + ':' + t.i), my = m.mine ? mine[m.mine[t.i]] : null;
-        html = `<div class="ph">${m.icon ? `<img src="${esc(m.icon)}" alt="">` : ''}<div><div class="pt">${esc((m.names && m.names[t.i]) || m.name)}</div><div class="pc">${esc(m.names ? m.one : m.catName)} · ${m.keep.indexOf(t.i) + 1} of ${m.keep.length}</div></div></div>
-          <div class="pm">${esc(my ? fmtW(w) : aboutW(w))}</div>${m.notes[t.i] || m.about ? `<p class="pn">${esc([m.notes[t.i], m.about].filter(Boolean).join(' '))}</p>` : ''}
-          <div class="pa">${my ? `${my.sent ? '' : btn('sendmine', 'Add for everyone', true)}${btn('unmine', 'Remove')}` : btn('found', isF ? '✓ Found' : 'Mark as found', !isF)}${btn('link', 'Copy link')}${w && !data.own ? btn('coords', 'Copy coords') : ''}</div>`;
+        const isF = found.has(m.id + ':' + t.i);
+        const title = (m.names && m.names[t.i]) || m.name, r = regionAt(m.pts[t.i]);   // (v44) every spot says which region it is in
+        html = `<div class="ph">${m.icon ? `<img src="${esc(m.icon)}" alt="">` : ''}<div><div class="pt">${esc(title)}</div><div class="pc">${esc(m.names ? m.one : m.catName)} · ${m.keep.indexOf(t.i) + 1} of ${m.keep.length}</div></div></div>
+          <div class="pm">${esc(aboutW(w, m.rough))}${r && !title.includes(r.name) ? `<br>In ${esc(r.name)}` : ''}</div>${m.notes[t.i] || m.about ? `<p class="pn">${esc([m.notes[t.i], m.about].filter(Boolean).join(' '))}</p>` : ''}
+          <div class="pa">${btn('found', isF ? '✓ Found' : 'Mark as found', !isF)}${btn('link', 'Copy link')}${w && !m.rough ? btn('coords', 'Copy coords') : ''}</div>`;
       } else if (t.type === 'landmark') {
         const l = data.landmarks.find(x => x.id === t.id); if (!l) return;
         const w = l.w || worldOf(l.p[0], l.p[1]);
-        html = `<div class="ph"><div><div class="pt">${esc(l.name)}</div><div class="pc">Landmark</div></div></div><div class="pm">${esc(aboutW(w))}</div>${l.note ? `<p class="pn">${esc(l.note)}</p>` : ''}
-          <div class="pa">${btn('link', 'Copy link', true)}${w && !data.own ? btn('coords', 'Copy coords') : ''}</div>${l.url ? `<a class="more" href="${esc(l.url)}" target="_blank" rel="noopener">More on Potservers →</a>` : ''}`;
+        html = `<div class="ph"><div><div class="pt">${esc(l.name)}</div><div class="pc">Landmark</div></div></div><div class="pm">${esc(aboutW(w, l.rough))}</div>${l.note ? `<p class="pn">${esc(l.note)}</p>` : ''}
+          <div class="pa">${btn('link', 'Copy link', true)}${w && !l.rough ? btn('coords', 'Copy coords') : ''}</div>${l.url ? `<a class="more" href="${esc(l.url)}" target="_blank" rel="noopener">More on Potservers →</a>` : ''}`;
       } else if (t.type === 'region') {
         const r = data.regions.find(x => x.id === t.id); if (!r) return;
-        // (v42) our own map knows which spots belong to a region
-        const near = data.markers.map(m => [m, m.keep.filter(i => m.near[i] === r.id).length]).filter(x => x[1]);
-        html = `<div class="ph"><div><div class="pt">${esc(r.name)}</div><div class="pc">Region</div></div></div><div class="pm">${esc(aboutW(r.wc || worldOf(r.c[0], r.c[1])))}${r.tp ? `<br>Name in commands: <code>${esc(r.tp)}</code>` : ''}</div>
-          ${near.length ? `<div class="map-near" role="group" aria-label="Here and nearby">${near.map(([m, n]) => `<button type="button" data-pa="near" data-k="${esc(m.id)}">${iconHTML(m)}<span>${n > 1 ? `${esc(m.name)} <small>${n}</small>` : esc(m.one)}</span></button>`).join('')}</div>` : ''}${r.also.length ? `<p class="pn">Also reported here, exact spot unknown: ${esc(r.also.join(', '))}.</p>` : ''}
-          <div class="pa">${r.bb || data.own ? btn('zoom', 'Zoom to region', true) : ''}${btn('link', 'Copy link')}${r.tp ? btn('tp', 'Copy /teleport') : ''}</div>${r.url ? `<a class="more" href="${esc(r.url)}" target="_blank" rel="noopener">More on Potservers →</a>` : ''}`;
+        // (v44) everything inside its outline, on every map: lakes, caves, Waystones and Home Caves first, then the most common items
+        const first = m => (m.sign ? 0 : /^(waystone|homecave)$/.test(flat(m.name)) ? 1 : 2);
+        const here = data.markers.map(m => [m, spotsIn(m, r).length]).filter(x => x[1]).sort((a, b) => first(a[0]) - first(b[0]) || (first(a[0]) ? b[1] - a[1] : 0)), qn = questsOf(r).length;
+        html = `<div class="ph"><div><div class="pt">${esc(r.name)}</div><div class="pc">Region${here.length ? ` · ${here.length} item type${here.length === 1 ? '' : 's'} here` : ''}</div></div></div><div class="pm">${esc(aboutW(r.wc || worldOf(r.c[0], r.c[1]), r.rough))}${r.tp ? `<br>Name in commands: <code>${esc(r.tp)}</code>` : ''}</div>
+          ${here.length ? `<div class="map-near all" role="group" aria-label="What is in this region">${here.map(([m, n]) => `<button type="button" data-pa="near" data-k="${esc(m.id)}">${iconHTML(m)}<span>${n > 1 ? `${esc(m.name)} <small>${n.toLocaleString('en-US')}</small>` : esc(m.one)}</span></button>`).join('')}</div>` : ''}
+          <div class="pa">${btn('zoom', 'Zoom to region', true)}${btn('link', 'Copy link')}${qn ? questsBtn(qn) : ''}${r.tp ? btn('tp', 'Copy /teleport') : ''}</div>${r.url ? `<a class="more" href="${esc(r.url)}" target="_blank" rel="noopener">More on Potservers →</a>` : ''}`;
       } else if (t.type === 'flight') {
         const f = data.flights.find(x => x.id === t.id); if (!f) return;
         html = `<div class="ph"><div><div class="pt">${esc(f.name)}</div><div class="pc">${f.type === 'flight_expedition' ? 'Flight expedition' : 'Flight path'}</div></div></div>
@@ -5868,12 +5915,11 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       }
       else if (t.type === 'old') {
         const r = data.old.find(x => x.id === t.id); if (!r) return;
-        const still = (data.own.unplaced || []).some(n => flat(n) === flat(r.name));
-        html = `<div class="ph"><div><div class="pt">${esc(r.name)}</div><div class="pc">Region of the original Gondwa</div></div></div><div class="pm">${esc(aboutW(r.wc || worldOf(r.c[0], r.c[1])))}</div>
-          <p class="pn">${still ? `The servers still list this place on the TLC${(data.own.found || []).some(n => flat(n) === flat(r.name)) ? ', and players have discovered it there. Its name often stays off the in-game map' : ", but the in-game map we have doesn't show it"}. This is where it is on the original.` : "The TLC's in-game map doesn't have this name. This is where it is on the original."}</p>
-          <div class="pa">${btn('link', 'Copy link', true)}</div><a class="more" href="/maps/${esc(data.own.old)}/region/${encodeURIComponent(r.id)}">See it on the original Gondwa →</a>`;
+        html = `<div class="ph"><div><div class="pt">${esc(r.name)}</div><div class="pc">Region of the original Gondwa</div></div></div><div class="pm">${esc(fmtW(r.wc || worldOf(r.c[0], r.c[1])))}</div>
+          <p class="pn">The ${esc(data.name)} has no region with this name. This is where it is on the original.</p>
+          <div class="pa">${btn('link', 'Copy link', true)}</div><a class="more" href="/maps/${esc(data.oldMap)}/region/${encodeURIComponent(r.id)}">See it on the original Gondwa →</a>`;
       } else if (t.type === 'pin') {
-        html = `<div class="ph"><div><div class="pt">${esc(fmtW(t.w))}</div><div class="pc">${esc(regionNear(t.p))}</div></div></div>${nearRows(t.p)}<div class="pa">${btn('link', 'Copy link', true)}${data.own ? btn('spot', 'Add a spot here') : ''}</div>`;
+        html = `<div class="ph"><div><div class="pt">${esc(fmtW(t.w))}</div><div class="pc">${esc(regionNear(t.p))}</div></div></div>${nearRows(t.p)}<div class="pa">${btn('link', 'Copy link', true)}</div>`;
       }
       pop.innerHTML = `<button class="px" type="button" data-pa="close" aria-label="Close">×</button>` + html;
       pop.setAttribute('aria-label', (pop.querySelector('.pt') || pop).textContent);
@@ -5934,21 +5980,16 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         toast(found.has(key) ? 'Marked as found' : 'Unmarked');
         return;
       }
-      if (a === 'spot') { const w = sel.w; closePop(true); setSpot(true, w); return; }   // (v43)
-      if (a === 'unmine' || a === 'sendmine') {
-        const m = kindById.get(sel.kind), s = m && m.mine && mine[m.mine[sel.i]]; if (!s) return;
-        if (a === 'sendmine') { b.disabled = true; sendSpots([s]).then(ok => { if (ok) { closePop(true); mineChanged(); } else b.disabled = false; toast(ok ? 'Sent. Thank you!' : "It couldn't be sent just now. Try again in a while.", ok ? 2800 : 4200); }); return; }
-        mine = mine.filter(x => x !== s); closePop(true); mineChanged(); toast('Removed from this device'); return;
-      }
       if (a === 'tp') { const r = data.regions.find(x => x.id === sel.id); copyText('/teleport ' + r.tp).then(ok => toast(ok ? 'Copied for servers that let you use /teleport. A player reports that on this map it often ends in the water or under the ground for now.' : 'Could not copy', ok ? 6000 : 0)); return; }
       if (a === 'go') { applyTarget({ type: 'item', kind: b.getAttribute('data-k'), i: +b.getAttribute('data-i') }, true); return; }
       if (a === 'near') {
-        const m = kindById.get(b.getAttribute('data-k')), l = m.keep.filter(i => m.near[i] === sel.id);
+        const m = kindById.get(b.getAttribute('data-k')), l = spotsIn(m, data.regions.find(x => x.id === sel.id));
         if (l.length === 1) { applyTarget({ type: 'item', kind: m.id, i: l[0] }, true); return; }
         enable(m.id); save(); syncChecks(); counts(); closePop(true);
-        fitPoints(l.map(i => m.pts[i])); toast(`Showing ${l.length} × ${m.name}`);
+        fitPoints(l.map(i => m.pts[i])); toast(`Showing ${l.length.toLocaleString('en-US')} × ${m.name}`);
         return;
       }
+      if (a === 'quests') { showQuests(sel.id); return; }   // (v44)
       if (a === 'link') { copyText(linkFor(sel)).then(ok => toast(ok ? 'Link copied' : 'Could not copy the link')); return; }
       if (a === 'coords') {
         let w = null;
@@ -5965,8 +6006,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       if (!t || !data) return;
       const keep = () => { if (persist) save(); };
       if (t.type === 'item') {
-        let m = kindById.get(t.kind), i = m ? (t.at ? spotAt(m, t.at) : t.i) : -1;
-        if (t.at && i < 0 && twin(m)) { const j = spotAt(twin(m), t.at); if (j >= 0) { m = twin(m); i = j; } }
+        const m = kindOf(t.kind), i = m ? (t.at ? spotAt(m, t.at) : t.i) : -1;
         if (!m || !m.pts[i]) {
           // the link still knows the place, so show where the spot was
           const b = t.at && data.coords.world_bounds, [x, y] = (t.at || '').split(',').map(Number);
@@ -5985,7 +6025,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         if (r.bb) fitBox(r.bb, 70); else flyTo(r.c, fit * 3);
         openPop({ type: 'region', id: r.id });
       } else if (t.type === 'landmark') {
-        const l = data.landmarks.find(x => x.id === t.id);
+        const l = data.landmarks.find(x => x.id === t.id) || data.landmarks.find(x => flat(x.name) === flat(t.id));
         if (!l) { toast('That landmark is not on this map'); return; }
         layers.landmarks = true; keep(); syncChecks();
         flyTo(l.p, Math.max(V.s, fit * 4));
@@ -6009,13 +6049,25 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         // the quest list may still be loading: the quest opens as soon as it has
         if ($('#quest-card-slot')) openQuest(t.id); else pendingQuest = t.id;
       } else if (t.type === 'kinds') {
-        const ms = t.ids.map(id => kindById.get(id) || data.markers.find(m => flat(m.name) === flat(id))).filter(Boolean);   // (v42) by name too: 'waystone' works on every map
+        // (v42) by name too: 'waystone' works on every map. (v44) from the bot's /map: a whole group ("all-mushrooms"), "landmarks" and "regions"
+        const has = k => t.ids.some(id => flat(id) === k), group = id => { const g = flat(id).replace(/^all/, ''); return data.markers.filter(m => flat(m.cat) === g || flat(m.catName) === g); };
+        const ms = [...new Set(t.ids.flatMap(id => { const m = kindOf(id) || data.markers.find(m => flat(m.name) === flat(id)); return m ? [m] : group(id); }))];
+        const marks = has('landmarks'), rg = t.region && data.regions.find(x => x.id === t.region || flat(x.id) === flat(t.region) || flat(x.name) === flat(t.region));
+        if (marks) layers.landmarks = true;
+        if (has('regions') || rg) layers.regions = true;
+        if (!ms.length && (marks || has('regions'))) {
+          keep(); syncChecks(); if (rg && rg.bb) fitBox(rg.bb, 70); else flyView({ cx: 250, cy: 250, s: fit });
+          if (marks) toast('Showing Landmarks');
+          return;
+        }
         if (!ms.length) { toast(`None of those items are listed on ${MAP_INFO[curId].name}`); return; }
         ms.forEach(m => enable(m.id)); keep(); syncChecks(); counts();
         ms.forEach(mk => openCat(mk.cat, true));
         setTab('items');
-        fitPoints(ms.flatMap(m => m.keep.map(i => m.pts[i])));
-        toast('Showing ' + ms.map(m => m.name).join(', '));
+        // (v44) a quest's items: the ones in the quest's region, if there are any
+        const r = rg, near = r ? ms.flatMap(m => spotsIn(m, r).map(i => m.pts[i])) : [];
+        fitPoints(near.length ? near : ms.flatMap(m => m.keep.map(i => m.pts[i])));
+        toast('Showing ' + ms.map(m => m.name).join(', ') + (near.length ? ' in ' + r.name : ''));
       }
     }
 
@@ -6086,7 +6138,6 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
             else {
               lastTap = now; lastXY = p;
               if (meas.on) { measureTap(mu(p.x), mv(p.y)); g = null; return; }
-              if (spot.on) { const u = mu(p.x), v = mv(p.y); if (u >= 0 && v >= 0 && u <= 500 && v <= 500) placeSpot([worldOf(u, v)], true); g = null; return; }   // (v43)
               const h = hit(p.x, p.y, e.pointerType !== 'mouse');
               if (h) openPop(h); else if (sel) closePop(true);
             }
@@ -6123,114 +6174,6 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         else if (k === '0') { e.preventDefault(); flyView({ cx: 250, cy: 250, s: fit }); }
       });
     }
-    // ----- (v43) add a spot -----
-    // every position in a pasted text, so that several /mapbug lines can go in at once
-    function spotsIn(raw) {
-      const t = String(raw).replace(/−/g, '-'), b = data.coords.world_bounds, out = [], re = /x\s*[=:]\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*y\s*[=:]\s*(-?\d+(?:\.\d+)?)/gi;
-      let m; while ((m = re.exec(t))) out.push([Math.round(+m[1]), Math.round(+m[2])]);
-      if (!out.length) { const one = coordsIn(raw); if (one) out.push(one); }
-      return out.filter(w => w[0] > b.min_x && w[0] < b.max_x && w[1] > b.min_y && w[1] < b.max_y);
-    }
-    const spotText = w => `(X=${w[0]},Y=${w[1]})`;
-    function sendSpots(list) {
-      const late = new Promise((yes, no) => setTimeout(() => no(new Error('no answer')), 9000));
-      return Promise.race([late, fetch('/api/spots', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ map: curId, spots: list.map(s => [s.k, s.w[0], s.w[1], s.exact ? 1 : 0]) }) })])
-        .then(r => { if (!r.ok) throw new Error('status ' + r.status); list.forEach(s => { s.sent = true; }); return true; }).catch(() => false);
-    }
-    function setSpot(on, w, name) {
-      if (on && (!data || !data.own)) return;
-      const box = $('#map-spot'), b = document.querySelector('.map-tools [data-tool="spot"]'), inside = box.contains(document.activeElement);
-      if (on && meas.on) setMeasure(false);
-      if (on && sel) closePop(true);
-      spot.on = on; spot.at = []; spot.tap = false;
-      if (b) b.setAttribute('aria-pressed', String(on));
-      canvas.classList.toggle('measuring', on || meas.on); shell.classList.toggle('adding', on);
-      box.hidden = !on;
-      if (on) { renderSpot(); if (name) box.querySelector('[data-sp="kind"]').value = name; if (w) placeSpot([w], false, true); focusField(box.querySelector(w ? '[data-sp="kind"]' : '[data-sp="pos"]'), null); }
-      else { box.innerHTML = ''; if (inside && INPUT_KB() && b) b.focus({ preventScroll: true }); }
-      invalidate();
-    }
-    // positions for the box: tapped on the map, or brought along by the pop-up of pasted coordinates
-    function placeSpot(at, tap, fly) {
-      spot.at = at.map(w => [Math.round(w[0]), Math.round(w[1])]); spot.tap = tap;
-      const f = $('#map-spot [data-sp="pos"]'); if (f) f.value = spot.at.map(spotText).join(' ');
-      spotNote(''); if (fly) spotView(); invalidate();
-    }
-    // moves the map so that the positions lie in the part that the box leaves free
-    function spotView() {
-      const pts = spot.at.map(unitsOf), r = $('#map-spot').getBoundingClientRect(), st = stage.getBoundingClientRect(); if (!pts.length || !W) return;
-      const beside = st.right - r.right > 130, x0 = beside ? r.right - st.left : 0, w = W - x0, sw = $('#map-switch').getBoundingClientRect(), y0 = getComputedStyle($('#map-switch')).visibility !== 'hidden' && sw.right - st.left > x0 + w / 2 - 20 ? sw.bottom - st.top : 0;
-      const h = Math.max(40, (beside ? H : r.top - st.top) - y0), bb = bbox(pts);
-      const s = clampS(pts.length > 1 ? Math.min((w - 110) / Math.max(bb[2] - bb[0], 4), (h - 60) / Math.max(bb[3] - bb[1], 4), fit * 10) : Math.max(V.s, fit * 4));
-      flyView({ cx: (bb[0] + bb[2]) / 2 + (W / 2 - (x0 + w / 2)) / s, cy: (bb[1] + bb[3]) / 2 + (H / 2 - (y0 + h / 2)) / s, s });
-    }
-    function spotNote(text, good) {
-      const n = $('#map-spot [data-sp="note"]'); if (!n) return;
-      n.textContent = text || (spot.at.length > 1 ? `${spot.at.length} positions found. All of them get the same name.` : 'Spots for everyone are checked first.');
-      n.classList.toggle('sp-bad', !!text && !good); n.classList.toggle('sp-good', !!text && !!good); n.classList.toggle('sp-std', !text && spot.at.length < 2);
-    }
-    function renderSpot() {
-      const box = $('#map-spot');
-      box.innerHTML = `<button type="button" class="mm-x" data-sp="close" aria-label="Stop adding spots">&times;</button><b>Add a spot</b>
-        <p>In the game, type <code>/mapbug</code> at the spot and paste it here. Or tap the map.</p>
-        <label class="mm-d"><span>Position</span><input type="text" data-sp="pos" placeholder="Paste (X=…,Y=…,Z=…)" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-        <label class="mm-d"><span>What is there?</span><input type="text" data-sp="kind" placeholder="What is there? Acorn, Fish…" autocomplete="off" spellcheck="false" value="${esc(store.get('map.mineKind', '') || '')}"></label>
-        <div class="sp-list" data-sp="list" role="group" aria-label="Matching items" hidden></div>
-        <div class="sp-go"><button class="btn primary" type="button" data-sp="send">Add for everyone</button><button class="btn" type="button" data-sp="keep">Only for me</button></div>
-        <p class="mm-n" data-sp="note" role="status"></p>`;
-      spotNote('');
-      const pos = box.querySelector('[data-sp="pos"]'), kind = box.querySelector('[data-sp="kind"]'), list = box.querySelector('[data-sp="list"]');
-      const suggest = () => {
-        const q = plainText(kind.value), hits = q && !SPOT_KINDS.some(k => plainText(k) === q) ? SPOT_KINDS.filter(k => plainText(k).includes(q)).sort((a, b) => plainText(b).startsWith(q) - plainText(a).startsWith(q)).slice(0, 6) : [];
-        list.innerHTML = hits.map(k => `<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join(''); list.hidden = !hits.length;
-      };
-      kind.addEventListener('focus', () => { if (kind.value) kind.select(); });
-      kind.addEventListener('input', () => { suggest(); spotNote(''); });
-      pos.addEventListener('input', () => { spot.at = spotsIn(pos.value); spot.tap = false; spotNote(''); if (spot.at.length) spotView(); invalidate(); });
-      box.onclick = e => {
-        const k = e.target.closest('[data-k]');
-        if (k) { kind.value = k.getAttribute('data-k'); suggest(); spotNote(''); return; }
-        const b = e.target.closest('button[data-sp]'); if (!b) return;
-        const a = b.getAttribute('data-sp');
-        if (a === 'close') { setSpot(false); return; }
-        if (a === 'send' || a === 'keep') takeSpots(a === 'send', pos, kind);
-      };
-      box.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); const first = list.querySelector('[data-k]'); if (e.target === kind && first) first.click(); else takeSpots(true, pos, kind); } };
-    }
-    function takeSpots(everyone, pos, kind) {
-      if (spot.busy) return;
-      const at = spotsIn(pos.value), q = plainText(kind.value), k = SPOT_KINDS.find(x => plainText(x) === q), exact = !spot.tap;
-      if (!at.length) { spotNote(pos.value.trim() ? "That isn't a position on this map." : 'Paste a position first, or tap the map.'); focusSafely(pos); return; }
-      if (!k) { spotNote(q ? 'Pick one of the names, so that it fits the filters.' : 'Say what is there.'); focusSafely(kind); return; }
-      const close = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 300;   // three meters
-      const fresh = at.filter((w, i) => at.findIndex(v => close(v, w)) === i && !mine.some(s => s.k === k && close(s.w, w))).map(w => ({ k, w, sent: false, exact }));
-      if (!fresh.length) {
-        const later = everyone ? mine.filter(s => s.k === k && !s.sent && at.some(w => close(s.w, w))) : [], id = curId;   // added for yourself first
-        if (!later.length) { spotNote('You already added this one.'); return; }
-        spot.busy = true; sendSpots(later).then(ok => { spot.busy = false; if (curId !== id) return; if (ok) { mineChanged(); if (spot.on) { pos.value = ''; spot.at = []; invalidate(); } } spotNote(ok ? `${k} sent. Thank you!` : "It couldn't be sent just now. Try again in a while.", ok); });
-        return;
-      }
-      if (mine.length + fresh.length > MINE_MAX) { spotNote(`This device is full: ${MINE_MAX} spots of your own.`); return; }
-      if (everyone && fresh.length > SEND_MAX) { spotNote(`Up to ${SEND_MAX} positions at once, please.`); return; }
-      const id = curId, done = ok => {
-        spot.busy = false;
-        if (curId !== id) { const all = Object.assign({}, store.get('map.mine', null)); all[id] = (all[id] || []).concat(fresh.map(packMine)); store.set('map.mine', all); return; }   // another map was opened in the meantime
-        mine.push(...fresh); store.set('map.mineKind', k);
-        enabled.add('mine-' + kindKey(k)); mineChanged(); openCat('mine', true);
-        const n = fresh.length > 1 ? `${fresh.length} × ${k}` : k, say = !everyone ? `${n} added on this device.` : ok ? `${n} added and sent. Thank you!` : `${n} added on this device. Sending didn't work just now: tap the spot later to try again.`;
-        if (spot.on) { pos.value = ''; spot.at = []; spotNote(say, true); invalidate(); } else toast(say, everyone && !ok ? 5000 : 2800);   // in the box, where people look: a toast would lie over its buttons
-      };
-      if (!everyone) { done(false); return; }
-      spot.busy = true; sendSpots(fresh).then(done);
-    }
-    function drawSpot() {
-      if (!spot.on) return;
-      for (const w of spot.at) {
-        const p = unitsOf(w), x = sx(p[0]), y = sy(p[1]);
-        ctx.save(); ctx.strokeStyle = '#1b1407'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      }
-    }
     // ----- the ruler -----
     function metresBetween(a, b) {
       const c = data && data.coords, size = (c && +c.size) || 500, k = 500 / size;
@@ -6243,9 +6186,8 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       meas.on = on; meas.a = meas.b = null;
       const b = document.querySelector('.map-tools [data-tool="measure"]');
       if (b) b.setAttribute('aria-pressed', String(on));
+      canvas.classList.toggle('measuring', on);
       if (on && sel) closePop(true);
-      if (on && spot.on) setSpot(false);
-      canvas.classList.toggle('measuring', on || spot.on);
       const box = $('#map-measure');
       box.hidden = !on;
       if (on) renderMeasure(); else box.innerHTML = '';
@@ -6337,7 +6279,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       if ((p[0] === 'region' || p[0] === 'landmark') && p[1]) return { type: p[0], id: p.slice(1).join('/') };
       if (p[0] === 'old' && p[1]) return { type: 'old', id: p.slice(1).join('/') };                  // (v42) a name from the original Gondwa
       if (p[0] === 'at' && PLACE_RE.test(p[1] || '')) return { type: 'pin', at: p[1] };             // (v42) any spot, by its coordinates
-      if (p[0] === 'kinds' && p[1]) return { type: 'kinds', ids: p[1].split(',').filter(Boolean) };
+      if (p[0] === 'kinds' && p[1]) return { type: 'kinds', ids: p[1].split(',').filter(Boolean), region: p[2] || '' };
       // (v34) a quest, from the Discord bot's /quest
       if (p[0] === 'quest' && p[1]) { try { return { type: 'quest', id: decodeURIComponent(p.slice(1).join('/')) }; } catch (e) { return null; } }
       return null;
@@ -6348,7 +6290,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       let id = String(parts[0] || '').toLowerCase();
       if (!MAP_IDS.includes(id)) id = MAP_IDS.includes(store.get('map.last', '')) ? store.get('map.last', '') : 'gondwa';
       const target = parseTarget(parts.slice(1));
-      setMeta(`${MAP_INFO[id].name} interactive map · ${SITE}`, MAP_INFO[id].blurb.replace(/<[^>]+>/g, '') + (MAP_INFO[id].own ? ' Search its regions, Waystones, Home Caves, lakes and ponds, caves and quests, and see how long a trip takes.' : ' Search resources, landmarks and quests, and mark what you have found.'), '/maps/' + id);
+      setMeta(`${MAP_INFO[id].name} interactive map · ${SITE}`, MAP_INFO[id].blurb.replace(/<[^>]+>/g, '') + ' Search resources, landmarks and quests, and mark what you have found.', '/maps/' + id);
       requestAnimationFrame(resize);
       if (id !== curId || !data) {
         pending = target;
@@ -6497,7 +6439,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       slug: 'maps-guide', g: 'world', icon: 'map', title: 'Maps & biomes', kw: 'gondwa panjura riparia biome havens points of interest floodplain characters per map gondwa tlc new gondwa rebuilt rework',
       sum: 'Gondwa, the new Gondwa TLC, Panjura and Riparia at a glance, with biomes, landmarks and where to start exploring.',
       facts: ["Panjura: the original 8 × 8 km forest map", "Gondwa: an island world from December 7, 2022", "Gondwa TLC: a rebuilt Gondwa next to the original, from December 24, 2026", "Riparia: a 5 × 5 km coastal floodplain from December 16, 2025"],
-      src: [['Official wiki: Panjura', 'maps/panjura'], ['Official wiki: Gondwa', 'maps/gondwa'], ['Dev blog: Riparia and Tylosaurus', 'https://pathoftitans.com/blog/riparia-and-tylosaurus-released'], ['Riparia press release', 'https://www.gamespress.com/en-GB/Alderon-Games-Launches-Major-Update-for-Path-of-Titans-Riparia'], ['Blog: Allosaurus TLC Released! (Dec 18, 2026)', 'https://pathoftitans.com/blog/allosaurus-tlc-released'], ['Blog: Gondwa TLC Released! (Dec 24, 2026)', 'https://pathoftitans.com/blog/gondwa-tlc-released'], ["Players' posts on Alderon's feedback site, December 2026", 'https://feedback.pathoftitans.com/'], ["Players' reports on Alderon's bug tracker, December 2026", 'https://bugtracker.alderongames.com/'], ["The Gondwa TLC servers' own lists (NexLink Core)", 'https://www.nexlinkcore.com/guides/path-of-titans/maps-info/path-of-titans-gondwatlc']],
+      src: [['Official wiki: Panjura', 'maps/panjura'], ['Official wiki: Gondwa', 'maps/gondwa'], ['Dev blog: Riparia and Tylosaurus', 'https://pathoftitans.com/blog/riparia-and-tylosaurus-released'], ['Riparia press release', 'https://www.gamespress.com/en-GB/Alderon-Games-Launches-Major-Update-for-Path-of-Titans-Riparia'], ['Blog: Allosaurus TLC Released! (Dec 18, 2026)', 'https://pathoftitans.com/blog/allosaurus-tlc-released'], ['Blog: Gondwa TLC Released! (Dec 24, 2026)', 'https://pathoftitans.com/blog/gondwa-tlc-released'], ["Players' posts on Alderon's feedback site, December 2026", 'https://feedback.pathoftitans.com/'], ["Players' reports on Alderon's bug tracker, December 2026", 'https://bugtracker.alderongames.com/'], ["The Gondwa TLC servers' own lists (NexLink Core)", 'https://www.nexlinkcore.com/guides/path-of-titans/maps-info/path-of-titans-gondwatlc'], ['Map data via Potservers', 'https://potservers.net/map']],
       body: null,
     },
     {
@@ -8863,8 +8805,9 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       ['/vote', 'A poll in the channel: who wins? The Dinodex verdict waits under a spoiler until someone taps it', '/vote first: rex second: spino'],
     ]],
     ['Maps and the world', [
+      ['/map', 'A picture of Gondwa, the Gondwa TLC, Panjura or Riparia with only what you pick: albino critters, berries, lookouts or any other item, a whole group of them, landmarks or region names. Show up to 5 things at once, or zoom in on one region', '/map map: Gondwa TLC show: Albino Critter Quest'],
       ['/where', 'A region, landmark or resource on Gondwa, the Gondwa TLC, Panjura or Riparia, and the lakes, Waystones and caves of the Gondwa TLC by name: where it is, coordinates and a map link', '/where place: Hoodoo Hills'],
-      ['/quest', 'A quest on Gondwa, Panjura or Riparia: what to do, where it is, solo or group, and a link that opens it on the map. Type a name to find the known quests of the Gondwa TLC too', '/quest name: Algae map: Riparia'],
+      ['/quest', 'A quest on Gondwa, the Gondwa TLC, Panjura or Riparia: what to do, where it is, solo or group, and a link that opens it on the map', '/quest name: Algae map: Riparia'],
       ['/travel', 'How long a trip takes for your dinosaur: walking, trotting, sprinting, swimming or flying', '/travel map: Gondwa from: … to: … dino: rex'],
       ['/nest', 'A dinosaur\'s nest materials on a map: how many spots of each and the region with the most', '/nest dino: rex map: Gondwa'],
       ['/ai', 'The AI dinosaurs spotted on the official servers and the maps they roam', '/ai'],
@@ -8928,7 +8871,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         <li>Questions or ideas? Message <b>uzzislayerz</b> on Discord.</li>
       </ul></div>
       <p class="note">Dinodex is an unofficial fan project, not made or endorsed by Alderon Games or Discord.</p>`;
-    done('Discord bot', 'Path of Titans in Discord: dinosaur stats, fights and group fights, counters, tournaments, growth stages, builds, records, a damage calculator, quests, nests, map lookups and travel times, game updates and update posts, polls, trivia, a guessing game, mod pack IDs and more, from potdinos.com.', '/discord');
+    done('Discord bot', 'Path of Titans in Discord: dinosaur stats, fights and group fights, counters, tournaments, growth stages, builds, records, a damage calculator, quests, nests, map pictures, map lookups and travel times, game updates and update posts, polls, trivia, a guessing game, mod pack IDs and more, from potdinos.com.', '/discord');
   }
 
   // ---------- patch history ----------
@@ -10162,14 +10105,13 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     ['Start here', '/guides/start-here', TI.start, 'New to the game? Seven short steps', 'new player beginner start first steps how to play basics'],
     ['Which dinosaur should I play?', '/quiz', TI.quiz, 'Five quick questions, three dinosaurs that fit', 'quiz recommend choose suggest'],
     ['Gondwa map', '/maps/gondwa', QS_SVG.map, 'Interactive map', 'maps'],
-    ['Gondwa TLC map', '/maps/gondwa-tlc', QS_SVG.map, 'The rebuilt Gondwa: Waystones, Home Caves, lakes, caves and quests', 'maps gondwa tlc new gondwa rebuilt rework home cave waystone fresh water lake pond hot springs cave quest'],
+    ['Gondwa TLC map', '/maps/gondwa-tlc', QS_SVG.map, 'Interactive map of the rebuilt Gondwa', 'maps gondwa tlc new gondwa rebuilt rework home cave waystone fresh water lake pond hot springs cave quest'],
     ['Panjura map', '/maps/panjura', QS_SVG.map, 'Interactive map', 'maps'],
     ['Riparia map', '/maps/riparia', QS_SVG.map, 'Interactive map', 'maps'],
     ['Where am I? Find coordinates', '/maps', QS_SVG.map, 'Paste your position from /mapbug in a map\'s search', 'where am i coordinates position location mapbug paste xyz find spot'],
-    ['Add a spot to the Gondwa TLC map', '/maps/gondwa-tlc', QS_SVG.map, 'Tap the pin button, paste your /mapbug position and say what is there', 'add spot marker pin own custom item location submit send report missing resource gondwa tlc'],
     ['Travel times', '/maps', TI.ruler, 'The map ruler: distance and how long a trip takes', 'distance ruler measure travel time how long'],
     ['Guides', '/guides', QS_SVG.book, 'Every guide', 'help how to tips'],
-    ['Discord bot', '/discord', TI.chat, 'Dinodex in your Discord server', 'discord bot commands slash dino fight server add'],
+    ['Discord bot', '/discord', TI.chat, 'Dinodex in your Discord server', 'discord bot commands slash dino fight server add map picture post image'],
     ['Tools', '/tools', QS_SVG.wrench, 'Every tool', ''],
     ['Install the app', '', TI.app, 'Put Dinodex on your home screen', 'install app pwa home screen offline download'],
     ['Contact', '/contact', QS_SVG.chat, 'Suggestions and corrections', 'contact suggestion correction feedback bug report message'],
@@ -10227,8 +10169,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         landmarks: (Array.isArray(d.landmarks) ? d.landmarks : []).filter(l => l && l.id != null && l.name).map(l => ({ id: String(l.id), n: String(l.name) })),
         kinds: (Array.isArray(d.markers) ? d.markers : []).filter(m => m && m.id != null && m.name).map(m => ({ id: String(m.id), n: String(m.name), cat: String(m.category_name || m.category || ''), kw: String(m.words || '') })),
         // (v42) single spots with a name of their own
-        spots: (Array.isArray(d.markers) ? d.markers : []).filter(m => m && Array.isArray(m.names) && Array.isArray(m.world_points)).flatMap(m => m.names.map((n, i) => ({ k: String(m.id), n: String(n || ''), one: String(m.one || m.name), at: (m.world_points[i] || []).slice(0, 2).map(Math.round).join(',') })).filter(x => x.n && x.at).map(x => ({ n: x.n, one: x.one, go: `item/${encodeURIComponent(x.k)}/${x.at}` })))
-          .concat((Array.isArray(d.regions) ? d.regions : []).flatMap(r => (r.also || []).map(n => ({ n: `${n} at ${r.name}`, one: 'Reported by players', go: `region/${encodeURIComponent(r.id)}` })))),
+        spots: (Array.isArray(d.markers) ? d.markers : []).filter(m => m && Array.isArray(m.names) && Array.isArray(m.world_points)).flatMap(m => m.names.map((n, i) => ({ k: String(m.id), n: String(n || ''), one: String(m.one || m.name), at: (m.world_points[i] || []).slice(0, 2).map(Math.round).join(',') })).filter(x => x.n && x.at).map(x => ({ n: x.n, one: x.one, go: `item/${encodeURIComponent(x.k)}/${x.at}` }))),
       }));
       if (QS.open) qsRender();
     });

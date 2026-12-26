@@ -16,9 +16,8 @@ hosted on Vercel.
 | `data/guides.json`, `data/history.json`, `data/abilities*.json`, `data/mods.json` | The guides' texts, the patch history, every ability in one list, and mod authors and IDs |
 | `api/potservers.js` | A small Vercel function that relays read-only Potservers requests if a browser blocks direct calls |
 | `api/page.js` (with `_text.js`) | Gives link previews and search engines each page's own title, picture and text |
-| `api/og.js`, `api/discord.js`, `api/push.js` | Preview pictures, the Discord bot, and notifications |
-| `api/spots.js` | Keeps the spots that players add on the Gondwa TLC map with “Add for everyone”: open `/api/spots` for the list to check |
-| `data/gondwa-tlc.json` | The Gondwa TLC map's places, resources and quests (Potservers doesn't have this map yet) |
+| `api/og.js`, `api/discord.js`, `api/push.js` | Preview pictures and the bot's map pictures, the Discord bot, and notifications |
+| `data/gondwa-tlc-extra.json` | What this site adds to Potservers' Gondwa TLC map: lakes, hot springs, waterfalls, tunnels, caves, land bridges, tar pits and the Waystones' names |
 | `api/check.js` | Compares every number here with Potservers: open `/api/check` after a patch |
 | `api/indexnow.js`, `a34a….txt` | Tells Bing and other IndexNow search engines which pages changed: open `/api/indexnow` once after an update |
 | `vercel.json` | Sends every page address to `index.html` (except files, `data/` and `api/`) |
