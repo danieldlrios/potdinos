@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ry91zUb0rMUaVM/PPF8YWLxaYUJezsduKpLKFpqr4U=' 'sha256-JV+F2I63YMyd9jeGGgyU/31ifccQgtOsiPOhUA/xiE8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ry91zUb0rMUaVM/PPF8YWLxaYUJezsduKpLKFpqr4U=' 'sha256-FMbMXBPEf2pB5z1J5x2M3tO+50WKpTDGxJY5e638cfM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaur stats, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, the new Gondwa TLC, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -3458,10 +3458,20 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     return `<img class="${cls}${target}" src="${esc(url)}" alt="" loading="lazy" decoding="async" data-dxok="${esc(okCls)}" data-dxp="${onParent ? 1 : 0}"${extra || ''}>`;
   }
 
+  // (v45) Potservers names a few places after the game's files ("Hunters Thicket", "Coastal Swamp"). These are the names that players see:
+  // from the game's own quests, the in-game map and the game servers' lists. The same code is in index.html and api/_lib.js.
+  const GAME_NAMES = { huntersthicket: "Hunter's Thicket", titanspass: "Titan's Pass", talonspoint: "Talon's Point", travelersbasin: "Traveler's Basin", tyrantsgorge: "Tyrant's Gorge",
+    twobrothershollow: "Two Brother's Hollow", worldsedgefalls: "World's Edge Falls", coastalswamp: 'Coastland Swamp', craggbluffs: 'Crag Bluffs' };
+  function gameNames(d) {
+    if (!d || typeof d !== 'object') return d;
+    const own = p => p && GAME_NAMES[String(p.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')], fix = l => (Array.isArray(l) ? l.map(p => (own(p) ? Object.assign({}, p, { name: own(p) }) : p)) : l);
+    return Object.assign({}, d, { regions: fix(d.regions), landmarks: fix(d.landmarks) });
+  }
   // (v44) What this site adds to one of Potservers' maps (data/<map>-extra.json): filters for lakes, caves, land bridges and so on,
   // names for the Waystones and Home Caves, and the regions' names in commands. Should Potservers not have the Waystones, Home Caves,
   // a region or a landmark, ours fill in. The same code is in index.html and api/_lib.js.
   function addExtras(d, x) {
+    d = gameNames(d);
     const c = (d && d.coordinates) || {}, b = c.world_bounds;
     if (!x || !b || !Array.isArray(d.markers)) return d;
     const size = +c.size || 500, kx = size / (b.max_x - b.min_x), ky = size / (b.max_y - b.min_y);
@@ -3530,12 +3540,13 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   const QUEST_OLD = {
     gondwa: { hoodoohill: 'Hoodoo Expanse', grasslandlake: 'Green Valley', tyrantsgorge: 'Hunters Thicket', worldsedgefall: 'Triad Falls' },
     panjura: { ampitheaterlake: 'Amphitheater Lake', riverlandpeak2: 'Riverland Peak' },
-    riparia: { treeoverlook: 'Big Tree Overlook', lignite: 'Stillwater Bog', ligniteforest: 'Stillwater Bog', sandaria: 'Dry Fang Canyon', mudflatsvenule: 'Mudflats', redwoodmeander: 'Redwoods', windtunnelexpres: 'Wind Tunnels' },
+    riparia: { treeoverlook: 'Big Tree Overlook', lignite: 'Stillwater Bog', ligniteforest: 'Stillwater Bog', sandaria: 'Dry Fang Canyon', mudflatsvenule: 'Mudflats', redwoodmeander: 'Redwoods', windtunnelexpres: 'Wind Tunnels',
+      fernprairie: 'Hollow Hills', greenfield: 'Black Fern Hills', wetlandreed: 'Coastland Swamp' },
   };
   const plainPlace = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/s$/, '');
   function questWhere(q, map, find) {
     const id = String(q.id), old = QUEST_OLD[map] || {};
-    const at = [/_bp_quest_(?:(?:riparia|gondwa|panjura|island)_)?(\w+?)_(?:gather|deliver)_/, /_(?:group_any|local_world)_(\w+?)_bp_quest_/].map(re => (re.exec(id) || [])[1]).concat(q.name).map(plainPlace).filter(Boolean);
+    const at = [/_bp_quest_(?:(?:riparia|gondwa|panjura|island)_)?(\w+?)_(?:gather|deliver|mosquito)_/, /_(?:group_any|local_world)_(\w+?)_bp_quest_/].map(re => (re.exec(id) || [])[1]).concat(q.name).map(plainPlace).filter(Boolean);
     let r = null;
     if (map) for (const k of at) r = r || (old[k] && find(plainPlace(old[k]))) || find(k) || null;
     return { r, how: [/_group_any_/.test(id) ? 'Group' : /_local_world_/.test(id) ? 'Local world' : '', (/_(aquatic|flyer)(?:_|$)/.exec(id) || [])[1]].filter(Boolean).join(', ') };
@@ -3574,12 +3585,12 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       return p;
     }
     const HOUR = 36e5;
-    // (v44) a map with places of our own: Potservers' data and ours in one. If ours can't load, Potservers' alone, and it is tried again next time
+    // (v44) a map with places of our own: Potservers' data and ours in one. If ours can't load, Potservers' alone, and it is tried again next time.
+    // (v45) every map goes through addExtras, for the names (gameNames)
     const psId = id => (MAP_INFO[id] && MAP_INFO[id].ps) || id, mixed = new WeakMap();
     function map(id) {
-      const p = get('/maps/' + encodeURIComponent(psId(id)), HOUR);
-      if (!MAP_INFO[id] || !MAP_INFO[id].extra) return p;
-      if (!mixed.has(p)) mixed.set(p, Promise.all([p, getJSON(id + '-extra').catch(() => null)]).then(([d, x]) => { if (!x) mixed.delete(p); return addExtras(d, x); }));
+      const p = get('/maps/' + encodeURIComponent(psId(id)), HOUR), more = !!(MAP_INFO[id] && MAP_INFO[id].extra);
+      if (!mixed.has(p)) mixed.set(p, Promise.all([p, more ? getJSON(id + '-extra').catch(() => null) : null]).then(([d, x]) => { if (more && !x) mixed.delete(p); return addExtras(d, x); }));
       return mixed.get(p);
     }
     return {
@@ -5513,7 +5524,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
           return `<li>${esc(t.description || t.name || cap0(t.type))}${t.count && !items ? ` (${t.count})` : ''}${items ? `: ${items}` : ''}</li>`;
         }).join('');
         const onMap = [...kinds].filter(k => kindById.has(k));
-        const region = q.location && q.location.region_id && data && data.regions.find(r => r.id === String(q.location.region_id));
+        const region = q.location && data && (data.regions.find(r => r.id === String(q.location.region_id)) || (q.location.name && data.regionBy.get(plainPlace(q.location.name)))) || null;   // (v45) by its name when Potservers gives no id
         const meta = [q.type && cap0(q.type), q.share && (SHARE_LABEL[q.share] || q.share), q.location && q.location.name, q.mod && 'Mod quest'].filter(Boolean).map(esc).join(' · ');
         slot.innerHTML = `<div class="quest-card"><h3>${esc(q.name)}</h3><div class="meta">${meta}</div>${q.description ? `<p>${esc(q.description)}</p>` : ''}${tasks ? `<ul>${tasks}</ul>` : ''}
           <div class="pa">${onMap.length ? `<button class="btn primary" type="button" data-qa="items" data-kinds="${esc(onMap.join(','))}"${region ? ` data-in="${esc(region.id)}"` : ''}>Show items on map</button>` : ''}${region ? `<button class="btn" type="button" data-qa="region" data-id="${esc(region.id)}">Go to ${esc(region.name)}</button>` : ''}<button class="btn" type="button" data-qa="close">Close</button></div></div>`;
