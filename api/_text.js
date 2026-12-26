@@ -75,19 +75,16 @@ async function abilitiesHTML(base) {
   return `<h2>Every ability, and who has it</h2><ul>${[...by].sort((a, b) => a[0].localeCompare(b[0])).map(([n, es]) => `<li>${esc(n)}: ${es.map(dinoA).join(', ')}</li>`).join('')}</ul>`;
 }
 async function mapHTML(id) {
-  const d = await L.mapData(id, 3500), name = L.MAP_NAMES[id];
-  // (v41) a map of our own: every region, Home Cave and Waystone with its place
-  if (d.own) {
-    const b = d.coords.world_bounds, at = p => esc(L.worldText([b.min_x + p[0] / 500 * (b.max_x - b.min_x), b.min_y + p[1] / 500 * (b.max_y - b.min_y)].map(n => Math.round(n / 1000) * 1000 || 0)));
-    // (v42) every spot has a name
-    const list = m => `<h2>${esc(m.name)} on the ${name}</h2><ul>${m.pts.map((p, i) => `<li>${esc((m.names || [])[i] || m.name)}: about ${at(p)}${(m.notes || [])[i] ? `. ${esc(m.notes[i])}` : ''}</li>`).join('')}</ul>`;
-    const visits = d.quests.filter(q => q.type === 'exploration').map(q => q.name), hunts = d.quests.filter(q => q.type === 'hunting').map(q => q.name), told = d.quests.filter(q => q.type === 'reported');
-    return `<p>The ${name} is a rebuilt Gondwa that you can play next to the <a href="/maps/gondwa">original Gondwa</a> since December 24, 2026. This map has its regions, Waystones, Home Caves, lakes and ponds, hot springs, caves, tunnels, land bridges, quests and the quest spots and resources that players have reported. See the <a href="/guides/maps-guide">map guide</a> for where to find fresh water.</p><h2>Regions of the ${name}</h2><ul>${d.regions.slice().sort((p, q) => p.name.localeCompare(q.name)).map(r => `<li>${esc(r.name)}: about ${at(r.c)}${r.also.length ? `. Also reported here, exact spot unknown: ${esc(r.also.join(', '))}` : ''}</li>`).join('')}</ul>${d.landmarks.length ? `<h2>Landmarks on the ${name}</h2><ul>${d.landmarks.map(l => `<li>${esc(l.name)}: about ${at(l.p)}. ${esc(l.note)}</li>`).join('')}</ul>` : ''}${d.markers.map(list).join('')}
-<h2>Quests on the ${name}</h2><p>First visits: ${esc(visits.join(', '))}.</p><p>Hunts: ${esc(hunts.join(', '))}.</p>${told.length ? `<p>Quests that players describe in their bug reports:</p><ul>${told.map(q => `<li>${esc(q.name)}: ${esc(q.text)}</li>`).join('')}</ul>` : ''}
-<p>The picture, region names, Home Caves, Waystones, lakes and ponds come from screenshots of the in-game map taken on ${esc(d.own.when)}, so positions are good to about 20 meters. Waystone names and quests come from the game servers' own lists, and caves, tunnels, quest spots and single resources from players' reports to Alderon. The full resource data isn't out yet, so players can add spots on the map themselves. <a href="/updates">What Alderon has said about it</a></p>`;
-  }
+  const [d, q] = await Promise.all([L.mapData(id, 3500), L.getJSON('https://potservers.net/api/v1/quests', 3500).catch(() => null)]), name = L.theMap(id);
+  const quests = ((Array.isArray(q) ? q : q && q.data) || []).filter(x => x && x.name && x.map === L.psId(id)), types = [...new Set(quests.map(x => String(x.type || 'other')))].sort();
   const names = a => esc([...new Set(a.map(x => x.name).filter(Boolean))].sort((p, q) => p.localeCompare(q)).join(', '));
-  return `<h2>Regions of ${name}</h2><p>${names(d.regions)}.</p>${d.landmarks.length ? `<h2>Landmarks on ${name}</h2><p>${names(d.landmarks)}.</p>` : ''}<h2>Resources and items on the map</h2><p>${names(d.markers)}.</p>`;
+  const cap = t => t.replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase());
+  return `${id === 'gondwa-tlc' ? '<p>The Gondwa TLC is a rebuilt Gondwa that you can play next to the <a href="/maps/gondwa">original Gondwa</a> since December 24, 2026. The <a href="/guides/maps-guide">map guide</a> says what is different and where to find fresh water.</p>' : ''}<h2>Regions of ${name}</h2><p>${names(d.regions)}.</p>${d.landmarks.length ? `<h2>Landmarks on ${name}</h2><p>${names(d.landmarks)}.</p>` : ''}<h2>Resources and items on the map</h2><p>${names(d.markers)}.</p>${quests.length ? `<h2>Quests on ${name}</h2>${types.map(t => `<p>${esc(cap(t))}: ${names(quests.filter(x => String(x.type || 'other') === t))}.</p>`).join('')}` : ''}${named(d, name)}`;
+}
+// (v42) spots with a name of their own, with their places: on the Gondwa TLC its lakes, caves, Waystones, Home Caves and so on
+function named(d, name) {
+  const at = (m, i) => (m.w ? `: ${m.rough ? 'about ' : ''}${esc(L.worldText(m.rough ? m.w[i].slice(0, 2).map(n => Math.round(n / 1000) * 1000 || 0) : m.w[i]))}` : '');
+  return d.markers.filter(m => m.names).map(m => `<h2>${esc(m.name)} on ${name}</h2><ul>${m.names.map((n, i) => `<li>${esc(n || m.name)}${at(m, i)}${m.notes[i] ? `. ${esc(m.notes[i])}` : ''}</li>`).join('')}</ul>`).join('');
 }
 // who can clamp, pounce on or grapple an adult, and what it can take itself (like /grab)
 async function grabHTML(base, h) {

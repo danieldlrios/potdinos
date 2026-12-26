@@ -7,10 +7,13 @@
 //   /api/og?path=/dinosaurs/<h>         (v27: the dinosaur, its key stats and its in-game icon; v30: ?u=kmh or mph)
 //   /api/og?path=/mods/<pack>           (v27: the pack, its authors and its dinosaurs)
 //   /api/og?path=/rankings/<stat>[?d=<dinosaurs>]   (v35: the top 10 for one stat, and where those dinosaurs place)
+//   /api/og?path=/maps/<map>[/kinds/<what>[/<region>] or /region/<region>]   (v44: a map with only those things on it, for the bot's /map and
+//     for links to the maps; what: item types, all-<group>, landmarks, regions, with commas between them; a JPEG, about 2048 x 2300)
 // Anything else, or a busy moment, gets the site's general preview picture instead.
 const { createCanvas, GlobalFonts, loadImage } = require('@napi-rs/canvas');
 const L = require('./_lib.js');
 const D = require('./_draw.js');
+const M = require('./_mapdraw.js');
 const SITE = require('./_site.json');
 const FONTS = require('./_fonts.js');
 const { Fight, ORIGIN } = L;
@@ -38,6 +41,39 @@ async function icon(c) {
     IMGS.set(url, im);
     return im;
   } catch (e) { return null; }
+}
+// (v44) Potservers' picture of a map: 2048 pixels wide for the whole map, 4096 to zoom in on a region. A copy of this function keeps the last few
+const MAPS = new Map(), MAP_PATH = /^\/maps\/([a-z-]{1,30})(?:\/(kinds|region)\/([^/]{1,500})(?:\/([^/]{1,80}))?)?$/;
+async function mapImage(d, big) {
+  for (const [size, format] of big ? [[4096, 'webp'], [4096, 'avif'], [2048, 'jpeg']] : [[2048, 'jpeg'], [2048, 'avif'], [4096, 'webp']]) {
+    const x = d.images.find(i => i && +i.size === size && i.format === format), url = x && ICON_OK.test(x.url) ? x.url : `https://potservers.net/api/v1/maps/${L.psId(d.id)}/image?size=${size}&format=${format}`;
+    if (MAPS.has(url)) return MAPS.get(url);
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(6000), headers: { 'User-Agent': 'potdinos.com (+https://potdinos.com)' } });
+      if (!r.ok) continue;
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (!buf.length || buf.length > 40e6) continue;
+      const im = await loadImage(buf);
+      if (!(im.width >= 1000 && im.height >= 1000)) continue;
+      if (MAPS.size >= 5) MAPS.delete(MAPS.keys().next().value);
+      MAPS.set(url, im);
+      return im;
+    } catch (e) { /* the next size then */ }
+  }
+  return null;
+}
+async function mapShot(id, what, first, second, v) {
+  if (!L.MAP_IDS.includes(id)) return null;
+  let d = await L.mapData(id, 8000);
+  // the bot has seen a newer refresh of this map (v) than the copy kept here: read it again, at most once a minute
+  if (/^\d{14}$/.test(v || '') && v > d.at.replace(/[^0-9]/g, '').slice(0, 14)) { const kept = L.mem.maps.get(id); if (kept && Date.now() - kept.at > 60e3) { L.mem.maps.delete(id); d = await L.mapData(id, 8000).catch(() => d); } }
+  const rid = what === 'region' ? first : second, region = rid ? L.mapRegion(d, rid) : null;
+  const want = what === 'kinds' ? L.mapLayers(d, first.split(',').slice(0, 20)) : { list: [], names: true, marks: false };
+  if ((rid && !region) || !(want.list.length || want.names || want.marks)) return null;
+  const im = await mapImage(d, !!region);
+  if (!im) return null;
+  fonts();
+  return M.drawMap(d, im, want, region).encode('jpeg', 86);
 }
 // one copy of this function draws at most 40 pictures a minute; the CDN keeps each one for a day
 const PACE = [];
@@ -194,8 +230,17 @@ module.exports = async (req, res) => {
     const i = raw.indexOf('?');
     let path = (i >= 0 ? raw.slice(0, i) : raw).replace(/\/+$/, '');
     try { path = decodeURIComponent(path); } catch (e) { return fallback(); }
-    if (!/^\/(matchup|tournament|build|dinosaurs|mods|compare|rankings)\/[a-z0-9/_-]+$/.test(path)) return fallback();
+    const mp = MAP_PATH.exec(path);
+    if (!mp && !/^\/(matchup|tournament|build|dinosaurs|mods|compare|rankings)\/[a-z0-9/_-]+$/.test(path)) return fallback();
     if (busy()) { res.setHeader('Retry-After', '60'); return fallback(); }
+    if (mp) {
+      const jpg = await mapShot(mp[1], mp[2], mp[3], mp[4], u.searchParams.get('v'));
+      if (!jpg) return fallback();
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'image/jpeg');
+      res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
+      return res.end(jpg);
+    }
     const base = L.selfBase();
     await L.site(base, false);
     const draw = await picture(base, path, new URLSearchParams(i >= 0 ? raw.slice(i + 1) : ''));
@@ -214,3 +259,4 @@ module.exports = async (req, res) => {
   }
 };
 module.exports.picture = picture;
+module.exports.mapShot = mapShot;

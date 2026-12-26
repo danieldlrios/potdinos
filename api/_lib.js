@@ -269,9 +269,74 @@ const latestUpdate = H => (Array.isArray(H) ? H.find(x => !x.fix) || H[0] : null
 // ---------- maps from Potservers (regions, landmarks, resource spots), the way the site's maps read them ----------
 const MAP_IDS = ['gondwa', 'gondwa-tlc', 'panjura', 'riparia'];
 const MAP_NAMES = { gondwa: 'Gondwa', 'gondwa-tlc': 'Gondwa TLC', panjura: 'Panjura', riparia: 'Riparia' };
-// (v41) maps that Potservers doesn't have yet: read from a file on this site (v42: with a name for every spot)
-const OWN_MAPS = ['gondwa-tlc'];
-const FULL_MAPS = MAP_IDS.filter(id => !OWN_MAPS.includes(id));
+// (v44) the map's id on Potservers, where it is another one, and the maps with places of this site's own (data/<id>-extra.json)
+const PS_ID = { 'gondwa-tlc': 'gondwa_tlc' }, EXTRA_MAPS = ['gondwa-tlc'];
+const psId = id => PS_ID[id] || id, fromPs = id => MAP_IDS.find(x => psId(x) === id) || '';
+const mapExtra = (id, ms) => (EXTRA_MAPS.includes(id) ? getJSON(`${selfBase()}/data/${id}-extra.json`, ms || 6000).catch(() => null) : Promise.resolve(null));
+// (v44) What this site adds to one of Potservers' maps (data/<map>-extra.json): filters for lakes, caves, land bridges and so on,
+// names for the Waystones and Home Caves, and the regions' names in commands. Should Potservers not have the Waystones, Home Caves,
+// a region or a landmark, ours fill in. The same code is in index.html and api/_lib.js.
+function addExtras(d, x) {
+  const c = (d && d.coordinates) || {}, b = c.world_bounds;
+  if (!x || !b || !Array.isArray(d.markers)) return d;
+  const size = +c.size || 500, kx = size / (b.max_x - b.min_x), ky = size / (b.max_y - b.min_y);
+  const unit = w => [(w[0] - b.min_x) * kx, (w[1] - b.min_y) * ky], pt = p => (Array.isArray(p) ? [+p[0], +p[1]] : p && typeof p === 'object' && 'x' in p ? [+p.x, +p.y] : null);
+  const meters = (p, q) => Math.hypot((p[0] - q[0]) / kx, (p[1] - q[1]) / ky) / 100, flat = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/s$/, '');
+  const compass = (p, q) => ['east', 'southeast', 'south', 'southwest', 'west', 'northwest', 'north', 'northeast'][Math.round(Math.atan2(q[1] - p[1], q[0] - p[0]) / Math.PI * 4 + 8) % 8];
+  const mine = new Map((x.regions || []).map(r => [flat(r[0]), r])), theirR = d.regions || [], haveR = new Set(theirR.map(r => flat(r.name)));
+  const regions = theirR.map(r => { const m = mine.get(flat(r.name)); return m && m[3] ? Object.assign({}, r, { server_name: m[3] }) : r; }).concat((x.regions || []).filter(r => r[1] != null && !haveR.has(flat(r[0])))
+    .map(r => ({ id: r[0].toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '_'), name: r[0], center: unit([r[1], r[2]]), world_center: [r[1], r[2]], polygon: [], server_name: r[3], rough: true })));
+  const R = regions.map(r => {
+    const poly = (r.polygon || []).map(pt).filter(Boolean), xs = poly.map(p => p[0]), ys = poly.map(p => p[1]);
+    let a = 0; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) a += (poly[j][0] + poly[i][0]) * (poly[j][1] - poly[i][1]);
+    const box = poly.length > 2 ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : null;
+    return { name: String(r.name || r.id), poly, a: Math.abs(a / 2), box, c: pt(r.center) || (box && [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2]) };
+  }).filter(r => r.c);
+  const inside = (p, r) => { let n = false; for (let i = 0, j = r.poly.length - 1; i < r.poly.length; j = i++) { const v = r.poly[i], w = r.poly[j]; if ((v[1] > p[1]) !== (w[1] > p[1]) && p[0] < (w[0] - v[0]) * (p[1] - v[1]) / (w[1] - v[1]) + v[0]) n = !n; } return n; };
+  const regionOf = p => R.filter(r => r.box && inside(p, r)).sort((q, r) => q.a - r.a)[0] || null;
+  // the closest pairs of two lists of places first, each place once: for every place of the first list the number of its partner, or -1
+  const pairUp = (A, B, max) => {
+    const all = [], of = A.map(() => -1), taken = new Set();
+    A.forEach((p, i) => { if (p) B.forEach((q, j) => { const m = q ? meters(p, q) : Infinity; if (m <= max) all.push([m, i, j]); }); });
+    for (const [, i, j] of all.sort((p, q) => p[0] - q[0])) if (of[i] < 0 && !taken.has(j)) { of[i] = j; taken.add(j); }
+    return of;
+  };
+  const used = new Set(), free = n => { let k = 2, m = n; while (used.has(m)) m = `${n} ${k++}`; used.add(m); return m; };
+  // a name from the region: "Triad Falls, north pond", or "Pond north of Triad Falls" outside of every region
+  const nameAt = (p, what) => {
+    const r = regionOf(p);
+    if (r) return free(Math.hypot(p[0] - r.c[0], p[1] - r.c[1]) > 0.15 * Math.max(r.box[2] - r.box[0], r.box[3] - r.box[1]) ? `${r.name}, ${compass(r.c, p)} ${what}` : `${r.name} ${what}`);
+    const q = R.slice().sort((s, t) => meters(s.c, p) - meters(t.c, p))[0], N = what.charAt(0).toUpperCase() + what.slice(1);
+    return free(q ? `${N} ${compass(q.c, p)} of ${q.name}` : N);
+  };
+  const theirs = new Set(d.markers.map(m => flat(m.name))), ids = new Set(d.markers.map(m => String(m.id)));
+  // Potservers' Waystones and Home Caves are exact; ours are read off the in-game map, so the closest one gets the name
+  const markers = d.markers.map(m => {
+    const t = (x.places || []).find(q => flat(q.name) === flat(m.name));
+    if (!t) return m;
+    const pts = (m.points || []).map(pt), of = pairUp(pts, t.spots.map(unit), t.within), s = of.map(j => (j < 0 ? null : t.spots[j]));
+    const names = pts.map((p, i) => (s[i] && s[i][2] ? free(s[i][2]) : ''));
+    pts.forEach((p, i) => { if (p && !names[i]) names[i] = nameAt(p, s[i] ? s[i][3] : t.spots[0][3]); });
+    return Object.assign({}, m, { names, notes: s.map(v => (v && v[4]) || ''), one: m.name, within: t.within });
+  });
+  const kind = (k, pts, names, note) => ({ id: ids.has(k.id) ? 'own-' + k.id : k.id, name: k.name, one: k.one || k.name, category: k.category, category_name: k.category_name, icon_url: k.icon_url, words: k.words || '', about: k.about || '',
+    count: pts.length, points: pts, world_points: k.spots.map(s => [s[0], s[1]]), names, notes: k.spots.map(s => s[note] || ''), rough: true, sign: true });
+  const places = d.landmarks || [], own = (x.markers || []).filter(k => !k.not.concat(k.name).some(n => theirs.has(flat(n)))).map(k => {
+    const pts = k.spots.map(unit), like = new RegExp(k.named, 'i'), L = places.filter(l => like.test(l.name)), of = pairUp(pts, L.map(l => pt(l.position)), 120);
+    // a landmark of the game right there lends its name; then our own names, where they fit the region; then names from the region
+    const names = of.map(j => (j < 0 ? '' : free(String(L[j].name))));
+    k.spots.forEach((s, i) => { const r = !names[i] && s[3] ? regionOf(pts[i]) : null; if (!names[i] && (!r || flat(r.name) === flat(s[3]))) names[i] = free(s[2]); });
+    k.spots.forEach((s, i) => { if (!names[i]) names[i] = nameAt(pts[i], s[4]); });
+    return kind(k, pts, names, 5);
+  });
+  const spare = (x.places || []).filter(t => !theirs.has(flat(t.name))).map(t => { const pts = t.spots.map(unit); return kind(t, pts, t.spots.map((s, i) => (s[2] ? free(s[2]) : nameAt(pts[i], s[3]))), 4); });
+  const known = new Set(places.concat(theirR).map(p => flat(p.name)));
+  return Object.assign({}, d, {
+    markers: spare.concat(own, markers), regions,
+    landmarks: places.concat((x.landmarks || []).filter(l => !known.has(flat(l.name))).map(l => ({ id: l.id, name: l.name, position: unit(l.at), radius: 0, world_position: l.at, note: l.note, rough: true }))),
+    extra: { old: x.old || null },
+  });
+}
 function mapPoint(p) {
   if (!p) return null;
   if (Array.isArray(p) && p.length >= 2) return [+p[0], +p[1]];
@@ -285,31 +350,31 @@ function normalizeMap(id, d) {
   const k = 500 / size;
   const sc = p => { const q = mapPoint(p); return q && isFinite(q[0]) && isFinite(q[1]) ? [q[0] * k, q[1] * k] : null; };
   const str = v => String(v == null ? '' : v);
-  const markers = (Array.isArray(d.markers) ? d.markers : []).map(m => ({
-    id: str(m.id), name: str(m.name || m.id), cat: str(m.category || 'other'), catName: str(m.category_name || m.category || 'Other'),
-    pts: (Array.isArray(m.points) ? m.points : []).map(sc).filter(Boolean),
-    // (v42) only in our own map files, which have no gaps in their lists
-    ...(Array.isArray(m.names) && m.names.length === (m.points || []).length ? { names: m.names.map(str), one: str(m.one || m.name), notes: m.notes || [], near: m.near || [], about: str(m.about), w: m.world_points } : {}),
-  })).filter(m => m.id && m.pts.length);
+  const markers = (Array.isArray(d.markers) ? d.markers : []).map(m => {
+    const pts = (Array.isArray(m.points) ? m.points : []).map(sc).filter(Boolean);
+    // (v42) spots with a name of their own; rough: read off the in-game map, good to about 20 meters (v44)
+    const named = Array.isArray(m.names) && m.names.length === pts.length && Array.isArray(m.world_points) && m.world_points.length === pts.length;
+    return { id: str(m.id), name: str(m.name || m.id), cat: str(m.category || 'other'), catName: str(m.category_name || m.category || 'Other'), pts, w: Array.isArray(m.world_points) && m.world_points.length === pts.length ? m.world_points : null,
+      ...(named ? { names: m.names.map(str), one: str(m.one || m.name), notes: m.notes || [], about: str(m.about), rough: !!m.rough, within: +m.within || 2 } : {}) };
+  }).filter(m => m.id && m.pts.length);
   const regions = (Array.isArray(d.regions) ? d.regions : []).map(r => {
     const poly = (Array.isArray(r.polygon) ? r.polygon : []).map(sc).filter(Boolean);
     let c = sc(r.center);
     if (!c && poly.length) { const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]); c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; }
-    return { id: str(r.id), name: str(r.name || r.id), c, poly, a: poly.length > 2 ? polyArea(poly) : 0, w: Array.isArray(r.world_center) ? r.world_center : null, tp: str(r.server_name), also: Array.isArray(r.also) ? r.also.map(str) : [] };
+    return { id: str(r.id), name: str(r.name || r.id), c, poly, a: poly.length > 2 ? polyArea(poly) : 0, w: Array.isArray(r.world_center) ? r.world_center : null, tp: str(r.server_name), rough: !!r.rough };
   }).filter(r => r.id && r.c);
-  const landmarks = (Array.isArray(d.landmarks) ? d.landmarks : []).map(l => ({ id: str(l.id), name: str(l.name || l.id), p: sc(l.position), w: Array.isArray(l.world_position) ? l.world_position : null, note: str(l.note) }))
+  const landmarks = (Array.isArray(d.landmarks) ? d.landmarks : []).map(l => ({ id: str(l.id), name: str(l.name || l.id), p: sc(l.position), w: Array.isArray(l.world_position) ? l.world_position : null, note: str(l.note), rough: !!l.rough }))
     .filter(l => l.id && l.p);
-  return { id, name: MAP_NAMES[id] || str(d.name), coords: d.coordinates || {}, markers, regions, landmarks, quests: Array.isArray(d.quests) ? d.quests : [], own: OWN_MAPS.includes(id) ? d.own || {} : null };   // (v30) the site's own map names
+  return { id, name: MAP_NAMES[id] || str(d.name), coords: d.coordinates || {}, markers, regions, landmarks, at: str(d.updated_at), images: Array.isArray(d.images) ? d.images : [] };   // (v30) the site's own map names
 }
 function mapData(id, ms) {
   if (!MAP_IDS.includes(id)) return Promise.reject(new Error('unknown map'));
   const old = mem.maps.get(id);
   if (old && (old.loading || Date.now() - old.at < 3600e3)) return old.p;
-  const own = OWN_MAPS.includes(id);
-  const p = getJSON(own ? `${selfBase()}/data/${id}.json` : 'https://potservers.net/api/v1/maps/' + id, ms || 6000).then(j => {
-    const d = normalizeMap(id, own ? j : j && j.data);
+  const p = Promise.all([getJSON('https://potservers.net/api/v1/maps/' + psId(id), ms || 6000), mapExtra(id, ms)]).then(([j, x]) => {
+    const d = normalizeMap(id, addExtras(j && j.data, x));
     if (!d) throw new Error('no map data');
-    mem.maps.set(id, { p: Promise.resolve(d), at: Date.now(), d });
+    mem.maps.set(id, { p: Promise.resolve(d), at: Date.now() - (x || !EXTRA_MAPS.includes(id) ? 0 : 3000e3), d });   // (v44) without our own places: again in 10 minutes
     return d;
   }, e => {
     if (old && old.d) { mem.maps.set(id, { p: Promise.resolve(old.d), at: Date.now() - 3000e3, d: old.d }); return old.d; }   // keep the last copy, try again in 10 minutes
@@ -320,6 +385,8 @@ function mapData(id, ms) {
   p.then(() => {}, () => {});
   return p;
 }
+// (v44) "the Gondwa TLC", but "Panjura"
+const theMap = id => (id === 'gondwa-tlc' ? 'the ' : '') + MAP_NAMES[id];
 // metres between two points on the map, like the site's ruler
 function mapMetres(d, a, b) {
   const c = d.coords || {}, size = +c.size || 500, k = 500 / size;
@@ -344,6 +411,29 @@ function regionAt(d, p) {
   for (const r of d.regions) if (r.poly.length > 2 && inPoly(p, r.poly) && (!best || r.a < best.a)) best = r;
   return best;
 }
+// (v44) What a map picture shows (the bot's /map, links to the maps): item types by id or name ("albino_critter"), a whole group of them
+// ("all-mushrooms"), "landmarks", and "regions" for the region names. Up to five things, each with its own color.
+const MAP_LAYERS = 5;
+function mapLayers(d, ids) {
+  const f = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''), one = s => f(s).replace(/s$/, ''), list = [], seen = new Set();
+  let names = false, marks = false;
+  for (const raw of ids) {
+    const t = f(raw), c = t.replace(/^all/, '');
+    if (!t) continue;
+    const m = d.markers.find(x => f(x.id) === t) || d.markers.find(x => one(x.name) === one(raw));
+    if (m) { if (!seen.has(m.id)) { seen.add(m.id); list.push({ id: m.id, name: m.name, pts: m.pts, rough: !!m.rough, kinds: 1 }); } continue; }
+    if (t === 'regions') { names = true; continue; }
+    if (t === 'landmarks') { marks = true; continue; }
+    const g = d.markers.filter(x => f(x.cat) === c || f(x.catName) === c);
+    if (g.length && !seen.has('all-' + g[0].cat)) { seen.add('all-' + g[0].cat); list.push({ id: 'all-' + g[0].cat, name: g[0].catName, pts: g.flatMap(x => x.pts), rough: g.every(x => x.rough), kinds: g.length }); }
+  }
+  return { list: list.slice(0, MAP_LAYERS), more: Math.max(0, list.length - MAP_LAYERS), names, marks };
+}
+function mapRegion(d, id) { const f = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''), t = f(id); return (t && (d.regions.find(r => f(r.id) === t) || d.regions.find(r => f(r.name) === t))) || null; }
+// the spots that lie in a region; all of them without a region, or when nobody knows its outline
+const spotsWithin = (d, r, pts) => (r && r.poly.length > 2 ? pts.filter(p => regionAt(d, p) === r) : pts);
+// the address of a map's picture: path is the map page's own address; at: when Potservers last refreshed the map, so that a refresh draws a new one
+const mapPicture = (path, at) => { const v = String(at || '').replace(/[^0-9]/g, '').slice(0, 14); return `${ORIGIN}/api/og?path=${encodeURIComponent(path)}${v ? '&v=' + v : ''}`; };
 // (v30) the picture the site draws for a page (api/og.js), at the address the link previews use; v= changes with the data
 function picture(path) {
   const v = String((mem.version && (mem.version.source_updated || mem.version.updated)) || '').replace(/[^0-9]/g, '').slice(0, 14);
@@ -362,5 +452,5 @@ function teleportText(w) {
 }
 
 module.exports = { Fight, NAME, ORIGIN, mem, selfBase, getText, getJSON, site, byH, modSlug, mods, abilities, full, icons, curves, esc, fmtNum, pct, secs, HAB, dietName, STAGES, and, topSpeed, gameSpeed, abilityCount, dinoDesc, fighter, who, verdict, groups, sideWho, groupVerdict, groupSlots,
-  fightMatch, playBracket, bracket, randomField, modKey, modPacks, packAuthors, history, latestUpdate, MAP_IDS, MAP_NAMES, OWN_MAPS, FULL_MAPS, mapData, normalizeMap, mapMetres, regionAt, worldText, teleportText,
+  fightMatch, playBracket, bracket, randomField, modKey, modPacks, packAuthors, history, latestUpdate, MAP_IDS, MAP_NAMES, EXTRA_MAPS, psId, fromPs, theMap, mapExtra, addExtras, mapData, normalizeMap, mapMetres, regionAt, MAP_LAYERS, mapLayers, mapRegion, spotsWithin, mapPicture, worldText, teleportText,
   CTX, ctx, speedUnit, speedVal, speedTxt, picture, rankRows, statTxt, conds, condQuery, condOn, condText, oddsText, SKILL_K, skillCode, tourOpts, tourQuery };

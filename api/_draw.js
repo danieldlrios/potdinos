@@ -441,4 +441,4 @@ function shDrawPack(ctx, p, au, ims) {
   if (p.d.length > shown.length) shText(ctx, `+ ${p.d.length - shown.length} more`, W - 50, 226, { weight: 700, size: 22, color: SHC.accent, align: 'right' });
 }
 
-module.exports = { SH, MU, DS, shFrame, shDrawMatchup, shDrawCompare, shDrawRanking, rankPicRows, rankPicSub, shDrawTournament, shDrawBuild, shDrawDino, shDrawPack, shVerdict, anA };
+module.exports = { SHC, shText, shMark, SH, MU, DS, shFrame, shDrawMatchup, shDrawCompare, shDrawRanking, rankPicRows, rankPicSub, shDrawTournament, shDrawBuild, shDrawDino, shDrawPack, shVerdict, anA };

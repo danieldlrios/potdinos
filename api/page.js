@@ -24,9 +24,10 @@ function inject(html, m) {
     s = setTag(s, /<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${esc(m.image)}">`);
     s = setTag(s, /<meta property="og:image:alt" content="[^"]*">/, `<meta property="og:image:alt" content="${esc(m.imageAlt || m.title)}">`);
     // a result picture (api/og.js) keeps the page's 1200 x 630 size and the large card; an icon is a small square
-    if (!m.wide) {
+    // (v44) a map's picture is as wide as it is high, and more
+    if (!m.wide || m.tall) {
       s = s.replace(/<meta property="og:image:width" content="[^"]*">\n?/, '').replace(/<meta property="og:image:height" content="[^"]*">\n?/, '');
-      s = setTag(s, /<meta name="twitter:card" content="[^"]*">/, '<meta name="twitter:card" content="summary">');
+      if (!m.wide) s = setTag(s, /<meta name="twitter:card" content="[^"]*">/, '<meta name="twitter:card" content="summary">');
     }
   }
   const extra = [`<link rel="canonical" href="${esc(ORIGIN + (m.canonical || m.path))}">`,
@@ -147,18 +148,32 @@ async function metaFor(base, path, q) {
   if (top === 'maps') {
     const id = seg[1] || 'gondwa', m = SITE.maps[id];
     if (!m) return null;
-    // (v42) a link to one spot or region of our own map says which one
-    if (L.OWN_MAPS.includes(id) && seg[3]) {
+    let pic = '/maps/' + id, alt = `${m.name} in Path of Titans with its regions`;   // (v44) the picture (api/og.js): the map with what the link is about
+    // (v42) a link to one place says which one; (v44) on every map, for regions, landmarks, item types and single spots
+    if (seg[3]) {
       try {
-        const d = await L.mapData(id, 3000), want = decodeURIComponent(seg[3]);
-        const flat = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, '');
+        const d = await L.mapData(id, 3000), flat = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, ''), want = flat(decodeURIComponent(seg[3])), on = `on ${L.theMap(id)} in Path of Titans`;
+        const by = list => list.find(x => flat(x.id) === want || flat(x.name) === want), kind = k => d.markers.find(x => flat(x.id) === flat(k)) || d.markers.find(x => flat(x.id) === flat(k).replace(/sea$/, '') || flat(x.name) === flat(k));
         let hit = null;
-        if (seg[2] === 'region') { const r = d.regions.find(x => x.id === want || flat(x.name) === flat(want)); hit = r && { n: r.name, d: `${r.name}, a region of the ${m.name} in Path of Titans, on the interactive map.` }; }
-        else if (seg[2] === 'item' && seg[4]) for (const k of d.markers) if (k.names && k.id.replace(/-sea$/, '') === want.replace(/-sea$/, '')) { const [x, y] = seg[4].split(',').map(Number), i = k.w.findIndex(w => Math.hypot(w[0] - x, w[1] - y) <= 200); if (i >= 0) hit = { n: k.names[i], d: `${k.names[i]} on the ${m.name} in Path of Titans${k.notes[i] ? `. ${k.notes[i]}` : ', on the interactive map.'}` }; }
-        if (hit) return { title: `${hit.n} · ${m.name} map · ${NAME}`, desc: hit.d, path: '/maps/' + id };
+        if (seg[2] === 'region') { const r = by(d.regions); hit = r && { n: r.name, d: `${r.name}, a region ${on}: what is in it and where it is.` }; if (r) pic = `/maps/${id}/region/${encodeURIComponent(r.id)}`; }
+        else if (seg[2] === 'landmark') { const l = by(d.landmarks), r = l && L.regionAt(d, l.p); hit = l && { n: l.name, d: `${l.name}, a landmark ${r ? `in ${r.name} ` : ''}${on}.` }; if (l) pic = `/maps/${id}/kinds/landmarks${r ? '/' + encodeURIComponent(r.id) : ''}`; }
+        else if (seg[2] === 'kinds') {
+          const ks = decodeURIComponent(seg[3]).split(',').slice(0, 20).map(t => (kind(t) || { id: t }).id), W = L.mapLayers(d, ks), names = W.list.map(l => l.name).concat(W.marks ? ['Landmarks'] : []), r = seg[4] && L.mapRegion(d, seg[4]), at = r ? ` in ${r.name}` : '';
+          if (names.length) pic = `/maps/${id}/kinds/${ks.map(encodeURIComponent).join(',')}${r ? '/' + encodeURIComponent(r.id) : ''}`;
+          hit = names.length && names.length <= 4 && { n: L.and(names) + at, d: `${L.and(names)}${at}: every spot ${on}, on the interactive map with found tracking.` };
+        }
+        else if (seg[2] === 'item' && seg[4]) {
+          const k = kind(decodeURIComponent(seg[3])), [x, y] = seg[4].split(',').map(Number);
+          let i = -1, best = k ? (k.within || 2) * 100 : 0;
+          if (k && k.w) k.w.forEach((w, j) => { const far = Math.hypot(w[0] - x, w[1] - y); if (far <= best) { best = far; i = j; } });
+          const r = i >= 0 && L.regionAt(d, k.pts[i]), own = i >= 0 && k.names && k.names[i];
+          if (i >= 0) pic = `/maps/${id}/kinds/${encodeURIComponent(k.id)}${r ? '/' + encodeURIComponent(r.id) : ''}`;
+          if (i >= 0) hit = { n: own || k.name + (r ? ` in ${r.name}` : ''), d: `${own || k.name}${r && !(own || '').includes(r.name) ? ` in ${r.name}` : ''} ${on}${own && k.notes[i] ? `. ${k.notes[i].replace(/\.$/, '')}` : ''}.` };
+        }
+        if (hit) return { title: `${hit.n} · ${m.name} map · ${NAME}`, desc: hit.d, path: encodeURI(path), canonical: '/maps/' + id, image: picture(pic), wide: true, tall: true, imageAlt: hit.d };
       } catch (e) { /* the map's own title then */ }
     }
-    return { title: `${m.name} interactive map · ${NAME}`, desc: m.desc, path: '/maps/' + id };
+    return { title: `${m.name} interactive map · ${NAME}`, desc: m.desc, path: '/maps/' + id, image: picture(pic), wide: true, tall: true, imageAlt: alt };
   }
   if (top === 'mods' && seg[1]) {
     const members = (S.index || []).filter(e => e.mod && L.modSlug(e.mod.pack || e.mod.name) === seg[1]).sort((a, b) => a.n.localeCompare(b.n));

@@ -21,8 +21,8 @@ const ADD_ACCOUNT = id => `https://discord.com/oauth2/authorize?client_id=${id}&
 const DINO_OPT = (name, description, required = true) => ({ type: 3, name, description, required, autocomplete: true, max_length: 60 });
 const STAGE_OPT = name => ({ type: 4, name, description: 'Growth stage (default Adult)', required: false, choices: L.STAGES.map((s, i) => ({ name: s, value: i + 1 })) });
 const COUNT_OPT = name => ({ type: 4, name, description: 'How many of them (1 to 10, default 1)', required: false, min_value: 1, max_value: 10 });
-// (v41) all: the Gondwa TLC too, whose resources aren't out yet; for /where and /travel
-const MAP_OPT = (required, description, all) => ({ type: 3, name: 'map', description, required, choices: (all ? L.MAP_IDS : L.FULL_MAPS).map(id => ({ name: L.MAP_NAMES[id], value: id })) });
+const MAP_OPT = (required, description) => ({ type: 3, name: 'map', description, required, choices: L.MAP_IDS.map(id => ({ name: L.MAP_NAMES[id], value: id })) });
+const SHOW_OPT = (name, description, required) => ({ type: 3, name, description, required: !!required, autocomplete: true, max_length: 100 });
 const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
 const ATTACK_OPT = (name, description) => ({ type: 3, name, description, required: false, autocomplete: true, max_length: 100 });
 // (v35) Fight conditions, like the site's: how many attacks land, where hits land, and an ambush
@@ -128,11 +128,15 @@ const COMMANDS = [
     ...QUIZ_Q.map(([k, q, opts]) => ({ type: 3, name: k, description: q, required: true, choices: opts.map(([v, t, h]) => ({ name: h ? `${t} (${hintCase(h)})` : t, value: v })) })),
     { type: 5, name: 'mods', description: 'Include modded dinosaurs (default: official only, unless /settings changed it)', required: false }] },
   { name: 'modpack', description: 'A mod pack\'s dinosaurs, author, version, Mod IDs and server config (potdinos.com)', options: [{ type: 3, name: 'name', description: 'Mod pack or mod name', required: true, autocomplete: true, max_length: 60 }] },
+  { name: 'map', description: 'A map picture with only what you pick: albino critters, berries, lookouts and more (potdinos.com)', options: [
+    MAP_OPT(true, 'Which map'), SHOW_OPT('show', 'What to show on it: start typing (albino, berries, lookout…) and pick it from the list', true),
+    SHOW_OPT('show2', 'Something else on the same picture (optional)'), SHOW_OPT('show3', 'A third thing (optional)'), SHOW_OPT('show4', 'A fourth thing (optional)'), SHOW_OPT('show5', 'A fifth thing (optional)'),
+    { type: 3, name: 'region', description: 'Zoom in on one region (optional)', required: false, autocomplete: true, max_length: 60 }] },
   { name: 'where', description: 'Find a region, landmark or resource on Gondwa, Gondwa TLC, Panjura or Riparia (potdinos.com maps)', options: [
     { type: 3, name: 'place', description: 'A region, landmark or resource (berries, fish…)', required: true, autocomplete: true, max_length: 60 },
-    MAP_OPT(false, 'Only this map (optional)', true)] },
+    MAP_OPT(false, 'Only this map (optional)')] },
   { name: 'travel', description: 'How long a trip between two places takes for a dinosaur (potdinos.com maps)', options: [
-    MAP_OPT(true, 'Which map', true),
+    MAP_OPT(true, 'Which map'),
     { type: 3, name: 'from', description: 'Starting region or landmark', required: true, autocomplete: true, max_length: 60 },
     { type: 3, name: 'to', description: 'Where you\'re going', required: true, autocomplete: true, max_length: 60 },
     DINO_OPT('dino', 'The dinosaur that travels')] },
@@ -178,7 +182,7 @@ const COMMANDS = [
     { type: 5, name: 'off', description: 'Stop the update posts in this server', required: false }] },
   { name: 'trivia', description: 'A quick Path of Titans question with answer buttons: the first right answer wins' },
   { name: 'scores', description: "This server's /trivia and /guess winners (a moderator turns scores on in /settings)" },
-  { name: 'quest', description: 'A quest on Gondwa, Panjura or Riparia: what to do, where, and a map link (potdinos.com maps)', options: [
+  { name: 'quest', description: 'A quest on Gondwa, Gondwa TLC, Panjura or Riparia: what to do, where, a map link (potdinos.com)', options: [
     { type: 3, name: 'name', description: 'Quest name', required: true, autocomplete: true, max_length: 100 }, MAP_OPT(false, 'Which map (optional)')] },
   { name: 'postupdate', description: 'Post the latest potdinos.com update to your updates channel (Dinodex owner only)', default_member_permissions: '0' },
   { name: 'help', description: 'Everything Dinodex can do, and how to add it' },
@@ -1044,7 +1048,7 @@ function helpAnswer(appId) {
   const groups = [
     ['Dinosaurs', '/dino stats · /compare 2 to 5 side by side · /growth every stage · /build abilities and Marks · /changes what the latest update changed · /records top 10s · /ability who has it'],
     ['Fights', '/fight who wins (stages, groups, one attack, up to 3 opponents; ally and together make two groups; hits that land, aim and ambush for real-fight conditions) · /hit damage per hit and hits to kill · /counters who it beats and loses to · /grab who can clamp, carry or pounce on it · /random a surprise matchup · /tournament a 4 to 16 bracket, with misses and wounds if you like · /vote a poll with the verdict hidden'],
-    ['Maps and the world', '/where a region, landmark or resource · /quest a quest: what to do and where · /travel trip times · /nest where your nest materials are · /ai the AI dinosaurs · /fish what eating each fish does'],
+    ['Maps and the world', '/map a map picture with only what you pick · /where a region, landmark or resource · /quest a quest: what to do and where · /travel trip times · /nest where your nest materials are · /ai the AI dinosaurs · /fish what eating each fish does'],
     ['News and guides', '/update the latest patch and news · /upcoming what Alderon has announced · /howto ask a question, get the guide part that answers it · /guide any guide · /search anything on the site'],
     ['More', '/whichdino the "Which dinosaur should I play?" quiz · /guess guess the dinosaur · /trivia a quick question · /scores this server\'s winners · /modpack Mod IDs and server config'],
     ['Saved choices', '/main your main dinosaur, first in the lists · /settings this server\'s speed units, modded dinosaurs and scores · /servermods this server\'s own mods · /alerts update posts in a channel'],
@@ -1059,7 +1063,7 @@ function helpAnswer(appId) {
 
 // ---------- maps: /where and /travel ----------
 // the small print under a map answer
-const mapFoot = d => ({ text: `${NAME} · ${d && d.own ? "from the in-game map, positions good to about 20 m" : 'map data via Potservers'}` });
+const mapFoot = rough => ({ text: `${NAME} · ${rough ? "from the in-game map and players' reports, good to about 20 m" : 'map data via Potservers'}` });
 async function loadedMaps(ids, ms) {
   const got = await Promise.all(ids.map(id => Promise.race([L.mapData(id), new Promise(r => setTimeout(() => r(null), ms))]).catch(() => null)));
   return got.filter(Boolean);
@@ -1068,8 +1072,8 @@ function placesOf(d, kinds) {
   const out = d.regions.map(r => ({ d, t: 'r', id: r.id, name: r.name, x: r, what: 'region' }))
     .concat(d.landmarks.map(l => ({ d, t: 'l', id: l.id, name: l.name, x: l, what: 'landmark' })));
   if (kinds) for (const m of d.markers) out.push({ d, t: 'k', id: m.id, name: m.name, x: m, what: `${m.pts.length} spot${m.pts.length === 1 ? '' : 's'}` });
-  // (v42) the named spots of our own map: "White Cliffs lake", "Dried Lake Waystone"
-  for (const m of d.markers) if (m.names) m.names.forEach((n, i) => out.push({ d, t: 's', id: `${m.id}:${i}`, name: n, x: { m, i, p: m.pts[i], w: m.w[i], note: [m.notes[i], m.about].filter(Boolean).join(' ') }, what: m.one }));
+  // (v42) spots with a name of their own: "White Cliffs lake", "Dried Lake Waystone"
+  for (const m of d.markers) if (m.names) m.names.forEach((n, i) => { if (n) out.push({ d, t: 's', id: `${m.id}:${i}`, name: n, x: { m, i, p: m.pts[i], w: m.w[i], rough: m.rough, note: [m.notes[i], m.about].filter(Boolean).join(' ') }, what: m.one }); });
   return out;
 }
 const flat = t => String(t || '').toLowerCase().replace(/[\s'’-]+/g, '');   // (v41) names without spaces and apostrophes
@@ -1100,10 +1104,9 @@ function findPlaces(maps, q, kinds) {
   }
   return [];
 }
-const twinOf = p => (p.d.own && p.t === 'k' && p.d.markers.find(m => m.id === p.id + '-sea')) || null;   // (v42) the Waystones and Home Caves in the sea
 const mapPath = p => p.t === 's' ? `/maps/${p.d.id}/item/${encodeURIComponent(p.x.m.id)}/${Math.round(p.x.w[0])},${Math.round(p.x.w[1])}`
-  : `/maps/${p.d.id}/${p.t === 'r' ? 'region' : p.t === 'l' ? 'landmark' : 'kinds'}/${encodeURIComponent(p.id)}${twinOf(p) ? ',' + encodeURIComponent(twinOf(p).id) : ''}`;
-// (v41) positions from our own map have no height, so there is nothing to teleport to
+  : `/maps/${p.d.id}/${p.t === 'r' ? 'region' : p.t === 'l' ? 'landmark' : 'kinds'}/${encodeURIComponent(p.id)}`;
+// (v41) rough positions, read off the in-game map, have no height, so there is nothing to teleport to
 const aboutLine = w => w ? [`Coordinates: about ${L.worldText(w.slice(0, 2).map(n => Math.round(n / 1000) * 1000 || 0))}`] : [];
 const coordLines = w => w ? [`Coordinates: ${L.worldText(w)}`, `For /teleport on servers that allow it: \`${L.teleportText(w)}\``] : [];
 async function whereAnswer(data) {
@@ -1121,38 +1124,37 @@ async function whereAnswer(data) {
       const cnt = new Map();
       for (const pt of k.x.pts) { const r = L.regionAt(k.d, pt); if (r) cnt.set(r.name, (cnt.get(r.name) || 0) + 1); }
       const most = [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, c]) => `${plain(n)} (${c})`);
-      const sea = twinOf(k);
-      if (sea) return { name: `${k.d.name}: ${k.x.pts.length + sea.pts.length} spots`, value: `${k.x.pts.length} on land and ${sea.pts.length} in the sea. [Show them on the map](${ORIGIN}${mapPath(k)})` };
-      if (k.x.names) { const l = k.x.names.map(plain).join(', '); return { name: `${k.d.name}: ${k.x.pts.length} spot${k.x.pts.length === 1 ? '' : 's'}`, value: `${l.length > 700 ? l.slice(0, l.lastIndexOf(', ', 700)) + '…' : l}. [Show them on the map](${ORIGIN}${mapPath(k)})` }; }
+      if (k.x.names) { const l = k.x.names.filter(Boolean).map(plain).join('; '); return { name: `${k.d.name}: ${k.x.pts.length} spot${k.x.pts.length === 1 ? '' : 's'}`, value: `${l.length > 700 ? l.slice(0, l.lastIndexOf('; ', 700)) + '…' : l}. [Show them on the map](${ORIGIN}${mapPath(k)})` }; }
       return { name: `${k.d.name}: ${k.x.pts.length} spot${k.x.pts.length === 1 ? '' : 's'}`, value: `${most.length ? `Most in ${most.join(', ')}. ` : ''}[Show them on the map](${ORIGIN}${mapPath(k)})` };
     });
     return { data: { embeds: [{ title: plain(p.name), url: ORIGIN + mapPath(p), color: COLORS.amber,
-      description: `${plain(p.x.catName)} on ${L.and(kinds.map(k => k.d.name))}. The map link turns this layer on, with search and found tracking.`, fields, footer: kinds.some(k => k.d.own) && kinds.some(k => !k.d.own) ? { text: `${NAME} · map data via Potservers; ${kinds.find(k => k.d.own).d.name} from the in-game map` } : mapFoot(d) }] } };
+      description: `${plain(p.x.catName)} on ${L.and(kinds.map(k => L.theMap(k.d.id)))}. The map link turns this layer on, with search and found tracking.`, fields, footer: mapFoot(kinds.every(k => k.x.rough)) }] } };
   }
   const lines = [];
   if (p.t === 'r') {
-    lines.push(`A region of ${d.own ? 'the ' : ''}${d.name}.`, ...(d.own ? aboutLine(p.x.w) : coordLines(p.x.w)));
-    if (p.x.tp) lines.push(`Name in commands such as /goto and /teleport: \`${p.x.tp}\` (players report that the jump often ends in the water or under the ground for now)`);
-    const near = d.markers.map(m => [m, (m.near || []).filter(r => r === p.x.id).length]).filter(x => x[1]);
-    if (near.length) lines.push(`Here and nearby: ${near.map(([m, n]) => (n > 1 ? `${plain(m.name)} ×${n}` : plain(m.one))).join(' · ')}`);
-    if (p.x.also && p.x.also.length) lines.push(`Also reported here, exact spot unknown: ${p.x.also.map(plain).join(', ')}`);
+    lines.push(`A region of ${L.theMap(d.id)}.`, ...(p.x.rough ? aboutLine : coordLines)(p.x.w));
+    if (p.x.tp) lines.push(`Name in commands such as /goto and /teleport: \`${p.x.tp}\` (players report that the jump can end in the water or under the ground)`);
+    // (v44) lakes, caves, Waystones and Home Caves first, then the resources
+    const count = d.markers.map(m => [m, m.pts.filter(pt => L.regionAt(d, pt) === p.x).length]).filter(x => x[1]), isPlace = m => m.rough || /^(waystone|homecave)$/.test(flat(m.name));
+    const near = count.filter(([m]) => isPlace(m));
+    if (near.length) lines.push(`Here: ${near.map(([m, n]) => (n > 1 ? `${plain(m.name)} ×${n}` : plain(m.one || m.name))).join(' · ')}`);
     const lms = d.landmarks.filter(l => p.x.poly.length > 2 && L.regionAt(d, l.p) === p.x).map(l => plain(l.name));
     if (lms.length) lines.push(`Landmarks here: ${lms.join(', ')}`);
-    const res = d.markers.map(m => [m.name, m.pts.filter(pt => L.regionAt(d, pt) === p.x).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 8);
-    if (res.length) lines.push(`Resources here: ${res.map(([n, c]) => `${plain(n)} ×${c}`).join(' · ')}`);
+    const res = count.filter(([m]) => !isPlace(m)).sort((a, b) => b[1] - a[1]);
+    if (res.length) lines.push(`Resources here: ${res.slice(0, 8).map(([m, c]) => `${plain(m.name)} ×${c}`).join(' · ')}${res.length > 8 ? `, and ${res.length - 8} more kinds on the map page` : ''}`);
   } else if (p.t === 's') {
-    const r = d.regions.find(x => x.id === p.x.m.near[p.x.i]);
-    lines.push(`${plain(p.x.m.one)} on the ${d.name}${r && !p.name.includes(r.name) ? `, near ${plain(r.name)}` : ''}.`, ...aboutLine(p.x.w));
+    const r = L.regionAt(d, p.x.p);
+    lines.push(`${plain(p.x.m.one)} on ${L.theMap(d.id)}${r && !p.name.includes(r.name) ? `, in ${plain(r.name)}` : ''}.`, ...(p.x.rough ? aboutLine : coordLines)(p.x.w));
     if (p.x.note) lines.push(plain(p.x.note));
   } else {
     const r = L.regionAt(d, p.x.p);
-    lines.push(`A landmark ${r ? `in ${plain(r.name)}, ` : ''}on ${d.own ? 'the ' : ''}${d.name}.`, ...(d.own ? aboutLine(p.x.w) : coordLines(p.x.w)));
+    lines.push(`A landmark ${r ? `in ${plain(r.name)}, ` : ''}on ${L.theMap(d.id)}.`, ...(p.x.rough ? aboutLine : coordLines)(p.x.w));
     if (p.x.note) lines.push(plain(p.x.note));
   }
   const also = hits.slice(1).filter(h => h.t === p.t && h.d !== d && flat(h.name) === flat(p.name));   // (v41) Gondwa and the Gondwa TLC share many names
   lines.push('', `[Open it on the ${d.name} map](${ORIGIN}${mapPath(p)})`);
   if (also.length) lines.push(`Also on: ${also.map(h => `[${h.d.name}](${ORIGIN}${mapPath(h)})`).join(', ')}`);
-  return { data: { embeds: [{ title: `${plain(p.name)} · ${d.name}`, url: ORIGIN + mapPath(p), color: COLORS.amber, description: lines.join('\n'), footer: mapFoot(d) }] } };
+  return { data: { embeds: [{ title: `${plain(p.name)} · ${d.name}`, url: ORIGIN + mapPath(p), color: COLORS.amber, description: lines.join('\n'), footer: mapFoot(p.x.rough) }] } };
 }
 function tripTime(m, plan) {
   if (!plan || !(plan.fast > 0)) return null;
@@ -1189,13 +1191,92 @@ async function travelAnswer(data) {
   }
   return { data: { embeds: [{ title: `${plain(A.name)} → ${plain(B.name)} · ${d.name}`, url: ORIGIN + mapPath(B), color: tone(e),
     description: `${m == null ? 'Distance unknown' : `**${fmtNum(Math.round(m))} m** in a straight line`} for ${plain(e.n)}.\n\n${rows.join('\n') || 'No speed numbers for this dinosaur.'}\n\nAdult speeds on flat ground; hills, water and detours add time. Region trips run center to center.\n[Measure any trip on the ${d.name} map](${ORIGIN}/maps/${d.id})`,
-    footer: mapFoot(d) }] } };
+    footer: mapFoot(A.x.rough && B.x.rough) }] } };
+}
+
+// ---------- (v44) /map: a picture of a map with just the things someone picks ----------
+// api/og.js draws it from the same live positions as the site's maps. What can be on it: every item type, a whole group of them ("All
+// Mushrooms"), the landmarks and the region names, up to five things, and the whole map or one region up close.
+const SHOW_FIRST = ['albinocritterquest', 'berries', 'lookoutpoint', 'waystone', 'homecave', 'fish', 'carrion', 'waterrestorepoint', 'burrow', 'npcnest', 'questnpc', 'deliverypoint', 'regionnames', 'landmarks'];
+const SHOWS = ['show', 'show2', 'show3', 'show4', 'show5'];
+const wordsOf = s => String(s || '').toLowerCase().replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(Boolean).map(w => w.replace(/ies$/, 'y').replace(/(.{3})s$/, '$1'));
+const spotCount = n => `${n.toLocaleString('en-US')} spot${n === 1 ? '' : 's'}`;
+function showList(d) {
+  const groups = new Map();
+  for (const m of d.markers) groups.set(m.cat, (groups.get(m.cat) || []).concat(m));
+  return [{ t: 'regions', n: 'Region names', s: '' }].concat(d.landmarks.length ? [{ t: 'landmarks', n: 'Landmarks', s: String(d.landmarks.length) }] : [],
+    d.markers.map(m => ({ t: m.id, n: m.name, s: spotCount(m.pts.length), own: !!m.rough })),
+    [...groups.values()].filter(g => g.length > 1).map(g => ({ t: 'all-' + g[0].catName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), n: 'All ' + g[0].catName, s: `${g.length} kinds, ${spotCount(g.reduce((n, m) => n + m.pts.length, 0))}` })));
+}
+// the best matches first: the same name, one that starts like it, one with all of the words, one with some of them ("lookout tree": Lookout Point)
+function showHits(d, q, taken) {
+  const s = flat(q), w = wordsOf(q), first = x => { const i = SHOW_FIRST.indexOf(flat(x.n)); return i < 0 ? 99 : i; };
+  const score = x => {
+    const n = flat(x.n), v = wordsOf(x.n);
+    if (!s) return 0;
+    if (x.t === String(q).trim() || n === s) return 0;
+    if (n.startsWith(s)) return 1;
+    if (w.length && w.every(a => v.some(b => b.startsWith(a)))) return 2;
+    if (n.includes(s)) return 3;
+    const i = w.findIndex(a => a.length > 2 && v.some(b => b.startsWith(a)));
+    return i < 0 ? 99 : 4 + i / 10;
+  };
+  return showList(d).filter(x => !(taken || []).includes(x.t)).map(x => [score(x), x]).filter(a => a[0] < 99)
+    .sort((a, b) => a[0] - b[0] || first(a[1]) - first(b[1]) || !!b[1].own - !!a[1].own /* "lake": the lakes before Lake Sponge */ || a[1].n.startsWith('All ') - b[1].n.startsWith('All ') || a[1].n.localeCompare(b[1].n)).map(a => a[1]);
+}
+// while a map is still loading: things that the maps have, by name
+const SHOW_WAIT = ['Albino Critter Quest', 'Berries', 'Lookout Point', 'Waystone', 'Homecave', 'Fish', 'Landmarks', 'Region names'];
+const suggestShow = (d, q, taken) => !d ? SHOW_WAIT.filter(x => (flat(x).startsWith(flat(q)) || wordsOf(x).some(w => w.startsWith(flat(q)))) && !(taken || []).includes(x)).map(x => ({ name: x, value: x })) : showHits(d, q, taken).slice(0, 25).map(x => ({ name: clip(x.s ? `${x.n} (${x.s})` : x.n, 100), value: x.t.slice(0, 100) }));
+function regionHits(d, q) {
+  const s = flat(q);
+  return d.regions.filter(r => !s || flat(r.id) === s || flat(r.name).includes(s)).sort((a, b) => (s ? flat(b.name).startsWith(s) - flat(a.name).startsWith(s) : 0) || a.name.localeCompare(b.name));
+}
+// has the picture drawn before the answer goes out, so that Discord finds it ready; false when it can't be drawn now
+async function drawNow(url) {
+  try {
+    const r = await fetch(process.env.PREVIEW_BASE ? url.replace(ORIGIN, L.selfBase()) : url, { redirect: 'manual', signal: AbortSignal.timeout(9000), headers: { 'User-Agent': 'potdinos.com (+https://potdinos.com)' } });
+    const good = r.status === 200 && /^image\//.test(r.headers.get('content-type') || '');
+    await r.arrayBuffer();
+    return good;
+  } catch (e) { return false; }
+}
+async function mapAnswer(data) {
+  const id = opt(data, 'map');
+  if (!L.MAP_IDS.includes(id)) return { private: 'Pick a map: Gondwa, Gondwa TLC, Panjura or Riparia.' };
+  const d = (await loadedMaps([id], 8000))[0];
+  if (!d) return { private: "Potservers' map data isn't answering right now. Try again in a minute." };
+  const ids = [];
+  for (const k of SHOWS) {
+    const q = String(opt(data, k) == null ? '' : opt(data, k)).trim();
+    if (!q) continue;
+    // "berries, fish" typed into one field counts as two things
+    const known = showHits(d, q)[0], parts = /[,+]/.test(q) && !(known && (known.t === q || flat(known.n) === flat(q))) ? q.split(/[,+]/).map(x => x.trim()).filter(Boolean) : [q];
+    for (const p of parts) {
+      const hit = showHits(d, p)[0];
+      if (!hit) return { private: `I couldn't find ${shown(p)} on ${L.theMap(id)}. Start typing and pick it from the list.` };
+      if (!ids.includes(hit.t)) ids.push(hit.t);
+    }
+  }
+  const rq = String(opt(data, 'region') || '').trim(), region = rq ? L.mapRegion(d, rq) || regionHits(d, rq)[0] : null;
+  if (rq && !region) return { private: `I couldn't find a region called ${shown(rq)} on ${L.theMap(id)}. Start typing and pick it from the list.` };
+  const things = ids.filter(t => t !== 'regions');
+  if (things.length > L.MAP_LAYERS) return { private: `A map picture can show up to ${L.MAP_LAYERS} things at once. Leave some out.` };
+  const W = L.mapLayers(d, ids), n = l => L.spotsWithin(d, region, l.pts).length, marks = W.marks ? L.spotsWithin(d, region, d.landmarks.map(l => l.p)).length : 0;
+  const names = W.list.map(l => (l.kinds > 1 ? 'All ' : '') + l.name).concat(W.marks ? ['Landmarks'] : []), inIt = region ? ` in ${plain(region.name)}` : '';
+  if (names.length && !W.list.some(n) && !marks) return { private: `${L.and(names.map(plain))}: nothing${inIt} on ${L.theMap(id)}.${region ? ' Leave the region out to see the whole map.' : ''}` };
+  const path = `/maps/${id}` + (things.length ? `/kinds/${ids.map(encodeURIComponent).join(',')}${region ? '/' + encodeURIComponent(region.id) : ''}` : region ? `/region/${encodeURIComponent(region.id)}` : '');
+  const what = !names.length ? (region ? '' : `${d.regions.length} regions.`) : W.list.length === 1 && !W.marks ? `${spotCount(n(W.list[0]))}${W.list[0].kinds > 1 ? ` of ${W.list[0].kinds} kinds` : ''}${inIt}.`
+    : W.list.map(l => `${plain(l.name)}: ${n(l).toLocaleString('en-US')}`).concat(W.marks ? [`Landmarks: ${marks}`] : []).join(' · ') + (region ? `\nOnly the ones${inIt} are counted.` : '');
+  const rough = W.list.filter(l => l.rough).map(l => plain(l.name)), image = L.mapPicture(path, d.at);
+  if (!(await drawNow(image))) return { private: `The picture couldn't be drawn just now. Try again in a minute, or [open the map](${ORIGIN}${path}).` };
+  return { data: { embeds: [{ title: clip(`${d.name}${region ? `, ${region.name}` : ''}${names.length ? `: ${L.and(names)}` : ''}`, 250), url: ORIGIN + path, color: COLORS.amber,
+    description: [what, rough.length ? `${L.and(rough)}: read off the in-game map, good to about 20 m.` : '', `[Open it on potdinos.com](${ORIGIN}${path}) for coordinates, search and found tracking. ${W.list.length && W.list.every(l => l.rough) && !W.marks ? 'Map picture' : 'Map and positions'} via [Potservers](https://potservers.net).`].filter(Boolean).join('\n'),
+    image: { url: image }, footer: { text: NAME } }] } };
 }
 
 // ---------- (v30) /nest: a dinosaur's nest materials and where the most of each are ----------
 async function nestAnswer(base, e, mapId) {
-  if (L.OWN_MAPS.includes(mapId)) return { private: `The nest materials on the ${L.MAP_NAMES[mapId]} aren't out yet. Pick Gondwa, Panjura or Riparia.` };
-  if (!L.MAP_IDS.includes(mapId)) return { private: 'Pick a map: Gondwa, Panjura or Riparia.' };
+  if (!L.MAP_IDS.includes(mapId)) return { private: 'Pick a map: Gondwa, Gondwa TLC, Panjura or Riparia.' };
   const c = await L.full(base, e.h);
   const mats = (c.nest || []).filter(Boolean);
   const icon = (await L.icons(800))[c.id];
@@ -1207,7 +1288,7 @@ async function nestAnswer(base, e, mapId) {
   const nameOf = id => { const m = marker(id); return m ? m.name : id.charAt(0).toUpperCase() + id.slice(1); };
   const fields = mats.map(id => {
     const m = marker(id);
-    if (!m || !m.pts.length) return { name: plain(nameOf(id)), value: `None on ${d.name}.` };
+    if (!m || !m.pts.length) return { name: plain(nameOf(id)), value: `None on ${L.theMap(d.id)}.` };
     const cnt = new Map();
     for (const pt of m.pts) { const r = L.regionAt(d, pt); if (r) cnt.set(r, (cnt.get(r) || 0) + 1); }
     const top = [...cnt.entries()].sort((a, b) => b[1] - a[1] || a[0].name.localeCompare(b[0].name)).slice(0, 3);
@@ -1216,8 +1297,8 @@ async function nestAnswer(base, e, mapId) {
     return { name: clip(`${plain(m.name)}: ${m.pts.length} spot${m.pts.length === 1 ? '' : 's'}`, 250), value: lines.join('\n') };
   });
   const kinds = `/maps/${d.id}/kinds/${mats.map(encodeURIComponent).join(',')}`;
-  return { data: { embeds: [{ title: `${c.n}'s nest on ${d.name}`, url: ORIGIN + kinds, color: tone(c),
-    description: `${plain(c.n)}'s nest needs ${L.and(mats.map(id => plain(nameOf(id).toLowerCase())))}. The regions with the most of each on ${d.name}, and the center of the best one for /teleport on servers that allow it.\n\n[Show them all on the ${d.name} map](${ORIGIN}${kinds})`,
+  return { data: { embeds: [{ title: `${c.n}'s nest on ${L.theMap(d.id)}`, url: ORIGIN + kinds, color: tone(c),
+    description: `${plain(c.n)}'s nest needs ${L.and(mats.map(id => plain(nameOf(id).toLowerCase())))}. The regions with the most of each on ${L.theMap(d.id)}, and the center of the best one for /teleport on servers that allow it.\n\n[Show them all on the ${d.name} map](${ORIGIN}${kinds})`,
     fields, thumbnail: icon ? { url: icon } : undefined, footer: { text: `${NAME} · map data via Potservers` } }] } };
 }
 
@@ -1800,25 +1881,51 @@ async function alertsAnswer(it, appId) {
 // ---------- (v34) /quest: the quests on the official maps, from Potservers (the same data as the map pages) ----------
 // The list has every quest's id, name, type and map; one quest's details (what to do, where, solo or group) load when
 // it's asked for. Quest ids can be longer than Discord allows in a suggestion, so suggestions carry a short key.
-const QUESTS = { list: null, at: 0, part: false, byKey: new Map(), detail: new Map() };
+const QUESTS = { list: null, at: 0, tlc: [], have: '', byKey: new Map(), detail: new Map() };
 const PS_API = 'https://potservers.net/api/v1';
 const QUEST_SHARE = { personal: 'Personal', group: 'Group', local_world: 'Local world', survival: 'Survival' };
 const questKey = id => crypto.createHash('sha1').update(String(id)).digest('base64url').slice(0, 12);
 const capWords = t => String(t || '').replace(/_/g, ' ').replace(/^\w/, ch => ch.toUpperCase());
-async function questList(ms) {
-  if (QUESTS.list && Date.now() - QUESTS.at < (QUESTS.part ? 1 : 60) * 60e3) return QUESTS.list;
-  // (v43) the quests of a map of our own (the Gondwa TLC) come from its file; if one of the two lists doesn't load, the other still works
-  const [j, own] = await Promise.all([L.getJSON(PS_API + '/quests', ms || 2500).catch(() => null), Promise.all(L.OWN_MAPS.map(id => L.mapData(id, ms || 2500).then(d => d.quests.map(q => ({ id: q.id, name: q.name, type: q.type, map: id, own: q })), () => [])))]);
-  const raw = ((Array.isArray(j) ? j : j && j.data) || []).concat(...own);
-  if (!raw.length) throw new Error('no quest list');
-  QUESTS.part = !j || own.some(l => !l.length);
-  const list = raw.filter(q => q && q.id && q.name).map(q => ({ id: String(q.id), n: String(q.name), type: String(q.type || ''), map: L.MAP_IDS.includes(q.map) ? q.map : '', k: questKey(q.id), own: L.OWN_MAPS.includes(q.map) && q.own ? q.own : null }));
-  // the same name, map and type more than once: numbered in Potservers' order (#1, #2…)
-  const seen = {}, total = {};
-  for (const q of list) { const t = q.n.toLowerCase() + '|' + q.map + '|' + q.type; total[t] = (total[t] || 0) + 1; }
-  for (const q of list) { const t = q.n.toLowerCase() + '|' + q.map + '|' + q.type; seen[t] = (seen[t] || 0) + 1; q.of = total[t]; q.nth = seen[t]; }
-  Object.assign(QUESTS, { list, at: Date.now(), byKey: new Map(list.map(q => [q.k, q])) });
+// (v44) Where a quest is. Potservers' quest list has a name, a type and a map, and many quests share all three ("Algae" ten times on the
+// Gondwa TLC). Their ids say more: ..._group_any_young_grove_bp_quest_gondwa_young_grove_gather_algae is a group quest in Young Grove. Some
+// ids have an older name of the place; QUEST_OLD has the region that such a quest's own entry gives (looked up on Dec 26, 2026).
+// find: a function from a region's plain name to the region. The same code is in index.html and api/_bot.js.
+const QUEST_OLD = {
+  gondwa: { hoodoohill: 'Hoodoo Expanse', grasslandlake: 'Green Valley', tyrantsgorge: 'Hunters Thicket', worldsedgefall: 'Triad Falls' },
+  panjura: { ampitheaterlake: 'Amphitheater Lake', riverlandpeak2: 'Riverland Peak' },
+  riparia: { treeoverlook: 'Big Tree Overlook', lignite: 'Stillwater Bog', ligniteforest: 'Stillwater Bog', sandaria: 'Dry Fang Canyon', mudflatsvenule: 'Mudflats', redwoodmeander: 'Redwoods', windtunnelexpres: 'Wind Tunnels' },
+};
+const plainPlace = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/s$/, '');
+function questWhere(q, map, find) {
+  const id = String(q.id), old = QUEST_OLD[map] || {};
+  const at = [/_bp_quest_(?:(?:riparia|gondwa|panjura|island)_)?(\w+?)_(?:gather|deliver)_/, /_(?:group_any|local_world)_(\w+?)_bp_quest_/].map(re => (re.exec(id) || [])[1]).concat(q.name).map(plainPlace).filter(Boolean);
+  let r = null;
+  if (map) for (const k of at) r = r || (old[k] && find(plainPlace(old[k]))) || find(k) || null;
+  return { r, how: [/_group_any_/.test(id) ? 'Group' : /_local_world_/.test(id) ? 'Local world' : '', (/_(aquatic|flyer)(?:_|$)/.exec(id) || [])[1]].filter(Boolean).join(', ') };
+}
+
+// the region of every quest, from the maps that are loaded (the Gondwa TLC's names are always at hand), and what tells quests with the same name apart
+function placeQuests(list) {
+  const maps = mapsAtHand() /* the others load for the next time */, have = maps.map(d => d.id).join() + '|' + QUESTS.tlc.length;
+  if (QUESTS.have === have) return list;
+  QUESTS.have = have;
+  const by = {};
+  for (const id of L.MAP_IDS) { const d = maps.find(x => x.id === id), names = d ? d.regions.flatMap(r => [[plainPlace(r.id), r.name], [plainPlace(r.name), r.name]]) : id === 'gondwa-tlc' ? QUESTS.tlc.map(n => [plainPlace(n), n]) : []; by[id] = new Map(names); }
+  const seen = {}, total = {}, key = q => [q.n.toLowerCase(), q.map, q.type].join('|'), full = q => [key(q), q.where, q.how, ''].join('|');
+  for (const q of list) { const w = questWhere(q, q.map, k => (by[q.map] || new Map()).get(k)); q.where = w.r && plainPlace(w.r) !== plainPlace(q.n) ? w.r : ''; q.how = w.how; }
+  for (const q of list) for (const t of [key(q), full(q)]) total[t] = (total[t] || 0) + 1;
+  // the same name, map, type and place more than once: numbered in Potservers' order (#1, #2…). all: how many share name, map and type; num: which one of those
+  for (const q of list) { const t = full(q), a = key(q); seen[t] = (seen[t] || 0) + 1; seen[a] = (seen[a] || 0) + 1; q.of = total[t]; q.nth = seen[t]; q.all = total[a]; q.num = seen[a]; }
   return list;
+}
+async function questList(ms) {
+  if (QUESTS.list && Date.now() - QUESTS.at < 60 * 60e3) return placeQuests(QUESTS.list);
+  const [j, x] = await Promise.all([L.getJSON(PS_API + '/quests', ms || 2500), L.mapExtra('gondwa-tlc', 1500)]);
+  const raw = (Array.isArray(j) ? j : j && j.data) || [];
+  const list = raw.filter(q => q && q.id && q.name).map(q => ({ id: String(q.id), name: String(q.name), n: String(q.name), type: String(q.type || ''), map: L.fromPs(q.map), k: questKey(q.id) }));
+  QUESTS.tlc = ((x && x.regions) || []).map(r => r[0]); QUESTS.have = '';
+  Object.assign(QUESTS, { list, at: Date.now(), byKey: new Map(list.map(q => [q.k, q])) });
+  return placeQuests(list);
 }
 async function questDetail(id) {
   const hit = QUESTS.detail.get(id);
@@ -1829,14 +1936,14 @@ async function questDetail(id) {
   QUESTS.detail.set(id, { at: Date.now(), v });
   return v;
 }
-const questType = t => (t === 'reported' ? 'Reported by players' : capWords(t));   // (v43)
-const questLabel = q => `${q.n} · ${q.map ? L.MAP_NAMES[q.map] : 'any map'} · ${questType(q.type) || 'quest'}${q.of > 1 ? ` · #${q.nth}` : ''}`;
+const questLabel = q => [q.n, q.map ? L.MAP_NAMES[q.map] : 'any map', q.where, q.how, q.where ? '' : capWords(q.type) || 'quest', q.of > 1 ? `#${q.nth}` : ''].filter(Boolean).join(' · ');
 function findQuests(list, q, mapId) {
   const t = String(q || '').trim().toLowerCase();
   const pool = list.filter(x => !mapId || x.map === mapId || !x.map);
   if (!t) return pool.slice().sort((a, b) => a.n.localeCompare(b.n));
-  const score = x => { const n = x.n.toLowerCase(); return n === t ? 0 : n.startsWith(t) ? 1 : n.split(/\s+/).some(w => w.startsWith(t)) ? 2 : n.includes(t) ? 3 : 9; };
-  return pool.map(x => [score(x), x]).filter(a => a[0] < 9).sort((a, b) => a[0] - b[0] || a[1].n.localeCompare(b[1].n) || (a[1].map || '~').localeCompare(b[1].map || '~') || a[1].nth - b[1].nth).map(a => a[1]);
+  const words = t.split(/\s+/);   // (v44) "algae young grove" and "young grove" too
+  const score = x => { const n = x.n.toLowerCase(), all = `${n} ${x.where} ${x.how}`.toLowerCase().replace(/['’]/g, ''); return n === t ? 0 : n.startsWith(t) ? 1 : n.split(/\s+/).some(w => w.startsWith(t)) ? 2 : n.includes(t) ? 3 : words.every(w => all.includes(w.replace(/['’]/g, ''))) ? 4 : 9; };
+  return pool.map(x => [score(x), x]).filter(a => a[0] < 9).sort((a, b) => a[0] - b[0] || a[1].n.localeCompare(b[1].n) || (a[1].map || '~').localeCompare(b[1].map || '~') || a[1].where.localeCompare(b[1].where) || a[1].how.localeCompare(b[1].how) || a[1].nth - b[1].nth).map(a => a[1]);
 }
 async function suggestQuests(q, mapId) {
   let list;
@@ -1848,9 +1955,7 @@ async function questAnswer(q, mapId) {
   try { list = await questList(2500); } catch (e) { return { private: "Dinodex couldn't reach Potservers for the quest list just now. Try again in a minute." }; }
   const s = String(q || '').trim();
   const hit = (s.startsWith('q:') && QUESTS.byKey.get(s.slice(2))) || findQuests(list, s, L.MAP_IDS.includes(mapId) ? mapId : '')[0];
-  if (!hit && QUESTS.part) return { private: "Dinodex couldn't reach Potservers for the quest list just now. Try again in a minute." };
   if (!hit || !s) return { private: `I couldn't find a quest called ${shown(s)}. Start typing its name and pick one from the list.` };
-  if (hit.own) return ownQuestAnswer(hit);
   let d = null;
   try { d = await questDetail(hit.id); } catch (e) { d = null; }
   const mapName = hit.map ? L.MAP_NAMES[hit.map] : 'Any map';
@@ -1866,19 +1971,9 @@ async function questAnswer(q, mapId) {
       lines.push(`- ${plain(clip(t.description || t.name || capWords(t.type), 200))}${t.count && !items ? ` (${t.count})` : ''}${items ? `: ${items}` : ''}`);
     }
   } else if (!d) lines.push('', "The quest's details couldn't load from Potservers just now; the map page has them.");
-  if (hit.of > 1) lines.push('', `${mapName} has ${hit.of} ${capWords(hit.type).toLowerCase() || ''} quests called ${plain(hit.n)}; this is #${hit.nth}. The others are in the list when you type the name.`.replace('  ', ' '));
+  if (hit.all > 1) lines.push('', `${hit.map ? L.theMap(hit.map).replace(/^the/, 'The') : mapName} has ${hit.all} ${capWords(hit.type).toLowerCase() || ''} quests called ${plain(hit.n)}; this is ${hit.where ? `the one in ${plain(hit.where)}${hit.of > 1 ? `, #${hit.nth}` : ''}` : `#${hit.num}`}${hit.how ? ` (${hit.how})` : ''}. The others are in the list when you type the name.`.replace('  ', ' '));
   lines.push('', `[See it on the ${mapName === 'Any map' ? 'Gondwa' : mapName} map](${url})`);
   return { data: { embeds: [{ title: clip(hit.n, 250), url, color: COLORS.amber, description: clip(lines.join('\n'), 3800), footer: { text: `${NAME} · quest data via Potservers` } }] } };
-}
-
-// (v43) a quest of our own map: the servers' list has only its name; the others are the ones that players describe
-async function ownQuestAnswer(hit) {
-  const q = hit.own, m = await L.mapData(hit.map, 2500).catch(() => null), r = m && q.region && m.regions.find(x => x.id === q.region), name = L.MAP_NAMES[hit.map];
-  const url = `${ORIGIN}/maps/${hit.map}/quest/${encodeURIComponent(hit.id)}`, at = q.at && !q.go ? q.at.split(',').map(Number) : null;
-  const text = q.type === 'reported' ? q.text : q.type === 'hunting' ? (q.critter ? `Hunt ${/^[AEIOU]/.test(q.critter) ? 'an' : 'a'} ${q.critter}, one of the game's critters.` : "Hunt any of the game's critters.")
-    : `Your first visit to ${q.name} with a dinosaur. Discovery quests pay 90 seconds of growth and 100 Marks.${q.text ? ' ' + q.text : ''}`;
-  const lines = [`**${[questType(q.type), r && r.name !== q.name && r.name, name].filter(Boolean).map(plain).join(' · ')}**`, plain(text), ...(at ? aboutLine(at) : []), '', `[See it on the ${name} map](${url})`];
-  return { data: { embeds: [{ title: clip(hit.n, 250), url, color: COLORS.amber, description: clip(lines.join('\n'), 3800), footer: { text: `${NAME} · ${q.type === 'reported' ? "from players' reports to Alderon" : "from the game servers' own quest list"}` } }] } };
 }
 
 // ---------- (v30) /postupdate: the draft the owner edits before it's posted ----------
@@ -1947,6 +2042,11 @@ async function autocomplete(it, base) {
   if (cmd === 'search') return suggestAll(q);
   if (cmd === 'howto') return suggestHowto(q);
   if (cmd === 'quest' && field === 'name') return suggestQuests(q, opt(flat, 'map'));
+  if (cmd === 'map') {   // (v44) what the chosen map has, without what is picked already
+    const want = opt(flat, 'map'), d = (await loadedMaps([L.MAP_IDS.includes(want) ? want : 'gondwa-tlc'], 2000))[0];
+    if (field === 'region') return !d ? [] : regionHits(d, q).slice(0, 25).map(r => ({ name: clip(r.name, 100), value: r.id.slice(0, 100) }));
+    return suggestShow(d, q, list.filter(o => o !== focused && SHOWS.includes(o.name)).map(o => String(o.value)));
+  }
   if (cmd === 'where' || (cmd === 'travel' && (field === 'from' || field === 'to'))) {
     const want = opt(flat, 'map');
     const maps = await loadedMaps(L.MAP_IDS.includes(want) ? [want] : L.MAP_IDS, 2000);
@@ -2045,6 +2145,7 @@ async function run(it, base, appId) {
     case 'modpack': { const p = findPack(opt(data, 'name')); return p ? modpackAnswer(base, p) : { private: `I couldn't find a mod pack called ${shown(opt(data, 'name'))}. Start typing its name and pick it from the list.` }; }
     case 'guide': { const g = findGuide(opt(data, 'topic')); return g ? guideAnswer(g) : { private: `I couldn't find a guide about ${shown(opt(data, 'topic'))}. Start typing and pick one from the list.` }; }
     case 'help': return helpAnswer(appId);
+    case 'map': return mapAnswer(data);
     case 'where': return whereAnswer(data);
     case 'travel': return travelAnswer(data);
     // (v30)
