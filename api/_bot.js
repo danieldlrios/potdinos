@@ -1893,12 +1893,13 @@ const capWords = t => String(t || '').replace(/_/g, ' ').replace(/^\w/, ch => ch
 const QUEST_OLD = {
   gondwa: { hoodoohill: 'Hoodoo Expanse', grasslandlake: 'Green Valley', tyrantsgorge: 'Hunters Thicket', worldsedgefall: 'Triad Falls' },
   panjura: { ampitheaterlake: 'Amphitheater Lake', riverlandpeak2: 'Riverland Peak' },
-  riparia: { treeoverlook: 'Big Tree Overlook', lignite: 'Stillwater Bog', ligniteforest: 'Stillwater Bog', sandaria: 'Dry Fang Canyon', mudflatsvenule: 'Mudflats', redwoodmeander: 'Redwoods', windtunnelexpres: 'Wind Tunnels' },
+  riparia: { treeoverlook: 'Big Tree Overlook', lignite: 'Stillwater Bog', ligniteforest: 'Stillwater Bog', sandaria: 'Dry Fang Canyon', mudflatsvenule: 'Mudflats', redwoodmeander: 'Redwoods', windtunnelexpres: 'Wind Tunnels',
+    fernprairie: 'Hollow Hills', greenfield: 'Black Fern Hills', wetlandreed: 'Coastland Swamp' },
 };
 const plainPlace = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/s$/, '');
 function questWhere(q, map, find) {
   const id = String(q.id), old = QUEST_OLD[map] || {};
-  const at = [/_bp_quest_(?:(?:riparia|gondwa|panjura|island)_)?(\w+?)_(?:gather|deliver)_/, /_(?:group_any|local_world)_(\w+?)_bp_quest_/].map(re => (re.exec(id) || [])[1]).concat(q.name).map(plainPlace).filter(Boolean);
+  const at = [/_bp_quest_(?:(?:riparia|gondwa|panjura|island)_)?(\w+?)_(?:gather|deliver|mosquito)_/, /_(?:group_any|local_world)_(\w+?)_bp_quest_/].map(re => (re.exec(id) || [])[1]).concat(q.name).map(plainPlace).filter(Boolean);
   let r = null;
   if (map) for (const k of at) r = r || (old[k] && find(plainPlace(old[k]))) || find(k) || null;
   return { r, how: [/_group_any_/.test(id) ? 'Group' : /_local_world_/.test(id) ? 'Local world' : '', (/_(aquatic|flyer)(?:_|$)/.exec(id) || [])[1]].filter(Boolean).join(', ') };
@@ -2262,6 +2263,6 @@ async function modal(it, base) {
   if (parts[0] === 'dx' && parts[1] === 'sv') return serverModsSave(it, base, v.list);
   return { private: 'This window is from an older version of Dinodex. Run the command again.' };
 }
-module.exports = { COMMANDS, MESSAGE_COMMANDS, COMMAND_LIST, LOOKUP, ADD_SERVER, ADD_ACCOUNT, autocomplete, run, component, modal, isPost, shown, namesIn, quizPick, REC_CATS,
+module.exports = { questWhere, plainPlace, COMMANDS, MESSAGE_COMMANDS, COMMAND_LIST, LOOKUP, ADD_SERVER, ADD_ACCOUNT, autocomplete, run, component, modal, isPost, shown, namesIn, quizPick, REC_CATS,
   alertTargets, alertDrop, alertsOn, alertsStateOk, ALERTS_URL, ALERTS_KEY, ALERTS_REDIRECT, triviaQuestion,
   postDraft, headProof, guessHints, seal, unseal, rankSections, modalValues, HIT_ZONES, HIT_POSES };

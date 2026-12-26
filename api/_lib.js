@@ -273,10 +273,20 @@ const MAP_NAMES = { gondwa: 'Gondwa', 'gondwa-tlc': 'Gondwa TLC', panjura: 'Panj
 const PS_ID = { 'gondwa-tlc': 'gondwa_tlc' }, EXTRA_MAPS = ['gondwa-tlc'];
 const psId = id => PS_ID[id] || id, fromPs = id => MAP_IDS.find(x => psId(x) === id) || '';
 const mapExtra = (id, ms) => (EXTRA_MAPS.includes(id) ? getJSON(`${selfBase()}/data/${id}-extra.json`, ms || 6000).catch(() => null) : Promise.resolve(null));
+// (v45) Potservers names a few places after the game's files ("Hunters Thicket", "Coastal Swamp"). These are the names that players see:
+// from the game's own quests, the in-game map and the game servers' lists. The same code is in index.html and api/_lib.js.
+const GAME_NAMES = { huntersthicket: "Hunter's Thicket", titanspass: "Titan's Pass", talonspoint: "Talon's Point", travelersbasin: "Traveler's Basin", tyrantsgorge: "Tyrant's Gorge",
+  twobrothershollow: "Two Brother's Hollow", worldsedgefalls: "World's Edge Falls", coastalswamp: 'Coastland Swamp', craggbluffs: 'Crag Bluffs' };
+function gameNames(d) {
+  if (!d || typeof d !== 'object') return d;
+  const own = p => p && GAME_NAMES[String(p.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')], fix = l => (Array.isArray(l) ? l.map(p => (own(p) ? Object.assign({}, p, { name: own(p) }) : p)) : l);
+  return Object.assign({}, d, { regions: fix(d.regions), landmarks: fix(d.landmarks) });
+}
 // (v44) What this site adds to one of Potservers' maps (data/<map>-extra.json): filters for lakes, caves, land bridges and so on,
 // names for the Waystones and Home Caves, and the regions' names in commands. Should Potservers not have the Waystones, Home Caves,
 // a region or a landmark, ours fill in. The same code is in index.html and api/_lib.js.
 function addExtras(d, x) {
+  d = gameNames(d);
   const c = (d && d.coordinates) || {}, b = c.world_bounds;
   if (!x || !b || !Array.isArray(d.markers)) return d;
   const size = +c.size || 500, kx = size / (b.max_x - b.min_x), ky = size / (b.max_y - b.min_y);

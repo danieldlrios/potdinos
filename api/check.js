@@ -5,11 +5,12 @@
 // site changes. /api/check is a page with a button; /api/check?part=1 (to 7) answers one part as plain text.
 // (v39) &kinds=1 also compares what kind of number each one is (damage, bleed, a condition...), which decides how the fight
 // pages use it. (v41) ?maps=1 looks at the maps: does Potservers have one this site doesn't, and what is on each, with this site's own
-// places on the Gondwa TLC and where they lie (?maps=short gives only the first part). (v39) ?pages=1 asks the site for a few pages the way a phone and a search engine do, and says who gets which copy.
+// places on the Gondwa TLC and where they lie (?maps=short gives only the first part). (v45) ?pictures=1 has a few map pictures drawn. (v39) ?pages=1 asks the site for a few pages the way a phone and a search engine do, and says who gets which copy.
 // The roster is split so one part is under 30 requests, and an answer is kept for four minutes, so this can't be
 // used to flood Potservers (it allows 120 requests a minute).
 const crypto = require('crypto');
 const L = require('./_lib.js');
+const B = require('./_bot.js');   // (v45) questWhere
 const STORE = require('./_store.js');
 const API = 'https://potservers.net/api/v1', PARTS = 7, KEEP = 4 * 60e3;
 const mem = new Map();   // part -> { at, val }
@@ -167,6 +168,32 @@ async function pagesText() {
   return pagesMem.txt;
 }
 
+// (v45) ?pictures=1: are the map pictures of the bot's /map and of map links drawn? Asks for a few of them and reads their size
+let picsMem = null;
+function jpegSize(b) {
+  if (b[0] !== 0xff || b[1] !== 0xd8) return null;
+  for (let i = 2; i + 9 < b.length;) {
+    if (b[i] !== 0xff) return null;
+    const m = b[i + 1];
+    if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+    i += m === 0xff ? 1 : 2 + (m >= 0xd0 && m <= 0xd9 ? 0 : b.readUInt16BE(i + 2));
+  }
+  return null;
+}
+async function picturesText() {
+  if (picsMem && Date.now() - picsMem.at < 60e3) return picsMem.txt;
+  const look = async path => {
+    const t0 = Date.now();
+    try {
+      const r = await fetch(`${L.selfBase()}/api/og?path=${encodeURIComponent(path)}`, { redirect: 'manual', signal: AbortSignal.timeout(15000) }), b = Buffer.from(await r.arrayBuffer()), s = r.status === 200 ? jpegSize(b) : null;
+      return `${path}: ${s ? `OK, ${s[0]} x ${s[1]} pixels, ${Math.round(b.length / 1024)} KB` : `NOT DRAWN (${r.status}${r.headers.get('location') ? ', the general picture instead' : ''})`}, ${((Date.now() - t0) / 1000).toFixed(1)} s, cache ${r.headers.get('x-vercel-cache') || 'unknown'}`;
+    } catch (e) { return `${path}: no answer after ${((Date.now() - t0) / 1000).toFixed(1)} s`; }
+  };
+  const rows = await Promise.all(['/maps/gondwa-tlc/kinds/albino_critter', '/maps/gondwa-tlc/region/hunters_thicket', '/maps/gondwa', '/maps/panjura', '/maps/riparia'].map(look));
+  picsMem = { at: Date.now(), txt: [`Map pictures, asked for at ${new Date().toISOString().slice(0, 19)}Z.`].concat(rows).join('\n') + '\n' };
+  return picsMem.txt;
+}
+
 // ---------- the maps (v41) ----------
 // The site reads Potservers' maps live, so a refresh shows by itself; a new map doesn't, and needs a site update.
 let mapsMem = null;
@@ -199,6 +226,9 @@ async function mapsRead() {
       `Items: ${d.markers.slice().sort((p, q) => p.name.localeCompare(q.name)).map(x => `${x.name} ${x.pts.length}`).join('; ')}`);
     const mine = Array.isArray(quests) ? quests.filter(q => q && q.map === L.psId(m.id)) : [], types = [...new Set(mine.map(q => q.type))].sort();
     if (mine.length) more.push(`Quests: ${n(mine.length)} (${types.map(t => `${t} ${mine.filter(q => q.type === t).length}`).join(', ')}).`);
+    // (v45) quests whose region can't be read from their id (questWhere): a name to add to QUEST_OLD
+    const by = new Map(m.d.regions.flatMap(r => [[B.plainPlace(r.id), r], [B.plainPlace(r.name), r]])), lost = mine.filter(q => /_(?:gather|deliver|mosquito)_/.test(q.id) && !B.questWhere(q, m.id, k => by.get(k)).r).map(q => String(q.id).replace(/^blueprints_quests_/, ''));
+    if (mine.length) more.push(`Gathering and delivering quests without a known region: ${lost.length}${lost.length ? ` (${lost.slice(0, 60).join('; ')}${lost.length > 60 ? '; and more' : ''})` : ''}.`);
     if (L.EXTRA_MAPS.includes(m.id)) {
       if (!m.x) { more.push("This site's own places couldn't be read."); continue; }
       const all = m.d, where = p => { const r = L.regionAt(all, p); return r ? r.name : 'no region'; }, own = all.markers.filter(k => k.rough), ourR = all.regions.filter(r => r.rough), out = (m.x.markers || []).filter(k => !own.some(o => o.name === k.name)).map(k => k.name);
@@ -248,6 +278,7 @@ module.exports = async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.statusCode = 405; res.setHeader('Allow', 'GET'); return res.end('Method not allowed'); }
   if (u.searchParams.has('pages')) { res.setHeader('Content-Type', 'text/plain; charset=utf-8'); return res.end(await pagesText()); }
+  if (u.searchParams.has('pictures')) { res.setHeader('Content-Type', 'text/plain; charset=utf-8'); return res.end(await picturesText()); }
   if (u.searchParams.has('maps')) {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     try { const m = await mapsRead(); return res.end(m.top.concat(u.searchParams.get('maps') === 'short' ? [] : m.more).join('\n') + '\n'); }
