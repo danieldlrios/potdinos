@@ -76,7 +76,7 @@ async function abilitiesHTML(base) {
 }
 async function mapHTML(id) {
   const [d, q] = await Promise.all([L.mapData(id, 3500), L.getJSON('https://potservers.net/api/v1/quests', 3500).catch(() => null)]), name = L.theMap(id);
-  const quests = ((Array.isArray(q) ? q : q && q.data) || []).filter(x => x && x.name && x.map === L.psId(id)), types = [...new Set(quests.map(x => String(x.type || 'other')))].sort();
+  const quests = ((Array.isArray(q) ? q : q && q.data) || []).filter(x => x && x.name && x.map === L.psId(id) && !L.modQuest(x)), types = [...new Set(quests.map(x => String(x.type || 'other')))].sort();
   const names = a => esc([...new Set(a.map(x => x.name).filter(Boolean))].sort((p, q) => p.localeCompare(q)).join(', '));
   const cap = t => t.replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase());
   return `${id === 'gondwa-tlc' ? '<p>The Gondwa TLC is a rebuilt Gondwa that you can play next to the <a href="/maps/gondwa">original Gondwa</a> since December 24, 2026. The <a href="/guides/maps-guide">map guide</a> says what is different and where to find fresh water.</p>' : ''}<h2>Regions of ${name}</h2><p>${names(d.regions)}.</p>${d.landmarks.length ? `<h2>Landmarks on ${name}</h2><p>${names(d.landmarks)}.</p>` : ''}<h2>Resources and items on the map</h2><p>${names(d.markers)}.</p>${quests.length ? `<h2>Quests on ${name}</h2>${types.map(t => `<p>${esc(cap(t))}: ${names(quests.filter(x => String(x.type || 'other') === t))}.</p>`).join('')}` : ''}${named(d, name)}`;

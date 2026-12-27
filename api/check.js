@@ -5,7 +5,8 @@
 // site changes. /api/check is a page with a button; /api/check?part=1 (to 7) answers one part as plain text.
 // (v39) &kinds=1 also compares what kind of number each one is (damage, bleed, a condition...), which decides how the fight
 // pages use it. (v41) ?maps=1 looks at the maps: does Potservers have one this site doesn't, and what is on each, with this site's own
-// places on the Gondwa TLC and where they lie (?maps=short gives only the first part). (v45) ?pictures=1 has a few map pictures drawn. (v39) ?pages=1 asks the site for a few pages the way a phone and a search engine do, and says who gets which copy.
+// places on the Gondwa TLC and where they lie (?maps=short gives only the first part). (v45) ?pictures=1 has a few map pictures drawn.
+// (v46) ?quests=gondwa (or another map) compares where the site says its quests are with the quests' own entries. (v39) ?pages=1 asks the site for a few pages the way a phone and a search engine do, and says who gets which copy.
 // The roster is split so one part is under 30 requests, and an answer is kept for four minutes, so this can't be
 // used to flood Potservers (it allows 120 requests a minute).
 const crypto = require('crypto');
@@ -224,10 +225,11 @@ async function mapsRead() {
       `Regions (middle, in map units of 500): ${d.regions.slice().sort((p, q) => p.name.localeCompare(q.name)).map(r => `${r.name} ${Math.round(r.c[0])},${Math.round(r.c[1])}`).join('; ')}`,
       `Landmarks: ${names(d.landmarks).join('; ')}`,
       `Items: ${d.markers.slice().sort((p, q) => p.name.localeCompare(q.name)).map(x => `${x.name} ${x.pts.length}`).join('; ')}`);
-    const mine = Array.isArray(quests) ? quests.filter(q => q && q.map === L.psId(m.id)) : [], types = [...new Set(mine.map(q => q.type))].sort();
+    const listed = Array.isArray(quests) ? quests.filter(q => q && q.map === L.psId(m.id)) : [], mine = listed.filter(q => !L.modQuest(q)), mods = listed.filter(L.modQuest), types = [...new Set(mine.map(q => q.type))].sort();
     if (mine.length) more.push(`Quests: ${n(mine.length)} (${types.map(t => `${t} ${mine.filter(q => q.type === t).length}`).join(', ')}).`);
+    if (mods.length) more.push(`Quests of community maps (mods) that Potservers lists here and the site leaves out: ${mods.length} (${mods.slice(0, 60).map(questId).join('; ')}${mods.length > 60 ? '; and more' : ''}).`);
     // (v45) quests whose region can't be read from their id (questWhere): a name to add to QUEST_OLD
-    const by = new Map(m.d.regions.flatMap(r => [[B.plainPlace(r.id), r], [B.plainPlace(r.name), r]])), lost = mine.filter(q => /_(?:gather|deliver|mosquito)_/.test(q.id) && !B.questWhere(q, m.id, k => by.get(k)).r).map(q => String(q.id).replace(/^blueprints_quests_/, ''));
+    const by = new Map(m.d.regions.flatMap(r => [[B.plainPlace(r.id), r], [B.plainPlace(r.name), r]])), lost = mine.filter(q => { const w = /_(?:gather|deliver|mosquito)_/.test(q.id) && B.questWhere(q, m.id, k => by.get(k)); return w && !w.r && !w.spot; }).map(questId);
     if (mine.length) more.push(`Gathering and delivering quests without a known region: ${lost.length}${lost.length ? ` (${lost.slice(0, 60).join('; ')}${lost.length > 60 ? '; and more' : ''})` : ''}.`);
     if (L.EXTRA_MAPS.includes(m.id)) {
       if (!m.x) { more.push("This site's own places couldn't be read."); continue; }
@@ -237,9 +239,52 @@ async function mapsRead() {
       for (const k of all.markers.filter(k => k.names)) more.push(`${k.name}, by name: ${k.names.map((s, i) => `${s} [${where(k.pts[i])}]`).join('; ')}`);
     }
   }
+  const any = Array.isArray(quests) ? quests.filter(q => q && !q.map) : [];
+  if (any.length) more.push('', `Quests without a map: ${any.length}, ${any.filter(L.modQuest).length} of them from mods.`);
   const val = { top, more };
   if (got.every(m => m.d) && offered) mapsMem = { at: Date.now(), val };
   return val;
+}
+
+// ---------- where the quests are (v46) ----------
+// The site reads a quest's place from its id (questWhere). Every quest's own entry on Potservers has the place too, but that is one request
+// for each, so this looks at one quest of every place, 40 places at a time (&page=2 for the next 40).
+const questId = q => String(q.id).replace(/^blueprints_quests_|^path_of_titans_mods_/, ''), questsMem = new Map();
+let questsBusy = false;
+async function questsText(id, page) {
+  const key = id + '|' + page, hit = questsMem.get(key);
+  if (hit && Date.now() - hit.at < KEEP) return hit.txt;
+  if (questsBusy) return 'Another check is running. Try again in a few seconds.\n';
+  questsBusy = true;
+  try {
+    const [d, j] = await Promise.all([L.mapData(id, 8000), ask(API + '/quests')]);
+    const by = new Map(d.regions.flatMap(r => [[B.plainPlace(r.id), r], [B.plainPlace(r.name), r]])), places = new Map();
+    for (const q of (j && j.data) || []) {
+      if (!q || q.map !== L.psId(id) || L.modQuest(q)) continue;
+      const bits = [/_bp_quest_(\w+?)_(?:gather|deliver|mosquito)_/, /_(?:group_any|local_world)_(\w+?)_bp_quest_/].map(re => (re.exec(q.id) || [])[1] || '');
+      if (bits.join('') && !places.has(bits.join(', in '))) places.set(bits.join(', in '), { q, w: B.questWhere(q, id, k => by.get(k)) });
+    }
+    const all = [...places.keys()].sort(), list = all.slice((page - 1) * 40, page * 40), todo = list.slice(), lines = [], missed = [];
+    let wait = 0;
+    const one = async () => {
+      while (todo.length && !wait) {
+        const k = todo.shift(), { q, w } = places.get(k);
+        try {
+          const e = (await ask(`${API}/quests/${encodeURIComponent(q.id)}`)).data || {}, at = e.location || null, r = at && (d.regions.find(x => x.id === String(at.region_id)) || by.get(B.plainPlace(at.name))) || null;
+          const ours = w.r ? w.r.name : w.spot || 'no place', theirs = r ? r.name : (at && at.name) || 'no place';
+          if (B.plainPlace(ours) !== B.plainPlace(theirs)) lines.push(`${k}: the site says ${ours}, the quest says ${theirs} (${questId(q)})`);
+        } catch (err) { if (err.wait) { wait = err.wait; todo.unshift(k); } else missed.push(k); }
+      }
+    };
+    await Promise.all([one(), one(), one(), one(), one(), one()]);
+    const left = missed.concat(todo), n = list.length - left.length;
+    const txt = [`Quests on ${L.theMap(id)}: one quest of every place, its region on the site against the quest's own entry on Potservers, at ${new Date().toISOString().slice(0, 19)}Z.`,
+      list.length ? `Places ${(page - 1) * 40 + 1} to ${(page - 1) * 40 + list.length} of ${all.length}${page * 40 < all.length ? ` (&page=${page + 1} for the next)` : ''}, ${n} compared.` : `There are ${all.length} places, so this page is empty.`,
+      wait ? `Potservers asked to wait ${wait} seconds. Try again after that.` : '', left.length ? `Not checked: ${left.join('; ')}` : '',
+      lines.length ? `${lines.length} ${lines.length === 1 ? 'is' : 'are'} different:` : n ? 'Everything matches.' : ''].filter(Boolean).concat(lines.sort()).join('\n') + '\n';
+    if (!left.length) questsMem.set(key, { at: Date.now(), txt });
+    return txt;
+  } finally { questsBusy = false; }
 }
 
 // ---------- the page ----------
@@ -283,6 +328,12 @@ module.exports = async (req, res) => {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     try { const m = await mapsRead(); return res.end(m.top.concat(u.searchParams.get('maps') === 'short' ? [] : m.more).join('\n') + '\n'); }
     catch (e) { res.statusCode = 502; return res.end("The maps couldn't be read just now. Try again in a minute.\n"); }
+  }
+  if (u.searchParams.has('quests')) {
+    const id = u.searchParams.get('quests'), page = Math.max(1, parseInt(u.searchParams.get('page'), 10) || 1);
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    if (!L.MAP_IDS.includes(id)) { res.statusCode = 400; return res.end(`quests is one of ${L.MAP_IDS.join(', ')}.\n`); }
+    try { return res.end(await questsText(id, page)); } catch (e) { res.statusCode = 502; return res.end("The quests couldn't be read just now. Try again in a minute.\n"); }
   }
   if (!u.searchParams.has('part')) {
     const nonce = crypto.randomBytes(16).toString('base64');

@@ -1888,21 +1888,25 @@ const questKey = id => crypto.createHash('sha1').update(String(id)).digest('base
 const capWords = t => String(t || '').replace(/_/g, ' ').replace(/^\w/, ch => ch.toUpperCase());
 // (v44) Where a quest is. Potservers' quest list has a name, a type and a map, and many quests share all three ("Algae" ten times on the
 // Gondwa TLC). Their ids say more: ..._group_any_young_grove_bp_quest_gondwa_young_grove_gather_algae is a group quest in Young Grove. Some
-// ids have an older name of the place; QUEST_OLD has the region that such a quest's own entry gives (looked up on Dec 26, 2026).
-// find: a function from a region's plain name to the region. The same code is in index.html and api/_bot.js.
+// ids have an older name of the place; QUEST_OLD has the region that such a quest's own entry gives (looked up on Dec 26 and 27, 2026), and
+// QUEST_SPOT a place that is no region (v46). find: a function from a region's plain name to the region. The same code is in index.html and
+// api/_bot.js; /api/check?quests=<map> compares it with the quests' own entries.
 const QUEST_OLD = {
-  gondwa: { hoodoohill: 'Hoodoo Expanse', grasslandlake: 'Green Valley', tyrantsgorge: 'Hunters Thicket', worldsedgefall: 'Triad Falls' },
-  panjura: { ampitheaterlake: 'Amphitheater Lake', riverlandpeak2: 'Riverland Peak' },
+  gondwa: { hoodoohill: 'Hoodoo Expanse', grasslandlake: 'Green Valley', tyrantsgorge: 'Hunters Thicket', worldsedgefall: 'Triad Falls',
+    mudflat: 'The Mudflats', snakevalley: 'Snake Gully', sickleclawvalley: 'Titans Pass', mire: 'Sharptooth Marsh', craterpond: 'Impact Crater', highland: 'Desolate Pass' },
+  panjura: { ampitheaterlake: 'Amphitheater Lake', riverlandpeak2: 'Riverland Peak', cliffsidepitbranche: 'Cliffside Pit' },
   riparia: { treeoverlook: 'Big Tree Overlook', lignite: 'Stillwater Bog', ligniteforest: 'Stillwater Bog', sandaria: 'Dry Fang Canyon', mudflatsvenule: 'Mudflats', redwoodmeander: 'Redwoods', windtunnelexpres: 'Wind Tunnels',
-    fernprairie: 'Hollow Hills', greenfield: 'Black Fern Hills', wetlandreed: 'Coastland Swamp' },
+    fernprairie: 'Hollow Hills', greenfield: 'Black Fern Hills', wetlandreed: 'Coastland Swamp',
+    coralbeak: 'Palm Islands', rainbowreef: 'Stonebed Shoal', cascadiapoint: 'Cliff Edge Falls', rotwoodbog: 'Big Tree Overlook', cycadiastagnum: 'Volcano Islands' },
 };
+const QUEST_SPOT = { riparia: { floodedcave: 'Flooded Cave' } };
 const plainPlace = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/s$/, '');
 function questWhere(q, map, find) {
-  const id = String(q.id), old = QUEST_OLD[map] || {};
+  const id = String(q.id), old = QUEST_OLD[map] || {}, spots = QUEST_SPOT[map] || {};
   const at = [/_bp_quest_(?:(?:riparia|gondwa|panjura|island)_)?(\w+?)_(?:gather|deliver|mosquito)_/, /_(?:group_any|local_world)_(\w+?)_bp_quest_/].map(re => (re.exec(id) || [])[1]).concat(q.name).map(plainPlace).filter(Boolean);
   let r = null;
   if (map) for (const k of at) r = r || (old[k] && find(plainPlace(old[k]))) || find(k) || null;
-  return { r, how: [/_group_any_/.test(id) ? 'Group' : /_local_world_/.test(id) ? 'Local world' : '', (/_(aquatic|flyer)(?:_|$)/.exec(id) || [])[1]].filter(Boolean).join(', ') };
+  return { r, spot: at.map(k => spots[k]).find(Boolean) || '', how: [/_group_any_/.test(id) ? 'Group' : /_local_world_/.test(id) ? 'Local world' : '', (/_(aquatic|flyer)(?:_|$)/.exec(id) || [])[1]].filter(Boolean).join(', ') };
 }
 
 // the region of every quest, from the maps that are loaded (the Gondwa TLC's names are always at hand), and what tells quests with the same name apart
@@ -1913,7 +1917,7 @@ function placeQuests(list) {
   const by = {};
   for (const id of L.MAP_IDS) { const d = maps.find(x => x.id === id), names = d ? d.regions.flatMap(r => [[plainPlace(r.id), r.name], [plainPlace(r.name), r.name]]) : id === 'gondwa-tlc' ? QUESTS.tlc.map(n => [plainPlace(n), n]) : []; by[id] = new Map(names); }
   const seen = {}, total = {}, key = q => [q.n.toLowerCase(), q.map, q.type].join('|'), full = q => [key(q), q.where, q.how, ''].join('|');
-  for (const q of list) { const w = questWhere(q, q.map, k => (by[q.map] || new Map()).get(k)); q.where = w.r && plainPlace(w.r) !== plainPlace(q.n) ? w.r : ''; q.how = w.how; }
+  for (const q of list) { const w = questWhere(q, q.map, k => (by[q.map] || new Map()).get(k)); q.where = w.r ? (plainPlace(w.r) !== plainPlace(q.n) ? w.r : '') : w.spot; q.how = w.how; }
   for (const q of list) for (const t of [key(q), full(q)]) total[t] = (total[t] || 0) + 1;
   // the same name, map, type and place more than once: numbered in Potservers' order (#1, #2…). all: how many share name, map and type; num: which one of those
   for (const q of list) { const t = full(q), a = key(q); seen[t] = (seen[t] || 0) + 1; seen[a] = (seen[a] || 0) + 1; q.of = total[t]; q.nth = seen[t]; q.all = total[a]; q.num = seen[a]; }
@@ -1923,7 +1927,7 @@ async function questList(ms) {
   if (QUESTS.list && Date.now() - QUESTS.at < 60 * 60e3) return placeQuests(QUESTS.list);
   const [j, x] = await Promise.all([L.getJSON(PS_API + '/quests', ms || 2500), L.mapExtra('gondwa-tlc', 1500)]);
   const raw = (Array.isArray(j) ? j : j && j.data) || [];
-  const list = raw.filter(q => q && q.id && q.name).map(q => ({ id: String(q.id), name: String(q.name), n: String(q.name), type: String(q.type || ''), map: L.fromPs(q.map), k: questKey(q.id) }));
+  const list = raw.filter(q => q && q.id && q.name && !L.modQuest(q)).map(q => ({ id: String(q.id), name: String(q.name), n: String(q.name), type: String(q.type || ''), map: L.fromPs(q.map), k: questKey(q.id) }));
   QUESTS.tlc = ((x && x.regions) || []).map(r => r[0]); QUESTS.have = '';
   Object.assign(QUESTS, { list, at: Date.now(), byKey: new Map(list.map(q => [q.k, q])) });
   return placeQuests(list);

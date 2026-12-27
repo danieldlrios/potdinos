@@ -272,6 +272,8 @@ const MAP_NAMES = { gondwa: 'Gondwa', 'gondwa-tlc': 'Gondwa TLC', panjura: 'Panj
 // (v44) the map's id on Potservers, where it is another one, and the maps with places of this site's own (data/<id>-extra.json)
 const PS_ID = { 'gondwa-tlc': 'gondwa_tlc' }, EXTRA_MAPS = ['gondwa-tlc'];
 const psId = id => PS_ID[id] || id, fromPs = id => MAP_IDS.find(x => psId(x) === id) || '';
+// (v46) a quest of a community map (a mod): Potservers lists it under the official map it was made from, but it only comes up on servers with that mod
+const modQuest = q => /^path_of_titans_mods_/.test(String(q && q.id));
 const mapExtra = (id, ms) => (EXTRA_MAPS.includes(id) ? getJSON(`${selfBase()}/data/${id}-extra.json`, ms || 6000).catch(() => null) : Promise.resolve(null));
 // (v45) Potservers names a few places after the game's files ("Hunters Thicket", "Coastal Swamp"). These are the names that players see:
 // from the game's own quests, the in-game map and the game servers' lists. The same code is in index.html and api/_lib.js.
@@ -462,5 +464,5 @@ function teleportText(w) {
 }
 
 module.exports = { Fight, NAME, ORIGIN, mem, selfBase, getText, getJSON, site, byH, modSlug, mods, abilities, full, icons, curves, esc, fmtNum, pct, secs, HAB, dietName, STAGES, and, topSpeed, gameSpeed, abilityCount, dinoDesc, fighter, who, verdict, groups, sideWho, groupVerdict, groupSlots,
-  fightMatch, playBracket, bracket, randomField, modKey, modPacks, packAuthors, history, latestUpdate, MAP_IDS, MAP_NAMES, EXTRA_MAPS, psId, fromPs, theMap, mapExtra, addExtras, mapData, normalizeMap, mapMetres, regionAt, MAP_LAYERS, mapLayers, mapRegion, spotsWithin, mapPicture, worldText, teleportText,
+  fightMatch, playBracket, bracket, randomField, modKey, modPacks, packAuthors, history, latestUpdate, MAP_IDS, MAP_NAMES, EXTRA_MAPS, psId, fromPs, theMap, modQuest, mapExtra, addExtras, mapData, normalizeMap, mapMetres, regionAt, MAP_LAYERS, mapLayers, mapRegion, spotsWithin, mapPicture, worldText, teleportText,
   CTX, ctx, speedUnit, speedVal, speedTxt, picture, rankRows, statTxt, conds, condQuery, condOn, condText, oddsText, SKILL_K, skillCode, tourOpts, tourQuery };
