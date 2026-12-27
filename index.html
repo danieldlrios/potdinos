@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ry91zUb0rMUaVM/PPF8YWLxaYUJezsduKpLKFpqr4U=' 'sha256-FMbMXBPEf2pB5z1J5x2M3tO+50WKpTDGxJY5e638cfM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ry91zUb0rMUaVM/PPF8YWLxaYUJezsduKpLKFpqr4U=' 'sha256-nD3X5hj/Ex+SDjdJMiSg0srZHxD1AlfkG8o/ErhnN1M='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaur stats, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, the new Gondwa TLC, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -3535,22 +3535,30 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
 
   // (v44) Where a quest is. Potservers' quest list has a name, a type and a map, and many quests share all three ("Algae" ten times on the
   // Gondwa TLC). Their ids say more: ..._group_any_young_grove_bp_quest_gondwa_young_grove_gather_algae is a group quest in Young Grove. Some
-  // ids have an older name of the place; QUEST_OLD has the region that such a quest's own entry gives (looked up on Dec 26, 2026).
-  // find: a function from a region's plain name to the region. The same code is in index.html and api/_bot.js.
+  // ids have an older name of the place; QUEST_OLD has the region that such a quest's own entry gives (looked up on Dec 26 and 27, 2026), and
+  // QUEST_SPOT a place that is no region (v46). find: a function from a region's plain name to the region. The same code is in index.html and
+  // api/_bot.js; /api/check?quests=<map> compares it with the quests' own entries.
   const QUEST_OLD = {
-    gondwa: { hoodoohill: 'Hoodoo Expanse', grasslandlake: 'Green Valley', tyrantsgorge: 'Hunters Thicket', worldsedgefall: 'Triad Falls' },
-    panjura: { ampitheaterlake: 'Amphitheater Lake', riverlandpeak2: 'Riverland Peak' },
+    gondwa: { hoodoohill: 'Hoodoo Expanse', grasslandlake: 'Green Valley', tyrantsgorge: 'Hunters Thicket', worldsedgefall: 'Triad Falls',
+      mudflat: 'The Mudflats', snakevalley: 'Snake Gully', sickleclawvalley: 'Titans Pass', mire: 'Sharptooth Marsh', craterpond: 'Impact Crater', highland: 'Desolate Pass' },
+    panjura: { ampitheaterlake: 'Amphitheater Lake', riverlandpeak2: 'Riverland Peak', cliffsidepitbranche: 'Cliffside Pit' },
     riparia: { treeoverlook: 'Big Tree Overlook', lignite: 'Stillwater Bog', ligniteforest: 'Stillwater Bog', sandaria: 'Dry Fang Canyon', mudflatsvenule: 'Mudflats', redwoodmeander: 'Redwoods', windtunnelexpres: 'Wind Tunnels',
-      fernprairie: 'Hollow Hills', greenfield: 'Black Fern Hills', wetlandreed: 'Coastland Swamp' },
+      fernprairie: 'Hollow Hills', greenfield: 'Black Fern Hills', wetlandreed: 'Coastland Swamp',
+      coralbeak: 'Palm Islands', rainbowreef: 'Stonebed Shoal', cascadiapoint: 'Cliff Edge Falls', rotwoodbog: 'Big Tree Overlook', cycadiastagnum: 'Volcano Islands' },
   };
+  const QUEST_SPOT = { riparia: { floodedcave: 'Flooded Cave' } };
   const plainPlace = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/s$/, '');
   function questWhere(q, map, find) {
-    const id = String(q.id), old = QUEST_OLD[map] || {};
+    const id = String(q.id), old = QUEST_OLD[map] || {}, spots = QUEST_SPOT[map] || {};
     const at = [/_bp_quest_(?:(?:riparia|gondwa|panjura|island)_)?(\w+?)_(?:gather|deliver|mosquito)_/, /_(?:group_any|local_world)_(\w+?)_bp_quest_/].map(re => (re.exec(id) || [])[1]).concat(q.name).map(plainPlace).filter(Boolean);
     let r = null;
     if (map) for (const k of at) r = r || (old[k] && find(plainPlace(old[k]))) || find(k) || null;
-    return { r, how: [/_group_any_/.test(id) ? 'Group' : /_local_world_/.test(id) ? 'Local world' : '', (/_(aquatic|flyer)(?:_|$)/.exec(id) || [])[1]].filter(Boolean).join(', ') };
+    return { r, spot: at.map(k => spots[k]).find(Boolean) || '', how: [/_group_any_/.test(id) ? 'Group' : /_local_world_/.test(id) ? 'Local world' : '', (/_(aquatic|flyer)(?:_|$)/.exec(id) || [])[1]].filter(Boolean).join(', ') };
   }
+
+  // (v46) Potservers lists the quests of community maps too (mods such as Avernus or The Preserve), under the official map they were made from.
+  // They only come up on servers with that mod, so the maps here leave them out; a link to one still opens it, with the mod's name.
+  const modQuest = q => /^path_of_titans_mods_/.test(String(q && q.id));
 
   // ---------- Potservers API (direct, with a same-site proxy fallback) ----------
   const PS = (() => {
@@ -5462,8 +5470,8 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     // (v44) the region a quest is in, if its id says so, and whether it is for a group (see questWhere)
     function questPlace(q) {
       if (questAt.has(q.id)) return questAt.get(q.id);
-      const { r, how } = questWhere(q, q.map ? curId : '', k => data.regionBy.get(k));
-      const at = { r, how, text: [r && flat(r.name) !== flat(q.name) && r.name, how].filter(Boolean).join(' · ') };
+      const { r, spot, how } = questWhere(q, q.map ? curId : '', k => data.regionBy.get(k));
+      const at = { r, how, key: r ? r.id : spot && '~' + spot, text: [r ? flat(r.name) !== flat(q.name) && r.name : spot, how].filter(Boolean).join(' · ') };   // key: for the list's region menu
       questAt.set(q.id, at);
       return at;
     }
@@ -5473,7 +5481,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       if (retry) $('#quest-box').innerHTML = '<p class="note" style="margin:0">Loading quests…</p>';
       PS.quests().then(list => {
         if (tok !== questsTok || !data) return;   // (v44) not while another map loads: that one asks again
-        allQuests = Array.isArray(list) ? list : [];
+        allQuests = Array.isArray(list) ? list.filter(q => q && !modQuest(q)) : [];
         renderQuests();
       }).catch(() => {
         if (tok !== questsTok) return;
@@ -5487,9 +5495,10 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       if (qf && all.length && !qf.querySelector('[data-qf]')) qf.insertAdjacentHTML('beforeend', `<div data-qf><b>${all.length}</b><span>quests here</span></div>`);
       // (v44) the quests of one region only
       const at = new Map();
-      for (const q of all) { const r = questPlace(q).r; if (r) at.set(r.id, (at.get(r.id) || 0) + 1); }
+      for (const q of all) { const k = questPlace(q).key; if (k) at.set(k, (at.get(k) || 0) + 1); }
       if (!at.has(questIn)) questIn = '';
-      const pick = at.size > 1 ? `<label class="quest-in"><span>Region</span><select class="sel" id="quest-in"><option value="">All regions (${all.length})</option>${data.regions.filter(r => at.has(r.id)).sort((a, b) => a.name.localeCompare(b.name)).map(r => `<option value="${esc(r.id)}"${r.id === questIn ? ' selected' : ''}>${esc(r.name)} (${at.get(r.id)})</option>`).join('')}</select></label>` : '';
+      const places = data.regions.filter(r => at.has(r.id)).map(r => [r.id, r.name]).concat([...at.keys()].filter(k => k[0] === '~').map(k => [k, k.slice(1)])).sort((a, b) => a[1].localeCompare(b[1]));
+      const pick = at.size > 1 ? `<label class="quest-in"><span>Region</span><select class="sel" id="quest-in"><option value="">All regions (${all.length})</option>${places.map(([k, name]) => `<option value="${esc(k)}"${k === questIn ? ' selected' : ''}>${esc(name)} (${at.get(k)})</option>`).join('')}</select></label>` : '';
       $('#quest-box').innerHTML = `<div id="quest-card-slot"></div>${pick}<div id="quest-groups"></div>`;
       listQuests();
       // a region's pop-up that opened before the list was here
@@ -5501,7 +5510,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     }
     function listQuests() {
       const box = $('#quest-groups'); if (!box) return;
-      const mine = mapQuests().filter(q => !questIn || (questPlace(q).r || {}).id === questIn), any = questIn ? [] : (allQuests || []).filter(q => !q.map);
+      const mine = mapQuests().filter(q => !questIn || questPlace(q).key === questIn), any = questIn ? [] : (allQuests || []).filter(q => !q.map);
       const groups = new Map();
       for (const q of mine) { const k = q.type || 'other'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(q); }
       const text = q => (q.map ? questPlace(q)[questIn ? 'how' : 'text'] : ''), row = q => `<button type="button" data-quest="${esc(q.id)}"><span>${esc(q.name)}${text(q) ? `<small>${esc(text(q))}</small>` : ''}</span></button>`;
@@ -5523,9 +5532,9 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
           const items = (t.items || []).map(it => `${it.count ? it.count + ' × ' : ''}${esc(it.name)}${it.diet ? ` <span class="qt">(${esc(it.diet)})</span>` : ''}`).join(', ');
           return `<li>${esc(t.description || t.name || cap0(t.type))}${t.count && !items ? ` (${t.count})` : ''}${items ? `: ${items}` : ''}</li>`;
         }).join('');
-        const onMap = [...kinds].filter(k => kindById.has(k));
-        const region = q.location && data && (data.regions.find(r => r.id === String(q.location.region_id)) || (q.location.name && data.regionBy.get(plainPlace(q.location.name)))) || null;   // (v45) by its name when Potservers gives no id
-        const meta = [q.type && cap0(q.type), q.share && (SHARE_LABEL[q.share] || q.share), q.location && q.location.name, q.mod && 'Mod quest'].filter(Boolean).map(esc).join(' · ');
+        const onMap = q.mod ? [] : [...kinds].filter(k => kindById.has(k));   // (v46) a mod's quest isn't on this map
+        const region = !q.mod && q.location && data && (data.regions.find(r => r.id === String(q.location.region_id)) || (q.location.name && data.regionBy.get(plainPlace(q.location.name)))) || null;   // (v45) by its name when Potservers gives no id
+        const meta = [q.type && cap0(q.type), q.share && (SHARE_LABEL[q.share] || q.share), q.location && q.location.name, q.mod && (typeof q.mod === 'string' ? `Only on servers with the ${q.mod} mod` : 'Mod quest')].filter(Boolean).map(esc).join(' · ');
         slot.innerHTML = `<div class="quest-card"><h3>${esc(q.name)}</h3><div class="meta">${meta}</div>${q.description ? `<p>${esc(q.description)}</p>` : ''}${tasks ? `<ul>${tasks}</ul>` : ''}
           <div class="pa">${onMap.length ? `<button class="btn primary" type="button" data-qa="items" data-kinds="${esc(onMap.join(','))}"${region ? ` data-in="${esc(region.id)}"` : ''}>Show items on map</button>` : ''}${region ? `<button class="btn" type="button" data-qa="region" data-id="${esc(region.id)}">Go to ${esc(region.name)}</button>` : ''}<button class="btn" type="button" data-qa="close">Close</button></div></div>`;
       }).catch(e => { slot.innerHTML = `<div class="quest-card"><p class="note" style="margin:0">${e && e.status === 404 ? 'This quest is not in the list any more. The quests of this map are below.' : 'This quest could not load. Try again in a moment.'}</p></div>`; });
