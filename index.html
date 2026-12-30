@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ry91zUb0rMUaVM/PPF8YWLxaYUJezsduKpLKFpqr4U=' 'sha256-nD3X5hj/Ex+SDjdJMiSg0srZHxD1AlfkG8o/ErhnN1M='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ry91zUb0rMUaVM/PPF8YWLxaYUJezsduKpLKFpqr4U=' 'sha256-VUYa1C4EWtDLNJisv/w5DPJfzVpCQv42T/u6qJk+reE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://potservers.net https://*.potservers.net; connect-src 'self' https://potservers.net https://*.potservers.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Path of Titans Dinodex · Dinosaur stats, abilities, maps and guides</title>
 <meta name="description" content="Your one-stop shop for everything Path of Titans: stats and full ability kits for every official and modded dinosaur, interactive maps of Gondwa, the new Gondwa TLC, Panjura and Riparia, and plain-English guides to growth, combat, nesting, quests and more.">
@@ -387,9 +387,10 @@ details.about p { margin: 0; }
 .subsp { display: grid; gap: 6px; }
 .subsp div { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; border-bottom: 1px dotted var(--line); padding-bottom: 4px; }
 .subsp div span:last-child { color: var(--ink-2); text-align: right; }
-.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13.5px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: baseline; font-size: 13.5px; }
 .kv dt { color: var(--ink-2); }
 .kv dd { margin: 0; overflow-wrap: anywhere; }
+.kv dd > a:not(.mat-link) { display: inline-block; padding: 3px 0; }
 
 /* Ability explorer */
 .ab-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -922,7 +923,10 @@ table.data th:first-child, table.data td:first-child { box-shadow: inset -1px 0 
 /* ---------- guide widgets ---------- */
 .gb-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .gb-row .sel { flex: 1 1 220px; min-width: 0; }
-.gb-bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 14px 0 8px; }
+.gb-row .gb-size { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; }
+.gb-row .gb-size input { width: 72px; }
+.gb-bar { display: grid; grid-template-columns: repeat(var(--n, 12), 1fr); gap: 4px; margin: 14px 0 8px; }
+.gb-bar.many { gap: 1px; }
 .gb-bar i { height: 18px; border-radius: 5px; background: var(--surface-2); transition: background-color .35s var(--ease), transform .35s var(--ease-out); }
 .gb-bar i.on { transform: scaleY(1.08); }
 .gb-bar.over i.on { box-shadow: 0 0 0 2px var(--carn) inset; }
@@ -934,7 +938,18 @@ table.data th:first-child, table.data td:first-child { box-shadow: inset -1px 0 
 .mat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .mat-chips span { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 3px 11px; font-size: 13.5px; }
 .emotes { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
-.emotes code { font-size: 12.5px; background: var(--surface-2); border-radius: 6px; padding: 2px 7px; }
+.emotes code, .emotes button { font-size: 12.5px; background: var(--surface-2); border-radius: 6px; padding: 2px 7px; }
+.emotes button { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); border: 1px solid transparent; padding: 5px 9px; cursor: pointer; }
+@media (hover: hover) { .emotes button:hover { border-color: var(--accent); } }
+.dates-sort { margin: 6px 0 12px; }
+@media (min-width: 370px) { .a-body table.dates td + td, .a-body table.days td:first-child { white-space: nowrap; } }
+@media (max-width: 640px) { .a-body table.dates th, .a-body table.dates td { padding: 7px 5px; } }
+@media (max-width: 640px) {   /* a setting above its text */
+  .a-body table.set, .a-body table.set tbody, .a-body table.set tr, .a-body table.set td { display: block; }
+  .a-body table.set tr:first-child { display: none; }
+  .a-body table.set td { padding: 2px 0 10px; }
+  .a-body table.set td:first-child { padding: 10px 0 2px; border: 0; font-weight: 600; }
+}
 .article code, .article kbd { font-size: 13px; background: var(--surface-2); border-radius: 5px; padding: 1px 6px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 .article .cmds td:first-child { white-space: nowrap; }
 .article .cards2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin: 12px 0 16px; }
@@ -1145,13 +1160,14 @@ table.data th:first-child, table.data td:first-child { box-shadow: inset -1px 0 
 .hl-go svg { width: 18px; height: 18px; }
 @media (hover: hover) { .hub-list a:hover .hl-go { transform: translateX(3px); opacity: 1; color: var(--tone); } }
 @media (max-width: 900px) { .hub { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 901px) { .hub { display: block; columns: 2; column-gap: 16px; } .hub-card { break-inside: avoid; margin-bottom: 16px; } }   /* (v47) no gaps under a short list */
 
 .guide-toc .toc-grp { margin-bottom: 4px; }
 .toc-gh { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: 11.5px; font-weight: 600;
   letter-spacing: .08em; text-transform: uppercase; padding: 8px 6px; border-radius: 8px; cursor: pointer; text-align: left; }
 @media (hover: hover) { .toc-gh:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 4%, transparent); } }
 .toc-gh .tg-n { flex: 1; }
-.toc-gh .tg-c { font-size: 11px; opacity: .8; }
+.toc-gh .tg-c { font-size: 11px; }
 .toc-grp:not(.open) .chev { transform: rotate(-45deg); margin-bottom: 0; }
 .toc-grp:not(.open) .toc-items { display: none; }
 .toc-items { padding-left: 8px; }
@@ -2703,6 +2719,9 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     const alt = head && icon ? ` data-dxalt="${esc(icon)}"` : '';
     return `<div class="mono${big ? ' big' : ''}${head ? ' hs' : ''}${ok ? ' has-img' : ''}" data-id="${esc(c.id)}" style="--tone:${toneFor(c)}" aria-hidden="true">${url ? imgTag(url, 'portrait', 'has-img', true, alt) : ''}<span class="ini">${esc(initials(c.n))}</span>${HAB_ICON[c.hab] || ''}</div>`;
   }
+  // (v47) official servers: "Every group has a total maximum of 12 group slots." (Alderon's Gameplay F.A.Q, June 2026). Community servers set
+  // their own size (MaxGroupSize); the official wiki still says 10.
+  const GROUP_SLOTS = 12;
   function slotsHTML(n) { return `<span class="slots" title="Group slots: ${n}">${'<b></b>'.repeat(Math.max(0, n || 0))}</span>`; }
 
   function inferKind(name, unit) {
@@ -2960,12 +2979,18 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       </dl>${(() => { const mates = c.mod.pack ? state.all.filter(o => o.h !== c.h && o.mod && o.mod.pack === c.mod.pack).sort((a, b) => a.n.localeCompare(b.n)) : [];
         return mates.length ? `<p class="pack-mates"><span>Also in ${esc(c.mod.pack)}:</span> ${mates.map(o => `<a href="/dinosaurs/${esc(o.h)}">${esc(o.n)}</a>`).join('<span aria-hidden="true"> · </span>')}</p>` : ''; })()}<p class="note">Only servers running this mod have this dinosaur. Server owners can also tune its stats. The mod's author writes the ability texts, and they can be older than the numbers: where the two differ, the numbers come from the mod's files.</p></div>` : '';
     const subs = c.sub.length ? `<div class="panel"><h3>${c.mod ? 'Variants' : 'Subspecies'}</h3><div class="subsp">${c.sub.map(s => `<div><span>${esc(s[0])}</span><span>${esc(s[1] || 'Cosmetic')}</span></div>`).join('')}</div><p class="note">${c.mod ? 'Each variant' : 'Each subspecies'} costs ${Number(c.sub[0][2] || 0).toLocaleString('en-US')} Marks.</p></div>` : '';
+    // (v47) when it came into the game, when it had its TLC (Alderon's posts) and the trophy it drops; the dates are in data/index.json
+    const post = d => `<a href="${esc(/^https:/.test(d[1]) ? d[1] : 'https://pathoftitans.com/blog/' + d[1])}" target="_blank" rel="noopener">${fmtDate(d[0])}</a>`;
+    const dates = c.mod || !state.all.some(o => o.rel) ? '' : `
+        <dt>Added</dt><dd>${c.rel ? post(c.rel) + (c.rel[2] ? ', in a demo' : '') : 'In a demo, 2019 or 2020'}</dd>
+        <dt>TLC</dt><dd>${c.tlc ? post(c.tlc) : 'Not yet'}<br><a class="mat-link" href="/guides/release-dates">Every dinosaur's dates →</a></dd>
+        ${c.tr ? `<dt>Trophy</dt><dd><a href="/guides/trophies#sec-known-trophies">${esc(c.tr)}</a></dd>` : ''}`;
     const otherFacts = `<div class="panel"><h3>Profile</h3><dl class="kv">
         <dt>Diet</dt><dd class="diet-${c.d}">${dietName(c.d)}</dd>
         <dt>Habitat</dt><dd>${HAB_LABEL[c.hab]}${c.aq && c.hab !== 'aquatic' ? ' (can dive)' : ''}</dd>
         <dt>Group slots</dt><dd>${c.gs}</dd>
         ${c.nest && c.nest.length ? `<dt>Nest materials</dt><dd>${esc(c.nest.map(n => n[0].toUpperCase() + n.slice(1)).join(', '))}<br><a class="mat-link" href="/maps/${mapPref()}/kinds/${c.nest.map(encodeURIComponent).join(',')}">Find them on the map →</a></dd>` : ''}
-        <dt>Stats last changed</dt><dd>${fmtDate(c.chg)}</dd>
+        <dt>Stats last changed</dt><dd>${fmtDate(c.chg)}</dd>${dates}
       </dl></div>`;
 
     const view = $('#detail-view');
@@ -3074,7 +3099,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   const NAV_OF = { roster: 'dinosaurs', detail: 'dinosaurs', compare: 'dinosaurs', matchup: 'tools', tourney: 'tools', page: 'tools', maps: 'maps', guides: 'guides', credits: '' };
   const HOME_TITLE = SITE + ' · Dinosaur stats, abilities, maps and guides';
   // (v38) what search results and browser tabs call the tool pages: the words people search for (api/_site.json has the same list)
-  const SEO_TITLES = { "/guides": "Path of Titans guides: growth, combat, nesting and more", "/tools": "Path of Titans tools: fights, builds, records and more", "/updates": "Path of Titans patch notes and hotfixes", "/upcoming": "Path of Titans roadmap: what's coming", "/patch-history": "Path of Titans patch history: every number that changed", "/matchups": "Path of Titans matchup chart: who beats whom", "/grab": "Path of Titans: who can grab whom", "/records": "Path of Titans records: fastest, strongest and toughest", "/rankings": "Path of Titans stat rankings for every dinosaur", "/abilities": "Path of Titans ability finder: every ability", "/mods": "Path of Titans mods: every modded dinosaur", "/server-mods": "Path of Titans server mod list and mod IDs", "/quiz": "Which Path of Titans dinosaur should I play?", "/discord": "Path of Titans Discord bot", "/build": "Path of Titans build planner" };
+  const SEO_TITLES = {"/guides": "Path of Titans guides: growth, combat, nesting and more", "/tools": "Path of Titans tools: fights, builds, records and more", "/updates": "Path of Titans patch notes and hotfixes", "/upcoming": "Path of Titans roadmap: what's coming", "/patch-history": "Path of Titans patch history: every number that changed", "/matchups": "Path of Titans matchup chart: who beats whom", "/grab": "Path of Titans: who can grab whom", "/records": "Path of Titans records: fastest, strongest and toughest", "/rankings": "Path of Titans stat rankings for every dinosaur", "/abilities": "Path of Titans ability finder: every ability", "/mods": "Path of Titans mods: every modded dinosaur", "/server-mods": "Path of Titans server mod list and mod IDs", "/quiz": "Which Path of Titans dinosaur should I play?", "/discord": "Path of Titans Discord bot", "/build": "Path of Titans build planner", "/guides/get-the-game": "Path of Titans: free version, platforms and what to buy", "/guides/moving": "How to fly, swim, dive and climb in Path of Titans", "/guides/words": "Path of Titans words and dinosaur nicknames", "/guides/replays": "How to record a replay in Path of Titans", "/guides/server-settings": "Path of Titans server settings (Game.ini)", "/guides/release-dates": "Path of Titans TLC list and release dates"};
   const seoTitle = (title, path) => {
     if (SEO_TITLES[path]) return SEO_TITLES[path] + ' · Dinodex';
     const r = /^\/rankings\/([a-z-]+)$/.exec(path || '');
@@ -3535,23 +3560,24 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
 
   // (v44) Where a quest is. Potservers' quest list has a name, a type and a map, and many quests share all three ("Algae" ten times on the
   // Gondwa TLC). Their ids say more: ..._group_any_young_grove_bp_quest_gondwa_young_grove_gather_algae is a group quest in Young Grove. Some
-  // ids have an older name of the place; QUEST_OLD has the region that such a quest's own entry gives (looked up on Dec 26 and 27, 2026), and
-  // QUEST_SPOT a place that is no region (v46). find: a function from a region's plain name to the region. The same code is in index.html and
+  // ids have an older name of the place; QUEST_OLD has the region that such a quest's own entry gives (looked up on Dec 26 to 30, 2026), and
+  // QUEST_SPOT a place that is no region (v46). QUEST_AT is for single quests whose id names another place than they are in (v47). find: a function from a region's plain name to the region. The same code is in index.html and
   // api/_bot.js; /api/check?quests=<map> compares it with the quests' own entries.
   const QUEST_OLD = {
     gondwa: { hoodoohill: 'Hoodoo Expanse', grasslandlake: 'Green Valley', tyrantsgorge: 'Hunters Thicket', worldsedgefall: 'Triad Falls',
       mudflat: 'The Mudflats', snakevalley: 'Snake Gully', sickleclawvalley: 'Titans Pass', mire: 'Sharptooth Marsh', craterpond: 'Impact Crater', highland: 'Desolate Pass' },
-    panjura: { ampitheaterlake: 'Amphitheater Lake', riverlandpeak2: 'Riverland Peak', cliffsidepitbranche: 'Cliffside Pit' },
+    panjura: { ampitheaterlake: 'Amphitheater Lake', riverlandpeak2: 'Riverland Peak', cliffsidepitbranche: 'Cliffside Pit', hilltophavenpond: 'Hilltop Haven' },
     riparia: { treeoverlook: 'Big Tree Overlook', lignite: 'Stillwater Bog', ligniteforest: 'Stillwater Bog', sandaria: 'Dry Fang Canyon', mudflatsvenule: 'Mudflats', redwoodmeander: 'Redwoods', windtunnelexpres: 'Wind Tunnels',
       fernprairie: 'Hollow Hills', greenfield: 'Black Fern Hills', wetlandreed: 'Coastland Swamp',
       coralbeak: 'Palm Islands', rainbowreef: 'Stonebed Shoal', cascadiapoint: 'Cliff Edge Falls', rotwoodbog: 'Big Tree Overlook', cycadiastagnum: 'Volcano Islands' },
   };
   const QUEST_SPOT = { riparia: { floodedcave: 'Flooded Cave' } };
+  const QUEST_AT = { blueprints_quests_riparia_group_any_coastal_bluffs_bp_quest_riparia_coastalbluffs_gather_dried_kelp_group: 'Mudflats' };
   const plainPlace = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/s$/, '');
   function questWhere(q, map, find) {
     const id = String(q.id), old = QUEST_OLD[map] || {}, spots = QUEST_SPOT[map] || {};
     const at = [/_bp_quest_(?:(?:riparia|gondwa|panjura|island)_)?(\w+?)_(?:gather|deliver|mosquito)_/, /_(?:group_any|local_world)_(\w+?)_bp_quest_/].map(re => (re.exec(id) || [])[1]).concat(q.name).map(plainPlace).filter(Boolean);
-    let r = null;
+    let r = (map && QUEST_AT[id] && find(plainPlace(QUEST_AT[id]))) || null;
     if (map) for (const k of at) r = r || (old[k] && find(plainPlace(old[k]))) || find(k) || null;
     return { r, spot: at.map(k => spots[k]).find(Boolean) || '', how: [/_group_any_/.test(id) ? 'Group' : /_local_world_/.test(id) ? 'Local world' : '', (/_(aquatic|flyer)(?:_|$)/.exec(id) || [])[1]].filter(Boolean).join(', ') };
   }
@@ -3559,6 +3585,29 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   // (v46) Potservers lists the quests of community maps too (mods such as Avernus or The Preserve), under the official map they were made from.
   // They only come up on servers with that mod, so the maps here leave them out; a link to one still opens it, with the mod's name.
   const modQuest = q => /^path_of_titans_mods_/.test(String(q && q.id));
+
+  // (v47) What the spots on the maps are for, from Alderon's posts and players' reports: shown when you tap one, and by the bot's /map.
+  // The keys are the items' names in small letters without spaces. The same list is in index.html and api/_lib.js.
+  const KIND_ABOUT = {
+    lookoutpoint: 'Interact here to take in the view. It pays a reward, then it has a cooldown.',
+    stirringden: 'A den full of critters. Take the quest, break the den and finish off what comes out.',
+    markingtree: 'Scratch this tree for a quest. Your marks stay for a long time and alert other players.',
+    decayingtree: 'An old tree to knock over for a quest. After that you can walk on it like a bridge.',
+    npcnest: 'An abandoned nest. Some quests have you break it for its rotten eggs or egg shells.',
+    questnpc: 'An animal that gives out quests. Walk up and interact.',
+    albinocritterquest: 'A rare albino critter can turn up here. Hunt it down before the time is up, for Marks and growth.',
+    burrow: 'Dig here to flush out a critter.',
+    hotaircolumn: 'Rising warm air that lifts flyers.',
+    waterrestorepoint: 'Quests here bring the water quality back up.',
+    deliverypoint: 'Delivery quests want their items brought here.',
+    waystone: 'Interact here to invite a friend, who can then teleport to you.',
+    homecave: 'An entrance to your Home Cave.',
+    glowmushrooms: 'Bring them to a Waystone that is recharging to speed it up.',
+    krillfeedingarea: 'Clouds of krill, the only food of Leedsichthys.',
+    mud: 'Used to build nests.', reeds: 'Used to build nests.', rock: 'Used to build nests.', roots: 'Used to build nests, and food for foragers.', branches: 'Used to build nests.',
+    bones: 'Used to build some nests.', kelp: 'Used to build some nests.',
+  };
+  const kindAbout = name => KIND_ABOUT[String(name).toLowerCase().replace(/[^a-z0-9]/g, '')] || '';
 
   // ---------- Potservers API (direct, with a same-site proxy fallback) ----------
   const PS = (() => {
@@ -3771,7 +3820,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
           <li><b>Map item icons:</b> from Potservers. Icons by Delapouite, Lorc, Sbed, Skoll, Zeromancer, Guard13007 and Lord Berandas from <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, used under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>.</li>
           <li><b>Extra places on the Gondwa TLC map:</b> its lakes and ponds, hot springs, waterfalls, tunnels, caves, land bridges and tar pits come from the in-game map (&copy; Alderon Games) and from players' reports on <a href="https://bugtracker.alderongames.com/" target="_blank" rel="noopener">Alderon's bug tracker</a>. The Waystones' names and the regions' names in commands come from the game servers' own lists, as <a href="https://www.nexlinkcore.com/guides/path-of-titans/maps-info/path-of-titans-gondwatlc" target="_blank" rel="noopener">NexLink Core</a> published them. The signs of these places are drawn for this site.</li>
           <li><b>Dinosaur pictures and ability icons:</b> the in-game character icons and ability icons from Path of Titans and its mods, served by Potservers. They are game artwork (&copy; Alderon Games and the mod creators), shown only to identify each dinosaur and ability. No outside photos or paleoart are used.</li>
-          <li><b>Guides:</b> written for this site and checked against Alderon's official dev blogs and patch posts, the official <a href="https://pathoftitans.wiki/pot" target="_blank" rel="noopener">Path of Titans Wiki</a>, the community Path of Titans wiki and current game data. Every guide links its sources.</li>
+          <li><b>Guides:</b> written for this site and checked against Alderon's official dev blogs, patch posts and <a href="https://support.alderongames.com/hc/en-us" target="_blank" rel="noopener">support pages</a>, the official <a href="https://pathoftitans.wiki/pot" target="_blank" rel="noopener">Path of Titans Wiki</a>, the community Path of Titans wiki and current game data. Every guide links its sources.</li>
           <li><b>Design, forest background illustration, site icons and calculators:</b> made for this site.</li></ul></section>
         <section class="legal-card"><h3>Accuracy</h3>
           <p>Numbers come from game data and can change with patches, live hotfixes and server settings. The home page shows the latest game update, and each guide says when it was last checked. Everything here is provided as is, without warranty of any kind.</p></section>
@@ -4381,6 +4430,12 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     server: '<rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/>',
     term: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>',
     puzzle: '<path d="M9 4h3a2 2 0 1 1 4 0h3v5a2 2 0 1 1 0 4v6h-5a2 2 0 1 0-4 0H5v-5a2 2 0 1 0 0-4V4z"/>',
+    download: '<path d="M12 4v11M7.5 10.500L12 15l4.500-4.500M5 19.500h14"/>',
+    wing: '<path d="M2 9c4.500-1 7.500 0 10 4 2.500-4 5.500-5 10-4-3.200 1-5.200 3-6.200 6.200-1.100-1.100-2.400-1.700-3.800-1.700s-2.700.6-3.800 1.700C7.200 12 5.200 10 2 9z"/>',
+    book: '<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8.500h5M9 12h5"/>',
+    film: '<rect x="3.500" y="5.500" width="17" height="13" rx="2"/><path d="M10 9.500v5l4.500-2.500z"/>',
+    calendar: '<rect x="4" y="5.500" width="16" height="15" rx="2"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>',
+    sliders: '<path d="M4 7h7M15 7h5M4 17h5M13 17h7"/><circle cx="13" cy="7" r="2"/><circle cx="11" cy="17" r="2"/>',
     swords: '<path d="M4 20L16 4M8 4l12 16"/><path d="M14 4h3v3M7 4H4v3"/>',
   };
   function gIcon(name) {
@@ -4398,14 +4453,17 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   }
   // The guide texts load on first use from /data/guides.json (v27), so the first page load stays lighter. Pointing at
   // or focusing any link to the guides starts the download early, so a guide usually opens with its text ready.
-  const guideReady = () => GUIDES.every(g => typeof g.body === 'string');
-  let guideTextP = null;
+  // (v47) a guide whose text isn't there yet (the site's files are just being updated) only holds up its own page, not the other guides
+  let guideTexts = false, guideTextP = null;
+  const guideReady = g => (g ? typeof g.body === 'string' : guideTexts);
   function loadGuideTexts() {
     if (guideReady()) return Promise.resolve();
     if (!guideTextP) {
       guideTextP = getJSON('guides').then(m => {
         GUIDES.forEach(g => { if (m && typeof m[g.slug] === 'string') g.body = m[g.slug]; });
-        if (!guideReady()) throw new Error('Some guide texts are missing');
+        if (!GUIDES.some(guideReady)) throw new Error('The guide texts are missing');
+        guideTexts = GUIDES.every(guideReady);
+        if (!guideTexts) { guideTextP = null; delete TOOLS_DATA.guides; }   // look again the next time one is opened
       }).catch(e => { guideTextP = null; throw e; });
     }
     return guideTextP;
@@ -4489,6 +4547,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     view.querySelectorAll('.a-body table').forEach(collapseRows);
     view.querySelectorAll('.a-body .tw').forEach(t => { if (t.scrollWidth > t.clientWidth + 1) { t.tabIndex = 0; t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Table, scrolls sideways'); } });
     mountWidgets(view);
+    emoteButtons(view);
     applyIcons(view);
     setMeta(`${g.title}: Path of Titans guide · Dinodex`, g.sum + ' ' + (g.facts || []).join('. ') + '.', '/guides/' + g.slug);
   }
@@ -4503,10 +4562,11 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       view.innerHTML = `<a class="back" href="/guides">← All guides</a><div class="empty g-wait" role="status" style="margin-top:12px">Loading ${esc(g.title)}…</div>`;
       setMeta(`${g.title}: Path of Titans guide · Dinodex`, g.sum + ' ' + (g.facts || []).join('. ') + '.', '/guides/' + g.slug);
       enter(view);
-      loadGuideTexts().then(() => { if (token === state.navToken) renderGuides(rest); }, () => {
+      const sorry = () => {
         const w = token === state.navToken && view.querySelector('.g-wait');
         if (w) w.innerHTML = `Could not load this guide. Check your connection, then <a href="/guides/${esc(g.slug)}">try again</a>.`;
-      });
+      };
+      loadGuideTexts().then(() => { if (token === state.navToken) { if (guideReady(g)) renderGuides(rest); else sorry(); } }, sorry);
       return;
     }
     if (g) renderGuideArticle(view, g); else renderGuideIndex(view);
@@ -4598,24 +4658,30 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     let justAdded = false;
     el.innerHTML = `<div class="calc"><h4>Group builder</h4>
       <div class="gb-row"><select class="sel" data-k="c" aria-label="Dinosaur">${list.map(c => `<option value="${esc(c.h)}">${esc(c.n)}${c.mod ? ' (mod)' : ''} · ${c.gs} slot${c.gs === 1 ? '' : 's'}</option>`).join('')}</select>
-      <button class="btn primary" type="button" data-k="add">Add</button><button class="btn" type="button" data-k="clear">Clear</button></div>
-      <div class="gb-bar" aria-hidden="true">${'<i></i>'.repeat(10)}</div>
+      <button class="btn primary" type="button" data-k="add">Add</button><button class="btn" type="button" data-k="clear">Clear</button>
+      <label class="gb-size">Slots in a group<input type="number" min="1" max="100" step="1" value="${GROUP_SLOTS}" inputmode="numeric" data-k="size"></label></div>
+      <div class="gb-bar" aria-hidden="true"></div>
       <div class="gb-list"></div><p class="note" data-o="n" aria-live="polite"></p></div>`;
+    const bar = el.querySelector('.gb-bar'), sizeEl = el.querySelector('[data-k="size"]');
+    let max = GROUP_SLOTS;
     const draw = () => {
       const used = picked.reduce((n, c) => n + (c.gs || 0), 0);
+      if (bar.children.length !== max) { bar.innerHTML = '<i></i>'.repeat(max); bar.style.setProperty('--n', max); bar.classList.toggle('many', max > 30); }
       const cells = el.querySelectorAll('.gb-bar i');
       let k = 0;
       cells.forEach(cell => { cell.className = ''; cell.style.background = ''; });
-      for (const c of picked) for (let j = 0; j < (c.gs || 0) && k < 10; j++, k++) { cells[k].className = 'on'; cells[k].style.background = c.d === 'carnivore' ? 'var(--carn)' : 'var(--herb)'; }
-      el.querySelector('.gb-bar').classList.toggle('over', used > 10);
+      for (const c of picked) for (let j = 0; j < (c.gs || 0) && k < max; j++, k++) { cells[k].className = 'on'; cells[k].style.background = c.d === 'carnivore' ? 'var(--carn)' : 'var(--herb)'; }
+      bar.classList.toggle('over', used > max);
       el.querySelector('.gb-list').innerHTML = picked.map((c, i) => `<span class="gb-chip${justAdded && i === picked.length - 1 ? ' new' : ''}">${esc(c.n)} · ${c.gs}<button type="button" data-rm="${i}" aria-label="Remove ${esc(c.n)}">×</button></span>`).join('');
       justAdded = false;
-      el.querySelector('[data-o="n"]').textContent = !picked.length ? 'Add dinosaurs to see how many of the 10 default group slots they use.'
-        : used > 10 ? `${used} slots: too big for a default 10-slot group by ${used - 10}.`
-        : `${used} of 10 slots used, ${10 - used} free. Younger dinosaurs cost fewer slots, and community servers can change the group size.`;
+      el.querySelector('[data-o="n"]').textContent = !picked.length ? `Add dinosaurs to see how many of the ${max} slots they use. Official servers have ${GROUP_SLOTS}, and community servers set their own number.`
+        : used > max ? `${used} slots: too big for a group of ${max} by ${used - max}.`
+        : `${used} of ${max} slots used, ${max - used} free. Younger dinosaurs cost fewer slots.`;
     };
     el.querySelector('[data-k="add"]').addEventListener('click', () => { const c = state.byHash[el.querySelector('[data-k="c"]').value]; if (c) { picked.push(c); justAdded = true; draw(); } });
     el.querySelector('[data-k="clear"]').addEventListener('click', () => { picked.length = 0; draw(); });
+    sizeEl.addEventListener('input', () => { const n = Math.round(+sizeEl.value); if (n >= 1 && n <= 100) { max = n; draw(); } });
+    sizeEl.addEventListener('change', () => { sizeEl.value = String(max); });
     el.querySelector('.gb-list').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { picked.splice(+b.getAttribute('data-rm'), 1); draw(); } });
     draw();
   }
@@ -4663,8 +4729,33 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     };
     sel.addEventListener('change', draw); draw();
   }
+  // (v47) the table of release and TLC dates: by name, or newest first
+  function widgetDates(el) {
+    const tbl = el.nextElementSibling && el.nextElementSibling.querySelector('table');
+    if (!tbl) return;
+    const rows = [...tbl.querySelectorAll('tr')].slice(1), box = rows[0] && rows[0].parentNode;
+    const day = (r, i) => { const a = r.cells[i].querySelector('a'); return (a && Date.parse(a.textContent)) || 0; };
+    const name = (a, b) => a.cells[0].textContent.localeCompare(b.cells[0].textContent);
+    const by = { name, added: (a, b) => day(b, 1) - day(a, 1) || name(a, b), tlc: (a, b) => day(b, 2) - day(a, 2) || name(a, b) };
+    el.innerHTML = `<div class="seg dates-sort" role="group" aria-label="Sort by">${[['name', 'A to Z'], ['added', 'Newest dinosaurs'], ['tlc', 'Newest TLCs']].map(([k, t], i) => `<button type="button" data-by="${k}" aria-pressed="${!i}">${t}</button>`).join('')}</div>`;
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-by]'); if (!b) return;
+      el.querySelectorAll('[data-by]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      rows.slice().sort(by[b.getAttribute('data-by')]).forEach(r => box.appendChild(r));
+    });
+  }
+  // (v47) tap an emote to copy it
+  function emoteButtons(root) {
+    root.querySelectorAll('.emotes code').forEach(c => {
+      const b = document.createElement('button'), t = `:${c.textContent}:`;
+      b.type = 'button'; b.textContent = c.textContent; b.title = `Copy ${t}`; b.setAttribute('aria-label', `Copy ${t}`);
+      b.addEventListener('click', () => copyText(t).then(ok => toast(ok ? `Copied ${t}` : `Couldn't copy ${t}`)));
+      c.replaceWith(b);
+    });
+  }
   // Long tables show 6 rows and a "Show all" button.
   function collapseRows(tbl) {
+    if (tbl.hasAttribute('data-full')) return;   // (v47) a list that is the point of its page
     const rows = [...tbl.querySelectorAll('tr')].filter(r => !r.querySelector('th'));
     if (rows.length <= 8) return;
     const extra = rows.slice(6);
@@ -4729,6 +4820,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         else if (w === 'nest') widgetNest(el);
         else if (w === 'growth') widgetGrowth(el);
         else if (w === 'calls') widgetCalls(el);
+        else if (w === 'dates') widgetDates(el);
         else if (w === 'modcount') {
           const mod = state.all.filter(c => c.mod);
           el.textContent = `${mod.length} modded dinosaurs from ${new Set(mod.map(c => c.mod.pack || c.mod.name)).size} mods`;
@@ -4954,7 +5046,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         icon: m.icon_url || null, pts: (m.points || []).map(sc), w: Array.isArray(m.world_points) ? m.world_points : null,
         // (v42) spots with a name of their own, and sometimes a note. (v44) rough: read off the in-game map, good to about 20 meters; sign: our own
         // round icon; within: found marks and links from before v44 can be this many meters off
-        names: m.names || null, notes: m.notes || [], one: m.one || m.name || String(m.id), words: m.words || '', about: m.about || '', rough: !!m.rough, sign: !!m.sign, within: +m.within || 2,
+        names: m.names || null, notes: m.notes || [], one: m.one || m.name || String(m.id), words: m.words || '', about: m.about || kindAbout(m.name), rough: !!m.rough, sign: !!m.sign, within: +m.within || 2,
       })).map(m => { m.keep = m.pts.map((p, i) => p ? i : -1).filter(i => i >= 0); return m; }).filter(m => m.keep.length);
       const regions = (d.regions || []).map(r => {
         const poly = (r.polygon || []).map(sc).filter(Boolean);
@@ -5931,7 +6023,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       } else if (t.type === 'flight') {
         const f = data.flights.find(x => x.id === t.id); if (!f) return;
         html = `<div class="ph"><div><div class="pt">${esc(f.name)}</div><div class="pc">${f.type === 'flight_expedition' ? 'Flight expedition' : 'Flight path'}</div></div></div>
-          <div class="pm">${esc(fmtW(f.w || worldOf(f.start[0], f.start[1])))}</div><div class="pa">${f.route.length > 1 ? btn('route', 'Show whole route', true) : ''}</div>`;
+          <div class="pm">${esc(fmtW(f.w || worldOf(f.start[0], f.start[1])))}</div><p class="pn">${f.type === 'flight_expedition' ? 'A quest for flyers: a long trip that tests how far you can glide.' : 'A quest for flyers that tests speed and agility.'}</p><div class="pa">${f.route.length > 1 ? btn('route', 'Show whole route', true) : ''}</div>`;
       }
       else if (t.type === 'old') {
         const r = data.old.find(x => x.id === t.id); if (!r) return;
@@ -6330,38 +6422,52 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   // ---------- guide content (written for this site; checked against Alderon's dev blogs, the wikis and current game data, December 2026) ----------
   // src entries: [label, path on the official wiki] or [label, full https URL]
   const GUIDE_GROUPS = [
-    { id: 'core', name: 'Growth, stats & combat', tone: 'var(--carn)', blurb: 'How dinosaurs grow, what every stat means, and how fights are decided.' },
-    { id: 'life', name: 'Survival & social', tone: 'var(--herb)', blurb: 'Eating, drinking, nesting, groups, home caves and talking to other players.' },
+    { id: 'core', name: 'Basics, growth & combat', tone: 'var(--carn)', blurb: 'Where to begin, how dinosaurs grow and move, what every stat means, and how fights are decided.' },
+    { id: 'life', name: 'Survival & social', tone: 'var(--herb)', blurb: 'Eating, drinking, nesting, groups, home caves, talking to other players and replays.' },
     { id: 'prog', name: 'Progression', tone: 'var(--accent)', blurb: 'Quests, Marks, Waystones, trophies and skins: how you earn and what you spend it on.' },
-    { id: 'world', name: 'Worlds & servers', tone: 'var(--mod)', blurb: 'The maps, AI wildlife, servers, commands, mods and game modes.' },
+    { id: 'world', name: 'Worlds & servers', tone: 'var(--mod)', blurb: 'The maps, AI wildlife, servers and their settings, commands, mods, game modes and release dates.' },
   ];
   const GUIDES = [
     {
       slug: 'start-here', g: 'core', icon: 'compass', title: 'Start here: your first days', kw: 'new player beginner start first steps how to play basics tips newbie',
       sum: 'New to Path of Titans? How the game works in seven short steps, with a link to the full guide for each.',
-      facts: ["Pick a dinosaur, then grow it with quests", "Your Home Cave is your safe place", "Dying costs growth, so pick your fights"],
-      src: [['Official wiki: Growth', 'game-mechanics/growth'], ['Official wiki: Quests', 'game-mechanics/quests'], ['Official wiki: Home Caves', 'game-mechanics/home-caves'], ['Official wiki: Player Groups', 'game-mechanics/player-groups'], ['Official wiki: Marks', 'game-mechanics/marks']],
+      facts: ["Pick a dinosaur, then grow it with quests", "Your Home Cave is your safe place", "Dying costs growth and Marks, so pick your fights"],
+      src: [['Official wiki: Growth', 'game-mechanics/growth'], ['Official wiki: Quests', 'game-mechanics/quests'], ['Official wiki: Home Caves', 'game-mechanics/home-caves'], ['Official wiki: Player Groups', 'game-mechanics/player-groups'], ['Official wiki: Marks', 'game-mechanics/marks'], ['Alderon support: Gameplay F.A.Q (June 2026)', 'https://support.alderongames.com/hc/en-us/articles/4405227170969-Gameplay-F-A-Q'], ['Alderon support: Growth F.A.Q (May 2026)', 'https://support.alderongames.com/hc/en-us/articles/4409960264217']],
+      body: null,
+    },
+    {
+      slug: 'get-the-game', g: 'core', icon: 'download', title: 'Getting the game', kw: 'buy purchase price free demo mobile ios android iphone xbox playstation ps4 ps5 switch steam steam deck pc mac linux founder pack bundle coins requirements specs ram gpu memory account cross platform progress friend agid install download',
+      sum: 'Where to buy Path of Titans, what the free version has, what carries over between platforms and what your device needs.',
+      facts: ["Free on iOS and Android with four dinosaurs", "One purchase covers computer, iOS and Android", "Consoles need a Founder's Pack during the beta", "Your progress follows your Alderon Games account"],
+      src: [['Alderon support: Free version', 'https://support.alderongames.com/hc/en-us/articles/6812959478425-Is-there-a-Free-Version-of-Path-of-Titans'], ['Alderon support: Purchases and Store F.A.Q', 'https://support.alderongames.com/hc/en-us/articles/4405228645401-Purchases-and-Store-F-A-Q'], ['Alderon support: Bundle packs', 'https://support.alderongames.com/hc/en-us/articles/6813714387737'], ['Alderon support: Consoles F.A.Q (November 2025)', 'https://support.alderongames.com/hc/en-us/articles/8807399875993'], ['Alderon support: System requirements (September 2025)', 'https://support.alderongames.com/hc/en-us/articles/50447139453721'], ['Alderon support: Switch crossplay F.A.Q', 'https://support.alderongames.com/hc/en-us/articles/47868217196441'], ['Alderon support: Development F.A.Q', 'https://support.alderongames.com/hc/en-us/articles/4405220479257-Development-F-A-Q'], ['Alderon support: Friends', 'https://support.alderongames.com/hc/en-us/articles/34312958372505'], ['Alderon\'s store', 'https://alderongames.com/store/path-of-titans']],
       body: null,
     },
     {
       slug: 'growth', g: 'core', icon: 'sprout', title: 'Growth & life stages', kw: 'hatchling juvenile adolescent sub-adult adult grow faster death checkpoint well rested character transfers',
       sum: 'How a hatchling becomes an adult, what changes at each stage, and how to grow faster.',
       facts: ["Five stages: Hatchling, Juvenile, Adolescent, Sub-Adult, Adult", "Most quests pay 30 seconds of growth; a stage takes about 50", "A combat death costs about 5 quests; adults drop to Sub-Adult"],
-      src: [['Official wiki: Growth', 'game-mechanics/growth'], ['Official wiki: Nesting', 'game-mechanics/nesting'], ['Official wiki: Quests', 'game-mechanics/quests'], ['Dev blog: Riparia and Tylosaurus', 'https://pathoftitans.com/blog/riparia-and-tylosaurus-released'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026']],
+      src: [['Official wiki: Growth', 'game-mechanics/growth'], ['Official wiki: Nesting', 'game-mechanics/nesting'], ['Official wiki: Quests', 'game-mechanics/quests'], ['Dev blog: Riparia and Tylosaurus', 'https://pathoftitans.com/blog/riparia-and-tylosaurus-released'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026'], ['Alderon support: Growth F.A.Q (May 2026)', 'https://support.alderongames.com/hc/en-us/articles/4409960264217'], ['Hosting wiki: Server Configurations', 'https://hosting.pathoftitans.wiki/setup/server-configurations']],
       body: null,
     },
     {
       slug: 'stats', g: 'core', icon: 'bars', title: 'Dinosaur stats explained', kw: 'health armor armour piercing combat weight stamina heal rate speed swimming climbing gliding calculator damage formula game units',
       sum: 'What every number on a dinosaur page means, plus a calculator for how hard a hit lands.',
       facts: ["Damage = base × attacker weight ÷ defender weight", "Armor-piercing damage skips weight and armor", "Head ×1.2 (no extra for armored ceratopsians), tail ×0.25", "Sitting takes ×2 damage, sleeping ×4"],
-      src: [['Official wiki: Dinosaur Stats', 'game-mechanics/stats'], ['Game data via Potservers', 'https://potservers.net'], ['Dev blog: Climbing and Megalania', 'https://pathoftitans.com/blog/climbing-megalania-tlc-and-amargasaurus-tlc-released'], ['Dev blog: Microraptor', 'https://pathoftitans.com/blog/microraptor-spotlight'], ['Patch 55687 notes (official Discord)', 'https://discord.gg/P6t8FGn']],
+      src: [['Official wiki: Dinosaur Stats', 'game-mechanics/stats'], ['Game data via Potservers', 'https://potservers.net'], ['Dev blog: Climbing and Megalania', 'https://pathoftitans.com/blog/climbing-megalania-tlc-and-amargasaurus-tlc-released'], ['Dev blog: Microraptor', 'https://pathoftitans.com/blog/microraptor-spotlight'], ['Patch 55687 notes (official Discord)', 'https://discord.gg/P6t8FGn'], ['Alderon support: Gameplay F.A.Q (June 2026)', 'https://support.alderongames.com/hc/en-us/articles/4405227170969-Gameplay-F-A-Q']],
+      body: null,
+    },
+    {
+      slug: 'moving', g: 'core', icon: 'wing', title: 'Flying, swimming & climbing', kw: 'fly flying flight take off takeoff land landing glide gliding hover flyer controls swim swimming dive diving underwater oxygen nictitating membrane climb climbing wall tree trample trampling fall falling jump leap precise movement sprint how to move',
+      sum: 'How to take off, glide, land, dive, climb and trample, and what it costs in stamina.',
+      facts: ["Sprint, jump, then jump again in the air to fly", "Gliding costs the least stamina", "Hold crouch to dive and jump to come up", "Face a wall and press jump to climb with Megalania or Microraptor"],
+      src: [['Alderon support: Gameplay F.A.Q (June 2026)', 'https://support.alderongames.com/hc/en-us/articles/4405227170969-Gameplay-F-A-Q'], ['Game data via Potservers', 'https://potservers.net'], ['Blog: Climbing and Megalania (June 2026)', 'https://pathoftitans.com/blog/climbing-megalania-tlc-and-amargasaurus-tlc-released'], ['Path of Titans on X: flight quests (June 2026)', 'https://x.com/pathoftitans/status/2071659975152132386'], ['Blog: Gondwa and the first flyer (December 2022)', 'https://pathoftitans.com/blog/take-flight-and-dive-the-seas-of-gondwa']],
       body: null,
     },
     {
       slug: 'combat', g: 'core', icon: 'claws', title: 'Combat & damage', kw: 'fight pvp hit location head tail sitting sleeping in combat recently logged in knockback recoil aoe pounce clamp carry',
       sum: 'Where to bite, when you are most vulnerable, and the rules that decide fights.',
       facts: ["Compare combat weights before you fight", "Never sit or sleep mid-fight", "In Combat stops healing and keeps you out of your Home Cave"],
-      src: [['Official wiki: Combat', 'game-mechanics/combat'], ['Official wiki: Dinosaur Stats', 'game-mechanics/stats'], ['Official wiki: Buffs and Debuffs', 'game-mechanics/buffs-debuffs'], ['Official wiki: Nesting', 'game-mechanics/nesting'], ['Game data via Potservers', 'https://potservers.net'], ['Patch 55687 notes (official Discord)', 'https://discord.gg/P6t8FGn']],
+      src: [['Official wiki: Combat', 'game-mechanics/combat'], ['Official wiki: Dinosaur Stats', 'game-mechanics/stats'], ['Official wiki: Buffs and Debuffs', 'game-mechanics/buffs-debuffs'], ['Official wiki: Nesting', 'game-mechanics/nesting'], ['Game data via Potservers', 'https://potservers.net'], ['Patch 55687 notes (official Discord)', 'https://discord.gg/P6t8FGn'], ['Alderon support: Gameplay F.A.Q (June 2026)', 'https://support.alderongames.com/hc/en-us/articles/4405227170969-Gameplay-F-A-Q']],
       body: null,
     },
     {
@@ -6386,10 +6492,17 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       body: null,
     },
     {
+      slug: 'words', g: 'core', icon: 'book', title: 'Words players use', kw: 'glossary slang terms abbreviations acronyms meaning megapack mixpack kos tlc poi aoe ap cw agid ptb official officials nickname nicknames short names duck rex dictionary what does mean',
+      sum: 'TLC, POI, megapack, KOS and more: what players mean, and the short names of every dinosaur.',
+      facts: ["TLC: an overhaul of an older dinosaur or map", "POI: a named place with its own quests", "Officials: the servers Alderon runs"],
+      src: [['Alderon support: Two factions, Carnivores and Herbivores', 'https://support.alderongames.com/hc/en-us/articles/900005269726-What-Dinosaurs-are-Planned'], ['Alderon support: Gameplay F.A.Q (June 2026)', 'https://support.alderongames.com/hc/en-us/articles/4405227170969-Gameplay-F-A-Q'], ['Dev blog: February 2025', 'https://pathoftitans.com/blog/dev-blog-february-2025'], ['Players\' posts on Alderon\'s feedback site', 'https://feedback.pathoftitans.com/']],
+      body: null,
+    },
+    {
       slug: 'food', g: 'life', icon: 'leaf', title: 'Food & water', kw: 'diet metabolism eat drink hunger thirst carnivore herbivore forager insectivore filter feeder krill mushroom berries melon roots salt water fish',
       sum: 'What each diet eats, where to find it, and the plants and drinks that help or hurt.',
       facts: ["Your Metabolism ability decides what you can eat", "Salt makes you thirsty; roots and melons give a little water", "Leedsichthys filter-feeds on krill clouds"],
-      src: [['Official wiki: Food', 'game-mechanics/food'], ['Official wiki: Panjura', 'maps/panjura'], ['Official wiki: Gondwa', 'maps/gondwa'], ['Dev blog: Leedsichthys', 'https://pathoftitans.com/blog/leedsichthys-released'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026']],
+      src: [['Official wiki: Food', 'game-mechanics/food'], ['Official wiki: Panjura', 'maps/panjura'], ['Official wiki: Gondwa', 'maps/gondwa'], ['Dev blog: Leedsichthys', 'https://pathoftitans.com/blog/leedsichthys-released'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026'], ['Alderon support: Gameplay F.A.Q (June 2026)', 'https://support.alderongames.com/hc/en-us/articles/4405227170969-Gameplay-F-A-Q']],
       body: null,
     },
     {
@@ -6402,43 +6515,50 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     {
       slug: 'groups', g: 'life', icon: 'group', title: 'Groups & group slots', kw: 'party herd pack slots leader invite kick promote megapacking solo',
       sum: 'How groups, herds and packs work, and who fits in your group.',
-      facts: ["Groups have 10 slots by default", "Dinosaurs cost 1 to 5 slots; younger ones cost less", "Only the leader can invite"],
-      src: [['Official wiki: Player Groups', 'game-mechanics/player-groups'], ['Official wiki: Dinosaur Stats', 'game-mechanics/stats'], ['Official wiki: Quests', 'game-mechanics/quests'], ['Dev blog: First major patch of 2026', 'https://pathoftitans.com/blog/plans-for-first-major-patch-of-2026'], ['Matchmaking Update test notes and Early 2027 Roadmap (official Discord)', 'https://discord.gg/P6t8FGn']],
+      facts: ["Groups have 12 slots on official servers", "Dinosaurs cost 1 to 5 slots; younger ones cost less", "Only the leader can invite"],
+      src: [['Official wiki: Player Groups', 'game-mechanics/player-groups'], ['Official wiki: Dinosaur Stats', 'game-mechanics/stats'], ['Official wiki: Quests', 'game-mechanics/quests'], ['Dev blog: First major patch of 2026', 'https://pathoftitans.com/blog/plans-for-first-major-patch-of-2026'], ['Matchmaking Update test notes and Early 2027 Roadmap (official Discord)', 'https://discord.gg/P6t8FGn'], ['Alderon support: Gameplay F.A.Q (June 2026)', 'https://support.alderongames.com/hc/en-us/articles/4405227170969-Gameplay-F-A-Q'], ['Alderon support: Two factions', 'https://support.alderongames.com/hc/en-us/articles/900005269726-What-Dinosaurs-are-Planned'], ['Hosting wiki: Server Configurations', 'https://hosting.pathoftitans.wiki/setup/server-configurations']],
       body: null,
     },
     {
       slug: 'home-caves', g: 'life', icon: 'cave', title: 'Home caves', kw: 'base cave rooms decorations stone well rested safety hazard trophies invite',
       sum: 'Your private base: how to find one, what you can do inside and the rules at the door.',
       facts: ["Entrances show as a blue triangle on the map", "No food or water inside", "You can't enter while In Combat"],
-      src: [['Official wiki: Home Caves', 'game-mechanics/home-caves'], ['Official wiki: Buffs and Debuffs', 'game-mechanics/buffs-debuffs'], ['Official wiki: Abilities', 'game-mechanics/abilities']],
+      src: [['Official wiki: Home Caves', 'game-mechanics/home-caves'], ['Official wiki: Buffs and Debuffs', 'game-mechanics/buffs-debuffs'], ['Official wiki: Abilities', 'game-mechanics/abilities'], ['Hosting wiki: Server Configurations', 'https://hosting.pathoftitans.wiki/setup/server-configurations']],
       body: null,
     },
     {
-      slug: 'communication', g: 'life', icon: 'chat', title: 'Chat, calls & emotes', kw: 'chat global local group whisper vocal wheel broadcast friendly threaten danger special emotes copycat commands',
+      slug: 'communication', g: 'life', icon: 'chat', title: 'Chat, calls & emotes', kw: 'chat global local group whisper vocal wheel broadcast friendly threaten danger special emotes emote list emoji copycat commands',
       sum: 'Chat channels, the vocal wheel, emotes and the commands every player can use.',
       facts: ["Local chat only reaches nearby players of your diet", "Every species shares five basic calls", "Emotes go between colons, like :dinolove:"],
-      src: [['Official wiki: Communication', 'game-mechanics/communication'], ['Official wiki: Chat Emotes', 'game-mechanics/chat-emotes'], ['Dev blog: October 2026', 'https://pathoftitans.com/blog/dev-blog-october-2026'], ['Microraptor spotlight', 'https://pathoftitans.com/blog/microraptor-spotlight']],
+      src: [['Official wiki: Communication', 'game-mechanics/communication'], ['Official wiki: Chat Emotes', 'game-mechanics/chat-emotes'], ['Dev blog: October 2026', 'https://pathoftitans.com/blog/dev-blog-october-2026'], ['Microraptor spotlight', 'https://pathoftitans.com/blog/microraptor-spotlight'], ['Alderon support: How to use Chat Emotes (December 2025)', 'https://support.alderongames.com/hc/en-us/articles/4405227895961-How-to-use-Chat-Emotes']],
       body: null,
     },
     {
-      slug: 'quests', g: 'prog', icon: 'flag', title: 'Quests', kw: 'quest growth marks group local world discovery trophy survival personal hidden objectives honor the dead',
+      slug: 'replays', g: 'life', icon: 'film', title: 'Replays & streaming', kw: 'replay record recording demorec demostop video clip camera cinematic film screenshot share stream streaming streamer mode hide names privacy obs',
+      sum: 'How to record, watch and share a replay, and how to hide names while you stream.',
+      facts: ["/demorec starts a recording, /demostop ends it", "Watch it under Replays on the main menu", "Streamer Mode hides names, IDs and server names"],
+      src: [['Alderon support: Replay F.A.Q (December 2025)', 'https://support.alderongames.com/hc/en-us/articles/46382750881305-Replay-F-A-Q'], ['Hosting wiki: Server Configurations', 'https://hosting.pathoftitans.wiki/setup/server-configurations'], ['Dev blog: May 2026', 'https://pathoftitans.com/blog/dev-blog-may-2026']],
+      body: null,
+    },
+    {
+      slug: 'quests', g: 'prog', icon: 'flag', title: 'Quests', kw: 'quest growth marks group local world discovery trophy survival personal hidden objectives honor the dead lookout point stirring den marking tree decaying tree quest npc giver nest albino critter alpha critter flight path expedition',
       sum: 'Every quest type, what it pays and how to find quests on the map.',
-      facts: ["Most quests pay 30 seconds of growth", "Discovery quests: 90 s and 100 Marks", "Trophy quests: 180 s"],
-      src: [['Official wiki: Quests', 'game-mechanics/quests'], ['Dev blog: May 2026', 'https://pathoftitans.com/blog/dev-blog-may-2026'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Dev blog: September 2026', 'https://pathoftitans.com/blog/dev-blog-september-2026'], ['Hotfix 16 notes (official Discord)', 'https://discord.gg/P6t8FGn']],
+      facts: ["Most quests pay 30 seconds of growth", "Discovery quests: 90 s and 100 Marks", "Trophy quests: 180 s", "Lookouts, dens and trees have quests of their own"],
+      src: [['Official wiki: Quests', 'game-mechanics/quests'], ['Dev blog: May 2026', 'https://pathoftitans.com/blog/dev-blog-may-2026'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Dev blog: September 2026', 'https://pathoftitans.com/blog/dev-blog-september-2026'], ['Hotfix 16 notes (official Discord)', 'https://discord.gg/P6t8FGn'], ['Dev blog: July 2025', 'https://pathoftitans.com/blog/dev-blog-july-2025'], ['Path of Titans on X (November 2025)', 'https://x.com/pathoftitans/status/1986140378312196596'], ['Path of Titans on X (June 2026)', 'https://x.com/pathoftitans/status/2071659975152132386'], ['Players\' reports on Alderon\'s bug tracker', 'https://bugtracker.alderongames.com/'], ['Players\' posts on Alderon\'s feedback site', 'https://feedback.pathoftitans.com/']],
       body: null,
     },
     {
       slug: 'marks', g: 'prog', icon: 'coin', title: 'Marks', kw: 'currency money earn spend skins abilities subspecies decorations coins',
       sum: 'The in-game currency: how to earn it and what it buys.',
       facts: ["Earned mainly from quests", "Spent on abilities, subspecies, skins and decorations", "Each new region discovered pays 100 Marks"],
-      src: [['Official wiki: Marks', 'game-mechanics/marks'], ['Official wiki: Quests', 'game-mechanics/quests'], ['Official wiki: Special Skins', 'game-mechanics/special-skins'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026']],
+      src: [['Official wiki: Marks', 'game-mechanics/marks'], ['Official wiki: Quests', 'game-mechanics/quests'], ['Official wiki: Special Skins', 'game-mechanics/special-skins'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026'], ['Alderon support: Growth F.A.Q (May 2026)', 'https://support.alderongames.com/hc/en-us/articles/4409960264217'], ['Alderon support: Gameplay F.A.Q (June 2026)', 'https://support.alderongames.com/hc/en-us/articles/4405227170969-Gameplay-F-A-Q']],
       body: null,
     },
     {
       slug: 'waystones', g: 'prog', icon: 'stone', title: 'Waystones', kw: 'teleport travel friend invite cooldown glow mushroom',
       sum: 'Fast travel to friends: how invites, cooldowns and the Glow Mushroom quest work.',
       facts: ["Invite a friend to teleport to you", "30-minute cooldown by default", "Glow Mushrooms shorten the wait"],
-      src: [['Official wiki: Waystones', 'game-mechanics/waystones'], ['Official wiki: Server Commands', 'game-mechanics/server-commands'], ['Hosting wiki: Chat Commands', 'https://hosting.pathoftitans.wiki/guide/chat-commands']],
+      src: [['Official wiki: Waystones', 'game-mechanics/waystones'], ['Official wiki: Server Commands', 'game-mechanics/server-commands'], ['Hosting wiki: Chat Commands', 'https://hosting.pathoftitans.wiki/guide/chat-commands'], ['Alderon support: Gameplay F.A.Q (June 2026)', 'https://support.alderongames.com/hc/en-us/articles/4405227170969-Gameplay-F-A-Q']],
       body: null,
     },
     {
@@ -6452,35 +6572,42 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       slug: 'skins', g: 'prog', icon: 'palette', title: 'Skins & cosmetics', kw: 'skin colors store packs coins event backer refer a friend raf kingfisher triumphs metrics bugtracker',
       sum: 'Unlocking and upgrading skins, store packs, Triumph skins and Refer a Friend rewards.',
       facts: ["Unlock and upgrade skins with Marks", "Store skin packs cost Coins, not Marks", "Refer up to 6 friends for referral skins"],
-      src: [['Official wiki: Dinosaur Skins', 'game-mechanics/skins'], ['Official wiki: Special Skins', 'game-mechanics/special-skins'], ['Refer a Friend (Alderon)', 'https://alderongames.com/refer-a-friend'], ['Dev blog: May 2026', 'https://pathoftitans.com/blog/dev-blog-may-2026']],
+      src: [['Official wiki: Dinosaur Skins', 'game-mechanics/skins'], ['Official wiki: Special Skins', 'game-mechanics/special-skins'], ['Refer a Friend (Alderon)', 'https://alderongames.com/refer-a-friend'], ['Dev blog: May 2026', 'https://pathoftitans.com/blog/dev-blog-may-2026'], ['Alderon support: Unlock or upgrade a skin', 'https://support.alderongames.com/hc/en-us/articles/900006217683'], ['Alderon support: Bugtracker skins (September 2025)', 'https://support.alderongames.com/hc/en-us/articles/34352973267481'], ['Alderon support: Purchases and Store F.A.Q', 'https://support.alderongames.com/hc/en-us/articles/4405228645401-Purchases-and-Store-F-A-Q']],
       body: null,
     },
     {
       slug: 'maps-guide', g: 'world', icon: 'map', title: 'Maps & biomes', kw: 'gondwa panjura riparia biome havens points of interest floodplain characters per map gondwa tlc new gondwa rebuilt rework',
       sum: 'Gondwa, the new Gondwa TLC, Panjura and Riparia at a glance, with biomes, landmarks and where to start exploring.',
       facts: ["Panjura: the original 8 × 8 km forest map", "Gondwa: an island world from December 7, 2022", "Gondwa TLC: a rebuilt Gondwa next to the original, from December 24, 2026", "Riparia: a 5 × 5 km coastal floodplain from December 16, 2025"],
-      src: [['Official wiki: Panjura', 'maps/panjura'], ['Official wiki: Gondwa', 'maps/gondwa'], ['Dev blog: Riparia and Tylosaurus', 'https://pathoftitans.com/blog/riparia-and-tylosaurus-released'], ['Riparia press release', 'https://www.gamespress.com/en-GB/Alderon-Games-Launches-Major-Update-for-Path-of-Titans-Riparia'], ['Blog: Allosaurus TLC Released! (Dec 18, 2026)', 'https://pathoftitans.com/blog/allosaurus-tlc-released'], ['Blog: Gondwa TLC Released! (Dec 24, 2026)', 'https://pathoftitans.com/blog/gondwa-tlc-released'], ["Players' posts on Alderon's feedback site, December 2026", 'https://feedback.pathoftitans.com/'], ["Players' reports on Alderon's bug tracker, December 2026", 'https://bugtracker.alderongames.com/'], ["The Gondwa TLC servers' own lists (NexLink Core)", 'https://www.nexlinkcore.com/guides/path-of-titans/maps-info/path-of-titans-gondwatlc'], ['Map data via Potservers', 'https://potservers.net/map']],
+      src: [['Official wiki: Panjura', 'maps/panjura'], ['Official wiki: Gondwa', 'maps/gondwa'], ['Dev blog: Riparia and Tylosaurus', 'https://pathoftitans.com/blog/riparia-and-tylosaurus-released'], ['Riparia press release', 'https://www.gamespress.com/en-GB/Alderon-Games-Launches-Major-Update-for-Path-of-Titans-Riparia'], ['Blog: Allosaurus TLC Released! (Dec 18, 2026)', 'https://pathoftitans.com/blog/allosaurus-tlc-released'], ['Blog: Gondwa TLC Released! (Dec 24, 2026)', 'https://pathoftitans.com/blog/gondwa-tlc-released'], ["Players' posts on Alderon's feedback site, December 2026", 'https://feedback.pathoftitans.com/'], ["Players' reports on Alderon's bug tracker, December 2026", 'https://bugtracker.alderongames.com/'], ["The Gondwa TLC servers' own lists (NexLink Core)", 'https://www.nexlinkcore.com/guides/path-of-titans/maps-info/path-of-titans-gondwatlc'], ['Map data via Potservers', 'https://potservers.net/map'], ['Blog: Gondwa TLC Spotlight (Dec 27, 2026)', 'https://pathoftitans.com/blog/gondwa-tlc-spotlight']],
       body: null,
     },
     {
       slug: 'wildlife', g: 'world', icon: 'fish', title: 'AI wildlife & fish', kw: 'ai dinosaurs dino ai fish critters ai catfish trout pike tuna arapaima stingray turtle shark burrow krill tortoise crab scorpion arganodus bagaceratops basilemys baurubatrachus centrochelys chelonia chinlea didelphodon diplocaulus dynamosuchus goniopholis icthyostega limulus lungfish mawsonia megalochelys mixosaurus ocypode onchopristis palaeosaniwa pamelaria platyhystrix pseudocarcinus silesaurus tanystropheus wadiasaurus wonambi pulmonoscorpius',
       sum: 'The AI dinosaurs, fish, krill and critters that share the world with you, and what eating them does.',
       facts: ["AI dinosaurs have roamed the official servers since December 2026", "Many fish give a buff when eaten", "Bigger critters fight back"],
-      src: [['Official wiki: AI', 'ai/ai'], ['Official wiki: Fish', 'ai/fish'], ['Community wiki: AI', 'https://path-of-titans.fandom.com/wiki/AI'], ['Alderon support: critter list (September 2026)', 'https://support.alderongames.com/hc/en-us/articles/900005269726-What-Dinosaurs-are-Planned'], ['Alderon on YouTube: Tanystropheus', 'https://www.youtube.com/shorts/tyDePRdqjOg'], ['Dev blog: Leedsichthys', 'https://pathoftitans.com/blog/leedsichthys-released'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Dev blog: September 2026', 'https://pathoftitans.com/blog/dev-blog-september-2026'], ['Dev blog: October 2026', 'https://pathoftitans.com/blog/dev-blog-october-2026'], ['AI dinosaurs: seen in game on the official servers, December 2026', ''], ['Notes, the Early 2027 Roadmap and Patch 55687 notes on the official Path of Titans Discord, December 2026', 'https://discord.gg/P6t8FGn']],
+      src: [['Official wiki: AI', 'ai/ai'], ['Official wiki: Fish', 'ai/fish'], ['Community wiki: AI', 'https://path-of-titans.fandom.com/wiki/AI'], ['Alderon support: critter list (September 2026)', 'https://support.alderongames.com/hc/en-us/articles/900005269726-What-Dinosaurs-are-Planned'], ['Alderon on YouTube: Tanystropheus', 'https://www.youtube.com/shorts/tyDePRdqjOg'], ['Dev blog: Leedsichthys', 'https://pathoftitans.com/blog/leedsichthys-released'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Dev blog: September 2026', 'https://pathoftitans.com/blog/dev-blog-september-2026'], ['Dev blog: October 2026', 'https://pathoftitans.com/blog/dev-blog-october-2026'], ['AI dinosaurs: seen in game on the official servers, December 2026', ''], ['Notes, the Early 2027 Roadmap and Patch 55687 notes on the official Path of Titans Discord, December 2026', 'https://discord.gg/P6t8FGn'], ['Dev blog: February 2025', 'https://pathoftitans.com/blog/dev-blog-february-2025'], ['NexLink Core: Dinosaur AI (December 2026)', 'https://nexlinkcore.com/guides/path-of-titans/guides/path-of-titans-dinosaur-ai'], ['Players\' posts and reports on Alderon\'s feedback site and bug tracker, December 2026', '']],
       body: null,
     },
     {
       slug: 'servers', g: 'world', icon: 'server', title: 'Official & community servers', kw: 'official community matchmaking region creator mode hosting mods characters per map transfers platforms cross-play switch',
       sum: 'How official servers and matchmaking work, what changes on community servers, and which platforms can play.',
       facts: ["Each official map keeps its own characters", "Community servers can run mods and their own rules", "Change your matchmaking region in Settings, Gameplay"],
-      src: [['Official wiki: Game Servers', 'game-mechanics/game-servers'], ['Alderon status page', 'https://status.alderongames.com/'], ['Official wiki: Matchmaking', 'game-mechanics/matchmaking'], ['Official wiki: Creator Mode', 'game-mechanics/creator-mode'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Nintendo Switch announcement', 'https://pathoftitans.com/blog/nintendo-switch-announcement'], ['Hotfix 22, 23, 25 and 27, Matchmaking Update test, 200-player test, Early 2027 Roadmap and Patch 55687 notes (official Discord)', 'https://discord.gg/P6t8FGn'], ['Blog: Allosaurus TLC Released! (Dec 18, 2026)', 'https://pathoftitans.com/blog/allosaurus-tlc-released'], ['Blog: Gondwa TLC Released! (Dec 24, 2026)', 'https://pathoftitans.com/blog/gondwa-tlc-released']],
+      src: [['Official wiki: Game Servers', 'game-mechanics/game-servers'], ['Alderon status page', 'https://status.alderongames.com/'], ['Official wiki: Matchmaking', 'game-mechanics/matchmaking'], ['Official wiki: Creator Mode', 'game-mechanics/creator-mode'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026'], ['Nintendo Switch announcement', 'https://pathoftitans.com/blog/nintendo-switch-announcement'], ['Hotfix 22, 23, 25 and 27, Matchmaking Update test, 200-player test, Early 2027 Roadmap and Patch 55687 notes (official Discord)', 'https://discord.gg/P6t8FGn'], ['Blog: Allosaurus TLC Released! (Dec 18, 2026)', 'https://pathoftitans.com/blog/allosaurus-tlc-released'], ['Blog: Gondwa TLC Released! (Dec 24, 2026)', 'https://pathoftitans.com/blog/gondwa-tlc-released'], ['Alderon support: Gameplay F.A.Q (June 2026)', 'https://support.alderongames.com/hc/en-us/articles/4405227170969-Gameplay-F-A-Q'], ['Blog: Gondwa TLC Spotlight (Dec 27, 2026)', 'https://pathoftitans.com/blog/gondwa-tlc-spotlight']],
+      body: null,
+    },
+    {
+      slug: 'server-settings', g: 'world', icon: 'sliders', title: 'Community server settings', kw: 'game.ini gameini config configuration server owner host hosting admin settings maxgroupsize group size max players passive growth multiplier death penalty nesting home cave camping waystone cooldown day length critters water ai dinosaurs bserverdinoai alloweddinoai allowedcharacters',
+      sum: 'The lines of Game.ini that matter most to players: group size, growth, death, nests, caves, Waystones and AI dinosaurs.',
+      facts: ["Settings live in Game.ini on the server", "Stop the server before you edit", "Official servers use 12 group slots"],
+      src: [['Hosting wiki: Server Configurations', 'https://hosting.pathoftitans.wiki/setup/server-configurations'], ['NexLink Core: Dinosaur AI (December 2026)', 'https://nexlinkcore.com/guides/path-of-titans/guides/path-of-titans-dinosaur-ai'], ['Patch 55687 notes (official Discord)', 'https://discord.gg/P6t8FGn']],
       body: null,
     },
     {
       slug: 'commands', g: 'world', icon: 'term', title: 'Server commands', kw: 'commands admin teleport respawn whisper heal marks weather kick ban nest critter waystone',
       sum: 'Every chat command for players, and the admin commands community servers use.',
       facts: ["/respawn frees a stuck dinosaur", "/w name message sends a whisper", "Admin commands need a role permission"],
-      src: [['Official wiki: Server Commands', 'game-mechanics/server-commands'], ['Hosting wiki: Chat Commands', 'https://hosting.pathoftitans.wiki/guide/chat-commands']],
+      src: [['Official wiki: Server Commands', 'game-mechanics/server-commands'], ['Hosting wiki: Chat Commands', 'https://hosting.pathoftitans.wiki/guide/chat-commands'], ['Alderon support: Replay F.A.Q', 'https://support.alderongames.com/hc/en-us/articles/46382750881305-Replay-F-A-Q'], ['NexLink Core: Dinosaur AI (December 2026)', 'https://nexlinkcore.com/guides/path-of-titans/guides/path-of-titans-dinosaur-ai']],
       body: null,
     },
     {
@@ -6495,6 +6622,13 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       sum: 'The standard survival mode and the alternative modes Alderon has tested and promised.',
       facts: ["Survival is the standard mode on official servers", "King of the Hill, Capture the Egg and Deathmatch have been public-tested", "Community servers can run game-mode mods"],
       src: [['Dev blog: December 2023', 'https://pathoftitans.com/blog/dev-blog-december-2023'], ['Dev blog: Lambeosaurus TLC', 'https://pathoftitans.com/blog/lambeosaurus-tlc-released'], ['Dev blog: August 2024', 'https://pathoftitans.com/blog/dev-blog-august-2024'], ['Dev blog: June 2026', 'https://pathoftitans.com/blog/dev-blog-june-2026'], ['Official wiki: Territories', 'maps/game-modes/territories'], ['Official wiki: Last Herbivore Standing', 'maps/game-modes/lhs']],
+      body: null,
+    },
+    {
+      slug: 'release-dates', g: 'world', icon: 'calendar', title: 'Release & TLC dates', kw: 'when did come out released release date added new dinosaur tlc list remodel rework overhaul timeline history order newest oldest which dinosaurs have had a tlc next tlc nesting growth home caves gondwa riparia',
+      sum: 'When each official dinosaur came into the game, when it had its TLC, and which ones are still waiting for theirs.',
+      facts: ["31 of the 39 official dinosaurs have had a TLC", "Newest dinosaur: Microraptor, November 12, 2026", "Latest TLC: Allosaurus, December 18, 2026"],
+      src: [['Alderon\'s blog: a post for each release, linked in the table', 'https://pathoftitans.com/blog'], ['Deinocheirus on X (June 2021)', 'https://x.com/pathoftitans/status/1402709305237946374'], ['Indiegogo: consoles and Tyrannosaurus (July 2022)', 'https://www.indiegogo.com/en/projects/alderongames/path-of-titans'], ['Blog: Night Stalker update (May 2023)', 'https://pathoftitans.com/blog/night-stalker-update-and-our-next-steps'], ['Dev blog: August 2026', 'https://pathoftitans.com/blog/dev-blog-august-2026']],
       body: null,
     },
   ];
@@ -7393,7 +7527,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   function slotTxt(list) {
     const parts = list.map(c => (countOf(c) > 1 ? `${countOf(c)} × ${c.gs}` : String(c.gs)));
     const n = list.reduce((m, c) => m + countOf(c) * c.gs, 0);
-    return `${parts.length > 1 || countOf(list[0]) > 1 ? parts.join(' + ') + ' = ' : ''}${n} slot${n === 1 ? '' : 's'}${n > 10 ? ' (more than one group of 10)' : ''}`;
+    return `${parts.length > 1 || countOf(list[0]) > 1 ? parts.join(' + ') + ' = ' : ''}${n} slot${n === 1 ? '' : 's'}${n > GROUP_SLOTS ? ` (more than one group of ${GROUP_SLOTS})` : ''}`;
   }
   function muTitleHTML(F) {
     if (!grpOn(F)) return F.map(c => esc(c.n)).join(' <span class="mu-vs">vs</span> ');
@@ -7669,7 +7803,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     rows.push(['Health', `${fmtNum(Math.round(uY.hp))} vs ${fmtNum(Math.round(uO.hp))}${nY > 1 || nO > 1 ? ' each' : ''}`]);
     if (nY > 1 || nO > 1) {
       const sY = nY * Y.gs, sO = nO * O.gs;
-      const grp = (n, s, gs) => `${n} × ${gs} = ${s} slot${s === 1 ? '' : 's'}${s > 10 ? ' (more than one group of 10)' : ''}`;
+      const grp = (n, s, gs) => `${n} × ${gs} = ${s} slot${s === 1 ? '' : 's'}${s > GROUP_SLOTS ? ` (more than one group of ${GROUP_SLOTS})` : ''}`;
       rows.push(['Group slots', `${grp(nY, sY, Y.gs)} vs ${grp(nO, sO, O.gs)}${stageOf(Y) < 5 || stageOf(O) < 5 ? '; younger dinosaurs take fewer slots' : ''}`]);
     }
     if (nY === 1 && nO === 1 && R.winner && R.winner !== 'even') {
@@ -7678,7 +7812,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       const swap = am ? { side: am.side === 'a' ? 'b' : 'a', pose: am.pose } : null;
       if (R.winner === 'b') {
         const P = Fight.packNeeded(uY, uO, 10, { ambush: am });
-        const slots = stageOf(Y) < 5 ? '' : ` (${P ? P.n * Y.gs : 0} group slot${P && P.n * Y.gs === 1 ? '' : 's'}${P && P.n * Y.gs > 10 ? ', more than one group' : ''})`;
+        const slots = stageOf(Y) < 5 ? '' : ` (${P ? P.n * Y.gs : 0} group slot${P && P.n * Y.gs === 1 ? '' : 's'}${P && P.n * Y.gs > GROUP_SLOTS ? ', more than one group' : ''})`;
         rows.push(['How many does it take?', P ? `<b>${P.n} of you</b> beat one ${esc(O.n)}${half}${slots} <button class="chipbtn" type="button" data-pack="${esc(Y.h)}:${P.n}">Show ${P.n} vs 1</button>` : `Even 10 of you lose to one ${esc(O.n)}${ch ? ' more often than not' : ''}`]);
       } else {
         const P = Fight.packNeeded(uO, uY, 10, { ambush: swap });
@@ -8777,12 +8911,13 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
       <div class="tool-grid">
         ${card('/guides/stats#sec-how-damage-is-worked-out', TI.fight, 'Damage calculator', 'Any attack on any target: damage per hit, share of its health and hits to kill.')}
         ${card('/guides/growth#sec-how-growth-works', gIcon('sprout'), 'Growth planner', 'About how many quests you need to reach the next stage, or to grow all the way up.')}
-        ${card('/guides/groups#sec-slots', gIcon('group'), 'Group builder', 'Which dinosaurs fit together in a 10-slot group.')}
+        ${card('/guides/groups#sec-slots', gIcon('group'), 'Group builder', 'Which dinosaurs fit together in a 12-slot group, or in one of any size.')}
         ${card('/guides/nesting', gIcon('egg'), 'Nest materials', "What your dinosaur's nest needs, and where to find it on the map.")}
       </div>
       <h3 class="tool-h">For server owners</h3>
       <div class="tool-grid">
         ${card('/server-mods', TI.server, 'Server mod list', 'Tick mods from any pack and copy the lines your community server\'s GameUserSettings.ini needs.')}
+        ${card('/guides/server-settings', gIcon('sliders'), 'Server settings', 'The lines of Game.ini that matter most: group size, growth, death, nests, Waystones and AI dinosaurs.')}
       </div>
       <h3 class="tool-h">In Discord</h3>
       <div class="tool-grid">
@@ -8981,10 +9116,18 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   const UPD_BLOG = (t, slug) => ['Dev blog: ' + t, 'https://pathoftitans.com/blog/' + slug];
   const UPD_TLC_BLOG = ['Blog: Allosaurus TLC Released! (Dec 18, 2026)', 'https://pathoftitans.com/blog/allosaurus-tlc-released'];
   const UPD_GONDWA_BLOG = ['Blog: Gondwa TLC Released! (Dec 24, 2026)', 'https://pathoftitans.com/blog/gondwa-tlc-released'];
+  const UPD_SPOT_BLOG = ['Blog: Gondwa TLC Spotlight (Dec 27, 2026)', 'https://pathoftitans.com/blog/gondwa-tlc-spotlight'];
+  const UPD_SWITCH_BLOG = ['Blog: Nintendo Switch Announcement (Sept 25, 2026)', 'https://pathoftitans.com/blog/nintendo-switch-announcement'];
   const UPD_GONDWA_X = ['Path of Titans on X (Dec 24, 2026)', 'https://x.com/pathoftitans/status/2136199915462070705'];
   const UPD_FEEDBACK = ["Players' posts on Alderon's feedback site", 'https://feedback.pathoftitans.com/'];
   const UPD_TRACKER = ["Players' reports on Alderon's bug tracker", 'https://bugtracker.alderongames.com/'];
   const GAME_UPDATES = [
+    { day: '2026-12-27', t: 'Gondwa TLC Spotlight', sub: "Alderon's tour of the new map",
+      pts: ['The land is at least 20% bigger than on the original, and rivers and waterways split it up, so aquatic dinosaurs get inland and have places to quest there.',
+        'Savanna Grassland is bigger and farther east, Stego Mountain is a desert now, White Cliffs doubled in size and Sanctuary Isle grew a lot. Hoodoo Expanse and Rockfall Hill are one region, and Rainbow Hills is a small area of rainbow cliffs.',
+        'Next, Alderon wants to open up places like Volcano Ridge, with "a network of geothermal caves", and add more kinds of plants. It expects map updates in its first few patches of 2027.',
+        'When the new map is finished, the original Gondwa will come out as a mod map for community servers and single player, and Alderon will keep it working.'],
+      note: 'A blog post, not a patch.', more: ['/guides/maps-guide#sec-gondwa-tlc', 'More in Maps & biomes'], src: [UPD_SPOT_BLOG] },
     { day: '2026-12-24', t: 'Hotpatch', sub: 'Gondwa TLC',
       pts: ['Bug fixes for the Gondwa TLC map.', 'A fix for Riparia crashing.', 'Servers have to restart to get the patch, and players may have to restart their game too.'],
       more: ['/maps/gondwa-tlc', 'Gondwa TLC map'], src: [UPD_DISCORD] },
@@ -9027,10 +9170,10 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
         'The AI dinosaurs stay on for now, and the next patch, coming soon, brings improvements to them.'],
       note: 'No published stat or ability numbers changed.', more: ['/upcoming', "What's coming"], src: [UPD_DISCORD] },
     { when: 'Since early December 2026', t: 'AI dinosaurs on the official servers', sub: 'Arrived without patch notes',
-      pts: ['AI-controlled dinosaurs now roam the official servers on Gondwa, Panjura and Riparia. Spotted so far: the herbivores [[Camptosaurus]] and [[Struthiomimus]], and the carnivores [[Ceratosaurus]], [[Concavenator]], [[Deinonychus]], [[Latenivenatrix]] and [[Tyrannosaurus]].',
+      pts: ['AI-controlled dinosaurs now roam the official servers on Gondwa, Panjura and Riparia. Spotted so far: the herbivores [[Albertaceratops]], [[Camptosaurus]] and [[Struthiomimus]], and the carnivores [[Ceratosaurus]], [[Concavenator]], [[Deinonychus]], [[Latenivenatrix]] and [[Tyrannosaurus]], plus an [[Allosaurus]] in single player.',
         "Alderon's dev blogs described the AI while it was being built: dinosaurs that run from danger and use the same abilities and calls as players, and a combat system that picks abilities to fit the moment."],
       note: 'Seen in game. On Dec 16 Alderon said they stay on for now, and Patch 55687 (Dec 18) taught them to sleep, crouch and stalk, and to react to aggressive calls.', more: ['/guides/wildlife', 'More in AI wildlife & fish'],
-      src: [['Seen in game on the official servers', ''], UPD_DISCORD, UPD_BLOG('October 2026', 'dev-blog-october-2026'), UPD_BLOG('August 2026', 'dev-blog-august-2026')] },
+      src: [['Seen in game on the official servers', ''], UPD_FEEDBACK, UPD_TRACKER, UPD_DISCORD, UPD_BLOG('October 2026', 'dev-blog-october-2026'), UPD_BLOG('August 2026', 'dev-blog-august-2026')] },
     { day: '2026-12-01', t: 'Hotfix 27', sub: 'Patch 53835', plat: 'Windows, Mac, Linux, Xbox One and Xbox Series',
       pts: ['Crash fixes.', 'More server performance optimizations.', 'Fixes for name tags.'],
       note: 'No published stat or ability numbers changed.', src: [UPD_DISCORD] },
@@ -9068,8 +9211,8 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
   // what Alderon has announced and not released, in its own words, newest word first within each group
   const UPCOMING = [
     { g: 'Coming next', items: [
-      { t: 'Patch 55687 on Switch', st: 'Waiting on approval (Dec 2026)', d: "Patch 55687 came out on Dec 18, 2026 for Windows, Mac, Linux, Android, PlayStation and Xbox, and has since reached iOS: Hotfix 13 (Dec 22) asks servers to update so iOS builds of the game work properly. For Switch, Alderon said the patch was held up by ongoing issues with Nintendo and follows once it's approved.", src: [UPD_DISCORD], more: ['/updates', 'Game updates'] },
-      { t: 'More of the Gondwa TLC', st: 'First stage released (Dec 24, 2026)', d: "Alderon calls the rebuilt Gondwa that came out on Dec 24, 2026 the first stage, and wants feedback and suggestions on it. The release post doesn't say what the next stages bring or when they come.", src: [UPD_GONDWA_BLOG], more: ['/maps/gondwa-tlc', 'Gondwa TLC map'] },
+      { t: 'Patch 55687 on Switch', st: 'Waiting on approval (Dec 2026)', d: "Patch 55687 came out on Dec 18, 2026 for Windows, Mac, Linux, Android, PlayStation and Xbox, and has since reached iOS: Hotfix 13 (Dec 22) asks servers to update so iOS builds of the game work properly. For Switch, Alderon said the patch was held up by ongoing issues with Nintendo and follows once it's approved. If Switch support has to stop one day, it plans a last patch with AI dinosaurs, an offline mode and local multiplayer from Switch to Switch.", src: [UPD_DISCORD, UPD_SWITCH_BLOG], more: ['/updates', 'Game updates'] },
+      { t: 'More of the Gondwa TLC', st: 'In the first few patches of 2027 (Dec 2026)', d: 'The rebuilt Gondwa that came out on Dec 24, 2026 is only the first stage. Alderon wants to open up places like Volcano Ridge, with "a network of geothermal caves", and add more kinds of plants, and it expects map updates in its first few patches of 2027. When the map is finished, the original Gondwa becomes a mod map for community servers and single player.', src: [UPD_SPOT_BLOG, UPD_GONDWA_BLOG], more: ['/maps/gondwa-tlc', 'Gondwa TLC map'] },
       { t: 'Server performance', st: 'Still being worked on (Dec 2026)', d: 'Hotfix 16 brought optimizations for 200-player servers, and Hotfix 22 over 100 client and server optimizations for a stress test on Panjura. On Dec 16 Alderon ended the 200-player test on the official servers, moved them back to 150 slots, and said it still has performance optimizations to do. Patch 55687 (Dec 18) brought more server performance improvements.', src: [UPD_DISCORD], more: ['/updates', 'Game updates'] },
     ] },
     { g: 'Being tested now', items: [
@@ -9088,7 +9231,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     ] },
     { g: 'Announced earlier in 2026', items: [
       { t: 'Climbing improvements', st: '"Being actively worked on" (Sept 2026)', d: 'More surfaces you can climb, sliding and better leaps.', src: [UPD_BLOG('September 2026', 'dev-blog-september-2026')] },
-      { t: 'New quests', st: '"Still in active development" (Aug 2026)', d: 'Hidden objectives, quests with extra steps, a social quest to replace Honor the Dead, hazards and critter dens to clear, Alpha Critters if you over-hunt one kind of critter, message deliveries, flyer drops, fishing challenges and herbivore quests. A September post adds server-wide contests such as Critter Spree and Resource Hoarder.', src: [UPD_BLOG('September 2026', 'dev-blog-september-2026'), UPD_BLOG('August 2026', 'dev-blog-august-2026'), UPD_BLOG('June 2026', 'dev-blog-june-2026')], more: ['/guides/quests', 'Quests guide'] },
+      { t: 'New quests', st: '"Still in active development" (Aug 2026)', d: 'Hidden objectives, quests with extra steps, a social quest to replace Honor the Dead, hazards and critter infestations to clear, message deliveries, flyer drops, fishing challenges and herbivore quests. A September post adds server-wide contests such as Critter Spree and Resource Hoarder. The Alpha Critter quests announced with them are in the game by now.', src: [UPD_BLOG('September 2026', 'dev-blog-september-2026'), UPD_BLOG('August 2026', 'dev-blog-august-2026'), UPD_BLOG('June 2026', 'dev-blog-june-2026')], more: ['/guides/quests', 'Quests guide'] },
       { t: 'Biome Reverb', st: '"Implementation has begun" (Sept 2026)', d: "Dinosaur calls and world sounds that echo to fit the biome you're in.", src: [UPD_BLOG('September 2026', 'dev-blog-september-2026'), UPD_BLOG('August 2026', 'dev-blog-august-2026')] },
       { t: 'Path of Titans Server Manager', st: '"Nearly finished" (Aug 2026)', d: 'A free app for managing a community server from a phone or computer, to be released on the app stores.', src: [UPD_BLOG('August 2026', 'dev-blog-august-2026')], more: ['/server-mods', 'Server mod list'] },
       { t: 'Game modes and Mark objects', st: '"Coming soon" (June 2026)', d: 'New game modes, and objects in the world that give a few Marks and a small buff when you interact with them.', src: [UPD_BLOG('June 2026', 'dev-blog-june-2026')], more: ['/guides/game-modes', 'Game modes guide'] },
@@ -9696,7 +9839,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     if (A.style === 'hitrun' || A.style === 'explore') add('spd', topSpeedLabel(c) + ' speed', `${fmtNum(speedVal(c.st[topSpeedKey(c)]))} ${speedUnit()}`);
     if (A.style === 'tank') { add('arm', 'Armor', fmtNum(c.st.armor)); add('hp', 'Health', fmtNum(c.st.health)); }
     if (A.style === 'explore' && c.st.sprint_stamina_cost) add('st', 'Sprint time', secTxt(c.st.stamina / c.st.sprint_stamina_cost));
-    if (A.group === 'big' || A.group === 'small') out.push(`Takes ${c.gs} group slot${c.gs === 1 ? '' : 's'} of 10`);
+    if (A.group === 'big' || A.group === 'small') out.push(`Takes ${c.gs} group slot${c.gs === 1 ? '' : 's'} of ${GROUP_SLOTS}`);
     out.push(`${dietName(c.d)}, ${HAB_LABEL[c.hab].toLowerCase()}${c.mod ? `, from the ${c.mod.pack || c.mod.name} mod` : ''}`);
     return [...new Set(out)].slice(0, 4);
   }
@@ -10081,7 +10224,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     cerato: 'ceratosaurus', kai: 'kaiwhekea', thal: 'thalassodromeus', thalasso: 'thalassodromeus', hatz: 'hatzegopteryx', laten: 'latenivenatrix', micro: 'microraptor',
     rhamph: 'rhamphorhynchus', rhampho: 'rhamphorhynchus', eotri: 'eotriceratops', lambe: 'lambeosaurus', kentro: 'kentrosaurus', mira: 'miragaia', amarga: 'amargasaurus',
     bars: 'barsboldia', concav: 'concavenator', metri: 'metriacanthosaurus', pycno: 'pycnonemosaurus', struthi: 'struthiomimus', styraco: 'styracosaurus', tylo: 'tylosaurus',
-    leeds: 'leedsichthys', eurhino: 'eurhinosaurus', alberta: 'albertaceratops', alio: 'alioramus', achillo: 'achillobator', campto: 'camptosaurus', deinoch: 'deinocheirus', mega: 'megalania' };
+    leeds: 'leedsichthys', duck: 'deinocheirus', dangerduck: 'deinocheirus', eotrike: 'eotriceratops', rhampy: 'rhamphorhynchus', daspleto: 'daspletosaurus', conc: 'concavenator', eurhino: 'eurhinosaurus', alberta: 'albertaceratops', alio: 'alioramus', achillo: 'achillobator', campto: 'camptosaurus', deinoch: 'deinocheirus', mega: 'megalania' };
 
   // ================= Search from anywhere: the magnifier in the top bar, the / key, or Ctrl+K (Cmd+K on a Mac) =================
   // Finds dinosaurs (by name or a nickname such as "rex"), abilities (opening the ability finder), mod packs, guides,
@@ -10110,7 +10253,7 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     ['Who can grab whom', '/grab', TI.grab, 'Clamps, carries, pounces and Grapple by weight', 'grab clamp carry pick up lift pounce latch grapple snatch weight limit hold drag'],
     ['Damage calculator', '/guides/stats#sec-how-damage-is-worked-out', TI.fight, 'Damage per hit and hits to kill, for any attack', 'damage calculator hits to kill formula armor head tail'],
     ['Growth planner', '/guides/growth#sec-how-growth-works', gIcon('sprout'), 'About how many quests until you grow up', 'growth planner calculator grow how long quests adult hatchling juvenile stage'],
-    ['Group builder', '/guides/groups#sec-slots', gIcon('group'), 'Which dinosaurs fit in a 10-slot group', 'group builder slots party size calculator'],
+    ['Group builder', '/guides/groups#sec-slots', gIcon('group'), 'Which dinosaurs fit in a 12-slot group', 'group builder slots party size calculator'],
     ['Nest materials', '/guides/nesting', gIcon('egg'), "What each dinosaur's nest needs", 'nest nesting materials eggs build'],
     ['Build planner', '/build', TI.build, 'Abilities for each slot, subspecies and Marks', 'build loadout marks slots subspecies'],
     ['Records', '/records', TI.records, 'The top 10 in every category', 'fastest biggest strongest heaviest top 10 best'],
@@ -10119,6 +10262,8 @@ a.stat-row .stat-rank::after { content: " ›"; color: var(--accent); }
     ['Patch history', '/patch-history', TI.hist, 'Every number that changed in each update', 'hotfix patch notes changes nerf buff update changelog'],
     ['Mod packs', '/mods', TI.mods, 'Every modded dinosaur by mod pack', 'mods modded workshop ugc pack'],
     ['Server mod list', '/server-mods', TI.server, 'Copy the mod lines for your community server', 'server host hosting gameusersettings ini enabledmods mod ids config community server owner'],
+    ['Community server settings', '/guides/server-settings', TI.server, 'The most important lines of Game.ini', 'server host owner config game ini settings group size growth nesting ai dinosaurs'],
+    ['Release & TLC dates', '/guides/release-dates', gIcon('calendar'), 'When each dinosaur came out and had its TLC', 'when released added tlc list new dinosaur date timeline next'],
     ['Game updates', '/updates', TI.hist, 'Every patch and hotfix, newest first', 'hotfix patch notes update news latest changes discord'],
     ['Notifications', '/updates#notify', TI.bell, 'Get told when the site has an update', 'notify notification alerts push favorites'],
     ["What's coming", '/upcoming', TI.soon, "Announced and not released yet", 'upcoming coming soon roadmap planned future dev blog store nest emote wheel matchmaking ai'],

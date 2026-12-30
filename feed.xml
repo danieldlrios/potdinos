@@ -6,7 +6,21 @@
     <atom:link href="https://potdinos.com/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Path of Titans patches and hotfixes, and every number that changed, from potdinos.com (unofficial fan site).</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 25 Dec 2026 05:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 16:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Gondwa TLC Spotlight: Alderon's tour of the new map</title>
+      <link>https://potdinos.com/updates#upd-2026-12-27-gondwa-tlc-spotlight</link>
+      <guid isPermaLink="false">potdinos-upd-2026-12-27-gondwa-tlc-spotlight</guid>
+      <pubDate>Wed, 30 Dec 2026 16:00:00 GMT</pubDate>
+      <description>The land is at least 20% bigger than on the original, and rivers and waterways split it up, so aquatic dinosaurs get inland and have places to quest there. Savanna Grassland is bigger and farther east, Stego Mountain is a desert now, White Cliffs doubled in size and Sanctuary Isle grew a lot. Hoodoo Expanse and Rockfall Hill are one region, and Rainbow Hills is a small area of rainbow cliffs. Next, Alderon wants to open up places like Volcano Ridge, with "a network of geothermal caves", and add more kinds of plants. It expects map updates in its first few patches of 2027. When the new map is finished, the original Gondwa will come out as a mod map for community servers and single player, and Alderon will keep it working.</description>
+    </item>
+    <item>
+      <title>Dec 25 mod update · every number that changed</title>
+      <link>https://potdinos.com/patch-history#ph-2026-12-25</link>
+      <guid isPermaLink="false">potdinos-ph-2026-12-25</guid>
+      <pubDate>Wed, 30 Dec 2026 15:55:00 GMT</pubDate>
+      <description>Potservers refreshed its data on Dec 25, 2026. One dinosaur changed: Jagged Fang Designs' Deltadromeus has a new version, and the text of its Lord of Decay now says plainly who it hits. No numbers changed.</description>
+    </item>
     <item>
       <title>Hotpatch: Gondwa TLC</title>
       <link>https://potdinos.com/updates#upd-2026-12-24-hotpatch</link>

@@ -1,38 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://potdinos.com/</loc><lastmod>2026-12-25T05:00:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/guides</loc><lastmod>2026-12-25T05:00:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/guides/start-here</loc><lastmod>2026-12-26T09:00:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/guides/growth</loc><lastmod>2026-12-25T05:00:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/guides/stats</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/guides/combat</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://potdinos.com/</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/start-here</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/get-the-game</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/growth</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/stats</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/moving</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/combat</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
   <url><loc>https://potdinos.com/guides/status-effects</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://potdinos.com/guides/buffs</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://potdinos.com/guides/abilities</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/guides/food</loc><lastmod>2026-12-25T10:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/words</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/food</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
   <url><loc>https://potdinos.com/guides/nesting</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/guides/groups</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/guides/home-caves</loc><lastmod>2026-12-25T10:00:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/guides/communication</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/guides/quests</loc><lastmod>2026-12-26T09:00:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/guides/marks</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/guides/waystones</loc><lastmod>2026-12-25T10:00:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/guides/trophies</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/guides/skins</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/guides/maps-guide</loc><lastmod>2026-12-27T03:30:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/guides/wildlife</loc><lastmod>2026-12-25T10:00:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/guides/servers</loc><lastmod>2026-12-25T05:00:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/guides/commands</loc><lastmod>2026-12-27T03:30:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/guides/mods</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://potdinos.com/guides/groups</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/home-caves</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/communication</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/replays</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/quests</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/marks</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/waystones</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/trophies</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/skins</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/maps-guide</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/wildlife</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/servers</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/server-settings</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/commands</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/guides/mods</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
   <url><loc>https://potdinos.com/guides/game-modes</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/maps/gondwa</loc><lastmod>2026-12-27T03:30:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/maps/gondwa-tlc</loc><lastmod>2026-12-27T03:30:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/maps/panjura</loc><lastmod>2026-12-27T03:30:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/maps/riparia</loc><lastmod>2026-12-27T03:30:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/tools</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/updates</loc><lastmod>2026-12-25T10:00:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/upcoming</loc><lastmod>2026-12-25T05:00:00Z</lastmod></url>
-  <url><loc>https://potdinos.com/patch-history</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://potdinos.com/guides/release-dates</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/maps/gondwa</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/maps/gondwa-tlc</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/maps/panjura</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/maps/riparia</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/tools</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/updates</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/upcoming</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/patch-history</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
   <url><loc>https://potdinos.com/records</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://potdinos.com/abilities</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://potdinos.com/build</loc><lastmod>2026-12-24</lastmod></url>
@@ -115,45 +121,45 @@
   <url><loc>https://potdinos.com/mods/titanus-constructus</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://potdinos.com/mods/umt-suuwassea</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://potdinos.com/mods/uqm-daltus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/achillobator</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/albertaceratops</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/alioramus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/allosaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/amargasaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/anodontosaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/barsboldia</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/camptosaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/ceratosaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/concavenator</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/daspletosaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/deinocheirus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/deinonychus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/eotriceratops</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/eurhinosaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/hatzegopteryx</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/iguanodon</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/kaiwhekea</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/kentrosaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/lambeosaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/latenivenatrix</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/leedsichthys</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/megalania</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/metriacanthosaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/microraptor</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/miragaia</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/pachycephalosaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/pycnonemosaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/rhamphorhynchus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/sarcosuchus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/spinosaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/stegosaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/struthiomimus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/styracosaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/suchomimus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/thalassodromeus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/tylosaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/tyrannosaurus</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/tyrannotitan</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/achillobator</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/albertaceratops</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/alioramus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/allosaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/amargasaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/anodontosaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/barsboldia</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/camptosaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/ceratosaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/concavenator</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/daspletosaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/deinocheirus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/deinonychus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/eotriceratops</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/eurhinosaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/hatzegopteryx</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/iguanodon</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/kaiwhekea</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/kentrosaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/lambeosaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/latenivenatrix</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/leedsichthys</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/megalania</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/metriacanthosaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/microraptor</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/miragaia</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/pachycephalosaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/pycnonemosaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/rhamphorhynchus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/sarcosuchus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/spinosaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/stegosaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/struthiomimus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/styracosaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/suchomimus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/thalassodromeus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/tylosaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/tyrannosaurus</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/tyrannotitan</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
   <url><loc>https://potdinos.com/dinosaurs/absentia-acro</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://potdinos.com/dinosaurs/arazoa-acro</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://potdinos.com/dinosaurs/divine-acro-redux</loc><lastmod>2026-12-24</lastmod></url>
@@ -199,7 +205,7 @@
   <url><loc>https://potdinos.com/dinosaurs/sappho-dasp</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://potdinos.com/dinosaurs/divine-deino</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://potdinos.com/dinosaurs/kto-deino</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/dinosaurs/jfd-dagilis</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://potdinos.com/dinosaurs/jfd-dagilis</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
   <url><loc>https://potdinos.com/dinosaurs/pt-dilophosaurus</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://potdinos.com/dinosaurs/pw-dimetrodon</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://potdinos.com/dinosaurs/pw-dimetrodon-milleri</loc><lastmod>2026-12-24</lastmod></url>
@@ -285,5 +291,5 @@
   <url><loc>https://potdinos.com/dinosaurs/pt-yunnano</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://potdinos.com/dinosaurs/pt-yutyrannus</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://potdinos.com/dinosaurs/divine-zhuch</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://potdinos.com/credits</loc><lastmod>2026-12-26T09:00:00Z</lastmod></url>
+  <url><loc>https://potdinos.com/credits</loc><lastmod>2026-12-30T16:00:00Z</lastmod></url>
 </urlset>
