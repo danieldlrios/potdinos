@@ -272,6 +272,28 @@ const MAP_NAMES = { gondwa: 'Gondwa', 'gondwa-tlc': 'Gondwa TLC', panjura: 'Panj
 // (v44) the map's id on Potservers, where it is another one, and the maps with places of this site's own (data/<id>-extra.json)
 const PS_ID = { 'gondwa-tlc': 'gondwa_tlc' }, EXTRA_MAPS = ['gondwa-tlc'];
 const psId = id => PS_ID[id] || id, fromPs = id => MAP_IDS.find(x => psId(x) === id) || '';
+// (v47) What the spots on the maps are for, from Alderon's posts and players' reports: shown when you tap one, and by the bot's /map.
+// The keys are the items' names in small letters without spaces. The same list is in index.html and api/_lib.js.
+const KIND_ABOUT = {
+  lookoutpoint: 'Interact here to take in the view. It pays a reward, then it has a cooldown.',
+  stirringden: 'A den full of critters. Take the quest, break the den and finish off what comes out.',
+  markingtree: 'Scratch this tree for a quest. Your marks stay for a long time and alert other players.',
+  decayingtree: 'An old tree to knock over for a quest. After that you can walk on it like a bridge.',
+  npcnest: 'An abandoned nest. Some quests have you break it for its rotten eggs or egg shells.',
+  questnpc: 'An animal that gives out quests. Walk up and interact.',
+  albinocritterquest: 'A rare albino critter can turn up here. Hunt it down before the time is up, for Marks and growth.',
+  burrow: 'Dig here to flush out a critter.',
+  hotaircolumn: 'Rising warm air that lifts flyers.',
+  waterrestorepoint: 'Quests here bring the water quality back up.',
+  deliverypoint: 'Delivery quests want their items brought here.',
+  waystone: 'Interact here to invite a friend, who can then teleport to you.',
+  homecave: 'An entrance to your Home Cave.',
+  glowmushrooms: 'Bring them to a Waystone that is recharging to speed it up.',
+  krillfeedingarea: 'Clouds of krill, the only food of Leedsichthys.',
+  mud: 'Used to build nests.', reeds: 'Used to build nests.', rock: 'Used to build nests.', roots: 'Used to build nests, and food for foragers.', branches: 'Used to build nests.',
+  bones: 'Used to build some nests.', kelp: 'Used to build some nests.',
+};
+const kindAbout = name => KIND_ABOUT[String(name).toLowerCase().replace(/[^a-z0-9]/g, '')] || '';
 // (v46) a quest of a community map (a mod): Potservers lists it under the official map it was made from, but it only comes up on servers with that mod
 const modQuest = q => /^path_of_titans_mods_/.test(String(q && q.id));
 const mapExtra = (id, ms) => (EXTRA_MAPS.includes(id) ? getJSON(`${selfBase()}/data/${id}-extra.json`, ms || 6000).catch(() => null) : Promise.resolve(null));
@@ -464,5 +486,5 @@ function teleportText(w) {
 }
 
 module.exports = { Fight, NAME, ORIGIN, mem, selfBase, getText, getJSON, site, byH, modSlug, mods, abilities, full, icons, curves, esc, fmtNum, pct, secs, HAB, dietName, STAGES, and, topSpeed, gameSpeed, abilityCount, dinoDesc, fighter, who, verdict, groups, sideWho, groupVerdict, groupSlots,
-  fightMatch, playBracket, bracket, randomField, modKey, modPacks, packAuthors, history, latestUpdate, MAP_IDS, MAP_NAMES, EXTRA_MAPS, psId, fromPs, theMap, modQuest, mapExtra, addExtras, mapData, normalizeMap, mapMetres, regionAt, MAP_LAYERS, mapLayers, mapRegion, spotsWithin, mapPicture, worldText, teleportText,
+  fightMatch, playBracket, bracket, randomField, modKey, modPacks, packAuthors, history, latestUpdate, MAP_IDS, MAP_NAMES, EXTRA_MAPS, psId, fromPs, theMap, modQuest, kindAbout, mapExtra, addExtras, mapData, normalizeMap, mapMetres, regionAt, MAP_LAYERS, mapLayers, mapRegion, spotsWithin, mapPicture, worldText, teleportText,
   CTX, ctx, speedUnit, speedVal, speedTxt, picture, rankRows, statTxt, conds, condQuery, condOn, condText, oddsText, SKILL_K, skillCode, tourOpts, tourQuery };

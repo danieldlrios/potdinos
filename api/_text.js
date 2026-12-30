@@ -32,6 +32,12 @@ async function fights(base, c) {
   const list = (a, up) => a.sort((p, q) => up * (p[1] - q[1])).map(x => dinoA(x[0])).join(', ') || 'none';
   return `<h2>Who ${esc(c.n)} beats and loses to</h2><p>Adult against adult, one on one, every attack, worked out from the current numbers.</p><ul><li>Beats: ${list(win, -1)}</li><li>Close fights: ${list(close, 1)}</li><li>Loses to: ${list(lose, -1)}</li></ul>`;
 }
+// (v47) when it came into the game, when it had its TLC, and the trophy it drops
+const came = c => {
+  if (c.mod || (!c.rel && !c.tlc)) return '';
+  const a = d => `<a href="${esc(/^https:/.test(d[1]) ? d[1] : 'https://pathoftitans.com/blog/' + d[1])}">${esc(day(d[0]))}</a>`;
+  return ` ${c.rel ? `Added to the game on ${a(c.rel)}${c.rel[2] ? ', in a demo' : ''}. ` : ''}${c.tlc ? `TLC on ${a(c.tlc)}.` : 'No TLC yet.'}${c.tr ? ` Trophy: <a href="/guides/trophies">${esc(c.tr)}</a>.` : ''} See every dinosaur's <a href="/guides/release-dates">release and TLC dates</a>.`;
+};
 async function dino(base, h) {
   const c = await L.full(base, h), st = c.st || {};
   const rows = (SITE.stats || []).filter(d => st[d[0]] != null).map(d => {
@@ -43,7 +49,7 @@ async function dino(base, h) {
   if (!c.mod) { try { vs = await fights(base, c); } catch (e) { /* an extra */ } }
   return `<p>${esc(L.dinoDesc(c))}</p>
 ${c.mod ? `<p>From the <a href="/mods/${esc(L.modSlug(pack))}">${esc(pack)}</a> mod${c.mod.v != null ? `, mod version ${esc(c.mod.v)}` : ''}.</p>` : ''}
-<h2>${esc(c.n)} stats</h2><p>Adult stats. Group slots: ${esc(c.gs)}.</p><table>${rows.join('')}</table>
+<h2>${esc(c.n)} stats</h2><p>Adult stats. Group slots: ${esc(c.gs)}.${came(c)}</p><table>${rows.join('')}</table>
 <h2>${esc(c.n)} abilities</h2>${(c.ab || []).map(a => abilityHTML(a)).join('')}
 ${(c.sub || []).length ? `<h2>${esc(c.n)} subspecies</h2><ul>${c.sub.map(s => `<li>${esc(s[0])}: ${esc(s[1] || 'cosmetic')}${s[2] != null ? ` (${marks(s[2])})` : ''}</li>`).join('')}</ul>` : ''}
 ${(c.nest || []).length ? `<h2>${esc(c.n)} nest materials</h2><p>${esc(c.nest.map(x => x[0].toUpperCase() + x.slice(1)).join(', '))}. See the <a href="/guides/nesting">nesting guide</a>.</p>` : ''}
@@ -79,7 +85,7 @@ async function mapHTML(id) {
   const quests = ((Array.isArray(q) ? q : q && q.data) || []).filter(x => x && x.name && x.map === L.psId(id) && !L.modQuest(x)), types = [...new Set(quests.map(x => String(x.type || 'other')))].sort();
   const names = a => esc([...new Set(a.map(x => x.name).filter(Boolean))].sort((p, q) => p.localeCompare(q)).join(', '));
   const cap = t => t.replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase());
-  return `${id === 'gondwa-tlc' ? '<p>The Gondwa TLC is a rebuilt Gondwa that you can play next to the <a href="/maps/gondwa">original Gondwa</a> since December 24, 2026. The <a href="/guides/maps-guide">map guide</a> says what is different and where to find fresh water.</p>' : ''}<h2>Regions of ${name}</h2><p>${names(d.regions)}.</p>${d.landmarks.length ? `<h2>Landmarks on ${name}</h2><p>${names(d.landmarks)}.</p>` : ''}<h2>Resources and items on the map</h2><p>${names(d.markers)}.</p>${quests.length ? `<h2>Quests on ${name}</h2>${types.map(t => `<p>${esc(cap(t))}: ${names(quests.filter(x => String(x.type || 'other') === t))}.</p>`).join('')}` : ''}${named(d, name)}`;
+  return `${id === 'gondwa-tlc' ? '<p>The Gondwa TLC is a rebuilt Gondwa that you can play next to the <a href="/maps/gondwa">original Gondwa</a> since December 24, 2026. The <a href="/guides/maps-guide">map guide</a> says what is different and where to find fresh water.</p>' : ''}<h2>Regions of ${name}</h2><p>${names(d.regions)}.</p>${d.landmarks.length ? `<h2>Landmarks on ${name}</h2><p>${names(d.landmarks)}.</p>` : ''}<h2>Resources and items on the map</h2><p>${names(d.markers)}.</p>${(k => (k.length ? `<h2>What the spots are for</h2><ul>${k.map(m => `<li>${esc(m.name)}: ${esc(L.kindAbout(m.name))}</li>`).join('')}</ul>` : ''))(d.markers.filter(m => L.kindAbout(m.name)))}${quests.length ? `<h2>Quests on ${name}</h2>${types.map(t => `<p>${esc(cap(t))}: ${names(quests.filter(x => String(x.type || 'other') === t))}.</p>`).join('')}` : ''}${named(d, name)}`;
 }
 // (v42) spots with a name of their own, with their places: on the Gondwa TLC its lakes, caves, Waystones, Home Caves and so on
 function named(d, name) {

@@ -252,6 +252,10 @@
    "t": "Start here: your first days",
    "s": "New to Path of Titans? How the game works in seven short steps, with a link to the full guide for each."
   },
+  "get-the-game": {
+   "t": "Getting the game",
+   "s": "Where to buy Path of Titans, what the free version has, what carries over between platforms and what your device needs."
+  },
   "growth": {
    "t": "Growth & life stages",
    "s": "How a hatchling becomes an adult, what changes at each stage, and how to grow faster."
@@ -259,6 +263,10 @@
   "stats": {
    "t": "Dinosaur stats explained",
    "s": "What every number on a dinosaur page means, plus a calculator for how hard a hit lands."
+  },
+  "moving": {
+   "t": "Flying, swimming & climbing",
+   "s": "How to take off, glide, land, dive, climb and trample, and what it costs in stamina."
   },
   "combat": {
    "t": "Combat & damage",
@@ -275,6 +283,10 @@
   "abilities": {
    "t": "Abilities & loadouts",
    "s": "How ability slots work, how to unlock and equip abilities, and how to read the ability explorer."
+  },
+  "words": {
+   "t": "Words players use",
+   "s": "TLC, POI, megapack, KOS and more: what players mean, and the short names of every dinosaur."
   },
   "food": {
    "t": "Food & water",
@@ -295,6 +307,10 @@
   "communication": {
    "t": "Chat, calls & emotes",
    "s": "Chat channels, the vocal wheel, emotes and the commands every player can use."
+  },
+  "replays": {
+   "t": "Replays & streaming",
+   "s": "How to record, watch and share a replay, and how to hide names while you stream."
   },
   "quests": {
    "t": "Quests",
@@ -328,6 +344,10 @@
    "t": "Official & community servers",
    "s": "How official servers and matchmaking work, what changes on community servers, and which platforms can play."
   },
+  "server-settings": {
+   "t": "Community server settings",
+   "s": "The lines of Game.ini that matter most to players: group size, growth, death, nests, caves, Waystones and AI dinosaurs."
+  },
   "commands": {
    "t": "Server commands",
    "s": "Every chat command for players, and the admin commands community servers use."
@@ -339,6 +359,10 @@
   "game-modes": {
    "t": "Game modes",
    "s": "The standard survival mode and the alternative modes Alderon has tested and promised."
+  },
+  "release-dates": {
+   "t": "Release & TLC dates",
+   "s": "When each official dinosaur came into the game, when it had its TLC, and which ones are still waiting for theirs."
   }
  },
  "maps": {
@@ -363,7 +387,7 @@
   "matchup": "Path of Titans fight matchup: pick 2 to 4 dinosaurs and see who wins, with every attack, growth stages, group fights, fight conditions (misses with a win chance, head hits, ambushes) and who gets away if one runs.",
   "tournament": "Pick 4 to 16 Path of Titans dinosaurs and see who wins a single-elimination tournament, worked out from current game stats, with misses and wounds that carry over if you like.",
   "build": "Plan a Path of Titans build: pick an ability for each slot and a subspecies, see the Marks it costs and how hard it hits, and share it.",
-  "guides": "Plain-English Path of Titans guides: growth, stats, combat, status effects, nesting, groups, quests, marks, maps, servers, mods and more.",
+  "guides": "Plain-English Path of Titans guides: getting the game, growth, stats, combat, flying and swimming, nesting, groups, quests, Marks, maps, servers and their settings, mods, TLC dates and more.",
   "tools": "Path of Titans tools: game updates, notifications and what's coming, fight matchups, a matchup chart, a grab checker, tournaments, a build planner, records, stat rankings, an ability finder, patch history, mod packs, a server mod list, travel times, a quiz and a Discord bot.",
   "discord": "Path of Titans in Discord: dinosaur stats, fights and group fights, counters, who can grab whom, tournaments, growth stages, builds, records, a damage calculator, quests, nests, map pictures, map lookups and travel times, game updates and update posts, polls, trivia, a guessing game, mod pack IDs and more, from potdinos.com.",
   "mods": "Every Path of Titans mod pack on Potservers: who made it, which modded dinosaurs it adds and the mod version, with stats and abilities for each dinosaur.",
@@ -375,12 +399,34 @@
   "quiz": "Answer five quick questions and get three Path of Titans dinosaurs that fit how you like to play, with the stats that make them fit.",
   "server-mods": "Pick Path of Titans mods for your community server and copy the EnabledMods lines for GameUserSettings.ini, or a plain list of mod IDs for your host's control panel.",
   "updates": "Every Path of Titans patch and hotfix since the Microraptor Update, newest first: what Alderon's notes say and which dinosaurs' numbers changed.",
-  "upcoming": "What Alderon Games has announced for Path of Titans and not released yet: the early 2027 roadmap, matchmaking, Store Nest, the emote wheel, balance plans and more, in Alderon's own words.",
+  "upcoming": "What Alderon Games has announced for Path of Titans and not released yet: the next Gondwa TLC maps, the early 2027 roadmap, matchmaking, Store Nest, the emote wheel, balance plans and more, in Alderon's own words.",
   "credits": "Credits, sources and the legal notice for Path of Titans Dinodex, an unofficial fan site.",
   "contact": "Contact Path of Titans Dinodex with suggestions or corrections.",
   "grab": "Who can clamp, carry, pounce on or grapple any Path of Titans dinosaur, by combat weight and growth stage, and who each one can grab."
  },
  "updates": [
+  {
+   "day": "2026-12-27",
+   "t": "Gondwa TLC Spotlight",
+   "sub": "Alderon's tour of the new map",
+   "pts": [
+    "The land is at least 20% bigger than on the original, and rivers and waterways split it up, so aquatic dinosaurs get inland and have places to quest there.",
+    "Savanna Grassland is bigger and farther east, Stego Mountain is a desert now, White Cliffs doubled in size and Sanctuary Isle grew a lot. Hoodoo Expanse and Rockfall Hill are one region, and Rainbow Hills is a small area of rainbow cliffs.",
+    "Next, Alderon wants to open up places like Volcano Ridge, with \"a network of geothermal caves\", and add more kinds of plants. It expects map updates in its first few patches of 2027.",
+    "When the new map is finished, the original Gondwa will come out as a mod map for community servers and single player, and Alderon will keep it working."
+   ],
+   "note": "A blog post, not a patch.",
+   "more": [
+    "/guides/maps-guide#sec-gondwa-tlc",
+    "More in Maps & biomes"
+   ],
+   "src": [
+    [
+     "Blog: Gondwa TLC Spotlight (Dec 27, 2026)",
+     "https://pathoftitans.com/blog/gondwa-tlc-spotlight"
+    ]
+   ]
+  },
   {
    "day": "2026-12-24",
    "t": "Hotpatch",
@@ -552,7 +598,7 @@
    "t": "AI dinosaurs on the official servers",
    "sub": "Arrived without patch notes",
    "pts": [
-    "AI-controlled dinosaurs now roam the official servers on Gondwa, Panjura and Riparia. Spotted so far: the herbivores [[Camptosaurus]] and [[Struthiomimus]], and the carnivores [[Ceratosaurus]], [[Concavenator]], [[Deinonychus]], [[Latenivenatrix]] and [[Tyrannosaurus]].",
+    "AI-controlled dinosaurs now roam the official servers on Gondwa, Panjura and Riparia. Spotted so far: the herbivores [[Albertaceratops]], [[Camptosaurus]] and [[Struthiomimus]], and the carnivores [[Ceratosaurus]], [[Concavenator]], [[Deinonychus]], [[Latenivenatrix]] and [[Tyrannosaurus]], plus an [[Allosaurus]] in single player.",
     "Alderon's dev blogs described the AI while it was being built: dinosaurs that run from danger and use the same abilities and calls as players, and a combat system that picks abilities to fit the moment."
    ],
    "note": "Seen in game. On Dec 16 Alderon said they stay on for now, and Patch 55687 (Dec 18) taught them to sleep, crouch and stalk, and to react to aggressive calls.",
@@ -564,6 +610,14 @@
     [
      "Seen in game on the official servers",
      ""
+    ],
+    [
+     "Players' posts on Alderon's feedback site",
+     "https://feedback.pathoftitans.com/"
+    ],
+    [
+     "Players' reports on Alderon's bug tracker",
+     "https://bugtracker.alderongames.com/"
     ],
     [
      "Notes on the official Path of Titans Discord",
@@ -770,11 +824,15 @@
     {
      "t": "Patch 55687 on Switch",
      "st": "Waiting on approval (Dec 2026)",
-     "d": "Patch 55687 came out on Dec 18, 2026 for Windows, Mac, Linux, Android, PlayStation and Xbox, and has since reached iOS: Hotfix 13 (Dec 22) asks servers to update so iOS builds of the game work properly. For Switch, Alderon said the patch was held up by ongoing issues with Nintendo and follows once it's approved.",
+     "d": "Patch 55687 came out on Dec 18, 2026 for Windows, Mac, Linux, Android, PlayStation and Xbox, and has since reached iOS: Hotfix 13 (Dec 22) asks servers to update so iOS builds of the game work properly. For Switch, Alderon said the patch was held up by ongoing issues with Nintendo and follows once it's approved. If Switch support has to stop one day, it plans a last patch with AI dinosaurs, an offline mode and local multiplayer from Switch to Switch.",
      "src": [
       [
        "Notes on the official Path of Titans Discord",
        "https://discord.gg/P6t8FGn"
+      ],
+      [
+       "Blog: Nintendo Switch Announcement (Sept 25, 2026)",
+       "https://pathoftitans.com/blog/nintendo-switch-announcement"
       ]
      ],
      "more": [
@@ -784,9 +842,13 @@
     },
     {
      "t": "More of the Gondwa TLC",
-     "st": "First stage released (Dec 24, 2026)",
-     "d": "Alderon calls the rebuilt Gondwa that came out on Dec 24, 2026 the first stage, and wants feedback and suggestions on it. The release post doesn't say what the next stages bring or when they come.",
+     "st": "In the first few patches of 2027 (Dec 2026)",
+     "d": "The rebuilt Gondwa that came out on Dec 24, 2026 is only the first stage. Alderon wants to open up places like Volcano Ridge, with \"a network of geothermal caves\", and add more kinds of plants, and it expects map updates in its first few patches of 2027. When the map is finished, the original Gondwa becomes a mod map for community servers and single player.",
      "src": [
+      [
+       "Blog: Gondwa TLC Spotlight (Dec 27, 2026)",
+       "https://pathoftitans.com/blog/gondwa-tlc-spotlight"
+      ],
       [
        "Blog: Gondwa TLC Released! (Dec 24, 2026)",
        "https://pathoftitans.com/blog/gondwa-tlc-released"
@@ -962,7 +1024,7 @@
     {
      "t": "New quests",
      "st": "\"Still in active development\" (Aug 2026)",
-     "d": "Hidden objectives, quests with extra steps, a social quest to replace Honor the Dead, hazards and critter dens to clear, Alpha Critters if you over-hunt one kind of critter, message deliveries, flyer drops, fishing challenges and herbivore quests. A September post adds server-wide contests such as Critter Spree and Resource Hoarder.",
+     "d": "Hidden objectives, quests with extra steps, a social quest to replace Honor the Dead, hazards and critter infestations to clear, message deliveries, flyer drops, fishing challenges and herbivore quests. A September post adds server-wide contests such as Critter Spree and Resource Hoarder. The Alpha Critter quests announced with them are in the game by now.",
      "src": [
       [
        "Dev blog: September 2026",
@@ -1248,7 +1310,7 @@
    "g": "start-here",
    "gt": "Start here: your first days",
    "h": "1. Pick a dinosaur",
-   "md": "Every dinosaur has its own size, speed, diet and abilities. Carnivores eat meat and herbivores eat plants, and some swim or fly. Not sure where to start? [Which dinosaur should I play?](https://potdinos.com/quiz) asks five quick questions and suggests three, and the [Dinosaurs](https://potdinos.com/dinosaurs) tab has every dinosaur's stats and abilities."
+   "md": "Don't have the game yet? [Getting the game](https://potdinos.com/guides/get-the-game) covers the free version, the platforms and what your device needs. Every dinosaur has its own size, speed, diet and abilities. Carnivores eat meat and herbivores eat plants, and some swim or fly. Not sure where to start? [Which dinosaur should I play?](https://potdinos.com/quiz) asks five quick questions and suggests three, and the [Dinosaurs](https://potdinos.com/dinosaurs) tab has every dinosaur's stats and abilities."
   },
   {
    "g": "start-here",
@@ -1266,7 +1328,7 @@
    "g": "start-here",
    "gt": "Start here: your first days",
    "h": "4. Pick your fights",
-   "md": "Dying costs growth. The biggest penalty, for dying in a fight, is about five quests' worth, and an adult that dies drops back to Sub-Adult. Compare combat weights before you fight, and never sit or sleep mid-fight. See [Combat & damage](https://potdinos.com/guides/combat), or try any two dinosaurs in the [Fight matchup](https://potdinos.com/matchup)."
+   "md": "Dying costs growth and some of your Marks. The biggest penalty, for dying in a fight, is about five quests' worth of growth, and an adult that dies drops back to Sub-Adult. Compare combat weights before you fight, and never sit or sleep mid-fight. See [Combat & damage](https://potdinos.com/guides/combat), or try any two dinosaurs in the [Fight matchup](https://potdinos.com/matchup)."
   },
   {
    "g": "start-here",
@@ -1278,13 +1340,43 @@
    "g": "start-here",
    "gt": "Start here: your first days",
    "h": "6. Play with friends",
-   "md": "Groups have 10 slots by default. Each dinosaur takes 1 to 5 of them, younger ones fewer, and only the leader can invite. A Waystone invite lets a friend teleport to you, with a 30-minute cooldown by default. See [Groups & group slots](https://potdinos.com/guides/groups) and [Waystones](https://potdinos.com/guides/waystones)."
+   "md": "A group on the official servers has 12 slots. Each dinosaur takes 1 to 5 of them, younger ones fewer, and only the leader can invite. A Waystone invite lets a friend teleport to you, with a 30-minute cooldown by default. See [Groups & group slots](https://potdinos.com/guides/groups) and [Waystones](https://potdinos.com/guides/waystones)."
   },
   {
    "g": "start-here",
    "gt": "Start here: your first days",
    "h": "7. Find your way around",
-   "md": "Official servers run Panjura, Gondwa, Riparia and, since December 24, 2026, the Gondwa TLC, a rebuilt Gondwa next to the original. Each map keeps its own characters, except that your Gondwa characters also play on the Gondwa TLC. Community servers can run mods and their own rules. The [interactive maps](https://potdinos.com/maps) show every resource and quest spot. See [Maps & biomes](https://potdinos.com/guides/maps-guide) and [Official & community servers](https://potdinos.com/guides/servers)."
+   "md": "Official servers run Panjura, Gondwa, Riparia and, since December 24, 2026, the Gondwa TLC, a rebuilt Gondwa next to the original. Each map keeps its own characters, except that your Gondwa characters also play on the Gondwa TLC. Community servers can run mods and their own rules. The [interactive maps](https://potdinos.com/maps) show every resource and quest spot. See [Maps & biomes](https://potdinos.com/guides/maps-guide) and [Official & community servers](https://potdinos.com/guides/servers). If other players' words puzzle you, look them up in [Words players use](https://potdinos.com/guides/words)."
+  },
+  {
+   "g": "get-the-game",
+   "gt": "Getting the game",
+   "h": "Where you can play",
+   "md": "Path of Titans runs on Windows, Mac, Linux, iOS, Android, Xbox One, Xbox Series X and S, PlayStation 4 and 5 and Nintendo Switch, and players on all of them share the same servers. The Switch is the exception: its version often runs behind the others, and then it can't join them. See [Platforms](https://potdinos.com/guides/servers#sec-platforms).\n\nThe game is still in its beta. Alderon says it will announce the full release beforehand, that you won't have to buy the game again when it comes, and that it will support the game for 5 to 10 years after that."
+  },
+  {
+   "g": "get-the-game",
+   "gt": "Getting the game",
+   "h": "Try it for free",
+   "md": "On iOS and Android the game is a free download with a Starter Pack of four dinosaurs: [[Deinonychus]], [[Latenivenatrix]], [[Camptosaurus]] and [[Struthiomimus]]. You can join the official servers, do quests and grow them to adult. Other dinosaurs, community servers and mods only come with a purchase."
+  },
+  {
+   "g": "get-the-game",
+   "gt": "Getting the game",
+   "h": "What to buy",
+   "md": "- **Computer, iOS and Android:** one purchase from [Alderon's store](https://alderongames.com/store/path-of-titans) covers Windows, Mac, Linux, iOS and Android. If you play the free mobile version, you can also upgrade from its main menu.\n- **Xbox, PlayStation and Switch:** a Founder's Pack from your console's own store. You need it during the beta even if you own the game on PC. Standard has the game and 500 Path of Titans Coins, Deluxe the game and 1,200.\n- It isn't on Steam, and Alderon says it won't be. On a computer it runs through the Alderon Games Launcher.\n- Dinosaurs aren't sold one by one. Bundle packs are a cheaper way in: each has a set of dinosaurs, plus community servers and mods. You can combine them, and if you buy the full game later, you get a discount for what you already own.\n- You can buy the game as a gift at the checkout. Alderon's store doesn't take prepaid or gift cards."
+  },
+  {
+   "g": "get-the-game",
+   "gt": "Getting the game",
+   "h": "One account everywhere",
+   "md": "Your dinosaurs, skins and progress belong to your Alderon Games account, so they are there on every platform where you sign in with it. On a console, link your console account to it. You can unlink it again, but after that it only links to the same Alderon account. Alderon plans Cross Purchase for after the beta, so that people who own the game on PC or mobile can download it on a console too.\n\nTo add a friend, open Social on the main menu or in the game, choose Add Friend and enter their AGID (Alderon Games ID). The friends list shows who is online and lets you join their server."
+  },
+  {
+   "g": "get-the-game",
+   "gt": "Getting the game",
+   "h": "System requirements",
+   "md": "- **Windows**: Windows 11, best with version 24H2. Support for Windows 10 ended on October 14, 2025. Windows on ARM needs a Snapdragon X1E or newer.\n- **Mac**: macOS 14 or newer. 8 GB of memory is not enough.\n- **Linux**: Ubuntu 22.04 or newer, or SteamOS on Valve's own hardware. Alderon looks at others case by case.\n- **Any computer**: 16 GB of memory (RAM), 32 GB recommended, a processor with 6 or more cores (fewer than 4 are not supported), and best a dedicated graphics card: Nvidia Pascal, AMD GCN 5.0, Intel Arc or newer.\n- **iPhone**: iPhone 8 Plus or newer with iOS 16.7.11 or newer.\n- **Android**: Android 11 or newer.\n- **Phones and tablets**: 4 GB of memory (RAM) recommended. 3 GB can have issues, and 2 GB is not supported.\n- **Consoles**: Xbox One, Xbox Series X and S, PS4, PS4 Pro, PS5, PS5 Pro and Nintendo Switch.\n\nFrom Alderon's requirements of September 22, 2025, which can change as the game does. [Alderon's page](https://support.alderongames.com/hc/en-us/articles/50447139453721) also lists the exact graphics chips and processors."
   },
   {
    "g": "growth",
@@ -1296,13 +1388,13 @@
    "g": "growth",
    "gt": "Growth & life stages",
    "h": "How growth works",
-   "md": "- Growth comes from finishing quests. Most quests pay 30 seconds of growth, and each stage takes roughly 50 of them.\n- The growth bar is split into five segments of about 10 quests each, so you can always see how close the next stage is.\n- Health and combat weight jump up when you reach a new stage. Stamina and speed improve gradually as the bar fills.\n- Younger dinosaurs take up fewer group slots, which makes it easier to tag along with friends.\n- On official servers each map keeps its own characters: a dinosaur grown on Gondwa can't be played on Panjura or Riparia, so you start a new one there from a hatchling. The Gondwa TLC, the rebuilt Gondwa, is the exception: it takes your Gondwa characters. Alderon plans Character Transfers to fix this, but in mid-2026 it paused that work until its Chat Update ships.\n\nThe guide on potdinos.com has a growth planner: about how many quests are left until your next stage, or until you are an adult."
+   "md": "- Growth comes from finishing quests. Most quests pay 30 seconds of growth, and each stage takes roughly 50 of them. On official servers there is no other way to grow, and you always start as a hatchling. Community servers can let you grow over time without quests, or start you as an adult.\n- The growth bar is split into five segments of about 10 quests each, so you can always see how close the next stage is.\n- Health and combat weight jump up when you reach a new stage. Stamina and speed improve gradually as the bar fills.\n- Younger dinosaurs take up fewer group slots, which makes it easier to tag along with friends.\n- On official servers each map keeps its own characters: a dinosaur grown on Gondwa can't be played on Panjura or Riparia, so you start a new one there from a hatchling. The Gondwa TLC, the rebuilt Gondwa, is the exception: it takes your Gondwa characters. Alderon plans Character Transfers to fix this, but in mid-2026 it paused that work until its Chat Update ships.\n\nThe guide on potdinos.com has a growth planner: about how many quests are left until your next stage, or until you are an adult."
   },
   {
    "g": "growth",
    "gt": "Growth & life stages",
    "h": "Dying while you grow",
-   "md": "Every death costs a little growth, depending on how you died. The biggest penalty, for dying in a fight, is about five quests' worth. Each stage you reach is a checkpoint, so you never drop below it, with one exception: an adult that dies drops back to Sub-Adult."
+   "md": "Every death costs a little growth and a percentage of the Marks you earned, depending on how you died. The biggest penalty, for dying in a fight, is about five quests' worth of growth. Each stage you reach is a checkpoint, so you never drop below it, with one exception: an adult that dies drops back to Sub-Adult.\n\nCommunity servers can set these penalties themselves. The official hosting wiki shows 10% of your growth and 25% of your Marks for a death in a fight, 5% and 10% for hunger, thirst and drowning, and 2% and 5% for a fall. See [Community server settings](https://potdinos.com/guides/server-settings)."
   },
   {
    "g": "growth",
@@ -1314,7 +1406,7 @@
    "g": "stats",
    "gt": "Dinosaur stats explained",
    "h": "Combat and health",
-   "md": "- **Health**: Damage you can take before dying. It refills over time at your heal rate.\n- **Combat weight**: Based on size. Heavier dinosaurs hit harder and take less from lighter attackers. It matters as much as health.\n- **Armor**: A multiplier that reduces incoming damage. Some dinosaurs have extra armor built in; others gain it from abilities. Armor-piercing damage skips it.\n- **Heal rate**: Health regained per second out of combat. Sitting raises it and sleeping raises it more, after a short wait since Patch 55687 (Dec 2026). Bleeding stops it.\n- **Group slots**: How much room you take in a group, which has 10 slots by default. See [Groups](https://potdinos.com/guides/groups)."
+   "md": "- **Health**: Damage you can take before dying. It refills over time at your heal rate.\n- **Combat weight**: Based on size. Heavier dinosaurs hit harder and take less from lighter attackers. It matters as much as health.\n- **Armor**: A multiplier that reduces incoming damage. Some dinosaurs have extra armor built in; others gain it from abilities. Armor-piercing damage skips it.\n- **Heal rate**: Health regained per second out of combat. Sitting raises it and sleeping raises it more, after a short wait since Patch 55687 (Dec 2026). Bleeding stops it.\n- **Group slots**: How much room you take in a group, which has 12 slots on official servers. See [Groups](https://potdinos.com/guides/groups)."
   },
   {
    "g": "stats",
@@ -1326,7 +1418,7 @@
    "g": "stats",
    "gt": "Dinosaur stats explained",
    "h": "Movement",
-   "md": "- **Walk, trot and sprint** speeds. Abilities and speed subspecies can raise them.\n- **Swimming:** deep water makes you swim, which costs stamina at its own rate, and sprint-swimming costs more. Aquatic dinosaurs and strong swimmers such as [[Spinosaurus]], [[Suchomimus]], [[Sarcosuchus]] and [[Deinocheirus]] pay nothing for normal swimming. Each dinosaur page lists its exact swim costs.\n- **Turn radius:** how tightly you can turn. Swimming has its own turn rate, which abilities such as Streamlined can improve.\n- **Precise movement:** sidestepping, backing up and turning in place.\n- **Fall death speed:** how fast you can fall before the landing kills you. Slower landings still hurt, and a higher number is safer.\n- **Climbing and gliding:** [[Megalania]] (since June 2026) and [[Microraptor]] (since November 2026) can climb by jumping at climbable terrain such as cliffs and big trees, and Microraptor can also glide. Climbing costs stamina, and you fall if it runs out.\n\nThis site shows speeds in Game units (cm/s) by default, the numbers players usually quote, such as an 800 sprint. You can switch to km/h or mph on the Dinosaurs tab."
+   "md": "- **Walk, trot and sprint** speeds. Abilities and speed subspecies can raise them.\n- **Swimming:** deep water makes you swim, which costs stamina at its own rate, and sprint-swimming costs more. Aquatic dinosaurs and strong swimmers such as [[Spinosaurus]], [[Suchomimus]], [[Sarcosuchus]] and [[Deinocheirus]] pay nothing for normal swimming. Each dinosaur page lists its exact swim costs.\n- **Turn radius:** how tightly you can turn. Swimming has its own turn rate, which abilities such as Streamlined can improve.\n- **Precise movement:** sidestepping, backing up and turning in place.\n- **Fall death speed:** how fast you can fall before the landing kills you. Slower landings still hurt, and a higher number is safer.\n- **Climbing and gliding:** [[Megalania]] (since June 2026) and [[Microraptor]] (since November 2026) can climb by jumping at climbable terrain such as cliffs and big trees, and Microraptor can also glide. Climbing costs stamina, and you fall if it runs out. See [Flying, swimming & climbing](https://potdinos.com/guides/moving).\n\nThis site shows speeds in Game units (cm/s) by default, the numbers players usually quote, such as an 800 sprint. You can switch to km/h or mph on the Dinosaurs tab."
   },
   {
    "g": "stats",
@@ -1339,6 +1431,36 @@
    "gt": "Dinosaur stats explained",
    "h": "How damage is worked out",
    "md": "Every hit is scaled by the weight of the two dinosaurs: **damage dealt = base damage × attacker weight ÷ defender weight**. Status effects such as bleed scale the same way. If a 3,000-weight attacker lands a 30-damage bite on a 3,500-weight target, the hit deals 30 × 3,000 ÷ 3,500 ≈ 25.7.\n\n- Head hits deal ×1.2 for most dinosaurs. [[Albertaceratops]] and [[Eotriceratops]] (Armored Skull) and [[Styracosaurus]] (Spiked Frill) take no extra damage to the head.\n- Tail hits deal ×0.25.\n- A sitting dinosaur takes ×2 damage, and a sleeping one takes ×4.\n- Armor reduces most damage. By the community wiki's formula the hit is also divided by the target's armor, so a dinosaur with 1.1 armor takes about 9% less.\n- **Armor-piercing damage** skips both armor and combat weight, so it's the same number against every target. [[Tylosaurus]]' Bite, [[Iguanodon]]'s Arm Slam and [[Daspletosaurus]]' Piercing Bite deal only armor-piercing damage. Attacks that count \"as 2 hits\", like [[Allosaurus]]' Bite or [[Eotriceratops]]' Headbutt, deal a normal part and an armor-piercing part.\n\nThe guide on potdinos.com has a damage calculator for any two dinosaurs (in Discord: /hit)."
+  },
+  {
+   "g": "moving",
+   "gt": "Flying, swimming & climbing",
+   "h": "Flying",
+   "md": "[[Hatzegopteryx]], [[Rhamphorhynchus]] and [[Thalassodromeus]] fly. To take off, sprint, jump, and press jump again in the air to spread your wings. Jumping off something high and pressing jump on the way down works too. The small [[Microraptor]] climbs up and glides down instead.\n\n- **Flying forward**: Move forward · A moderate amount\n- **Sprint flying**: Move forward and sprint · The most\n- **Hovering**: Hold precise movement to stay in place · A little or a lot, depending on the dinosaur\n- **Gliding**: Let go of forward and use your momentum · The least\n\n- To save stamina, turn height into distance: aim up or hold jump to climb, aim down to dive and pick up speed, level out before you reach the ground, then glide or climb again. You don't need to sprint for any of this. Bigger flyers usually glide farther.\n- To land, slow down or use precise movement as you get close to the ground. The faster you hit something, the more it hurts.\n- Hot air columns lift flyers. The maps of [Gondwa](https://potdinos.com/maps/gondwa/kinds/hotaircolumn) and [Riparia](https://potdinos.com/maps/riparia/kinds/hotaircolumn) show where they are.\n- Two kinds of quests are for flyers: a flight path that tests speed and agility, and a long expedition that tests how far you can glide. Switch on Flights on those two maps to see the routes.\n- Abilities that help you stay up: Glider ([[Hatzegopteryx]]), Broad Wingspan ([[Microraptor]], [[Thalassodromeus]]) and Flock Migration ([[Microraptor]], [[Rhamphorhynchus]], [[Thalassodromeus]])."
+  },
+  {
+   "g": "moving",
+   "gt": "Flying, swimming & climbing",
+   "h": "Swimming and diving",
+   "md": "- Deep water makes you swim. Hold crouch to dive and hold jump to come back up.\n- Aquatic and semi-aquatic dinosaurs can dive. [[Concavenator]] and [[Megalania]] need the Nictitating Membrane ability equipped for it.\n- For dinosaurs that can dive, precise movement works the other way around in water. Normally you turn to wherever the camera points; with precise movement on, you can look around without swimming that way.\n- Watch your oxygen. Each dinosaur's page shows how long it lasts, and what swimming and diving cost in stamina.\n- Fish flee when they see something move, so ambush them. They often stay under floating debris. Small ones are slower and easier to catch, but they are less food. See [Fish](https://potdinos.com/guides/wildlife#sec-fish)."
+  },
+  {
+   "g": "moving",
+   "gt": "Flying, swimming & climbing",
+   "h": "Climbing",
+   "md": "[[Megalania]] (since June 2026) and [[Microraptor]] (since November 2026) can climb, for example rocks, steep ground and big trees. Face something climbable and press jump. While you climb, press jump again to let go, or hold and release it to leap off. Climbing over the top edge puts you back on your feet.\n\n- Climbing drains stamina, and you fall when it runs out. Holding still costs Microraptor nothing, and Megalania nothing with Locked Claws.\n- Alderon is working on more surfaces to climb, sliding and better leaps. See [What's coming](https://potdinos.com/upcoming)."
+  },
+  {
+   "g": "moving",
+   "gt": "Flying, swimming & climbing",
+   "h": "Trampling",
+   "md": "A dinosaur with a much higher combat weight hurts smaller ones by running into them: sprint right at them. If your weights are close, it does next to nothing. Don't sprint near babies you want to protect, because you can trample them by accident. [[Iguanodon]]'s Trampling Feet triples trample damage and keeps its group safe from it."
+  },
+  {
+   "g": "moving",
+   "gt": "Flying, swimming & climbing",
+   "h": "Falling",
+   "md": "Every dinosaur's page has its fall death speed: how fast you can fall before the landing kills you. Featherweight ([[Latenivenatrix]], [[Thalassodromeus]]) lets you survive a deadly fall with 1 health, and Braced Legs, Leap, Skydiver and Vault make falls hurt less. The [Ability finder](https://potdinos.com/abilities) shows who has them."
   },
   {
    "g": "combat",
@@ -1362,7 +1484,7 @@
    "g": "combat",
    "gt": "Combat & damage",
    "h": "Special hit effects",
-   "md": "- **Area of effect:** hurts every enemy within a radius of the attacker.\n- **Knockback:** pushes the target back.\n- **Recoil:** damages the attacker instead of the target.\n- **Pounce, clamp and carry:** small hunters such as [[Deinonychus]] can pounce and latch onto bigger prey, and some large dinosaurs clamp smaller ones to carry or drag them; [[Tylosaurus]] drags prey into the water. A pounced dinosaur can buck to throw its attacker off, and since Patch 55687 (Dec 18, 2026) each buck costs less stamina and you can buck more often. The same patch gave [[Allosaurus]] Grapple: it lunges forward and grabs onto larger prey, slowing it down.\n- **Bleed, venom, fractures, stuns and more:** see [Status effects](https://potdinos.com/guides/status-effects)."
+   "md": "- **Area of effect:** hurts every enemy within a radius of the attacker.\n- **Knockback:** pushes the target back.\n- **Recoil:** damages the attacker instead of the target.\n- **Trampling:** a dinosaur with a much higher combat weight hurts smaller ones by sprinting into them. Between dinosaurs of about the same weight it does next to nothing.\n- **Pounce, clamp and carry:** small hunters such as [[Deinonychus]] can pounce and latch onto bigger prey, and some large dinosaurs clamp smaller ones to carry or drag them; [[Tylosaurus]] drags prey into the water. A pounced dinosaur can buck to throw its attacker off, and since Patch 55687 (Dec 18, 2026) each buck costs less stamina and you can buck more often. The same patch gave [[Allosaurus]] Grapple: it lunges forward and grabs onto larger prey, slowing it down.\n- **Bleed, venom, fractures, stuns and more:** see [Status effects](https://potdinos.com/guides/status-effects)."
   },
   {
    "g": "combat",
@@ -1461,6 +1583,24 @@
    "md": "- Filter by **Starter** or **Unlockable**, and by slot with the tabs.\n- The colored chips show the key numbers: damage, bleed, venom, cooldowns, stamina costs and more.\n- Open **All values** under an ability for every tuning number.\n- Type an ability name such as Pounce into the search on the [Dinosaurs tab](https://potdinos.com/dinosaurs) to find every dinosaur that has it."
   },
   {
+   "g": "words",
+   "gt": "Words players use",
+   "h": "In fights",
+   "md": "- **AoE**: Area of effect: an attack that hits everything within a radius.\n- **AP**: Armor-piercing damage. It skips armor and combat weight. See [how damage is worked out](https://potdinos.com/guides/stats#sec-how-damage-is-worked-out).\n- **CW**: Combat weight, which decides how hard you hit and get hit.\n- **Cooldown**: How long you wait before you can use something again.\n- **KOS**: Kill on sight: attacking anyone you see.\n- **Megapack**: More dinosaurs working together than fit in one group.\n- **Mixpack**: Different dinosaurs fighting side by side, usually carnivores with herbivores, who can't be in one group.\n- **Revenge kill**: Coming back after a death to kill the one who killed you.\n- **1v1**: A fight of one against one. Try any two in the [Fight matchup](https://potdinos.com/matchup)."
+  },
+  {
+   "g": "words",
+   "gt": "Words players use",
+   "h": "In the game",
+   "md": "- **AGID**: Alderon Games ID: the number others use to add you as a friend.\n- **AI**: Dinosaurs and critters that no player controls. See [AI wildlife & fish](https://potdinos.com/guides/wildlife).\n- **Alpha critter**: A bigger, tougher critter that gives more food.\n- **Coins**: Path of Titans Coins, bought with real money for skin packs. [Marks](https://potdinos.com/guides/marks) are the ones you earn.\n- **Critter**: A small AI animal you can hunt.\n- **Growing**: Doing quests to get from hatchling to adult.\n- **Hotfix, hotpatch**: A small update between two big patches.\n- **Officials**: Alderon's own servers. Everything else is a community server.\n- **POI**: Point of interest: a named place on the map with its own quests.\n- **PTB**: Public Testing Branch: the version where Alderon tests things before they come out.\n- **Sub**: A sub-adult, the last stage before adult.\n- **TLC**: Tender loving care: an overhaul of an older dinosaur or map. See [Release & TLC dates](https://potdinos.com/guides/release-dates)."
+  },
+  {
+   "g": "words",
+   "gt": "Words players use",
+   "h": "Short names of dinosaurs",
+   "md": "The search on this site and the Discord bot understand these too.\n\n- **Achillo**: [[Achillobator]]\n- **Alberta**: [[Albertaceratops]]\n- **Alio**: [[Alioramus]]\n- **Allo**: [[Allosaurus]]\n- **Amarga**: [[Amargasaurus]]\n- **Anodo**: [[Anodontosaurus]]\n- **Bars**: [[Barsboldia]]\n- **Campto**: [[Camptosaurus]]\n- **Cera, Cerato**: [[Ceratosaurus]]\n- **Conc, Concav**: [[Concavenator]]\n- **Daspleto, Dasp**: [[Daspletosaurus]]\n- **Deinon**: [[Deinonychus]]\n- **Duck**: [[Deinocheirus]]\n- **Eo, Eotrike**: [[Eotriceratops]]\n- **Eurhino**: [[Eurhinosaurus]]\n- **Hatz**: [[Hatzegopteryx]]\n- **Iggy**: [[Iguanodon]]\n- **Kai**: [[Kaiwhekea]]\n- **Kentro**: [[Kentrosaurus]]\n- **Lambeo**: [[Lambeosaurus]]\n- **Laten**: [[Latenivenatrix]]\n- **Leeds**: [[Leedsichthys]]\n- **Mega**: [[Megalania]]\n- **Metri**: [[Metriacanthosaurus]]\n- **Micro**: [[Microraptor]]\n- **Mira**: [[Miragaia]]\n- **Pachy**: [[Pachycephalosaurus]]\n- **Pycno**: [[Pycnonemosaurus]]\n- **Rex, T-Rex**: [[Tyrannosaurus]]\n- **Rhamph, Rhampy**: [[Rhamphorhynchus]]\n- **Sarco**: [[Sarcosuchus]]\n- **Spino**: [[Spinosaurus]]\n- **Stego**: [[Stegosaurus]]\n- **Struthi**: [[Struthiomimus]]\n- **Styraco**: [[Styracosaurus]]\n- **Sucho**: [[Suchomimus]]\n- **Thal**: [[Thalassodromeus]]\n- **Titan**: [[Tyrannotitan]]\n- **Tylo**: [[Tylosaurus]]"
+  },
+  {
    "g": "food",
    "gt": "Food & water",
    "h": "Who eats what",
@@ -1476,7 +1616,7 @@
    "g": "food",
    "gt": "Food & water",
    "h": "Water",
-   "md": "- Drink from lakes and rivers. Water quality varies, and fish die in dirty water.\n- Fresh water is scarce on the Gondwa TLC: the map shows its [lakes and ponds](https://potdinos.com/maps/gondwa-tlc/kinds/lake).\n- Roots, melons and bananas give a little water (Quenched).\n- Salt rocks and salt water make you thirsty fast (Parched).\n- Hot springs heal you faster (Healing Waters)."
+   "md": "- Drink from lakes and rivers. Each has a limited amount that slowly comes back, and faster when it rains. Where the quality is low, special quests bring it back sooner and pay Marks. Fish die in dirty water.\n- Fresh water is scarce on the Gondwa TLC: the map shows its [lakes and ponds](https://potdinos.com/maps/gondwa-tlc/kinds/lake).\n- Roots, melons and bananas give a little water (Quenched).\n- Salt rocks and salt water make you thirsty fast (Parched).\n- Hot springs heal you faster (Healing Waters)."
   },
   {
    "g": "food",
@@ -1530,7 +1670,7 @@
    "g": "groups",
    "gt": "Groups & group slots",
    "h": "Slots",
-   "md": "A group has 10 slots by default, and community servers can change that. Each dinosaur costs a set number of slots, from 1 for small dinosaurs like [[Deinonychus]] up to 5 for giants like [[Spinosaurus]] or [[Barsboldia]]. Younger dinosaurs cost fewer slots than adults. Every dinosaur page shows its cost.\n\nThe guide on potdinos.com has a group builder that adds up group slots."
+   "md": "A group on the official servers has 12 slots. Community servers set their own number; the official hosting wiki's example is 10. Each dinosaur costs a set number of slots, from 1 for small dinosaurs like [[Deinonychus]] up to 5 for giants like [[Spinosaurus]] or [[Barsboldia]]. Younger dinosaurs cost fewer slots than adults. Every dinosaur page shows its cost. Carnivores and herbivores can't be in the same group.\n\nThe guide on potdinos.com has a group builder that adds up group slots."
   },
   {
    "g": "groups",
@@ -1560,7 +1700,7 @@
    "g": "home-caves",
    "gt": "Home caves",
    "h": "Rules at the door",
-   "md": "- **Well Rested**: Log out inside for an hour or more for a growth boost.\n- **Home Cave Safety**: Brief immunity to almost all damage and status effects when you come out (falls and drowning still count).\n- **Home Cave Hazard**: Staying near an entrance for several minutes sharply cuts your speed and armor, so cave camping doesn't pay.\n- **In Combat**: You can't enter while the In Combat debuff is active."
+   "md": "- **Well Rested**: Log out inside for an hour or more for a growth boost.\n- **Home Cave Safety**: Brief immunity to almost all damage and status effects when you come out (falls and drowning still count).\n- **Home Cave Hazard**: Staying near an entrance for several minutes sharply cuts your speed and armor, so cave camping doesn't pay. The official hosting wiki's numbers are 200 m and 3 minutes.\n- **In Combat**: You can't enter while the In Combat debuff is active."
   },
   {
    "g": "communication",
@@ -1578,13 +1718,37 @@
    "g": "communication",
    "gt": "Chat, calls & emotes",
    "h": "Emotes",
-   "md": "Type an emote name between colons in chat, for example `:dinolove:`. The official wiki lists 42:\n\n`dinolove` `unmute` `pot` `dinocry` `AG` `marks` `platy` `mute` `dinoangry` `waystone` `downloading` `trout` `sucho` `styraco` `struthio` `stego` `spino` `sarco` `platy2` `pike` `metri` `mega` `laten` `lambeo` `kentro` `iggy` `eotrike` `didel` `deinony` `dangerduck` `daspleto` `conca` `cerato` `campto` `blueg` `bars` `arow` `arap` `anodo` `allo` `alio` `albert`"
+   "md": "Type an emote name between colons in chat, for example `:dinolove:`, spelled exactly as here. Tap one to copy it. Alderon's list has 83:\n\n**General**\n\n`mute` `unmute` `downloading` `waystone` `dinolove` `dinocry` `dinohappy` `marks` `AG` `pot`\n\n**Dinosaurs and critters**\n\n`achillo` `albert` `alio` `allo` `amarga` `anodo` `arap` `arow` `bars` `blueg` `campto` `cerato` `conca` `dangerduck` `daspleto` `deinony` `eotrike` `hatz` `iggy` `kai` `kentro` `lambeo` `laten` `mega` `metri` `mira` `pachy` `pike` `platy` `platy2` `pycno` `rhamp` `sarco` `spino` `stego` `struthio` `styraco` `sucho` `thal` `trout` `tyranno`\n\n**More**\n\n`albertaco` `aliogift` `aliolove` `allolove` `angyconca` `babyeotrike` `babylaten` `barsburger` `deinonsus` `deinonwot` `dinoguns` `dinoguns2` `dinoguns3` `dinoguns4` `dinohug` `dinothink` `duckLOVE` `flushedstruthio` `happycampto` `hotdogcampto` `latenlol` `latenweu` `metrisip` `pogbars` `pensivestego` `sarcodance` `sarcosleep` `sobsucho` `spinoAAA` `struthiothink` `talkdumb` `yeshoneyeotrike`\n\nThe official wiki's older list also has `:didel:` and `:dinoangry:`."
   },
   {
    "g": "communication",
    "gt": "Chat, calls & emotes",
    "h": "Commands anyone can use",
    "md": "`/rules`, `/motd`, `/help`, `/clear`, `/respawn`, `/mute`, `/listplayers`, `/whisper` and more. The full list is in [Server commands](https://potdinos.com/guides/commands)."
+  },
+  {
+   "g": "replays",
+   "gt": "Replays & streaming",
+   "h": "Recording a replay",
+   "md": "- Type `/demorec` in chat to start and `/demostop` to stop.\n- On a computer, the U key starts and stops it too. On a console, pick a button for it under Settings → Controls.\n- A replay keeps what you and the players near you did. Players far away on the map aren't in it.\n- On a community server it only works if the owner allows it (`bServerAllowReplayRecording`, off by default)."
+  },
+  {
+   "g": "replays",
+   "gt": "Replays & streaming",
+   "h": "Watching it",
+   "md": "- Open Replays on the main menu, choose a recording and press Play. You can move the camera freely and change the time of day and the weather.\n- A replay from a multiplayer server has a cooldown before you can watch it.\n- A replay needs the game version and the mods it was recorded with, so an update can stop it from opening. To keep old ones on a computer, copy the game's folder before you update: in the Alderon Games Launcher, the cogwheel next to Play has Show in Folder."
+  },
+  {
+   "g": "replays",
+   "gt": "Replays & streaming",
+   "h": "Sharing it",
+   "md": "- A replay isn't a video, and it only plays inside the game. For a video, record your screen while it plays.\n- Replays are saved on your own device. On Windows they are in `AppData\\Local\\PathOfTitans\\Saved\\Demos` in your user folder.\n- Send someone the file and they can watch it too. If it has mods in it, also send its `.json` file from the Details folder."
+  },
+  {
+   "g": "replays",
+   "gt": "Replays & streaming",
+   "h": "Streamer Mode",
+   "md": "Streamer Mode hides player names, Alderon IDs, server names, invite codes, chat and group names and the server's connection details, for streaming or recording. It is under Settings → Gameplay → General. If names are missing from your chat or player list, check whether it is still on."
   },
   {
    "g": "quests",
@@ -1595,8 +1759,14 @@
   {
    "g": "quests",
    "gt": "Quests",
+   "h": "Quests that start at a spot",
+   "md": "Many quests start at a place or with an animal. The [Maps tab](https://potdinos.com/maps) shows where:\n\n- **Quest NPC**: An animal that gives out quests. Walk up and interact. Sometimes it has none for you.\n- **Lookout Point**: Interact to take in the view. It pays a reward, then it has a cooldown. A player saw AI dinosaurs set that off too.\n- **Stirring Den**: Take the quest, break the den and finish off the critters that come out. By a player's count you usually have about 4 minutes.\n- **Marking Tree**: Scratch it. Your marks stay for a long time and alert other players.\n- **Decaying Tree**: Knock the old tree over. After that you can walk on it like a bridge.\n- **NPC Nest**: An abandoned nest. Some quests have you break it for its rotten eggs or egg shells.\n- **Albino Critter Quest**: Where a rare albino critter can turn up. Hunt it down before the time is up, for Marks and growth.\n- **Flights**: Two kinds of quests for flyers: a flight path that tests speed and agility, and an expedition that tests how far you can glide.\n- **Water Restore Point**: Where quests have you bring the water quality back up.\n- **Delivery Point**: Where delivery quests want their items.\n\nHunting can start one too: kill a critter, and an Alpha Critter quest can begin. By a player's report the alpha, a bigger and tougher one of its kind, turns up after the sixth one you kill. Don't log out before that, or it won't come."
+  },
+  {
+   "g": "quests",
+   "gt": "Quests",
    "h": "Quest changes in the works",
-   "md": "Alderon is reworking quests through 2026. Its dev blogs list new quest types in development: hidden objectives, quests with extra steps such as attacking, delivering or dropping things from the sky, a new social quest to replace Honor the Dead, environmental hazards and critter infestations to clear, Alpha Critters that show up if you over-hunt one kind of critter, flyer quests, a herbivore quest giver and more area-specific quest items, especially on Riparia. The September 2026 dev blog adds a quest type for server-wide contests, such as Critter Spree and Resource Hoarder."
+   "md": "Alderon is reworking quests through 2026. Its dev blogs list new quest types in development: hidden objectives, quests with extra steps such as attacking, delivering or dropping things from the sky, a new social quest to replace Honor the Dead, environmental hazards and critter infestations to clear, flyer quests, a herbivore quest giver and more area-specific quest items, especially on Riparia. The September 2026 dev blog adds a quest type for server-wide contests, such as Critter Spree and Resource Hoarder."
   },
   {
    "g": "quests",
@@ -1608,13 +1778,13 @@
    "g": "marks",
    "gt": "Marks",
    "h": "Earning Marks",
-   "md": "- Completing quests, which is where almost all Marks come from.\n- Discovering a new region with a dinosaur pays 100 Marks.\n- Trophy quests and your first nest quest add more.\n- Alderon has also announced world objects that give a few Marks and a small buff when you interact with them."
+   "md": "- Completing quests, which is where almost all Marks come from.\n- Discovering a new region with a dinosaur pays 100 Marks.\n- Trophy quests and your first nest quest add more.\n- Alderon has also announced world objects that give a few Marks and a small buff when you interact with them.\n\nDying costs you a percentage of the Marks you have earned."
   },
   {
    "g": "marks",
    "gt": "Marks",
    "h": "Spending Marks",
-   "md": "- **Abilities:** every unlockable ability shows its price on the dinosaur page.\n- **Subspecies:** small bonuses for a set price per dinosaur.\n- **Skins and colors:** see [Skins](https://potdinos.com/guides/skins).\n- **Home Cave decorations.**\n\nMarks and Coins are different: skin packs in the store are bought with Path of Titans Coins, which cost real money, not with Marks.\n\nPlan your purchases on the [Dinosaurs tab](https://potdinos.com/dinosaurs): switch the ability explorer to Unlockable to see everything you can buy and what it costs.\n\nOn community servers, admins can set, add or remove Marks with commands such as `/setmarks` and `/addmarks`."
+   "md": "- **Abilities:** every unlockable ability shows its price on the dinosaur page.\n- **Subspecies:** small bonuses for a set price per dinosaur.\n- **Skins and colors:** see [Skins](https://potdinos.com/guides/skins).\n- **Home Cave decorations.**\n- **Waystones:** pay to skip a cooldown.\n\nMarks and Coins are different: skin packs in the store are bought with Path of Titans Coins, which cost real money, not with Marks.\n\nPlan your purchases on the [Dinosaurs tab](https://potdinos.com/dinosaurs): switch the ability explorer to Unlockable to see everything you can buy and what it costs.\n\nOn community servers, admins can set, add or remove Marks with commands such as `/setmarks` and `/addmarks`."
   },
   {
    "g": "waystones",
@@ -1632,7 +1802,7 @@
    "g": "waystones",
    "gt": "Waystones",
    "h": "Cooldowns",
-   "md": "A used Waystone glows orange and slowly turns green again as it recharges, which takes 30 minutes by default. Players near it get a quest to bring it Glow Mushrooms, and every mushroom delivered speeds up the recharge.\n\nPlayers often ask for invites in Global chat. On community servers, admins can change cooldowns with `/waystonecooldown`, switch Waystones off and on with `/waystonedisable` and `/waystoneenable`, and list them with `/listwaystones`.\n\n[Open the interactive maps →](https://potdinos.com/maps)"
+   "md": "A used Waystone glows orange and slowly turns green again as it recharges, which takes 30 minutes by default. Players near it get a quest to bring it Glow Mushrooms, and every mushroom delivered speeds up the recharge. You can also pay Marks to skip the cooldown.\n\nPlayers often ask for invites in Global chat. On community servers, admins can change cooldowns with `/waystonecooldown`, switch Waystones off and on with `/waystonedisable` and `/waystoneenable`, and list them with `/listwaystones`.\n\n[Open the interactive maps →](https://potdinos.com/maps)"
   },
   {
    "g": "trophies",
@@ -1650,19 +1820,19 @@
    "g": "trophies",
    "gt": "Trophies",
    "h": "Known trophies",
-   "md": "- **Rex Skull**: [[Tyrannosaurus]]\n- **Theropod Jaw**: [[Daspletosaurus]]\n- **Theropod Foot**: [[Tyrannotitan]]\n- **Femur**: [[Barsboldia]]\n- **Tail Club**: [[Anodontosaurus]]\n- **Ceratopsian Horns**: [[Eotriceratops]]\n- **Large Horn**: [[Albertaceratops]], [[Styracosaurus]]\n- **Lambeosaur Crest**: [[Lambeosaurus]]\n- **Thumb Spike**: [[Iguanodon]]\n- **Plate**: [[Stegosaurus]]\n- **Spike**: [[Kentrosaurus]], [[Amargasaurus]]\n- **Clawed Hand**: [[Megalania]], [[Deinocheirus]]\n- **Sharp Claw**: [[Spinosaurus]], [[Suchomimus]]\n- **Sickle Claw**: [[Latenivenatrix]]\n- **Feathers**: [[Struthiomimus]], [[Deinonychus]]\n- **Vertebrae**: [[Concavenator]]\n- **Small Fang**: [[Ceratosaurus]], [[Metriacanthosaurus]], [[Alioramus]]\n- **Large Fang**: [[Allosaurus]], [[Pycnonemosaurus]], [[Sarcosuchus]]\n- **Crushed Bone**: [[Camptosaurus]], [[Pachycephalosaurus]], [[Hatzegopteryx]], [[Thalassodromeus]], [[Tylosaurus]]\n\nCompiled from the community wiki's trophy chart in November 2026. Newer dinosaurs and future updates may add or change trophies."
+   "md": "- **Rex Skull**: [[Tyrannosaurus]]\n- **Theropod Jaw**: [[Daspletosaurus]]\n- **Theropod Foot**: [[Tyrannotitan]]\n- **Femur**: [[Barsboldia]]\n- **Tail Club**: [[Anodontosaurus]]\n- **Ceratopsian Horns**: [[Eotriceratops]]\n- **Large Horn**: [[Albertaceratops]], [[Styracosaurus]]\n- **Lambeosaur Crest**: [[Lambeosaurus]]\n- **Thumb Spike**: [[Iguanodon]]\n- **Plate**: [[Stegosaurus]]\n- **Spike**: [[Kentrosaurus]], [[Amargasaurus]]\n- **Clawed Hand**: [[Megalania]], [[Deinocheirus]]\n- **Sharp Claw**: [[Spinosaurus]], [[Suchomimus]]\n- **Sickle Claw**: [[Latenivenatrix]]\n- **Feathers**: [[Struthiomimus]], [[Deinonychus]]\n- **Vertebrae**: [[Concavenator]]\n- **Small Fang**: [[Ceratosaurus]], [[Metriacanthosaurus]], [[Alioramus]]\n- **Large Fang**: [[Allosaurus]], [[Pycnonemosaurus]], [[Sarcosuchus]]\n- **Crushed Bone**: [[Camptosaurus]], [[Pachycephalosaurus]], [[Hatzegopteryx]], [[Thalassodromeus]], [[Tylosaurus]]\n\nCompiled from the community wiki's trophy chart, checked again in December 2026. The game data has 23 trophy quests, so a few trophies are still missing here. [[Achillobator]], [[Eurhinosaurus]], [[Kaiwhekea]], [[Leedsichthys]], [[Microraptor]], [[Miragaia]] and [[Rhamphorhynchus]] aren't on the chart. The official wiki's older chart, from before the 2026 remake, has a feather for Achillobator, a spike for Miragaia and crushed bone for Eurhinosaurus, Kaiwhekea and Rhamphorhynchus."
   },
   {
    "g": "skins",
    "gt": "Skins & cosmetics",
    "h": "Regular skins",
-   "md": "- Each dinosaur has its own set of skins, and TLC updates often refresh them or add new ones.\n- Unlocking a skin with Marks gives you the skin and the first color in each color section; each upgrade adds one more color, left to right.\n- Change your skin from your character's Edit screen. A brand-new character has to be created before you can unlock or change its skin."
+   "md": "- Each dinosaur has its own set of skins, and TLC updates often refresh them or add new ones.\n- Unlocking a skin with Marks gives you the skin and the first color in each color section. You can upgrade it four times, and each upgrade adds one more color to every section, left to right.\n- Young dinosaurs keep their baby skin until they outgrow it. The skin you choose as a juvenile is the one you grow into; sub-adults and adults can change theirs at any time.\n- A new skin or color only starts to show after you press Save: your dinosaur then sheds its old skin bit by bit.\n- Change your skin from your character's Edit screen. A brand-new character has to be created before you can unlock or change its skin."
   },
   {
    "g": "skins",
    "gt": "Skins & cosmetics",
    "h": "Special skins",
-   "md": "- **Store skin packs** are sold for a limited time for Path of Titans Coins. Recent ones include the Eternal (April 2026), Solstice (June 2026), Fruit (August 2026), Shark (from late September 2026) and Weather (November 2026) packs. Weather has Thunder [[Alioramus]], Haze [[Deinonychus]], Sandstorm [[Eotriceratops]] and Monsoon [[Kentrosaurus]].\n- **Backer skins** from the original crowdfunding, also sold as the All Backer Skins bundle.\n- **Triumph skins:** Alderon's May 2026 dev blog announced Triumphs, starting with one per species for reaching Adult on an official server. Each unlocks an exclusive adulthood skin, saved to your Alderon account so you can use it on any server.\n- **Bugtracker skins**, awarded by Alderon staff to players who are first to report a bug or exploit.\n- **Partner packs** from 2019 and 2020, now retired."
+   "md": "- **Store skin packs** are sold for a limited time for Path of Titans Coins. Recent ones include the Eternal (April 2026), Solstice (June 2026), Fruit (August 2026), Shark (from late September 2026) and Weather (November 2026) packs. Weather has Thunder [[Alioramus]], Haze [[Deinonychus]], Sandstorm [[Eotriceratops]] and Monsoon [[Kentrosaurus]].\n- **Backer skins** from the original crowdfunding, also sold as the All Backer Skins bundle. Alderon only sells them until the full release of the game.\n- **Triumph skins:** Alderon's May 2026 dev blog announced Triumphs, starting with one per species for reaching Adult on an official server. Each unlocks an exclusive adulthood skin, saved to your Alderon account so you can use it on any server.\n- **Bugtracker skins** for [[Allosaurus]], [[Camptosaurus]], [[Miragaia]], [[Spinosaurus]] and [[Tyrannosaurus]]. You can't buy them: Alderon staff give them to players who report bugs and exploits on the [bug tracker](https://bugtracker.alderongames.com/) (being the first and giving a lot of detail helps), and at some Public Testing Branch events.\n- **Partner packs** from 2019 and 2020, now retired."
   },
   {
    "g": "skins",
@@ -1686,13 +1856,13 @@
    "g": "maps-guide",
    "gt": "Maps & biomes",
    "h": "Gondwa",
-   "md": "Once called \"the island map\", Gondwa was a crowdfunding stretch goal named after the ancient supercontinent Gondwana. It launched alongside the game's first fully aquatic and first flying dinosaurs. Expect jagged red rocks, orange deserts, green grasslands, salt flats and rainbow-striped mountains, linked by rivers, plus kelp forests and reefs offshore. Gondwa has no havens.\n\nNotable spots include Big Quill Lake, Hot Springs, Stego Mountain, Salt Flats, Rainbow Hills, Volcano Bay, Red Reef and the Kelp Forest."
+   "md": "Once called \"the island map\", Gondwa was a crowdfunding stretch goal named after the ancient supercontinent Gondwana. It launched alongside the game's first fully aquatic and first flying dinosaurs. Expect jagged red rocks, orange deserts, green grasslands, salt flats and rainbow-striped mountains, linked by rivers, plus kelp forests and reefs offshore. Gondwa has no havens. Once the Gondwa TLC is finished, Alderon will bring out this original as a mod map for community servers and single player, and says it will keep it working.\n\nNotable spots include Big Quill Lake, Hot Springs, Stego Mountain, Salt Flats, Rainbow Hills, Volcano Bay, Red Reef and the Kelp Forest."
   },
   {
    "g": "maps-guide",
    "gt": "Maps & biomes",
    "h": "Gondwa TLC",
-   "md": "A rebuilt version of Gondwa that you can play next to the original. Its first stage came out on December 24, 2026: \"expanded and rebuilt from the ground up\", with new rivers cutting into the land, islands spreading out into the sea and a layout that suits aquatic dinosaurs better. Your Gondwa characters can play on it.\n\nIt has 22 regions: Deepsea Crags, Deepsea Spires, Dried Lake, Golden Plateau, Hoodoo Expanse, Hunter's Thicket, Impact Crater, Red Island, Ripple Beach, Sanctuary Isle, Savanna Grassland, Seagrass Bay, Sharptooth Marsh, Stego Mountain, Sweetwater Trench, The Maw, Triad Falls, Twisted Shallows, Volcano Ridge, Whistling Columns, White Cliffs and Young Grove. Twisted Shallows and Volcano Ridge are new names, and The Maw and Sweetwater Trench were landmarks on the original. The other 18 are regions of the original too. Many of the original's regions, such as Rainbow Hills, Dark Woods, Green Valley, Green Hills, Grand Plains and Big Quill Lake, aren't on the new map. The in-game map often leaves out the names of Deepsea Crags, Deepsea Spires and Golden Plateau.\n\nThe in-game map shows 16 [Home Caves](https://potdinos.com/maps/gondwa-tlc/kinds/homecave) and 11 [Waystones](https://potdinos.com/maps/gondwa-tlc/kinds/waystone). Seven of the Home Caves and five of the Waystones are in the sea.\n\nFresh water is harder to find than on the original: most of the water is sea, and many players ask Alderon for more drinking water. Look for the clear blue [lakes and ponds](https://potdinos.com/maps/gondwa-tlc/kinds/lake) (the sea is green on the in-game map). The biggest are at Triad Falls, Hunter's Thicket, Whistling Columns, Stego Mountain and Red Island. The [hot springs](https://potdinos.com/maps/gondwa-tlc/kinds/hot-springs) are north of the volcano in Volcano Ridge.\n\nPlayers have also found ponds that the in-game map doesn't show; this site's map does: one right next to the Home Cave in the west of the Hoodoo Expanse, one south of the volcano in Volcano Ridge, one between Sharptooth Marsh and Young Grove, and puddles you can drink from in the small crater in the middle of Impact Crater. Take care at the one in Volcano Ridge: it has salt water under the fresh water, and where you look decides which one you drink, so check the prompt first.\n\nTwo [underwater tunnels](https://potdinos.com/maps/gondwa-tlc/kinds/tunnel) lead from the sea into the lake at Triad Falls, and [land bridges](https://potdinos.com/maps/gondwa-tlc/kinds/land-bridge) join Hunter's Thicket to Savanna Grassland and Hoodoo Expanse to Stego Mountain.\n\nThe [Gondwa TLC map](https://potdinos.com/maps/gondwa-tlc) shows every item, landmark and quest like the other maps, plus its lakes and ponds, hot springs, waterfalls, [caves](https://potdinos.com/maps/gondwa-tlc/kinds/cave), tunnels, land bridges and tar pits. Tap a region's name to see what is in it and which quests it has.\n\nIn the first days, players reported that many Lookout Points didn't work yet, that the in-game map didn't show the name of a place they had just found, and that the animal of an albino critter quest could land in a rock or out of the water. Logging out and back in has helped with both Lookout Points and names. Alderon calls this the first stage of the map and wants feedback on it.\n\nIn commands, the regions of this map have names like `StegoMountainTLC` (tap a region on the map to see its name). Players report that `/goto stegomountain` is invalid there and that adding `TLC` to the name fixes it. The jump can still end in the water or under the ground; for one player, trying again worked.\n\nFor server owners: the original Gondwa is `ServerMap=Island` in `Game.ini`. NexLink Core, a server host, lists the TLC as `Gondwa`."
+   "md": "A rebuilt version of Gondwa that you can play next to the original. Its first stage came out on December 24, 2026: \"expanded and rebuilt from the ground up\", with new rivers cutting into the land, islands spreading out into the sea and a layout that suits aquatic dinosaurs better. You pick it in the Matchmaking menu, and your Gondwa characters can play on it.\n\nWhat is different, from Alderon's own tour of the map (Dec 27, 2026):\n\n- The land is at least 20% bigger, and rivers and waterways now split it up, so aquatic dinosaurs get inland and have places to quest there. In the story, a meteorite hit Gondwa and cracked the ground. You can see its round crater under water.\n- Savanna Grassland moved east and is much bigger, with muddy ravines and golden grass. Stego Mountain is a desert now, with dunes and crags, and Whistling Columns has large stone pillars for flyers.\n- Hoodoo Expanse and Rockfall Hill are one region now. White Cliffs doubled in size, with a new coastal island and large caves. Sanctuary Isle is much bigger too, with palm islands, stone arches, and pillars where flyers can nest, though a [[Megalania]] may climb up to them.\n- Wilderness Peak has grander waterfalls and lakes, Young Grove more detailed overhangs, and Red Island is easier to reach for land dinosaurs. Kelp forests and reefs were added in the sea.\n- Rainbow Hills shrank to a small area of rainbow cliffs, and the Stonehenge ring is now part of a chain of tropical islands. Dried Lake, Impact Crater and Salt Flats changed little.\n\nNext, Alderon wants to open up places like Volcano Ridge, with \"a network of geothermal caves\", and to add more kinds of plants. It expects map updates in its first few patches of 2027.\n\nIt has 22 regions: Deepsea Crags, Deepsea Spires, Dried Lake, Golden Plateau, Hoodoo Expanse, Hunter's Thicket, Impact Crater, Red Island, Ripple Beach, Sanctuary Isle, Savanna Grassland, Seagrass Bay, Sharptooth Marsh, Stego Mountain, Sweetwater Trench, The Maw, Triad Falls, Twisted Shallows, Volcano Ridge, Whistling Columns, White Cliffs and Young Grove. Twisted Shallows and Volcano Ridge are new names, and The Maw and Sweetwater Trench were landmarks on the original. The other 18 are regions of the original too. Many of the original's regions, such as Rainbow Hills, Dark Woods, Green Valley, Green Hills, Grand Plains and Big Quill Lake, aren't regions of the new map. The in-game map often leaves out the names of Deepsea Crags, Deepsea Spires and Golden Plateau.\n\nThe in-game map shows 16 [Home Caves](https://potdinos.com/maps/gondwa-tlc/kinds/homecave) and 11 [Waystones](https://potdinos.com/maps/gondwa-tlc/kinds/waystone). Seven of the Home Caves and five of the Waystones are in the sea.\n\nFresh water is harder to find than on the original: most of the water is sea, and many players ask Alderon for more drinking water. Look for the clear blue [lakes and ponds](https://potdinos.com/maps/gondwa-tlc/kinds/lake) (the sea is green on the in-game map). The biggest are at Triad Falls, Hunter's Thicket, Whistling Columns, Stego Mountain and Red Island. The [hot springs](https://potdinos.com/maps/gondwa-tlc/kinds/hot-springs) are north of the volcano in Volcano Ridge.\n\nPlayers have also found ponds that the in-game map doesn't show; this site's map does: one right next to the Home Cave in the west of the Hoodoo Expanse, one south of the volcano in Volcano Ridge, one between Sharptooth Marsh and Young Grove, and puddles you can drink from in the small crater in the middle of Impact Crater. Take care at the one in Volcano Ridge: it has salt water under the fresh water, and where you look decides which one you drink, so check the prompt first.\n\nTwo [underwater tunnels](https://potdinos.com/maps/gondwa-tlc/kinds/tunnel) lead from the sea into the lake at Triad Falls, and [land bridges](https://potdinos.com/maps/gondwa-tlc/kinds/land-bridge) join Hunter's Thicket to Savanna Grassland and Hoodoo Expanse to Stego Mountain.\n\nThe [Gondwa TLC map](https://potdinos.com/maps/gondwa-tlc) shows every item, landmark and quest like the other maps, plus its lakes and ponds, hot springs, waterfalls, [caves](https://potdinos.com/maps/gondwa-tlc/kinds/cave), tunnels, land bridges and tar pits. Tap a region's name to see what is in it and which quests it has.\n\nIn the first days, players reported that many Lookout Points didn't work yet, that the in-game map didn't show the name of a place they had just found, and that the animal of an albino critter quest could land in a rock or out of the water. Logging out and back in has helped with both Lookout Points and names. Alderon calls this the first stage of the map and wants feedback on it.\n\nIn commands, the regions of this map have names like `StegoMountainTLC` (tap a region on the map to see its name). Players report that `/goto stegomountain` is invalid there and that adding `TLC` to the name fixes it. The jump can still end in the water or under the ground; for one player, trying again worked.\n\nFor server owners: the original Gondwa is `ServerMap=Island` in `Game.ini`. NexLink Core, a server host, lists the TLC as `Gondwa`."
   },
   {
    "g": "maps-guide",
@@ -1710,7 +1880,7 @@
    "g": "wildlife",
    "gt": "AI wildlife & fish",
    "h": "AI dinosaurs",
-   "md": "Since early December 2026, AI-controlled dinosaurs have roamed the official servers on Gondwa, Panjura and Riparia. Spotted so far: the herbivores [[Camptosaurus]] and [[Struthiomimus]], and the carnivores [[Ceratosaurus]], [[Concavenator]], [[Deinonychus]], [[Latenivenatrix]] and [[Tyrannosaurus]]. Alderon posted no patch notes for their arrival, but on Dec 16, 2026 it said they will stay on for now, and Patch 55687 (Dec 18, 2026) improved them: AI dinosaurs now sleep, crouch and stalk, some react to aggressive vocal calls, and they no longer lock up unable to move or attack, or slide as they get up from resting. Alderon says the AI is still a work in progress, isn't ready for community servers yet, and will get better behaviors and new attacks in future patches. Its early 2027 roadmap lists AI dinosaur improvements too.\n\nWhile Alderon was building them, its dev blogs described AI that runs from danger and uses the same abilities and calls as players (an AI Camptosaurus hops away and calls for help), a combat system that picks abilities to fit the moment, and tools for modders to give their own dinosaurs AI."
+   "md": "Since early December 2026, AI-controlled dinosaurs have roamed the official servers on Gondwa, Panjura and Riparia. Spotted so far: the herbivores [[Albertaceratops]], [[Camptosaurus]] and [[Struthiomimus]], and the carnivores [[Ceratosaurus]], [[Concavenator]], [[Deinonychus]], [[Latenivenatrix]] and [[Tyrannosaurus]]. A player met an AI [[Allosaurus]] in single player. NexLink Core, a server host, lists those nine plus [[Alioramus]], [[Eotriceratops]] and [[Pachycephalosaurus]] as the dinosaurs that can be AI so far (December 2026). Alderon posted no patch notes for their arrival, but on Dec 16, 2026 it said they will stay on for now, and Patch 55687 (Dec 18, 2026) improved them: AI dinosaurs now sleep, crouch and stalk, some react to aggressive vocal calls, and they no longer lock up unable to move or attack, or slide as they get up from resting. Alderon says the AI is still a work in progress, isn't ready for community servers yet, and will get better behaviors and new attacks in future patches. They can be hard to tell from players: they eat, drink and pick up quest items too. Its early 2027 roadmap lists AI dinosaur improvements too.\n\nWhile Alderon was building them, its dev blogs described AI that runs from danger and uses the same abilities and calls as players (an AI Camptosaurus hops away and calls for help), a combat system that picks abilities to fit the moment, and tools for modders to give their own dinosaurs AI."
   },
   {
    "g": "wildlife",
@@ -1728,7 +1898,7 @@
    "g": "wildlife",
    "gt": "AI wildlife & fish",
    "h": "Critters",
-   "md": "Critters are small AI animals that live around the maps, many of them in burrows you can dig at. Most come in growth stages: young ones flee and give little food, while bigger ones stand their ground and attack.\n\nAlderon lists 27 of them: Arganodus, Bagaceratops, Basilemys, Baurubatrachus, Centrochelys, Chelonia, Chinlea, Didelphodon, Diplocaulus, Dynamosuchus, Goniopholis, Icthyostega, Limulus, Lungfish, Mawsonia, Megalochelys, Mixosaurus, Ocypode, Onchopristis, Palaeosaniwa, Pamelaria, Platyhystrix, Pseudocarcinus, Silesaurus, Tanystropheus, Wadiasaurus and Wonambi. The quests of the Gondwa TLC also name Pulmonoscorpius.\n\nA few to know: Megalochelys and Centrochelys are giant tortoises, eating a Basilemys turtle gives an armor buff, and the crocodile-like Goniopholis ambushes from the water. The long-necked Tanystropheus lives on beaches and banks."
+   "md": "Critters are small AI animals that live around the maps, many of them in burrows you can dig at. Most come in growth stages: young ones flee and give little food, while bigger ones stand their ground and attack. Now and then an alpha appears: larger, faster and tougher than others of its kind, with a lot more food. The more blood you see on a critter, the less health it has left. Some come out only at night, others only in the morning.\n\nAlderon lists 27 of them: Arganodus, Bagaceratops, Basilemys, Baurubatrachus, Centrochelys, Chelonia, Chinlea, Didelphodon, Diplocaulus, Dynamosuchus, Goniopholis, Icthyostega, Limulus, Lungfish, Mawsonia, Megalochelys, Mixosaurus, Ocypode, Onchopristis, Palaeosaniwa, Pamelaria, Platyhystrix, Pseudocarcinus, Silesaurus, Tanystropheus, Wadiasaurus and Wonambi. The quests of the Gondwa TLC also name Pulmonoscorpius.\n\nA few to know: Megalochelys and Centrochelys are giant tortoises, eating a Basilemys turtle gives an armor buff, and the crocodile-like Goniopholis ambushes from the water. The long-necked Tanystropheus lives on beaches and banks."
   },
   {
    "g": "servers",
@@ -1740,13 +1910,13 @@
    "g": "servers",
    "gt": "Official & community servers",
    "h": "Matchmaking",
-   "md": "On official servers, matchmaking looks for the busiest server, the lowest ping and servers where your friends are playing. To change the region it targets, open Settings → Gameplay on the main menu.\n\nCan't log in or find a server? [Alderon's status page](https://status.alderongames.com/) shows whether logins, the game's servers and saved characters are working."
+   "md": "On official servers, matchmaking looks for the busiest server, the lowest ping and servers where your friends are playing. To change the region it targets, open Settings → Gameplay on the main menu; a region far away means a slow connection. To get a different server in the same region, wait a short while first, or matchmaking can put you back on the one you just left.\n\nCan't log in or find a server? [Alderon's status page](https://status.alderongames.com/) shows whether logins, the game's servers and saved characters are working."
   },
   {
    "g": "servers",
    "gt": "Official & community servers",
    "h": "What's being worked on",
-   "md": "- **Character Transfers**, so one dinosaur can play on every official map. In mid-2026 Alderon paused this until its Chat Update ships. Its early 2027 roadmap (Dec 2026) lists server transfers among the things already being worked on.\n- **The Matchmaking Update**, which Alderon is aiming to give a dedicated solo mode and an option to limit megapacking, is in early testing in North America only. In the test you can only group with the players you grouped with in the lobby before starting; other players don't appear on the player list, chat is turned off, and group markers show from any distance. Alderon calls it an early, unfinished version, suggests it for solo players and groups looking for a fairer fight, and notes that \"helping / debuffing anyone on Rhampy or Micro isn't against the rules\" there. It isn't on Nintendo Switch yet. Hotfix 22 (Nov 29, 2026) was used for limited tests of early versions of its lobby system; Hotfixes 23, 25 and 27 (the last on Dec 1, 2026) fixed group name tags going missing after death, added name tags in the lobby and a button to copy an invite code, and fixed more name tag bugs. On Dec 16, 2026 Alderon said the update is designed to create a more balanced ecosystem, and that it's happy to revisit 200-player servers or more once it ships. Its early 2027 roadmap lists grouping, matchmaking and solo play among the fixes already being worked on, to answer common feedback about megapacking and revenge killing.\n- **The Gondwa TLC**, a rebuilt Gondwa next to the original. Its first stage came out on December 24, 2026, and Alderon wants feedback and suggestions on it. Before the release Alderon said it would be in the Matchmaking playlist and that your Gondwa characters can play on it.\n- **Performance and a Panjura stress test:** Hotfix 22 (Nov 29, 2026) brought over 100 optimizations for client and server performance, and Alderon said it would use it for the stress test on Panjura that it had mentioned earlier. Hotfix 25 added more server performance optimizations, and Hotfix 27 (Dec 1, 2026, for Windows, Mac, Linux, Xbox One and Xbox Series) brought crash fixes and further server performance optimizations. The official servers ran a 200-player test until Dec 16, 2026, when Alderon ended it and moved every map back to 150 player slots: some maps were only designed for 100 players, others can feel empty at 200, and players said the high count made it hard to grow. Alderon says it still has performance optimizations to do, and Patch 55687 (Dec 18, 2026) brought more server performance improvements.\n- **Easier self-hosting:** start a single-player game and invite friends straight from your friends list, being tested on several platforms in August 2026. The early 2027 roadmap says easier server hosting is already being worked on, along with improved friends lists."
+   "md": "- **Character Transfers**, so one dinosaur can play on every official map. In mid-2026 Alderon paused this until its Chat Update ships. Its early 2027 roadmap (Dec 2026) lists server transfers among the things already being worked on.\n- **The Matchmaking Update**, which Alderon is aiming to give a dedicated solo mode and an option to limit megapacking, is in early testing in North America only. In the test you can only group with the players you grouped with in the lobby before starting; other players don't appear on the player list, chat is turned off, and group markers show from any distance. Alderon calls it an early, unfinished version, suggests it for solo players and groups looking for a fairer fight, and notes that \"helping / debuffing anyone on Rhampy or Micro isn't against the rules\" there. It isn't on Nintendo Switch yet. Hotfix 22 (Nov 29, 2026) was used for limited tests of early versions of its lobby system; Hotfixes 23, 25 and 27 (the last on Dec 1, 2026) fixed group name tags going missing after death, added name tags in the lobby and a button to copy an invite code, and fixed more name tag bugs. On Dec 16, 2026 Alderon said the update is designed to create a more balanced ecosystem, and that it's happy to revisit 200-player servers or more once it ships. Its early 2027 roadmap lists grouping, matchmaking and solo play among the fixes already being worked on, to answer common feedback about megapacking and revenge killing.\n- **The Gondwa TLC**, a rebuilt Gondwa next to the original. Its first stage came out on December 24, 2026, and Alderon wants feedback and suggestions on it. You pick it in the Matchmaking menu, and your Gondwa characters can play on it. Alderon expects map updates in its first few patches of 2027. When the new map is finished, the original Gondwa becomes a mod map for community servers and single player.\n- **Performance and a Panjura stress test:** Hotfix 22 (Nov 29, 2026) brought over 100 optimizations for client and server performance, and Alderon said it would use it for the stress test on Panjura that it had mentioned earlier. Hotfix 25 added more server performance optimizations, and Hotfix 27 (Dec 1, 2026, for Windows, Mac, Linux, Xbox One and Xbox Series) brought crash fixes and further server performance optimizations. The official servers ran a 200-player test until Dec 16, 2026, when Alderon ended it and moved every map back to 150 player slots: some maps were only designed for 100 players, others can feel empty at 200, and players said the high count made it hard to grow. Alderon says it still has performance optimizations to do, and Patch 55687 (Dec 18, 2026) brought more server performance improvements.\n- **Easier self-hosting:** start a single-player game and invite friends straight from your friends list, being tested on several platforms in August 2026. The early 2027 roadmap says easier server hosting is already being worked on, along with improved friends lists."
   },
   {
    "g": "servers",
@@ -1758,25 +1928,61 @@
    "g": "servers",
    "gt": "Official & community servers",
    "h": "Hosting your own",
-   "md": "Server files and setup guides are on the official [hosting wiki](https://hosting.pathoftitans.wiki/). Owners can choose playable dinosaurs, stats, game modes and mods, use ban and allow lists, reserve slots and turn on anti-cheat. See [Server commands](https://potdinos.com/guides/commands) for admin tools, and [Mods & modded dinosaurs](https://potdinos.com/guides/mods) or the [Server mod list](https://potdinos.com/server-mods) to add mods. Alderon has also announced a free Path of Titans Server Manager app for managing a server from a phone or computer, which it called nearly finished in August 2026. After a game patch, community servers need time to update, and mods have to be updated too; with Patch 55687 (Dec 18, 2026) Alderon also said its AI dinosaurs aren't ready for community servers yet."
+   "md": "Server files and setup guides are on the official [hosting wiki](https://hosting.pathoftitans.wiki/). Owners can choose playable dinosaurs, stats, game modes and mods, use ban and allow lists, reserve slots and turn on anti-cheat. [Community server settings](https://potdinos.com/guides/server-settings) has the most important lines. See [Server commands](https://potdinos.com/guides/commands) for admin tools, and [Mods & modded dinosaurs](https://potdinos.com/guides/mods) or the [Server mod list](https://potdinos.com/server-mods) to add mods. Alderon has also announced a free Path of Titans Server Manager app for managing a server from a phone or computer, which it called nearly finished in August 2026. After a game patch, community servers need time to update, and mods have to be updated too; with Patch 55687 (Dec 18, 2026) Alderon also said its AI dinosaurs aren't ready for community servers yet."
   },
   {
    "g": "servers",
    "gt": "Official & community servers",
    "h": "Platforms",
-   "md": "Path of Titans runs on Windows, Mac, Linux, iOS, Android, Xbox and PlayStation, and players on all of them share the same servers. It is also on Nintendo Switch, but in September 2026 Alderon said the Switch version had fallen several patches behind because of Nintendo's certification process, and warned that Switch support may pause or end if that doesn't get better. In that case players get 6 months' notice before the Switch store page and in-game Coin store close. In December 2026 it said its next patch was held up in Apple's approval process for iOS and by ongoing issues with Nintendo. Patch 55687 (Dec 18, 2026) came out first for Windows, Mac, Linux, Android, PlayStation and Xbox, reached iOS by Dec 22, and comes to Switch once it's approved."
+   "md": "What to buy, the free version and what your device needs are in [Getting the game](https://potdinos.com/guides/get-the-game). Path of Titans runs on Windows, Mac, Linux, iOS, Android, Xbox and PlayStation, and players on all of them share the same servers. It is also on Nintendo Switch, but in September 2026 Alderon said the Switch version had fallen several patches behind because of Nintendo's certification process, and warned that Switch support may pause or end if that doesn't get better. In that case players get 6 months' notice before the Switch store page and in-game Coin store close, and Alderon plans a last patch with AI dinosaurs, an offline mode and local multiplayer from Switch to Switch. A Switch player's Alderon account also works with the game on PC or mobile. In December 2026 it said its next patch was held up in Apple's approval process for iOS and by ongoing issues with Nintendo. Patch 55687 (Dec 18, 2026) came out first for Windows, Mac, Linux, Android, PlayStation and Xbox, reached iOS by Dec 22, and comes to Switch once it's approved."
+  },
+  {
+   "g": "server-settings",
+   "gt": "Community server settings",
+   "h": "Community server settings",
+   "md": "On a community server the owner sets the rules in the file `Game.ini`, under the header `[/Script/PathOfTitans.IGameSession]`. It is in `PathOfTitans/Saved/Config/LinuxServer` (`WindowsServer` on Windows). Stop the server, change or add lines, then start it again. These are the settings players notice most, with the values the official hosting wiki shows. The [full list](https://hosting.pathoftitans.wiki/setup/server-configurations) is there."
+  },
+  {
+   "g": "server-settings",
+   "gt": "Community server settings",
+   "h": "Players, groups and dinosaurs",
+   "md": "- **`ServerMap=Panjura`**: The map: `Panjura`, `Island` (Gondwa) or `Riparia`. NexLink Core, a server host, lists the Gondwa TLC as `Gondwa`.\n- **`MaxPlayers=100`**: How many players fit on the server.\n- **`ReservedSlots=20`**: Places kept free for the people on your reserved list.\n- **`bServerPaidUsersOnly=false`**: `true` keeps out players of the free version.\n- **`MaxGroupSize=10`**: Group slots. Official servers have 12.\n- **`bServerRestrictCarnivoreGrouping=false`**: `true` lets carnivores group only with their own species. `bServerRestrictHerbivoreGrouping` does the same for herbivores.\n- **`AllowedCharacters=Name`**: Only the dinosaurs you list can be played, one line for each. `DisallowedCharacters=Name` bans the ones you list instead.\n- **`bServerNameTags=false`**: `true` shows name tags to everyone.\n- **`bServerShowMapIconPopularLocation=false`**: `true` marks crowded areas on the map, from 10 players up (`ServerMapIconPopularLocationPlayerCount`)."
+  },
+  {
+   "g": "server-settings",
+   "gt": "Community server settings",
+   "h": "Growth, death and quests",
+   "md": "- **`bServerGrowth=true`**: `false`: everyone starts as an adult.\n- **`GlobalPassiveGrowthPerMinute=0`**: Growth over time without quests. 0 switches it off.\n- **`QuestGrowthMultiplier=1`**: How much growth quests give. `QuestMarksMultiplier` does the same for Marks.\n- **`CombatDeathGrowthPenaltyPercent=10`**: Growth lost when you die in a fight, with `CombatDeathMarksPenaltyPercent=25` for Marks.\n- **`SurvivalDeathGrowthPenaltyPercent=5`**: The same for hunger, thirst and drowning, with `SurvivalDeathMarksPenaltyPercent=10`.\n- **`FallDeathGrowthPenaltyPercent=2`**: The same for falls, with `FallDeathMarksPenaltyPercent=5`.\n- **`ChangeSubspeciesGrowthPenaltyPercent=25`**: Growth it costs to change your subspecies.\n- **`bServerHatchlingCaves=true`**: The tutorial cave. You leave it with 25% growth (`HatchlingCaveExitGrowth=0.25`).\n- **`MaxGroupQuests=2`**: Group quests a group can have at a time.\n- **`TrophyQuestCooldown=1800`**: Seconds between two trophy deliveries. Needs `bOverrideTrophyQuestCooldown=true`."
+  },
+  {
+   "g": "server-settings",
+   "gt": "Community server settings",
+   "h": "Nests, Home Caves and Waystones",
+   "md": "- **`bServerNesting=true`**: Switches nesting on or off. A nest needs 75% growth (`MinNestingGrowth=0.75`).\n- **`NestBabySlotGenerationTime=300`**: Seconds until a nest has room for the next baby.\n- **`NestDisrepairDespawnTime=7200`**: Seconds until a nest without health disappears: 2 hours.\n- **`bServerHomeCaves=true`**: Switches Home Caves on or off.\n- **`bServerEditAbilitiesInHomeCaves=true`**: `false`: players can change abilities outside their Home Cave.\n- **`bServerHungerThirstInCaves=false`**: `true`: you get hungry and thirsty in your Home Cave too.\n- **`bServerHomecaveCampingDebuff=true`**: The Home Cave Hazard. `HomecaveCampingDistance=20000` is how close to an entrance it starts, in centimeters (200 m), and `HomecaveCampingDelay=180` after how many seconds. Each needs its `bOverride…` line set to `true`.\n- **`bServerWaystones=true`**: Switches Waystones on or off.\n- **`bServerWaystoneCooldownRemoval=true`**: Lets players pay Marks to skip a Waystone's cooldown.\n- **`OverrideWaystoneCooldown=-1`**: The Waystone cooldown in seconds. -1 is the normal one."
+  },
+  {
+   "g": "server-settings",
+   "gt": "Community server settings",
+   "h": "The world",
+   "md": "- **`ServerDayLength=60`**: Minutes of day. `ServerNightLength=30` is the night.\n- **`bServerCritters=true`**: Critters. `ServerMaxCritters=200` is the most at once, and `AllowedCritters=Name` picks which ones.\n- **`bServerFish=true`**: Fish.\n- **`WaterRegenerationValue=10`**: How much water comes back each time. `WaterRegenerationRate=60` is how often, in seconds; very low numbers can cause lag. Rain adds more (`WaterRainRegenerationIncrement=20`).\n- **`bServerFallDamage=true`**: Fall damage.\n- **`bServerAllowReplayRecording=false`**: `true` lets players record [replays](https://potdinos.com/guides/replays).\n- **`AFKDisconnectTime=600`**: Seconds a player can do nothing before the server drops them. 0 switches it off."
+  },
+  {
+   "g": "server-settings",
+   "gt": "Community server settings",
+   "h": "AI dinosaurs",
+   "md": "With Patch 55687 (Dec 18, 2026) Alderon said its AI dinosaurs aren't ready for community servers yet, and the hosting wiki doesn't list settings for them. [NexLink Core's guide](https://nexlinkcore.com/guides/path-of-titans/guides/path-of-titans-dinosaur-ai) already does: `bServerDinoAI=true` switches them on, `ServerMaxDinoAI=64` is the most at once, and `AllowedDinoAI=Name` allows a dinosaur, one line for each. It lists 12: [[Albertaceratops]], [[Alioramus]], [[Allosaurus]], [[Camptosaurus]], [[Ceratosaurus]], [[Concavenator]], [[Deinonychus]], [[Eotriceratops]], [[Latenivenatrix]], [[Pachycephalosaurus]], [[Struthiomimus]] and [[Tyrannosaurus]]. In the game, `/spawndinoai name amount growth` places some and `/countdinoai` counts them.\n\nFor mods, see [Adding mods to your server](https://potdinos.com/guides/mods#sec-adding-mods-to-your-server). For chat commands, see [Server commands](https://potdinos.com/guides/commands)."
   },
   {
    "g": "commands",
    "gt": "Server commands",
    "h": "For everyone",
-   "md": "- **`/rules`**: Shows the server rules.\n- **`/motd`**: Shows the message of the day.\n- **`/help`**: Lists the commands you can use.\n- **`/clear`**: Clears the current chat channel.\n- **`/mapbug`**: Copies your position to the clipboard for bug reports. Paste it in the search box of a [map](https://potdinos.com/maps) on this site to see where you are.\n- **`/bugsnap`**: Opens the bug report window.\n- **`/respawn`**: Kills your dinosaur and respawns it at a normal spawn point. Handy if you are stuck.\n- **`/mute name`, `/unmute name`**: Mutes or unmutes a player for you only.\n- **`/listplayers`**: Lists everyone on the server.\n- **`/whisper name message` or `/w`**: Sends a private message. Leave out the name to reply to the last player you whispered."
+   "md": "- **`/rules`**: Shows the server rules.\n- **`/motd`**: Shows the message of the day.\n- **`/help`**: Lists the commands you can use.\n- **`/clear`**: Clears the current chat channel.\n- **`/mapbug`**: Copies your position to the clipboard for bug reports. Paste it in the search box of a [map](https://potdinos.com/maps) on this site to see where you are.\n- **`/bugsnap`**: Opens the bug report window.\n- **`/demorec`, `/demostop`**: Starts and stops recording a [replay](https://potdinos.com/guides/replays), where the server allows it.\n- **`/respawn`**: Kills your dinosaur and respawns it at a normal spawn point. Handy if you are stuck.\n- **`/mute name`, `/unmute name`**: Mutes or unmutes a player for you only.\n- **`/listplayers`**: Lists everyone on the server.\n- **`/whisper name message` or `/w`**: Sends a private message. Leave out the name to reply to the last player you whispered."
   },
   {
    "g": "commands",
    "gt": "Server commands",
    "h": "For admins",
-   "md": "Each admin command needs a matching permission from an admin role, usually named after the command.\n\n- **`/teleport (X=…,Y=…,Z=…)`**: Teleports you to coordinates. Variants move another player, move one player to another, or go to a point of interest. Add `unsafe` to skip the safety check.\n- **`/bring name`, `/goto place`**: Brings a player to you, or takes you to a player, place or coordinates. On the Gondwa TLC, the names of places end in `TLC`, like `StegoMountainTLC`.\n- **`/teleportall`, `/bringall`**: Moves everyone at once.\n- **`/setmarks`, `/addmarks`, `/removemarks`**: Changes a player's Marks.\n- **`/heal`, `/healall`, `/godmode`**: Heals players or toggles god mode.\n- **`/modattr`, `/setattr`, `/getattr`**: Changes or reads attributes such as hunger, thirst, stamina or oxygen.\n- **`/rewardgrowth`, `/rewardwellrested`**: Gives a player growth or the Well Rested bonus.\n- **`/givequest name quest`, `/completequest`**: Gives a player a quest, or completes one for them.\n- **`/clearcooldowns`, `/cleareffects`**: Resets a player's ability cooldowns or clears their status effects.\n- **`/weather type`**: ClearSky, Overcast, Fog, Cloudy, Rain or Storm.\n- **`/timeofday`, `/day`, `/night`, `/morning`**: Sets the time.\n- **`/waterquality`, `/waystonecooldown`**: Sets a water source's quality or a Waystone's cooldown.\n- **`/spawncritter`, `/clearcritters`**: Spawns or removes critters.\n- **`/listnests`, `/checknest`, `/destroynest`**: Finds, inspects or removes player nests.\n- **`/clearbodies`**: Removes every corpse.\n- **`/announce message`**: Broadcasts to the whole server.\n- **`/kick`, `/ban`, `/servermute`, `/whitelist`**: Moderation tools.\n- **`/promote`, `/demote`**: Gives or removes a player's admin role.\n- **`/save`, `/restart seconds`, `/cancelrestart`**: Server housekeeping.\n- **`/listpoi`, `/listquests`, `/listwaters`, `/listwaystones`**: Lists places, quests, water sources or Waystones.\n\nTip for admins: every marker on the [Maps tab](https://potdinos.com/maps) has a **Copy coords** button that copies its position in the `(X=…,Y=…,Z=…)` format.\n\nThe full, current list lives on the official [hosting wiki](https://hosting.pathoftitans.wiki/guide/chat-commands)."
+   "md": "Each admin command needs a matching permission from an admin role, usually named after the command.\n\n- **`/teleport (X=…,Y=…,Z=…)`**: Teleports you to coordinates. Variants move another player, move one player to another, or go to a point of interest. Add `unsafe` to skip the safety check.\n- **`/bring name`, `/goto place`**: Brings a player to you, or takes you to a player, place or coordinates. On the Gondwa TLC, the names of places end in `TLC`, like `StegoMountainTLC`.\n- **`/teleportall`, `/bringall`**: Moves everyone at once.\n- **`/setmarks`, `/addmarks`, `/removemarks`**: Changes a player's Marks.\n- **`/heal`, `/healall`, `/godmode`**: Heals players or toggles god mode.\n- **`/modattr`, `/setattr`, `/getattr`**: Changes or reads attributes such as hunger, thirst, stamina or oxygen.\n- **`/rewardgrowth`, `/rewardwellrested`**: Gives a player growth or the Well Rested bonus.\n- **`/givequest name quest`, `/completequest`**: Gives a player a quest, or completes one for them.\n- **`/clearcooldowns`, `/cleareffects`**: Resets a player's ability cooldowns or clears their status effects.\n- **`/weather type`**: ClearSky, Overcast, Fog, Cloudy, Rain or Storm.\n- **`/timeofday`, `/day`, `/night`, `/morning`**: Sets the time.\n- **`/waterquality`, `/waystonecooldown`**: Sets a water source's quality or a Waystone's cooldown.\n- **`/spawncritter`, `/clearcritters`**: Spawns or removes critters.\n- **`/spawndinoai name amount growth`, `/countdinoai`**: Places AI dinosaurs, or counts them. From the server host NexLink Core; Alderon says its AI dinosaurs aren't ready for community servers yet.\n- **`/listnests`, `/checknest`, `/destroynest`**: Finds, inspects or removes player nests.\n- **`/clearbodies`**: Removes every corpse.\n- **`/announce message`**: Broadcasts to the whole server.\n- **`/kick`, `/ban`, `/servermute`, `/whitelist`**: Moderation tools.\n- **`/promote`, `/demote`**: Gives or removes a player's admin role.\n- **`/save`, `/restart seconds`, `/cancelrestart`**: Server housekeeping.\n- **`/listpoi`, `/listquests`, `/listwaters`, `/listwaystones`**: Lists places, quests, water sources or Waystones.\n\nTip for admins: every marker on the [Maps tab](https://potdinos.com/maps) has a **Copy coords** button that copies its position in the `(X=…,Y=…,Z=…)` format.\n\nThe full, current list lives on the official [hosting wiki](https://hosting.pathoftitans.wiki/guide/chat-commands)."
   },
   {
    "g": "mods",
@@ -1794,7 +2000,7 @@
    "g": "mods",
    "gt": "Mods & modded dinosaurs",
    "h": "Adding mods to your server",
-   "md": "Community servers list each mod they run in `GameUserSettings.ini`, one line per mod under the `[PathOfTitans.Mods]` header:\n\n```\n[PathOfTitans.Mods]\n;Mod name (a note for you)\nEnabledMods=\"UGC_M_XXXXXXXXXX_SK\"\n```\n\n1. Stop the server, since it can rewrite the file while it runs.\n2. Open `PathOfTitans/Saved/Config/WindowsServer/GameUserSettings.ini` (`LinuxServer` on Linux) and add the lines.\n3. Save and start the server. It downloads the mods as it starts, and players get them when they join.\n\nThe [Server mod list](https://potdinos.com/server-mods) builds these lines for any modded dinosaurs you pick, and every mod pack page has a **Copy server config** button. Dinosaur, skin and Creator Mode item mods stack; only one map mod runs at a time, and a modded map also needs its name set as `ServerMap` in `Game.ini`. Not every mod works on every platform, so check with a mod's author."
+   "md": "Community servers list each mod they run in `GameUserSettings.ini`, one line per mod under the `[PathOfTitans.Mods]` header:\n\n```\n[PathOfTitans.Mods]\n;Mod name (a note for you)\nEnabledMods=\"UGC_M_XXXXXXXXXX_SK\"\n```\n\n1. Stop the server, since it can rewrite the file while it runs.\n2. Open `PathOfTitans/Saved/Config/WindowsServer/GameUserSettings.ini` (`LinuxServer` on Linux) and add the lines.\n3. Save and start the server. It downloads the mods as it starts, and players get them when they join.\n\nThe [Server mod list](https://potdinos.com/server-mods) builds these lines for any modded dinosaurs you pick, and every mod pack page has a **Copy server config** button. Dinosaur, skin and Creator Mode item mods stack; only one map mod runs at a time, and a modded map also needs its name set as `ServerMap` in `Game.ini` (see [Community server settings](https://potdinos.com/guides/server-settings)). Not every mod works on every platform, so check with a mod's author."
   },
   {
    "g": "mods",
@@ -1813,6 +2019,30 @@
    "gt": "Game modes",
    "h": "Game modes",
    "md": "Official servers run the standard survival mode: grow from a hatchling, quest, nest and survive. Alternative modes have been in the works for a long time. Alderon held public tests of King of the Hill, Deathmatch and Capture the Egg on official servers in 2024, built them to work with modded maps and dinosaurs, and its June 2026 dev blog says new game modes are coming soon. Community servers can already run their own modes through mods, so check a server's rules and message of the day.\n\n- **King of the Hill and Territories**: Teams fight to take and hold capture points or territories on the map. Territories was promised as a penalty-free mode with prizes.\n- **Capture the Egg**: Capture the flag with eggs: raid the other team's nest and carry an egg back to yours, moving much slower while you carry it.\n- **Team Deathmatch**: Score points for your team by defeating enemies, with bigger dinosaurs worth more. Deathmatch is penalty-free, and the server picks which dinosaurs are allowed.\n- **Last Herbivore Standing**: A promised mode in which one carnivore starts the hunt, and every herbivore it kills joins the carnivore side."
+  },
+  {
+   "g": "release-dates",
+   "gt": "Release & TLC dates",
+   "h": "Release & TLC dates",
+   "md": "Path of Titans gets new dinosaurs a few at a time, and older ones get a TLC (tender loving care): usually a new model, animations and sounds, plus reworked abilities. 31 of the 39 official dinosaurs have had theirs. The latest was [[Allosaurus]], on December 18, 2026."
+  },
+  {
+   "g": "release-dates",
+   "gt": "Release & TLC dates",
+   "h": "Dates of every official dinosaur",
+   "md": "- **[[Achillobator]]**: [Jan 29, 2024](https://pathoftitans.com/blog/achillobator-released) · Not yet\n- **[[Albertaceratops]]**: [Dec 17, 2020](https://pathoftitans.com/blog/albertaceratops-released) · [May 28, 2025](https://pathoftitans.com/blog/albertaceratops-tlc-released)\n- **[[Alioramus]]**: [Jan 18, 2021](https://pathoftitans.com/blog/alioramus-released) · [Jul 22, 2026](https://pathoftitans.com/blog/alioramus-tlc-released)\n- **[[Allosaurus]]**: [Nov 25, 2021](https://pathoftitans.com/blog/allosaurus-and-growth-released) · [Dec 18, 2026](https://pathoftitans.com/blog/allosaurus-tlc-released)\n- **[[Amargasaurus]]**: [May 24, 2022](https://pathoftitans.com/blog/amargasaurus-released) · [Jun 8, 2026](https://pathoftitans.com/blog/climbing-megalania-tlc-and-amargasaurus-tlc-released)\n- **[[Anodontosaurus]]**: [Sep 21, 2021](https://pathoftitans.com/blog/anodontosaurus-released) · [Jun 11, 2025](https://pathoftitans.com/blog/anodontosaurus-tlc-released)\n- **[[Barsboldia]]**: [Mar 27, 2022](https://pathoftitans.com/blog/barsboldia-released) · [May 13, 2025](https://pathoftitans.com/blog/barsboldia-tlc-released)\n- **[[Camptosaurus]]**: 2019 or 2020 · Not yet\n- **[[Ceratosaurus]]**: [Aug 10, 2020](https://pathoftitans.com/blog/dev-blog-40-and-important-updates) · [Jan 15, 2025](https://pathoftitans.com/blog/ceratosaurus-tlc-released)\n- **[[Concavenator]]**: [Mar 12, 2020](https://pathoftitans.com/blog/dev-blog-30) · [Jul 22, 2025](https://pathoftitans.com/blog/concavenator-tlc-released)\n- **[[Daspletosaurus]]**: [Sep 3, 2021](https://pathoftitans.com/blog/daspletosaurus-released) · [Nov 18, 2024](https://pathoftitans.com/blog/daspletosaurus-tlc-released)\n- **[[Deinocheirus]]**: [Jun 9, 2021](https://x.com/pathoftitans/status/1402709305237946374) · [Apr 18, 2025](https://pathoftitans.com/blog/deinocheirus-tlc-released)\n- **[[Deinonychus]]**: [Mar 12, 2020](https://pathoftitans.com/blog/dev-blog-30) · [Oct 7, 2024](https://pathoftitans.com/blog/aggressive-critters-released)\n- **[[Eotriceratops]]**: [Oct 24, 2021](https://pathoftitans.com/blog/eotriceratops-and-home-caves-released) · [Apr 3, 2025](https://pathoftitans.com/blog/eotriceratops-tlc-released)\n- **[[Eurhinosaurus]]**: [Oct 28, 2023](https://pathoftitans.com/blog/out-now-pounce-and-eurhinosaurus-update) · Not yet\n- **[[Hatzegopteryx]]**: [Dec 25, 2023](https://pathoftitans.com/blog/hatzegopteryx-released) · [Nov 3, 2025](https://pathoftitans.com/blog/hatzegopteryx-tlc-released)\n- **[[Iguanodon]]**: [Feb 1, 2021](https://pathoftitans.com/blog/iguanodon-released) · [Oct 7, 2024](https://pathoftitans.com/blog/aggressive-critters-released)\n- **[[Kaiwhekea]]**: [Dec 7, 2022](https://pathoftitans.com/blog/take-flight-and-dive-the-seas-of-gondwa) · [Mar 6, 2026](https://pathoftitans.com/blog/kaiwhekea-tlc-released)\n- **[[Kentrosaurus]]**: [Sep 3, 2020](https://pathoftitans.com/blog/dev-blog-41) · [Aug 24, 2024](https://pathoftitans.com/blog/kentrosaurus-tlc-released)\n- **[[Lambeosaurus]]**: [Nov 9, 2020](https://pathoftitans.com/blog/dev-blog-44) · [Apr 23, 2024](https://pathoftitans.com/blog/lambeosaurus-tlc-released)\n- **[[Latenivenatrix]]**: [Nov 17, 2019](https://pathoftitans.com/blog/dev-blog-22) · [Oct 27, 2024](https://pathoftitans.com/blog/latenivenatrix-tlc-released)\n- **[[Leedsichthys]]**: [Sep 16, 2026](https://pathoftitans.com/blog/leedsichthys-released) · Not yet\n- **[[Megalania]]**: [Dec 19, 2021](https://pathoftitans.com/blog/megalania-released) · [Jun 8, 2026](https://pathoftitans.com/blog/climbing-megalania-tlc-and-amargasaurus-tlc-released)\n- **[[Metriacanthosaurus]]**: [Nov 22, 2020](https://pathoftitans.com/blog/dev-blog-45) · [Mar 31, 2026](https://pathoftitans.com/blog/metriacanthosaurus-tlc-released)\n- **[[Microraptor]]**: [Nov 12, 2026](https://pathoftitans.com/blog/microraptor-released) · Not yet\n- **[[Miragaia]]**: [Aug 17, 2024](https://pathoftitans.com/blog/miragaia-released) · Not yet\n- **[[Pachycephalosaurus]]**: [Nov 11, 2022](https://pathoftitans.com/blog/pycnonemosaurus-and-pachycephalosaurus-released) · [Dec 31, 2024](https://pathoftitans.com/blog/pachycephalosaurus-tlc-released)\n- **[[Pycnonemosaurus]]**: [Nov 11, 2022](https://pathoftitans.com/blog/pycnonemosaurus-and-pachycephalosaurus-released) · [Oct 19, 2024](https://pathoftitans.com/blog/pycnonemosaurus-tlc-released)\n- **[[Rhamphorhynchus]]**: [Mar 13, 2024](https://pathoftitans.com/blog/rhamphorhynchus-released) · [Oct 14, 2025](https://pathoftitans.com/blog/rhamphorhynchus-tlc-released)\n- **[[Sarcosuchus]]**: [Nov 24, 2020](https://pathoftitans.com/blog/sarcosuchus-released) · [Sep 8, 2025](https://pathoftitans.com/blog/sarcosuchus-tlc-released)\n- **[[Spinosaurus]]**: [May 16, 2020](https://pathoftitans.com/blog/dev-blog-34) · [Aug 13, 2025](https://pathoftitans.com/blog/spinosaurus-tlc-released)\n- **[[Stegosaurus]]**: [Feb 15, 2021](https://pathoftitans.com/blog/stegosaurus-released) · [Oct 6, 2026](https://pathoftitans.com/blog/stegosaurus-tlc-released)\n- **[[Struthiomimus]]**: [Mar 12, 2020](https://pathoftitans.com/blog/dev-blog-30) · [Jun 11, 2024](https://pathoftitans.com/blog/struthiomimus-tlc-released)\n- **[[Styracosaurus]]**: [Jul 29, 2020](https://pathoftitans.com/blog/dev-blog-39) · [Jun 24, 2025](https://pathoftitans.com/blog/styracosaurus-tlc-released)\n- **[[Suchomimus]]**: [Feb 12, 2020](https://pathoftitans.com/blog/dev-blog-28) · [Apr 25, 2025](https://pathoftitans.com/blog/suchomimus-tlc-released)\n- **[[Thalassodromeus]]**: [Dec 7, 2022](https://pathoftitans.com/blog/take-flight-and-dive-the-seas-of-gondwa) · [Feb 14, 2026](https://pathoftitans.com/blog/thalassodromeus-tlc-released)\n- **[[Tylosaurus]]**: [Dec 16, 2025](https://pathoftitans.com/blog/riparia-and-tylosaurus-released) · Not yet\n- **[[Tyrannosaurus]]**: [Jul 27, 2022](https://www.indiegogo.com/en/projects/alderongames/path-of-titans) · [Mar 18, 2025](https://pathoftitans.com/blog/tyrannosaurus-tlc-released)\n- **[[Tyrannotitan]]**: [Dec 22, 2024](https://pathoftitans.com/blog/tyrannotitan-released) · Not yet\n\nEach date is the day of Alderon's post about it, and links to it. The oldest dinosaurs first came in the game's demos of 2019 and 2020; no post says when Camptosaurus did. Tyrannosaurus came with the console beta."
+  },
+  {
+   "g": "release-dates",
+   "gt": "Release & TLC dates",
+   "h": "Still without a TLC",
+   "md": "[[Achillobator]], [[Camptosaurus]], [[Eurhinosaurus]], [[Leedsichthys]], [[Microraptor]], [[Miragaia]], [[Tylosaurus]] and [[Tyrannotitan]]. Most of them are among the newest dinosaurs in the game. Camptosaurus got a visual overhaul in May 2023, and Eurhinosaurus eight new abilities in December 2025. In August 2026 Alderon said only a handful of TLCs are left."
+  },
+  {
+   "g": "release-dates",
+   "gt": "Release & TLC dates",
+   "h": "Other milestones",
+   "md": "- **Jun 3, 2021**: [Community servers and mods](https://pathoftitans.com/blog/modding-and-community-servers-released)\n- **Oct 24, 2021**: [Home Caves](https://pathoftitans.com/blog/eotriceratops-and-home-caves-released)\n- **Nov 25, 2021**: [Growth](https://pathoftitans.com/blog/allosaurus-and-growth-released)\n- **Jul 27, 2022**: [The beta on Xbox and PlayStation](https://pathoftitans.com/blog/path-of-titans-for-consoles-now-available)\n- **Dec 7, 2022**: [Gondwa, with the first flyer and the first fully aquatic dinosaur](https://pathoftitans.com/blog/take-flight-and-dive-the-seas-of-gondwa)\n- **Oct 28, 2023**: [Pounce, for raptors](https://pathoftitans.com/blog/out-now-pounce-and-eurhinosaurus-update)\n- **Dec 26, 2023**: [Replays](https://pathoftitans.com/blog/replay-tool-out-now)\n- **Oct 8, 2024**: [Nesting](https://pathoftitans.com/blog/nesting-released)\n- **Dec 16, 2025**: [Riparia](https://pathoftitans.com/blog/riparia-and-tylosaurus-released)\n- **Jun 8, 2026**: [Climbing](https://pathoftitans.com/blog/climbing-megalania-tlc-and-amargasaurus-tlc-released)\n- **Dec 24, 2026**: [The first stage of the Gondwa TLC](https://pathoftitans.com/blog/gondwa-tlc-released)\n\nThe newest patches and hotfixes are on [Game updates](https://potdinos.com/updates)."
   }
  ],
  "fish": [
@@ -1868,6 +2098,12 @@
   "/server-mods": "Path of Titans server mod list and mod IDs",
   "/quiz": "Which Path of Titans dinosaur should I play?",
   "/discord": "Path of Titans Discord bot",
-  "/build": "Path of Titans build planner"
+  "/build": "Path of Titans build planner",
+  "/guides/get-the-game": "Path of Titans: free version, platforms and what to buy",
+  "/guides/moving": "How to fly, swim, dive and climb in Path of Titans",
+  "/guides/words": "Path of Titans words and dinosaur nicknames",
+  "/guides/replays": "How to record a replay in Path of Titans",
+  "/guides/server-settings": "Path of Titans server settings (Game.ini)",
+  "/guides/release-dates": "Path of Titans TLC list and release dates"
  }
 }

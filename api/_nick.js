@@ -7,6 +7,6 @@
     cerato: 'ceratosaurus', kai: 'kaiwhekea', thal: 'thalassodromeus', thalasso: 'thalassodromeus', hatz: 'hatzegopteryx', laten: 'latenivenatrix', micro: 'microraptor',
     rhamph: 'rhamphorhynchus', rhampho: 'rhamphorhynchus', eotri: 'eotriceratops', lambe: 'lambeosaurus', kentro: 'kentrosaurus', mira: 'miragaia', amarga: 'amargasaurus',
     bars: 'barsboldia', concav: 'concavenator', metri: 'metriacanthosaurus', pycno: 'pycnonemosaurus', struthi: 'struthiomimus', styraco: 'styracosaurus', tylo: 'tylosaurus',
-    leeds: 'leedsichthys', eurhino: 'eurhinosaurus', alberta: 'albertaceratops', alio: 'alioramus', achillo: 'achillobator', campto: 'camptosaurus', deinoch: 'deinocheirus', mega: 'megalania' };
+    leeds: 'leedsichthys', duck: 'deinocheirus', dangerduck: 'deinocheirus', eotrike: 'eotriceratops', rhampy: 'rhamphorhynchus', daspleto: 'daspletosaurus', conc: 'concavenator', eurhino: 'eurhinosaurus', alberta: 'albertaceratops', alio: 'alioramus', achillo: 'achillobator', campto: 'camptosaurus', deinoch: 'deinocheirus', mega: 'megalania' };
 
 module.exports = NICK;

@@ -6,7 +6,8 @@
 // (v39) &kinds=1 also compares what kind of number each one is (damage, bleed, a condition...), which decides how the fight
 // pages use it. (v41) ?maps=1 looks at the maps: does Potservers have one this site doesn't, and what is on each, with this site's own
 // places on the Gondwa TLC and where they lie (?maps=short gives only the first part). (v45) ?pictures=1 has a few map pictures drawn.
-// (v46) ?quests=gondwa (or another map) compares where the site says its quests are with the quests' own entries. (v39) ?pages=1 asks the site for a few pages the way a phone and a search engine do, and says who gets which copy.
+// (v46) ?quests=gondwa (or another map) compares where the site says its quests are with the quests' own entries: one quest of every place, or with
+// &all=1 (v47) every quest. &list=trophy lists that map's quests with this word in their id, type or name. (v39) ?pages=1 asks the site for a few pages the way a phone and a search engine do, and says who gets which copy.
 // The roster is split so one part is under 30 requests, and an answer is kept for four minutes, so this can't be
 // used to flood Potservers (it allows 120 requests a minute).
 const crypto = require('crypto');
@@ -251,8 +252,8 @@ async function mapsRead() {
 // for each, so this looks at one quest of every place, 40 places at a time (&page=2 for the next 40).
 const questId = q => String(q.id).replace(/^blueprints_quests_|^path_of_titans_mods_/, ''), questsMem = new Map();
 let questsBusy = false;
-async function questsText(id, page) {
-  const key = id + '|' + page, hit = questsMem.get(key);
+async function questsText(id, page, every) {
+  const key = id + '|' + page + (every ? '|all' : ''), hit = questsMem.get(key);
   if (hit && Date.now() - hit.at < KEEP) return hit.txt;
   if (questsBusy) return 'Another check is running. Try again in a few seconds.\n';
   questsBusy = true;
@@ -261,6 +262,7 @@ async function questsText(id, page) {
     const by = new Map(d.regions.flatMap(r => [[B.plainPlace(r.id), r], [B.plainPlace(r.name), r]])), places = new Map();
     for (const q of (j && j.data) || []) {
       if (!q || q.map !== L.psId(id) || L.modQuest(q)) continue;
+      if (every) { places.set(questId(q), { q, w: B.questWhere(q, id, k => by.get(k)) }); continue; }
       const bits = [/_bp_quest_(\w+?)_(?:gather|deliver|mosquito)_/, /_(?:group_any|local_world)_(\w+?)_bp_quest_/].map(re => (re.exec(q.id) || [])[1] || '');
       if (bits.join('') && !places.has(bits.join(', in '))) places.set(bits.join(', in '), { q, w: B.questWhere(q, id, k => by.get(k)) });
     }
@@ -272,19 +274,26 @@ async function questsText(id, page) {
         try {
           const e = (await ask(`${API}/quests/${encodeURIComponent(q.id)}`)).data || {}, at = e.location || null, r = at && (d.regions.find(x => x.id === String(at.region_id)) || by.get(B.plainPlace(at.name))) || null;
           const ours = w.r ? w.r.name : w.spot || 'no place', theirs = r ? r.name : (at && at.name) || 'no place';
-          if (B.plainPlace(ours) !== B.plainPlace(theirs)) lines.push(`${k}: the site says ${ours}, the quest says ${theirs} (${questId(q)})`);
+          if (B.plainPlace(ours) !== B.plainPlace(theirs)) lines.push(`${every ? q.name : k}: the site says ${ours}, the quest says ${theirs} (${questId(q)})`);
         } catch (err) { if (err.wait) { wait = err.wait; todo.unshift(k); } else missed.push(k); }
       }
     };
     await Promise.all([one(), one(), one(), one(), one(), one()]);
     const left = missed.concat(todo), n = list.length - left.length;
-    const txt = [`Quests on ${L.theMap(id)}: one quest of every place, its region on the site against the quest's own entry on Potservers, at ${new Date().toISOString().slice(0, 19)}Z.`,
-      list.length ? `Places ${(page - 1) * 40 + 1} to ${(page - 1) * 40 + list.length} of ${all.length}${page * 40 < all.length ? ` (&page=${page + 1} for the next)` : ''}, ${n} compared.` : `There are ${all.length} places, so this page is empty.`,
+    const txt = [`Quests on ${L.theMap(id)}: ${every ? 'every quest' : 'one quest of every place'}, its region on the site against the quest's own entry on Potservers, at ${new Date().toISOString().slice(0, 19)}Z.`,
+      list.length ? `${every ? 'Quests' : 'Places'} ${(page - 1) * 40 + 1} to ${(page - 1) * 40 + list.length} of ${all.length}${page * 40 < all.length ? ` (&page=${page + 1} for the next)` : ''}, ${n} compared.` : `There are ${all.length} ${every ? 'quests' : 'places'}, so this page is empty.`,
       wait ? `Potservers asked to wait ${wait} seconds. Try again after that.` : '', left.length ? `Not checked: ${left.join('; ')}` : '',
       lines.length ? `${lines.length} ${lines.length === 1 ? 'is' : 'are'} different:` : n ? 'Everything matches.' : ''].filter(Boolean).concat(lines.sort()).join('\n') + '\n';
     if (!left.length) questsMem.set(key, { at: Date.now(), txt });
     return txt;
   } finally { questsBusy = false; }
+}
+
+// (v47) the quests of a map with one word in their id, type or name: what a new kind of quest is called in the game's files
+async function questList(id, word) {
+  const j = await ask(API + '/quests'), w = String(word || '').toLowerCase().slice(0, 60);
+  const mine = ((j && j.data) || []).filter(q => q && q.map === L.psId(id) && !L.modQuest(q)), hit = mine.filter(q => `${q.id} ${q.type} ${q.name}`.toLowerCase().includes(w)).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  return `Quests on ${L.theMap(id)}: ${hit.length} of ${mine.length}${w ? ` have "${w.replace(/[^\x20-\x7e]/g, '')}" in their id, type or name` : ''}.\n` + hit.slice(0, 600).map(q => `${questId(q)} | ${q.name} | ${q.type}`).join('\n') + '\n';
 }
 
 // ---------- the page ----------
@@ -333,7 +342,7 @@ module.exports = async (req, res) => {
     const id = u.searchParams.get('quests'), page = Math.max(1, parseInt(u.searchParams.get('page'), 10) || 1);
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     if (!L.MAP_IDS.includes(id)) { res.statusCode = 400; return res.end(`quests is one of ${L.MAP_IDS.join(', ')}.\n`); }
-    try { return res.end(await questsText(id, page)); } catch (e) { res.statusCode = 502; return res.end("The quests couldn't be read just now. Try again in a minute.\n"); }
+    try { return res.end(u.searchParams.has('list') ? await questList(id, u.searchParams.get('list')) : await questsText(id, page, u.searchParams.has('all'))); } catch (e) { res.statusCode = 502; return res.end("The quests couldn't be read just now. Try again in a minute.\n"); }
   }
   if (!u.searchParams.has('part')) {
     const nonce = crypto.randomBytes(16).toString('base64');

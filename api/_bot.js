@@ -331,6 +331,10 @@ const dinoButtons = h => [{ type: 1, components: [
   { type: 2, style: 2, label: 'Growth', custom_id: 'dx:g:' + h },
   { type: 2, style: 2, label: 'Counters', custom_id: 'dx:c:' + h },
   { type: 2, style: 2, label: 'Build', custom_id: 'dx:b:' + h }] }];
+const GROUP_SLOTS = 12;   // (v47) a group on the official servers (Alderon's Gameplay F.A.Q); community servers set their own (MaxGroupSize)
+// (v47) when it came into the game and when it had its TLC, with Alderon's posts (the dates are in data/index.json)
+const postDay = d => `[${fmtDate(d[0])}](${/^https:/.test(d[1]) ? d[1] : 'https://pathoftitans.com/blog/' + d[1]})`;
+const datesLine = c => (c.mod || (!c.rel && !c.tlc) ? '' : [c.rel ? `Added ${postDay(c.rel)}` : '', c.tlc ? `TLC ${postDay(c.tlc)}` : 'no TLC yet'].filter(Boolean).join(' · '));
 async function dinoEmbed(base, e) {
   const c = await L.full(base, e.h);
   const st = c.st || {}, sp = L.topSpeed(c), icon = (await L.icons(1200))[c.id];
@@ -342,7 +346,7 @@ async function dinoEmbed(base, e) {
   if (atk.length) fields.push(f('Attacks', atk.join(' · '), false));
   return {
     title: c.n, url: `${ORIGIN}/dinosaurs/${c.h}`, color: tone(c),
-    description: `${L.dietName(c.d)} · ${L.dietName(L.HAB[c.hab] || c.hab)} · ${c.mod ? `${plain(c.mod.pack || c.mod.name)} mod (v${c.mod.v})` : 'Official'} · ${L.abilityCount(c)} abilities`,
+    description: `${L.dietName(c.d)} · ${L.dietName(L.HAB[c.hab] || c.hab)} · ${c.mod ? `${plain(c.mod.pack || c.mod.name)} mod (v${c.mod.v})` : 'Official'} · ${L.abilityCount(c)} abilities${datesLine(c) ? '\n' + datesLine(c) : ''}`,
     fields, thumbnail: icon ? { url: icon } : undefined, footer: FOOT,
     image: { url: dinoPicture(c.h) },   // (v30) the site's card for this dinosaur
   };
@@ -443,7 +447,7 @@ async function groupFight(base, es, counts, t, ga, gb, aa, ab, fc) {
   const did = (S, list) => list.map((g, k) => `${plain(L.who(g.U))}: ${g.U.atk.length ? uses(g.U, S.kinds[k].uses, S.kinds[k].missed) : 'no damaging attack listed'}`).join('\n');
   const sa = L.groupSlots(G.a), sb = L.groupSlots(G.b);
   const lines = [`**${plain(L.groupVerdict(R, G))}.**`, '', '**Your side**', did(R.a, G.a), '**Their side**', did(R.b, G.b), '',
-    `Group slots (adult): your side ${sa}, their side ${sb}${sa > 10 || sb > 10 ? ' (a group has 10 by default)' : ''}.`,
+    `Group slots (adult): your side ${sa}, their side ${sb}${sa > GROUP_SLOTS || sb > GROUP_SLOTS ? ` (a group on the official servers has ${GROUP_SLOTS})` : ''}.`,
     'Each side hits the first enemy still standing, in the order you listed them.'];
   const apart = [];
   for (const a of G.a) for (const b of G.b) if (!Fight.meet(a.c, b.c).ok) apart.push(`${a.c.n} and ${b.c.n}`);
@@ -976,7 +980,7 @@ function quizWhy(x, A, mods) {
   if (A.style === 'hitrun' || A.style === 'explore') add('spd', spLabel + ' speed', cms(c.st[sp.k]));
   if (A.style === 'tank') { add('arm', 'Armor', fmtNum(c.st.armor)); add('hp', 'Health', fmtNum(c.st.health)); }
   if (A.style === 'explore' && c.st.sprint_stamina_cost) add('st', 'Sprint time', L.secs(c.st.stamina / c.st.sprint_stamina_cost));
-  if (A.group === 'big' || A.group === 'small') out.push(`Takes ${c.gs} group slot${c.gs === 1 ? '' : 's'} of 10`);
+  if (A.group === 'big' || A.group === 'small') out.push(`Takes ${c.gs} group slot${c.gs === 1 ? '' : 's'} of ${GROUP_SLOTS}`);
   out.push(`${L.dietName(c.d)}, ${HAB_LABEL[c.hab].toLowerCase()}${c.mod ? `, from the ${plain(c.mod.pack || c.mod.name)} mod` : ''}`);
   return [...new Set(out)].slice(0, 4);
 }
@@ -1270,7 +1274,7 @@ async function mapAnswer(data) {
   const rough = W.list.filter(l => l.rough).map(l => plain(l.name)), image = L.mapPicture(path, d.at);
   if (!(await drawNow(image))) return { private: `The picture couldn't be drawn just now. Try again in a minute, or [open the map](${ORIGIN}${path}).` };
   return { data: { embeds: [{ title: clip(`${d.name}${region ? `, ${region.name}` : ''}${names.length ? `: ${L.and(names)}` : ''}`, 250), url: ORIGIN + path, color: COLORS.amber,
-    description: [what, rough.length ? `${L.and(rough)}: read off the in-game map, good to about 20 m.` : '', `[Open it on potdinos.com](${ORIGIN}${path}) for coordinates, search and found tracking. ${W.list.length && W.list.every(l => l.rough) && !W.marks ? 'Map picture' : 'Map and positions'} via [Potservers](https://potservers.net).`].filter(Boolean).join('\n'),
+    description: [what, W.list.length === 1 && W.list[0].kinds === 1 && !W.marks ? L.kindAbout(W.list[0].name) : '', rough.length ? `${L.and(rough)}: read off the in-game map, good to about 20 m.` : '', `[Open it on potdinos.com](${ORIGIN}${path}) for coordinates, search and found tracking. ${W.list.length && W.list.every(l => l.rough) && !W.marks ? 'Map picture' : 'Map and positions'} via [Potservers](https://potservers.net).`].filter(Boolean).join('\n'),
     image: { url: image }, footer: { text: NAME } }] } };
 }
 
@@ -1389,21 +1393,28 @@ const stemOf = w => (w.length > 4 ? w.replace(/(ing|es|s)$/, '') : w);
 // break ties: they add a little when a heading has them and never make a part match on their own
 const ALSO = { get: ['earn'], gets: ['earn'], got: ['earn'], farm: ['earn'], gain: ['earn'], obtain: ['earn'], make: ['earn'],
   buy: ['spend', 'unlock'], purchase: ['spend', 'unlock'], heal: ['recover', 'rest'], recover: ['rest'] };
+// (v47) words that point to one guide: what a word means, and what a device needs
+const TOWARD = { mean: 'words', means: 'words', meaning: 'words', slang: 'words', nickname: 'words', nicknames: 'words', ram: 'get-the-game', memory: 'get-the-game', specs: 'get-the-game', requirements: 'get-the-game', steam: 'get-the-game', price: 'get-the-game',
+  penalty: 'growth', die: 'growth', dying: 'growth', king: 'game-modes' };
+const timesIn = (t, w) => (w.length > 3 ? t.split(w).length - 1 : (t.match(new RegExp('(?:^|[^a-z0-9])' + w.replace(/[^a-z0-9]/g, '.'), 'g')) || []).length);   // a short word only at the start of one
 function rankSections(q) {
   const raw = String(q || '').toLowerCase().replace(/[^a-z0-9\s'-]/g, ' ').split(/\s+/);
   const ws = qWords(q).map(stemOf);
   const soft = [...new Set(raw.flatMap(w => ALSO[w] || []))].filter(w => !ws.includes(w));
   if (!ws.length) return [];
+  const toward = new Set(raw.map(w => TOWARD[w]).filter(Boolean));
+  if (raw.some(w => /^(?:when|released?|added)$/.test(w)) && raw.some(w => { const e = w.length > 5 && L.byH(w); return e && !e.mod; })) toward.add('release-dates');   // "when did tylosaurus come out"
   return SECTIONS.map((x, i) => {
     const h = x.h.toLowerCase(), gt = x.gt.toLowerCase(), t = x.md.toLowerCase();
     let score = 0, hit = 0;
     for (const w of ws) {
-      const n = t.split(w).length - 1;
-      if (h.includes(w)) score += 6;
-      if (gt.includes(w)) score += 3;
+      const n = timesIn(t, w), nh = timesIn(h, w), ng = timesIn(gt, w);
+      if (nh) score += 6;
+      if (ng) score += 3;
       score += Math.min(n, 4);
-      if (n || h.includes(w) || gt.includes(w)) hit++;
+      if (n || nh || ng) hit++;
     }
+    if (hit && toward.has(x.g)) score += 9;
     if (hit) for (const w of soft) { if (h.includes(w)) score += 3; else if (gt.includes(w)) score += 1; }
     return { x, i, hit, s: score + hit * 4 };
   }).filter(r => r.hit > 0).sort((a, b) => b.s - a.s || a.i - b.i);
@@ -1423,8 +1434,11 @@ function howtoAnswer(q) {
     if (!r.length) return { private: `No guide part answers ${shown(q)}. Try other words, or start typing and pick one from the list.` };
     pick = r[0].x; others = r.slice(1, 3).map(y => y.x);
   }
+  // (v47) "when did tylosaurus come out": that dinosaur's dates, not the whole list
+  const said = m || pick.g !== 'release-dates' ? [] : [...new Set(v.toLowerCase().split(/[^a-z]+/))].map(w => L.byH(w)).filter(e => e && !e.mod);
+  const dates = said.map(e => `**${link(e.n, '/dinosaurs/' + e.h)}**: ${datesLine(e) || 'came in a demo in 2019 or 2020, and has had no TLC yet'}`).join('\n');
   return { data: { embeds: [{ title: clip(pick.h === pick.gt ? pick.gt : pick.h, 250), url: `${ORIGIN}/guides/${pick.g}`, color: COLORS.amber,
-    description: cutText(guideText(pick.md), 3300) + `\n\n${link('Read the whole guide', '/guides/' + pick.g)}${others.length ? ' · Also: ' + others.map(o => link(sectionName(o), '/guides/' + o.g)).join(' · ') : ''}`,
+    description: (dates || cutText(guideText(pick.md), 3300)) + `\n\n${link('Read the whole guide', '/guides/' + pick.g)}${others.length ? ' · Also: ' + others.map(o => link(sectionName(o), '/guides/' + o.g)).join(' · ') : ''}`,
     footer: { text: `From the ${pick.gt} guide on potdinos.com` } }] } };
 }
 
@@ -1888,23 +1902,24 @@ const questKey = id => crypto.createHash('sha1').update(String(id)).digest('base
 const capWords = t => String(t || '').replace(/_/g, ' ').replace(/^\w/, ch => ch.toUpperCase());
 // (v44) Where a quest is. Potservers' quest list has a name, a type and a map, and many quests share all three ("Algae" ten times on the
 // Gondwa TLC). Their ids say more: ..._group_any_young_grove_bp_quest_gondwa_young_grove_gather_algae is a group quest in Young Grove. Some
-// ids have an older name of the place; QUEST_OLD has the region that such a quest's own entry gives (looked up on Dec 26 and 27, 2026), and
-// QUEST_SPOT a place that is no region (v46). find: a function from a region's plain name to the region. The same code is in index.html and
+// ids have an older name of the place; QUEST_OLD has the region that such a quest's own entry gives (looked up on Dec 26 to 30, 2026), and
+// QUEST_SPOT a place that is no region (v46). QUEST_AT is for single quests whose id names another place than they are in (v47). find: a function from a region's plain name to the region. The same code is in index.html and
 // api/_bot.js; /api/check?quests=<map> compares it with the quests' own entries.
 const QUEST_OLD = {
   gondwa: { hoodoohill: 'Hoodoo Expanse', grasslandlake: 'Green Valley', tyrantsgorge: 'Hunters Thicket', worldsedgefall: 'Triad Falls',
     mudflat: 'The Mudflats', snakevalley: 'Snake Gully', sickleclawvalley: 'Titans Pass', mire: 'Sharptooth Marsh', craterpond: 'Impact Crater', highland: 'Desolate Pass' },
-  panjura: { ampitheaterlake: 'Amphitheater Lake', riverlandpeak2: 'Riverland Peak', cliffsidepitbranche: 'Cliffside Pit' },
+  panjura: { ampitheaterlake: 'Amphitheater Lake', riverlandpeak2: 'Riverland Peak', cliffsidepitbranche: 'Cliffside Pit', hilltophavenpond: 'Hilltop Haven' },
   riparia: { treeoverlook: 'Big Tree Overlook', lignite: 'Stillwater Bog', ligniteforest: 'Stillwater Bog', sandaria: 'Dry Fang Canyon', mudflatsvenule: 'Mudflats', redwoodmeander: 'Redwoods', windtunnelexpres: 'Wind Tunnels',
     fernprairie: 'Hollow Hills', greenfield: 'Black Fern Hills', wetlandreed: 'Coastland Swamp',
     coralbeak: 'Palm Islands', rainbowreef: 'Stonebed Shoal', cascadiapoint: 'Cliff Edge Falls', rotwoodbog: 'Big Tree Overlook', cycadiastagnum: 'Volcano Islands' },
 };
 const QUEST_SPOT = { riparia: { floodedcave: 'Flooded Cave' } };
+const QUEST_AT = { blueprints_quests_riparia_group_any_coastal_bluffs_bp_quest_riparia_coastalbluffs_gather_dried_kelp_group: 'Mudflats' };
 const plainPlace = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/s$/, '');
 function questWhere(q, map, find) {
   const id = String(q.id), old = QUEST_OLD[map] || {}, spots = QUEST_SPOT[map] || {};
   const at = [/_bp_quest_(?:(?:riparia|gondwa|panjura|island)_)?(\w+?)_(?:gather|deliver|mosquito)_/, /_(?:group_any|local_world)_(\w+?)_bp_quest_/].map(re => (re.exec(id) || [])[1]).concat(q.name).map(plainPlace).filter(Boolean);
-  let r = null;
+  let r = (map && QUEST_AT[id] && find(plainPlace(QUEST_AT[id]))) || null;
   if (map) for (const k of at) r = r || (old[k] && find(plainPlace(old[k]))) || find(k) || null;
   return { r, spot: at.map(k => spots[k]).find(Boolean) || '', how: [/_group_any_/.test(id) ? 'Group' : /_local_world_/.test(id) ? 'Local world' : '', (/_(aquatic|flyer)(?:_|$)/.exec(id) || [])[1]].filter(Boolean).join(', ') };
 }
